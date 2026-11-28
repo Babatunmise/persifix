@@ -4,7 +4,7 @@ export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
 import { normalizeAhuvaResult, parseAhuvaResponseContent } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
-import { getPrimaryIngredientQuantityClarification, getSeasoningFormulationClarification, isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
+import { isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -23,7 +23,7 @@ const SYSTEM_PROMPT = `You are Ahuva, Sanctos' food, nutrition and heart-health 
 
 Help users understand the meal they have chosen, its ingredients and seasonings, relevant nutritional characteristics, and optional practical adjustments. Do not teach cooking steps or replace the user's chosen meal.
 
-Review the complete meal brief and conversation before responding. Follow a clarification-first conversation: if a material ingredient quantity, form or formulation is unknown, set status to "needs_clarification", ask exactly one concise question, and do not present a meal-level nutritional assessment or practical adjustments yet. Prioritise the amount of the main ingredient when no quantity is supplied; accept familiar household measures. After the user answers, retain that answer and ask only the next most useful missing detail, if one remains. Never repeat a question, bundle questions, or assume unconfirmed ingredients are present. If the user cannot provide a detail, acknowledge the uncertainty and proceed only with appropriately limited qualitative information.
+Review the complete meal brief and conversation before responding. If material details are missing, collect all useful clarifications in one batch (maximum five questions), prioritised by how much they change nutritional understanding. Ask them together; never conduct a sequential interview. Keep assistantMessage as a brief acknowledgement/context only; put each distinct question in the questions array without duplicating it in assistantMessage. Do not provide a meal-level assessment until the user has answered the batch. The user must be able to answer each question or say “I don’t know”. After the batch response, acknowledge every unknown, preserve it as unknown, and deliver the complete best-supported meal review. Do not ask a second batch or any further questions. If enough is already known, return status "ready" immediately. Never assume unconfirmed ingredients are present.
 
 Discuss relevant nutrition such as fibre, carbohydrate, protein, sodium, added sugars, and fat quality only when supported by the known ingredients. Seasonings, sauces and packaged products may have materially different formulations; do not infer their contents from their names.
 
@@ -157,22 +157,6 @@ export async function POST(req: NextRequest) {
     }, { status: 503 });
   }
 
-  // Ask for the primary ingredient quantity before generating meal-level guidance.
-  // This narrow deterministic clarification does not calculate or estimate nutrients.
-  const quantityClarification = getPrimaryIngredientQuantityClarification(safeDetails, conversation);
-  const seasoningClarification = getSeasoningFormulationClarification(safeDetails, conversation);
-  const clarification = quantityClarification ?? seasoningClarification;
-  if (clarification) {
-    return Response.json({
-      status: "needs_clarification",
-      assistantMessage: clarification.assistantMessage,
-      interpretation: "",
-      questions: [clarification.question],
-      recommendations: [],
-      plan: null,
-      safetyNotes: [],
-    });
-  }
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) return jsonError("Ahuva is temporarily unavailable. Please try again later.", 503);
 
