@@ -112,3 +112,56 @@ export function normalizeAhuvaResult(value, options = {}) {
     },
   };
 }
+
+/**
+ * Parse the JSON object returned by the language model.
+ * Providers sometimes wrap an otherwise valid JSON response in Markdown
+ * fences or a short preamble. Extract one balanced object without evaluating
+ * or repairing its contents; the normal response contract remains authoritative.
+ *
+ * @param {unknown} content
+ * @returns {unknown | null}
+ */
+export function parseAhuvaResponseContent(content) {
+  if (typeof content !== "string" || content.trim().length === 0 || content.length > 8_000) {
+    return null;
+  }
+
+  const text = content.trim();
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Continue to a narrowly-scoped extraction for fenced or prefaced JSON.
+  }
+
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === "\\\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === "{") {
+      depth += 1;
+    } else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          return JSON.parse(text.slice(start, index + 1));
+        } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
