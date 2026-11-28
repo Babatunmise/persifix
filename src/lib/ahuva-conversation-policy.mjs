@@ -83,44 +83,34 @@ export function isApprovedSyntheticTestBrief(details) {
   return Boolean(getApprovedSyntheticTestFixture(details));
 }
 
-// Follow-up answers are fixture-specific and exact. No free-form follow-up data
-// is accepted by the synthetic Preview gate.
-export function isApprovedSyntheticTestFollowup(value, fixture = SYNTHETIC_TEST_FIXTURES[0]) {
-  if (typeof value !== "string" || !fixture?.followup) return false;
-  return value.trim().toLocaleLowerCase().replace(/[.!?]+$/, "") ===
-    fixture.followup.trim().toLocaleLowerCase().replace(/[.!?]+$/, "");
-}
-
 /**
- * Validate only the fixed, finite synthetic conversations.
- * Briefs requiring a deterministic quantity clarification accept exactly
- * the initial turn and one fixed follow-up. Pre-quantified fixtures accept
- * only their single initial turn.
+ * Validate a bounded synthetic Preview conversation.
+ *
+ * The meal brief must be one of the approved fictional fixtures. After that,
+ * the conversation may develop naturally: alternating assistant/user turns,
+ * with a strict turn and message-size limit. We deliberately do not validate
+ * exact assistant wording or predetermined user answers.
  */
 export function isSyntheticAhuvaTestRequest(details, conversation) {
   const fixture = getApprovedSyntheticTestFixture(details);
-  if (!fixture || !Array.isArray(conversation)) return false;
-
-  if (conversation.length === 1 &&
-      conversation[0]?.role === "user" &&
-      conversation[0]?.content === fixture.details) {
-    return true;
-  }
-
-  if (!fixture.followup || conversation.length !== 3 ||
-      conversation[0]?.role !== "user" ||
-      conversation[0]?.content !== fixture.details ||
-      conversation[1]?.role !== "assistant" ||
-      conversation[2]?.role !== "user" ||
-      !isApprovedSyntheticTestFollowup(conversation[2]?.content, fixture)) {
+  if (!fixture || !Array.isArray(conversation) ||
+      conversation.length < 1 || conversation.length > 10 ||
+      conversation.length % 2 !== 1) {
     return false;
   }
 
-  const expected =
-    getPrimaryIngredientQuantityClarification(fixture.details, [conversation[0]]) ??
-    getSeasoningFormulationClarification(fixture.details, [conversation[0]]);
-  return Boolean(expected) &&
-    conversation[1].content === expected.assistantMessage + "\n" + expected.question;
+  if (conversation[0]?.role !== "user" ||
+      conversation[0]?.content !== fixture.details) {
+    return false;
+  }
+
+  return conversation.every((turn, index) => {
+    const expectedRole = index % 2 === 0 ? "user" : "assistant";
+    return turn?.role === expectedRole &&
+      typeof turn.content === "string" &&
+      turn.content.trim().length > 0 &&
+      turn.content.length <= 1_200;
+  });
 }
 
 /**
