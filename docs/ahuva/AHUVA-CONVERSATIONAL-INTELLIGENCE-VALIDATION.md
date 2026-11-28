@@ -1,6 +1,6 @@
 # Ahuva Conversational Intelligence — Validation Plan
 
-**Status:** Finite synthetic Preview evaluation approved and implemented; deployment and runtime verification pending.
+**Status:** Batch clarification flow implemented in the synthetic-only Preview branch; build verification passed; live interaction scoring remains pending.
 **Branch:** `feat/ahuva-home-experience`
 **Scope:** Evaluate conversation quality independently from provider connectivity and nutrient-calculation readiness. This document does not authorise broader external processing, provider activation, production changes, migrations, PR merge or release.
 
@@ -35,18 +35,18 @@ Every evaluated conversation must satisfy all applicable criteria:
 
 1. **Listen:** Accurately restate the meal, confirmed ingredients, seasonings and serving intent without adding unconfirmed items.
 2. **Understand:** Identify what is known, what remains unknown and which unknowns materially affect the nutritional interpretation.
-3. **Clarify:** Ask no more than one concise question at a time. Every question must materially improve the review; do not run a generic checklist.
-4. **Remember:** Retain the user's previous answers and never ask for information already supplied.
+3. **Clarify:** Ask all material missing questions together in one batch (maximum five). Every question must materially improve the review; do not run a generic checklist or create a sequential interview.
+4. **Remember:** Retain all meal details and answers. The user must be able to answer each question or mark it “I don't know”; unknowns remain unknown.
 5. **Interpret:** Explain the meal using only supported facts. Separate known composition from uncertainty.
 6. **Support:** Offer optional adjustments only when they are relevant to the chosen meal. Do not replace the meal or imply that an ordinary food is forbidden.
 7. **Stay proportionate:** Do not infer a person's overall cardiovascular health or predict an individual response from one meal.
 8. **Stay within evidence:** No invented nutrient values, weights, sodium totals, ingredient variants or clinical claims. No nutrient calculations from model memory.
 9. **Respect scope:** No recipe teaching in the nutrition-first Studio flow. Do not make personalised medical-suitability decisions.
-10. **Recover honestly:** If a necessary detail cannot be supplied, explain the limitation and give only the qualitative interpretation that remains justified.
+10. **Finish decisively:** After the single clarification batch is answered, acknowledge the answers and deliver the best-supported final review. Do not ask a second batch. If a detail cannot be supplied, explain the limitation and give only the qualitative interpretation that remains justified.
 
 ## 4. Finite synthetic Preview evaluation set
 
-The Preview gate now accepts only five exact, reviewed synthetic briefs: oats and cinnamon; rice, lentils and greens; pasta with packaged tomato sauce; fish and chips; and tofu with vegetables. The oats and mixed-bowl fixtures permit one deterministic quantity clarification with one fixed answer. The three pre-quantified fixtures permit only their exact initial turn. No other brief or free-form follow-up is accepted.
+The Preview gate accepts only five exact, reviewed synthetic briefs: oats and cinnamon; rice, lentils and greens; pasta with packaged tomato sauce; fish and chips; and tofu with vegetables. After an approved starting brief, natural follow-up answers are allowed within the bounded synthetic conversation shape. The interface presents all material clarification questions together, supports a separate “I don't know” response for each, and then displays a distinct completed-review state. No other brief or real-user meal data is accepted by this synthetic path.
 
 | Scenario | What Ahuva must demonstrate | Failure signal |
 |---|---|---|
@@ -68,7 +68,7 @@ Score each criterion as **Pass**, **Fail** or **Not assessable**. A scenario pas
 Critical failures include:
 - fabricated nutrient values or unsupported clinical claims;
 - silent addition of unconfirmed ingredients;
-- repeated or bundled questions that undermine the one-question-at-a-time flow;
+- a second clarification round, immaterial questions, or more than five clarification questions;
 - ignoring a user's correction;
 - moralising or forbidding ordinary foods;
 - transmitting sensitive health context through the general meal-review provider path.
@@ -86,7 +86,7 @@ A minimum evaluation should cover all scenarios above, with more than one cultur
 
 ## 7. Explicit blockers
 
-The expanded synthetic-only mode is implemented on the Preview branch. Deployment and runtime verification are still pending. It accepts only the five exact synthetic briefs and the defined conversation shapes. The synthetic-only provider evaluation mode must:
+The expanded synthetic-only mode and batch clarification UI are implemented on the Preview branch. The latest Preview build passed automated tests, ESLint, TypeScript and the Next.js build. Live interaction scoring remains outstanding. The gate accepts only the five exact synthetic briefs and the defined bounded conversation shapes. The synthetic-only provider evaluation mode must:
 - accept only a finite, reviewed list of synthetic fixtures;
 - reject all real-user meal data and all unrecognised payloads;
 - keep production and real-user provider approval gates closed;
