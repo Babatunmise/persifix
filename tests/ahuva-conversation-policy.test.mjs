@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildAhuvaMealBrief,
   getApprovedSyntheticTestFixture,
   getPrimaryIngredientQuantityClarification,
   getSeasoningFormulationClarification,
@@ -59,6 +60,11 @@ test("returns no clarification when the meal brief has no confirmed ingredient l
   assert.equal(getPrimaryIngredientQuantityClarification("Meal: oats", []), null);
 });
 
+test("the shared meal brief builder exactly matches each approved synthetic fixture", () => {
+  for (const fixture of SYNTHETIC_TEST_FIXTURES) {
+    assert.equal(buildAhuvaMealBrief(fixture), fixture.details);
+  }
+});
 test("the approved synthetic fixture list is finite and contains distinct meals", () => {
   assert.equal(SYNTHETIC_TEST_FIXTURES.length, 5);
   assert.equal(new Set(SYNTHETIC_TEST_FIXTURES.map((fixture) => fixture.id)).size, 5);
