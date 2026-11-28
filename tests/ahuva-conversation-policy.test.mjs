@@ -100,42 +100,46 @@ test("accepts only the fixture's fixed follow-up answer", () => {
   }
 });
 
-test("allows only the fixed follow-up for each quantity-clarification fixture", () => {
-  for (const fixture of SYNTHETIC_TEST_FIXTURES.filter((item) => item.followup)) {
-    const initialTurn = [{ role: "user", content: fixture.details }];
-    const clarification =
-      getPrimaryIngredientQuantityClarification(fixture.details, initialTurn) ??
-      getSeasoningFormulationClarification(fixture.details, initialTurn);
-    assert.ok(clarification);
-    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+test("allows natural multi-turn conversation for every approved synthetic fixture", () => {
+  for (const fixture of SYNTHETIC_TEST_FIXTURES) {
+    const conversation = [
       { role: "user", content: fixture.details },
-      { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
-      { role: "user", content: fixture.followup },
-    ]), true);
-    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
-      { role: "user", content: fixture.details },
-      { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
-      { role: "user", content: "A free-form personal reply" },
-    ]), false);
+      { role: "assistant", content: "How much of the main ingredient are you using?" },
+      { role: "user", content: "About two cups, and I use the reduced-sodium version." },
+      { role: "assistant", content: "Thanks. One more detail would help me understand the sauce." },
+      { role: "user", content: "It is a small amount, added to the whole meal." },
+    ];
+    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, conversation), true);
   }
 });
 
-test("allows only a single initial turn for pre-quantified fixtures", () => {
-  for (const fixture of SYNTHETIC_TEST_FIXTURES.filter((item) => !item.followup)) {
-    assert.equal(getPrimaryIngredientQuantityClarification(fixture.details, [
-      { role: "user", content: fixture.details },
-    ]), null);
-    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
-      { role: "user", content: fixture.details },
-    ]), true);
-    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
-      { role: "user", content: fixture.details },
-      { role: "assistant", content: "Anything at all" },
-      { role: "user", content: "A real free-form reply" },
-    ]), false);
-  }
-});
+test("rejects synthetic conversations outside the bounded shape", () => {
+  const fixture = getApprovedSyntheticTestFixture(SYNTHETIC_TEST_BRIEF);
+  assert.ok(fixture);
+  const valid = [{ role: "user", content: fixture.details }];
 
+  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+    ...valid,
+    { role: "assistant", content: "A question" },
+  ]), false);
+  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+    ...valid,
+    { role: "user", content: "A user turn in the wrong position" },
+  ]), false);
+  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+    ...valid,
+    { role: "assistant", content: "A".repeat(1_201) },
+    { role: "user", content: "A natural answer" },
+  ]), false);
+  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+    ...valid,
+    ...Array.from({ length: 10 }, (_, index) => ({
+      role: index % 2 === 0 ? "assistant" : "user",
+      content: "A bounded test turn",
+    })),
+  ]), false);
+  assert.equal(isSyntheticAhuvaTestRequest("Real meal: personal lunch", valid), false);
+});
 
 test("asks the tofu fixture about soy-sauce formulation before meal assessment", () => {
   const fixture = getApprovedSyntheticTestFixture(
