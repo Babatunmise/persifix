@@ -4,7 +4,7 @@ export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
 import { normalizeAhuvaResult } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
-import { getPrimaryIngredientQuantityClarification, getApprovedSyntheticTestFixture, isApprovedSyntheticTestBrief, isApprovedSyntheticTestFollowup, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
+import { getPrimaryIngredientQuantityClarification, getSeasoningFormulationClarification, getApprovedSyntheticTestFixture, isApprovedSyntheticTestBrief, isApprovedSyntheticTestFollowup, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -167,12 +167,14 @@ export async function POST(req: NextRequest) {
   // Ask for the primary ingredient quantity before generating meal-level guidance.
   // This narrow deterministic clarification does not calculate or estimate nutrients.
   const quantityClarification = getPrimaryIngredientQuantityClarification(safeDetails, conversation);
-  if (quantityClarification) {
+  const seasoningClarification = getSeasoningFormulationClarification(safeDetails, conversation);
+  const clarification = quantityClarification ?? seasoningClarification;
+  if (clarification) {
     return Response.json({
       status: "needs_clarification",
-      assistantMessage: quantityClarification.assistantMessage,
+      assistantMessage: clarification.assistantMessage,
       interpretation: "",
-      questions: [quantityClarification.question],
+      questions: [clarification.question],
       recommendations: [],
       plan: null,
       safetyNotes: [],
