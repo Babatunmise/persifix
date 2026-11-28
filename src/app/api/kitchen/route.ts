@@ -4,7 +4,7 @@ export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
 import { normalizeAhuvaResult } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
-import { getPrimaryIngredientQuantityClarification, getSeasoningFormulationClarification, getApprovedSyntheticTestFixture, isApprovedSyntheticTestBrief, isApprovedSyntheticTestFollowup, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
+import { getPrimaryIngredientQuantityClarification, getSeasoningFormulationClarification, isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -102,25 +102,22 @@ export async function POST(req: NextRequest) {
     return jsonError("Explicit consent is required before meal details can be sent to an external AI provider.", 403);
   }
 
-  // Preview test mode accepts only the finite, exact synthetic fixture set.
-  // The server validates the complete payload; client flags cannot authorise other data.
+  // Preview test mode accepts only approved fictional meal briefs and a
+  // bounded, naturally phrased conversation. The client flag cannot authorise
+  // real meal data or bypass the deployment-level Preview gate.
   const syntheticTestMode = process.env.SANCTOS_EXTERNAL_AI_TEST_MODE === "true";
-  const syntheticFixture = getApprovedSyntheticTestFixture(safeDetails);
   const syntheticDetailsMatch = isApprovedSyntheticTestBrief(safeDetails);
   const syntheticConversationMatch = isSyntheticAhuvaTestRequest(safeDetails, conversation);
   const isSyntheticTestRequest =
     body.syntheticTest === true &&
+    syntheticDetailsMatch &&
     syntheticConversationMatch;
 
   if (syntheticTestMode && !isSyntheticTestRequest) {
     const diagnostic = !syntheticDetailsMatch
       ? "approved_meal_brief_mismatch"
       : !syntheticConversationMatch
-        ? conversation.length === 1
-          ? "initial_test_turn_mismatch"
-          : conversation.length === 3
-            ? "followup_test_turn_mismatch"
-            : "unexpected_conversation_length"
+        ? "synthetic_conversation_out_of_bounds"
         : "synthetic_test_flag_missing";
     console.warn("[ahuva] synthetic Preview request rejected", {
       category: "synthetic_test_validation_failed",
@@ -129,9 +126,6 @@ export async function POST(req: NextRequest) {
       conversationLength: conversation.length,
       firstTurnRole: conversation[0]?.role ?? "missing",
       firstTurnMatchesBrief: conversation[0]?.content === safeDetails,
-      secondTurnRole: conversation[1]?.role ?? "missing",
-      thirdTurnRole: conversation[2]?.role ?? "missing",
-      followupMatchesApprovedReply: Boolean(syntheticFixture?.followup && isApprovedSyntheticTestFollowup(conversation[2]?.content, syntheticFixture ?? undefined)),
       syntheticFlag: body.syntheticTest === true,
     });
     return Response.json({
@@ -141,7 +135,6 @@ export async function POST(req: NextRequest) {
         approvedMealBriefMatched: syntheticDetailsMatch,
         conversationLength: conversation.length,
         firstTurnMatchedApprovedBrief: conversation[0]?.content === safeDetails,
-        followupMatchedApprovedReply: conversation.length === 3 && Boolean(syntheticFixture?.followup) && isApprovedSyntheticTestFollowup(conversation[2]?.content, syntheticFixture ?? undefined),
         syntheticTestFlagPresent: body.syntheticTest === true,
       },
     }, { status: 403 });
