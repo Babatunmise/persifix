@@ -38,7 +38,7 @@ Return ONLY one valid json object with exactly these keys and value types:
   "status": "ready" or "needs_clarification",
   "assistantMessage": "A concise user-facing message, required and non-empty",
   "interpretation": "A concise description of the meal understood, or an empty string",
-  "questions": ["Zero or one concise clarification question"],
+  "questions": ["Zero to five concise clarification questions, asked together in one batch"],
   "recommendations": [{"title":"Short title","detail":"Short explanation"}],
   "plan": null,
   "safetyNotes": ["Specific, relevant safety note"]
