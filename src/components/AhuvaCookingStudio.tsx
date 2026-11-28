@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { supabase } from "@/supabase";
-import { isApprovedSyntheticTestBrief, SYNTHETIC_TEST_FIXTURES } from "@/lib/ahuva-conversation-policy.mjs";
+import { buildAhuvaMealBrief, isApprovedSyntheticTestBrief, SYNTHETIC_TEST_FIXTURES } from "@/lib/ahuva-conversation-policy.mjs";
 
 type AhuvaResult = {
   status: "ready" | "needs_clarification" | "unavailable";
@@ -158,15 +158,7 @@ export default function AhuvaCookingStudio() {
 
   async function analyseMeal() {
     if (!meal.trim() || ingredients.length === 0 || loading || !externalAiConsent) return;
-    const brief = [
-      `Meal the user intends to prepare: ${meal.trim()}`,
-      `Confirmed main ingredients: ${ingredients.join("; ")}`,
-      `Confirmed seasonings, sauces, herbs and spices: ${seasonings.length ? seasonings.join("; ") : "Not specified"}`,
-      `People eating at this meal, including the user: ${peopleEating}`,
-      `Personal servings the user expects to consume across meals: ${personalServings}`,
-      `Total portions to prepare, assuming one portion for each other diner: ${totalServings}`,
-      "Task: enter Ahuva Step 2. Review the confirmed meal brief and identify material missing details about ingredient form, quantities, seasonings or preparation. Ask all useful missing clarifications together in one batch (maximum five). Do not ask one question at a time or create a second clarification round. The user will answer each question or mark it I don’t know. Once those answers arrive, acknowledge them, preserve unknowns as unknown, and deliver the complete best-supported meal review with optional adjustments. Never ask another question after the clarification batch. Never teach cooking steps.",
-    ].join("\n");
+    const brief = buildAhuvaMealBrief({ meal: meal.trim(), ingredients, seasonings, peopleEating, personalServings });
     await requestAhuva([{ role: "user", content: brief }], brief);
   }
 
