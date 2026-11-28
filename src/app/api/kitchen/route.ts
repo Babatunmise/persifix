@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 
 export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
-import { normalizeAhuvaResult } from "@/lib/ahuva-response-contract.mjs";
+import { normalizeAhuvaResult, parseAhuvaResponseContent } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
 import { getPrimaryIngredientQuantityClarification, getSeasoningFormulationClarification, isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
@@ -428,12 +428,17 @@ export async function POST(req: NextRequest) {
       return jsonError("Ahuva couldn’t finish that response. Your meal is still here—please try once more.", 502);
     }
 
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(data.choices[0].message.content);
-    } catch {
-      console.error("[ahuva] response contract rejected", { category: "invalid_json_body" });
-      return jsonError("Ahuva returned an unreadable response. Please try again.", 502);
+    const parsed = parseAhuvaResponseContent(data.choices[0].message.content);
+    if (parsed === null) {
+      const rawContent = data.choices[0].message.content;
+      console.error("[ahuva] response contract rejected", {
+        category: "invalid_json_body",
+        contentLength: rawContent.length,
+        finishReason: typeof data.choices[0].finish_reason === "string"
+          ? data.choices[0].finish_reason
+          : "unknown",
+      });
+      return jsonError("Ahuva couldn’t organise that reply. Please try sending your answer once more.", 502);
     }
     const latestUserMessage = conversation.filter((turn) => turn.role === "user").at(-1)?.content ?? "";
     const explicitlyRequestedSteps =
