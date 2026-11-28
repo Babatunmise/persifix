@@ -102,9 +102,10 @@ test("accepts only the fixture's fixed follow-up answer", () => {
 
 test("allows only the fixed follow-up for each quantity-clarification fixture", () => {
   for (const fixture of SYNTHETIC_TEST_FIXTURES.filter((item) => item.followup)) {
-    const clarification = getPrimaryIngredientQuantityClarification(fixture.details, [
-      { role: "user", content: fixture.details },
-    ]);
+    const initialTurn = [{ role: "user", content: fixture.details }];
+    const clarification =
+      getPrimaryIngredientQuantityClarification(fixture.details, initialTurn) ??
+      getSeasoningFormulationClarification(fixture.details, initialTurn);
     assert.ok(clarification);
     assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
       { role: "user", content: fixture.details },
@@ -150,7 +151,7 @@ test("asks the tofu fixture about soy-sauce formulation before meal assessment",
   });
   assert.equal(getSeasoningFormulationClarification(fixture.details, [
     { role: "user", content: fixture.details },
-    { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+    { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
     { role: "user", content: fixture.followup },
   ]), null);
 });
@@ -166,14 +167,14 @@ test("allows only the fixed tofu soy-sauce follow-up in the synthetic Preview ga
   assert.ok(clarification);
   assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
     { role: "user", content: fixture.details },
-    { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+    { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
     { role: "user", content: fixture.followup },
   ]), true);
   for (const reply of ["Reduced-sodium soy sauce.", "I use low sodium.", "Regular"]) {
     assert.equal(isApprovedSyntheticTestFollowup(reply, fixture), false);
     assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
       { role: "user", content: fixture.details },
-      { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+      { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
       { role: "user", content: reply },
     ]), false);
   }
