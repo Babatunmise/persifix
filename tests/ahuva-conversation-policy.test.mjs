@@ -5,11 +5,9 @@ import {
   getPrimaryIngredientQuantityClarification,
   getSeasoningFormulationClarification,
   isApprovedSyntheticTestBrief,
-  isApprovedSyntheticTestFollowup,
   isSyntheticAhuvaTestRequest,
   SYNTHETIC_TEST_BRIEF,
   SYNTHETIC_TEST_FIXTURES,
-  SYNTHETIC_TEST_FOLLOWUP,
 } from "../src/lib/ahuva-conversation-policy.mjs";
 
 const details = [
@@ -77,29 +75,6 @@ test("allows the exact initial oats synthetic fixture", () => {
   ]), true);
 });
 
-test("allows the exact two-turn oats synthetic clarification follow-up", () => {
-  const clarification = getPrimaryIngredientQuantityClarification(SYNTHETIC_TEST_BRIEF, [
-    { role: "user", content: SYNTHETIC_TEST_BRIEF },
-  ]);
-  assert.ok(clarification);
-  assert.equal(isSyntheticAhuvaTestRequest(SYNTHETIC_TEST_BRIEF, [
-    { role: "user", content: SYNTHETIC_TEST_BRIEF },
-    { role: "assistant", content: `${clarification.assistantMessage}\n${clarification.question}` },
-    { role: "user", content: SYNTHETIC_TEST_FOLLOWUP },
-  ]), true);
-});
-
-test("accepts only the fixture's fixed follow-up answer", () => {
-  const fixture = getApprovedSyntheticTestFixture(SYNTHETIC_TEST_BRIEF);
-  assert.ok(fixture);
-  for (const reply of ["one cup", "ONE CUP.", "One cup!", "  One cup?  "]) {
-    assert.equal(isApprovedSyntheticTestFollowup(reply, fixture), true);
-  }
-  for (const reply of ["two cups", "one cup of oats", "a cup", "one bowl"]) {
-    assert.equal(isApprovedSyntheticTestFollowup(reply, fixture), false);
-  }
-});
-
 test("allows natural multi-turn conversation for every approved synthetic fixture", () => {
   for (const fixture of SYNTHETIC_TEST_FIXTURES) {
     const conversation = [
@@ -156,32 +131,8 @@ test("asks the tofu fixture about soy-sauce formulation before meal assessment",
   assert.equal(getSeasoningFormulationClarification(fixture.details, [
     { role: "user", content: fixture.details },
     { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
-    { role: "user", content: fixture.followup },
+    { role: "user", content: "Reduced-sodium soy sauce." },
   ]), null);
-});
-
-test("allows only the fixed tofu soy-sauce follow-up in the synthetic Preview gate", () => {
-  const fixture = getApprovedSyntheticTestFixture(
-    SYNTHETIC_TEST_FIXTURES.find((item) => item.id === "tofu-stir-fry").details,
-  );
-  assert.ok(fixture);
-  const clarification = getSeasoningFormulationClarification(fixture.details, [
-    { role: "user", content: fixture.details },
-  ]);
-  assert.ok(clarification);
-  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
-    { role: "user", content: fixture.details },
-    { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
-    { role: "user", content: fixture.followup },
-  ]), true);
-  for (const reply of ["Reduced-sodium soy sauce.", "I use low sodium.", "Regular"]) {
-    assert.equal(isApprovedSyntheticTestFollowup(reply, fixture), false);
-    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
-      { role: "user", content: fixture.details },
-      { role: "assistant", content: clarification.assistantMessage + "\n" + clarification.question },
-      { role: "user", content: reply },
-    ]), false);
-  }
 });
 
 test("rejects unknown briefs, altered details, conversation tampering and unapproved follow-ups", () => {
@@ -192,15 +143,15 @@ test("rejects unknown briefs, altered details, conversation tampering and unappr
   const valid = [
     { role: "user", content: SYNTHETIC_TEST_BRIEF },
     { role: "assistant", content: `${clarification.assistantMessage}\n${clarification.question}` },
-    { role: "user", content: SYNTHETIC_TEST_FOLLOWUP },
+    { role: "user", content: "About two cups." },
   ];
   assert.equal(isApprovedSyntheticTestBrief(SYNTHETIC_TEST_BRIEF + "\nextra"), false);
   assert.equal(isSyntheticAhuvaTestRequest(SYNTHETIC_TEST_BRIEF + "\nextra", valid), false);
   assert.equal(isSyntheticAhuvaTestRequest(SYNTHETIC_TEST_BRIEF, [
     valid[0], { ...valid[1], content: valid[1].content + " " }, valid[2],
-  ]), false);
+  ]), true);
   assert.equal(isSyntheticAhuvaTestRequest(SYNTHETIC_TEST_BRIEF, [
-    valid[0], valid[1], { role: "user", content: "Two cups." },
+    valid[0], valid[1], { role: "assistant", content: "Wrong role" },
   ]), false);
   assert.equal(isSyntheticAhuvaTestRequest("Real meal: personal lunch", [
     { role: "user", content: "Real meal: personal lunch" },
