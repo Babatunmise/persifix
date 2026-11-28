@@ -380,8 +380,11 @@ export default function AhuvaCookingStudio() {
               </section>
             ) : (
               <section className={cardClass}>
-                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">{result.status === "needs_clarification" ? "Ahuva’s next question" : "Ahuva’s understanding"}</p>
-                <h3 className="mt-2 font-serif text-2xl text-[#183D30]">{result.status === "needs_clarification" ? "One detail will help Ahuva understand your meal." : "Your meal, made better."}</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">{result.status === "needs_clarification" ? "Ahuva needs a little more context" : "Ahuva’s final understanding"}</p>
+                  {result.status === "ready" && <span className="rounded-full bg-[#EEF3EA] px-3 py-1.5 text-[11px] font-semibold text-[#365444]">Review complete</span>}
+                </div>
+                <h3 className="mt-2 font-serif text-2xl text-[#183D30]">{result.status === "needs_clarification" ? "A few details, all at once." : "Your meal, made better."}</h3>
                 <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#405C4D]">{result.assistantMessage}</p>
                 {result.status === "ready" && result.interpretation && <div className="mt-4 rounded-2xl bg-[#F6F8F3] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#849084]">Meal overview</p><p className="mt-2 text-sm leading-6 text-[#365444]">{result.interpretation}</p></div>}
               </section>
@@ -402,7 +405,7 @@ export default function AhuvaCookingStudio() {
                 </div>
                 <button type="submit" disabled={loading || result.questions.some((_, index) => !clarificationAnswers[index]?.trim())} className="mt-4 w-full rounded-2xl bg-[#183D30] px-6 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{loading ? "Completing your review…" : "Complete my meal review"}</button>
               </form>
-            ) : null}}
+            ) : null}
             {result.safetyNotes?.length ? <section className="mt-3 rounded-2xl border border-[#E8E1D5] bg-[#FBF8F1] p-4 text-xs leading-6 text-[#6F604B]">{result.safetyNotes.map((note, index) => <p key={index}>{note}</p>)}</section> : null}
             <section className={`${cardClass} mt-3`}>
               <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">What you entered</p>
