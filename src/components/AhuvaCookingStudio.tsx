@@ -165,7 +165,7 @@ export default function AhuvaCookingStudio() {
       `People eating at this meal, including the user: ${peopleEating}`,
       `Personal servings the user expects to consume across meals: ${personalServings}`,
       `Total portions to prepare, assuming one portion for each other diner: ${totalServings}`,
-      "Task: enter Ahuva Step 2. Review the confirmed meal brief and ask only the most useful missing clarification about ingredient form, quantities, seasonings or preparation where it materially changes nutritional understanding. Ask all useful missing clarifications together in one batch (maximum five). Do not ask one question at a time or create a second clarification round. The user will answer each question or mark it I don’t know. Once those answers arrive, acknowledge them, preserve unknowns as unknown, and deliver the complete best-supported meal review with optional adjustments. Never ask another question after the clarification batch. Never teach cooking steps.",
+      "Task: enter Ahuva Step 2. Review the confirmed meal brief and identify material missing details about ingredient form, quantities, seasonings or preparation. Ask all useful missing clarifications together in one batch (maximum five). Do not ask one question at a time or create a second clarification round. The user will answer each question or mark it I don’t know. Once those answers arrive, acknowledge them, preserve unknowns as unknown, and deliver the complete best-supported meal review with optional adjustments. Never ask another question after the clarification batch. Never teach cooking steps.",
     ].join("\n");
     await requestAhuva([{ role: "user", content: brief }], brief);
   }
