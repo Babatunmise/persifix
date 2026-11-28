@@ -33,7 +33,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Cumin", "Lemon"],
     peopleEating: 2,
     personalServings: 1,
-    followup: "One cup.",
   },
   {
     id: "packaged-sauce",
@@ -52,7 +51,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Vinegar"],
     peopleEating: 1,
     personalServings: 1,
-    followup: null,
   },
   {
     id: "tofu-stir-fry",
