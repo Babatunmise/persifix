@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getApprovedSyntheticTestFixture,
   getPrimaryIngredientQuantityClarification,
+  getSeasoningFormulationClarification,
   isApprovedSyntheticTestBrief,
   isApprovedSyntheticTestFollowup,
   isSyntheticAhuvaTestRequest,
@@ -130,6 +131,50 @@ test("allows only a single initial turn for pre-quantified fixtures", () => {
       { role: "user", content: fixture.details },
       { role: "assistant", content: "Anything at all" },
       { role: "user", content: "A real free-form reply" },
+    ]), false);
+  }
+});
+
+
+test("asks the tofu fixture about soy-sauce formulation before meal assessment", () => {
+  const fixture = getApprovedSyntheticTestFixture(
+    SYNTHETIC_TEST_FIXTURES.find((item) => item.id === "tofu-stir-fry").details,
+  );
+  assert.ok(fixture);
+  const clarification = getSeasoningFormulationClarification(fixture.details, [
+    { role: "user", content: fixture.details },
+  ]);
+  assert.deepEqual(clarification, {
+    assistantMessage: "The soy sauce formulation can make a meaningful difference to the meal’s sodium content.",
+    question: "Is it regular or reduced-sodium soy sauce?",
+  });
+  assert.equal(getSeasoningFormulationClarification(fixture.details, [
+    { role: "user", content: fixture.details },
+    { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+    { role: "user", content: fixture.followup },
+  ]), null);
+});
+
+test("allows only the fixed tofu soy-sauce follow-up in the synthetic Preview gate", () => {
+  const fixture = getApprovedSyntheticTestFixture(
+    SYNTHETIC_TEST_FIXTURES.find((item) => item.id === "tofu-stir-fry").details,
+  );
+  assert.ok(fixture);
+  const clarification = getSeasoningFormulationClarification(fixture.details, [
+    { role: "user", content: fixture.details },
+  ]);
+  assert.ok(clarification);
+  assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+    { role: "user", content: fixture.details },
+    { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+    { role: "user", content: fixture.followup },
+  ]), true);
+  for (const reply of ["Reduced-sodium soy sauce.", "I use low sodium.", "Regular"]) {
+    assert.equal(isApprovedSyntheticTestFollowup(reply, fixture), false);
+    assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
+      { role: "user", content: fixture.details },
+      { role: "assistant", content: clarification.assistantMessage + "\\n" + clarification.question },
+      { role: "user", content: reply },
     ]), false);
   }
 });
