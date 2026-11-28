@@ -64,7 +64,7 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Soy sauce", "Ginger"],
     peopleEating: 2,
     personalServings: 1,
-    followup: null,
+    followup: "Regular soy sauce.",
   },
 ].map((fixture) => ({
   ...fixture,
@@ -116,9 +116,34 @@ export function isSyntheticAhuvaTestRequest(details, conversation) {
     return false;
   }
 
-  const expected = getPrimaryIngredientQuantityClarification(fixture.details, [conversation[0]]);
+  const expected =
+    getPrimaryIngredientQuantityClarification(fixture.details, [conversation[0]]) ??
+    getSeasoningFormulationClarification(fixture.details, [conversation[0]]);
   return Boolean(expected) &&
     conversation[1].content === expected.assistantMessage + "\n" + expected.question;
+}
+
+/**
+ * Ask about soy-sauce formulation in the tofu synthetic fixture. Sodium
+ * varies materially between regular and reduced-sodium products; no value
+ * is inferred. The Preview test accepts only the fixed synthetic answer.
+ */
+export function getSeasoningFormulationClarification(details, conversation = []) {
+  if (typeof details !== "string" ||
+      !/^Confirmed seasonings, sauces, herbs and spices:.*\\bsoy sauce\\b/im.test(details)) return null;
+
+  const turns = Array.isArray(conversation) ? conversation : [];
+  const alreadyAsked = turns.some((turn) =>
+    turn?.role === "assistant" &&
+    typeof turn.content === "string" &&
+    /regular or reduced-sodium soy sauce/i.test(turn.content),
+  );
+  if (alreadyAsked || turns.some((turn, index) => index > 0 && turn?.role === "user")) return null;
+
+  return {
+    assistantMessage: "The soy sauce formulation can make a meaningful difference to the meal’s sodium content.",
+    question: "Is it regular or reduced-sodium soy sauce?",
+  };
 }
 
 const MEASURE = /\b(?:\d+(?:[./]\d+)?|a|an|one|two|three|four|five|half|quarter)\s*(?:cups?|tablespoons?|tbsp|teaspoons?|tsp|grams?|g|kilograms?|kg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|handfuls?|packets?|sachets?|servings?|slices?|pieces?|bowls?|scoops?|eggs?|cloves?|tomatoes?|onions?|potatoes?|whole|large|medium|small)\b/i;
