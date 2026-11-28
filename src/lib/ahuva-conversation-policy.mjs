@@ -1,6 +1,6 @@
-const TASK = "Task: enter Ahuva Step 2. Review the confirmed meal brief and ask only the most useful missing clarification about ingredient form, quantities, seasonings or preparation where it materially changes nutritional understanding. Ask one question at a time. If enough is known, explain the relevant nutritional composition and heart-health considerations, then offer optional adjustments. Never teach cooking steps.";
+const TASK = "Task: enter Ahuva Step 2. Review the confirmed meal brief and identify material missing details about ingredient form, quantities, seasonings or preparation. Ask all useful missing clarifications together in one batch (maximum five). Do not ask one question at a time or create a second clarification round. The user will answer each question or mark it I don’t know. Once those answers arrive, acknowledge them, preserve unknowns as unknown, and deliver the complete best-supported meal review with optional adjustments. Never ask another question after the clarification batch. Never teach cooking steps.";
 
-function makeBrief({ meal, ingredients, seasonings, peopleEating, personalServings }) {
+export function buildAhuvaMealBrief({ meal, ingredients, seasonings, peopleEating, personalServings }) {
   const totalServings = Math.max(1, peopleEating - 1 + personalServings);
   return [
     `Meal the user intends to prepare: ${meal}`,
@@ -63,7 +63,7 @@ export const SYNTHETIC_TEST_FIXTURES = [
   },
 ].map((fixture) => ({
   ...fixture,
-  details: makeBrief(fixture),
+  details: buildAhuvaMealBrief(fixture),
 }));
 
 export const SYNTHETIC_TEST_BRIEF = SYNTHETIC_TEST_FIXTURES[0].details;
