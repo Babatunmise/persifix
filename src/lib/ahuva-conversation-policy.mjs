@@ -24,7 +24,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Cinnamon"],
     peopleEating: 1,
     personalServings: 1,
-    followup: "One cup.",
   },
   {
     id: "mixed-bowl",
@@ -44,7 +43,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Packaged tomato sauce"],
     peopleEating: 1,
     personalServings: 1,
-    followup: null,
   },
   {
     id: "takeaway",
@@ -64,7 +62,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
     seasonings: ["Soy sauce", "Ginger"],
     peopleEating: 2,
     personalServings: 1,
-    followup: "Regular soy sauce.",
   },
 ].map((fixture) => ({
   ...fixture,
@@ -72,7 +69,6 @@ export const SYNTHETIC_TEST_FIXTURES = [
 }));
 
 export const SYNTHETIC_TEST_BRIEF = SYNTHETIC_TEST_FIXTURES[0].details;
-export const SYNTHETIC_TEST_FOLLOWUP = SYNTHETIC_TEST_FIXTURES[0].followup;
 
 export function getApprovedSyntheticTestFixture(details) {
   if (typeof details !== "string") return null;
@@ -116,7 +112,7 @@ export function isSyntheticAhuvaTestRequest(details, conversation) {
 /**
  * Ask about soy-sauce formulation in the tofu synthetic fixture. Sodium
  * varies materially between regular and reduced-sodium products; no value
- * is inferred. The Preview test accepts only the fixed synthetic answer.
+ * is inferred. The user can answer naturally in the Preview conversation.
  */
 export function getSeasoningFormulationClarification(details, conversation = []) {
   if (typeof details !== "string" ||
