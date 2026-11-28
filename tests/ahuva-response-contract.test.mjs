@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeAhuvaResult } from "../src/lib/ahuva-response-contract.mjs";
+import { normalizeAhuvaResult, parseAhuvaResponseContent } from "../src/lib/ahuva-response-contract.mjs";
 
 const base = {
   status: "ready",
@@ -135,4 +135,28 @@ test("allows clarification before requiring a guided plan", () => {
     questions: ["Would you prefer grilling or pan-cooking?"],
   }, { requirePlan: true });
   assert.equal(result.ok, true);
+});
+
+
+test("parses a plain JSON response", () => {
+  assert.deepEqual(parseAhuvaResponseContent(JSON.stringify(base)), base);
+});
+
+test("parses JSON wrapped in a Markdown code fence", () => {
+  assert.deepEqual(parseAhuvaResponseContent(`\`\`\`json\\n${JSON.stringify(base)}\\n\`\`\``), base);
+});
+
+test("extracts a valid JSON object after a short provider preamble", () => {
+  assert.deepEqual(parseAhuvaResponseContent(`Here is the response:\\n${JSON.stringify(base)}`), base);
+});
+
+test("does not mistake braces inside JSON strings for object boundaries", () => {
+  const value = { ...base, assistantMessage: "The sauce label says {reduced sodium}." };
+  assert.deepEqual(parseAhuvaResponseContent(`\`\`\`json\\n${JSON.stringify(value)}\\n\`\`\``), value);
+});
+
+test("rejects incomplete, non-JSON and oversized provider content", () => {
+  assert.equal(parseAhuvaResponseContent("I could not format that response."), null);
+  assert.equal(parseAhuvaResponseContent('{"status":"ready"'), null);
+  assert.equal(parseAhuvaResponseContent("x".repeat(8_001)), null);
 });
