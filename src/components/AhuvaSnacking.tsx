@@ -237,8 +237,8 @@ export default function AhuvaSnacking() {
               <p className="mt-4 text-sm leading-6 text-[#496354]">Your planned portion is <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {review.sodiumMg !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Sodium</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.sodiumMg, "mg")}</p></div>}
-                {review.saturatedFatGramsrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatGrams, "g")}</p></div>}
-                {review.fibreGramsrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreGrams, "g")}</p></div>}
+                {review.saturatedFatGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatGrams, "g")}</p></div>}
+                {review.fibreGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreGrams, "g")}</p></div>}
               </div>
               <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
                 {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered{review.sodiumFromSalt ? " (converted from the salt value on your label)" : ""}. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
