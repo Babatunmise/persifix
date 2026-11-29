@@ -122,6 +122,7 @@ export default function AhuvaSnacking() {
   const [frontError, setFrontError] = useState<string | null>(null);
   const [labelError, setLabelError] = useState<string | null>(null);
   const [showReview, setShowReview] = useState(false);
+  const [showPortionPrompt, setShowPortionPrompt] = useState(false);
 
   const servingGrams = validNumber(servingSize);
   const eaten = validNumber(servingsEaten);
@@ -147,7 +148,14 @@ export default function AhuvaSnacking() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (canReview && portionGrams !== null) setShowReview(true);
+    if (!canReview) return;
+    if (portionGrams === null) {
+      setShowReview(false);
+      setShowPortionPrompt(true);
+      return;
+    }
+    setShowPortionPrompt(false);
+    setShowReview(true);
   }
 
   return (
@@ -184,7 +192,7 @@ export default function AhuvaSnacking() {
           <div className="my-7 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9AA89D]">
             <span className="h-px flex-1 bg-[#E8ECE5]" /> Add a photo if you like <span className="h-px flex-1 bg-[#E8ECE5]" />
           </div>
-          <p className="mb-3 text-xs leading-5 text-[#829187]">Photos are kept on this page for your reference only. They are not uploaded, identified or analysed yet.</p>
+          <p className="mb-3 text-xs leading-5 text-[#829187]">Photos stay on this page for your reference only. They are not uploaded, identified or analysed. You can continue with the details you enter below.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <PhotoField id="snack-front-photo" title="Front of the packet" description="Keep the product name and variant visible." file={frontPhoto} onChange={(file, error) => { setFrontPhoto(file); setFrontError(error); setShowReview(false); }} />
@@ -220,14 +228,18 @@ export default function AhuvaSnacking() {
               <NumberField id="snack-saturated-fat" label="Saturated fat" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
               <NumberField id="snack-fibre" label="Fibre" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, use the salt field; Ahuva converts it to sodium equivalent using the 2.5:1 relationship. If both are entered, the printed sodium value is used. Changing the label basis clears nutrient entries to prevent mixing per-serving and per-100-g values. A packet serving is a reference, not a personal target.</p>
+            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, use the salt field; 1 g of salt is approximately 400 mg of sodium. If both are entered, the printed sodium value is used. Changing the label basis clears nutrient entries to prevent mixing per-serving and per-100-g values. A packet serving is a reference, not a personal target.</p>
             <label htmlFor="snack-ingredients" className="mt-5 block text-xs font-semibold text-[#496354]">Ingredients <span className="font-normal text-[#87958B]">· optional</span></label>
             <textarea id="snack-ingredients" rows={2} maxLength={2000} value={ingredients} onChange={(event) => { setIngredients(event.target.value); setShowReview(false); }} placeholder="You can add the ingredients here if useful…" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm leading-6 text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
           </section>
 
-          <button type="submit" disabled={!canReview || portionGrams === null} className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
+          <button type="submit" disabled={!canReview} className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
             Review my portion <span aria-hidden="true">→</span>
           </button>
+
+          {showPortionPrompt && (
+            <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-[#E5DCC8] bg-[#FBF7EF] px-4 py-3 text-sm leading-6 text-[#6D6049]">I have your snack details, but this preview cannot identify products or analyse photos yet. To calculate your portion, choose the label basis above and enter the packet serving size plus servings planned, or your planned portion in grams. Add any readable nutrition values to see their amounts.</p>
+          )}
 
           {showReview && review && (
             <section role="status" aria-live="polite" className="mt-6 rounded-2xl border border-[#D8E3D5] bg-[#F6F9F3] p-5">
