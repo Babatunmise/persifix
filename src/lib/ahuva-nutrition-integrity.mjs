@@ -12,10 +12,13 @@ export const FDC_FOUNDATION_VERSION = "16.0";
 export const FDC_FOUNDATION_DATA_TYPE = "Foundation";
 
 export const INITIAL_NUTRIENTS = Object.freeze([
-  { id: 1008, key: "energyKcal", name: "Energy", unit: "kcal" },
+  { id: 1008, key: "legacyEnergyKcal", name: "Energy (legacy)", unit: "kcal" },
+  { id: 2047, key: "energyAtwaterGeneralKcal", name: "Energy (Atwater general factors)", unit: "kcal" },
+  { id: 2048, key: "energyAtwaterSpecificKcal", name: "Energy (Atwater specific factors)", unit: "kcal" },
   { id: 1003, key: "proteinG", name: "Protein", unit: "g" },
-  { id: 1005, key: "carbohydrateG", name: "Carbohydrate", unit: "g" },
-  { id: 2000, key: "sugarsG", name: "Total sugars", unit: "g" },
+  { id: 1005, key: "carbohydrateG", name: "Carbohydrate by difference", unit: "g" },
+  { id: 1063, key: "sugarsTotalG", name: "Sugars, total", unit: "g" },
+  { id: 2000, key: "sugarsTotalNleaG", name: "Total sugars (NLEA)", unit: "g" },
   { id: 1079, key: "fibreG", name: "Dietary fibre", unit: "g" },
   { id: 1004, key: "totalFatG", name: "Total fat", unit: "g" },
   { id: 1258, key: "saturatedFatG", name: "Saturated fat", unit: "g" },
@@ -28,6 +31,8 @@ const MISSING_STATES = new Set([
   "not_reported",
   "not_analysed",
   "below_detection",
+  "below_quantification",
+  "zero_semantics_unverified",
   "not_applicable",
   "unknown",
 ]);
@@ -68,8 +73,24 @@ export function mapFdcFoundationFood(rawFood, { release = FDC_FOUNDATION_RELEASE
     if (!definition) continue;
 
     const amount = entry.amount;
+    const loq = isNonNegativeNumber(entry.loq) && entry.loq > 0 ? entry.loq : null;
+    const observationMetadata = {
+      sourceNutrientId: nutrientId,
+      sourceNutrientNumber: entry.nutrient.number ?? null,
+      sourceNutrientName: entry.nutrient.name ?? null,
+      derivationCode: entry.foodNutrientDerivation?.code ?? null,
+      derivationDescription: entry.foodNutrientDerivation?.description ?? null,
+      dataPoints: entry.dataPoints ?? null,
+      min: entry.min ?? null,
+      max: entry.max ?? null,
+      median: entry.median ?? null,
+      loq,
+    };
     if (amount === null || amount === undefined) {
-      nutrients[definition.key] = { value: null, unit: definition.unit, missingness: "not_reported" };
+      nutrients[definition.key] = {
+        value: null, unit: definition.unit, missingness: "not_reported",
+        ...observationMetadata,
+      };
       continue;
     }
     if (!isNonNegativeNumber(amount)) {
@@ -85,7 +106,23 @@ export function mapFdcFoundationFood(rawFood, { release = FDC_FOUNDATION_RELEASE
     if (!compatible) {
       return fail("unexpected_nutrient_unit", { nutrientId, sourceUnit, expectedUnit });
     }
-    nutrients[definition.key] = { value: amount, unit: definition.unit, missingness: null };
+    if (amount === 0) {
+      nutrients[definition.key] = {
+        value: null,
+        rawValue: 0,
+        unit: definition.unit,
+        missingness: loq ? "below_quantification" : "zero_semantics_unverified",
+        ...observationMetadata,
+      };
+      continue;
+    }
+    nutrients[definition.key] = {
+      value: amount,
+      rawValue: amount,
+      unit: definition.unit,
+      missingness: null,
+      ...observationMetadata,
+    };
   }
 
   return {
@@ -205,6 +242,9 @@ export function calculateMealNutrition({ foods, ingredients, servings, datasetRe
       "No household-volume conversion is performed.",
       "No cooking yield or nutrient-retention factor is applied.",
       "Missing nutrient observations remain incomplete, never zero.",
+      "Source-reported zero values without LOQ metadata remain unresolved and are not calculated as true zero.",
+      "Energy definitions (legacy, Atwater general, Atwater specific) remain separate and must not be added together.",
+      "Sugar definitions remain separate and must not be silently conflated.",
       "This is a technical estimate, not a clinical assessment.",
     ],
   };
