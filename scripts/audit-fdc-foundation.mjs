@@ -24,11 +24,13 @@ const dataTypes = {};
 const foodStates = {};
 const portionStats = { foodsWithPortions: 0, portionRows: 0, rowsWithGramWeight: 0 };
 const examples = [];
+const schemaKeys = { food: new Set(), nutrientObservation: new Set(), nutrientDefinition: new Set(), foodPortion: new Set(), derivation: new Set() };
 let recordsWithNutrients = 0;
 let recordsWithSampleMetadata = 0;
 let recordsWithDerivationMetadata = 0;
 
 for (const food of records) {
+  Object.keys(food).forEach(key => schemaKeys.food.add(key));
   dataTypes[food.dataType ?? "missing"] = (dataTypes[food.dataType ?? "missing"] ?? 0) + 1;
   const desc = String(food.description ?? "").toLowerCase();
   const state = /cooked|boiled|steamed|roasted|baked|fried|raw|dry|dried|canned/.exec(desc)?.[0] ?? "unspecified";
@@ -40,6 +42,9 @@ for (const food of records) {
 
   const byId = new Map();
   for (const item of nutrients) {
+    Object.keys(item).forEach(key => schemaKeys.nutrientObservation.add(key));
+    if (item.nutrient && typeof item.nutrient === "object") Object.keys(item.nutrient).forEach(key => schemaKeys.nutrientDefinition.add(key));
+    if (item.foodNutrientDerivation && typeof item.foodNutrientDerivation === "object") Object.keys(item.foodNutrientDerivation).forEach(key => schemaKeys.derivation.add(key));
     const id = item.nutrient?.id ?? item.nutrientId;
     if (id != null) {
       if (!byId.has(Number(id))) byId.set(Number(id), []);
@@ -69,6 +74,7 @@ for (const food of records) {
   }
 
   const portions = Array.isArray(food.foodPortions) ? food.foodPortions : [];
+  portions.forEach(portion => Object.keys(portion).forEach(key => schemaKeys.foodPortion.add(key)));
   if (portions.length) portionStats.foodsWithPortions++;
   portionStats.portionRows += portions.length;
   portionStats.rowsWithGramWeight += portions.filter(p => typeof p.gramWeight === "number" && p.gramWeight > 0).length;
@@ -117,6 +123,7 @@ const report = {
     gramWeightRowsPercent: portionStats.portionRows
       ? Number((100 * portionStats.rowsWithGramWeight / portionStats.portionRows).toFixed(2)) : 0
   },
+  observedSchemaKeys: Object.fromEntries(Object.entries(schemaKeys).map(([key, values]) => [key, [...values].sort()])),
   representativeRecords: examples,
   limitations: [
     "Description-based food-state counts are exploratory labels, not validated classifications.",
@@ -132,5 +139,6 @@ console.log(JSON.stringify({
   recordCount: report.recordCount,
   nutrientCoverage: Object.fromEntries(Object.entries(report.nutrientCoverage).map(([k, v]) => [k, v.coveragePercent])),
   metadataCoverage: report.metadataCoverage,
-  foodPortions: report.foodPortions
+  foodPortions: report.foodPortions,
+  observedSchemaKeys: report.observedSchemaKeys
 }, null, 2));
