@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
 type PhotoFieldProps = {
   id: string;
@@ -11,35 +11,35 @@ type PhotoFieldProps = {
   onChange: (file: File | null, error: string | null) => void;
 };
 
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
 function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps) {
   const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
-  }, [preview]);
+    if (!file) {
+      setPreview(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null;
-    if (!selected) {
-      setPreview(null);
-      onChange(null, null);
-      return;
-    }
-    if (!["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"].includes(selected.type)) {
-      setPreview(null);
-      onChange(null, "Choose a JPEG, PNG, WebP or HEIC image.");
+    if (!selected) return;
+    if (!ACCEPTED_IMAGE_TYPES.includes(selected.type)) {
+      onChange(null, "For now, use a JPEG, PNG or WebP image. HEIC photos are not supported yet.");
       event.target.value = "";
       return;
     }
-    if (selected.size > 8 * 1024 * 1024) {
-      setPreview(null);
-      onChange(null, "Choose an image smaller than 8 MB.");
+    if (selected.size > MAX_IMAGE_BYTES) {
+      onChange(null, "This image is larger than 8 MB. Choose a smaller image.");
       event.target.value = "";
       return;
     }
-    setPreview(URL.createObjectURL(selected));
     onChange(selected, null);
   }
 
@@ -52,48 +52,95 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
         </div>
         <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-lg text-[#315B49]">＋</span>
       </div>
-      {preview ? (
+      {preview && file ? (
         <div className="mt-4 flex items-center gap-3">
           <Image src={preview} alt={`Preview of ${title.toLowerCase()}`} width={80} height={80} unoptimized className="h-20 w-20 rounded-xl border border-[#E1E8DE] object-cover" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-[#29483B]">{file?.name}</p>
-            <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round((file?.size ?? 0) / 1024))} KB · Stored only in this page</p>
-            <button type="button" onClick={() => { setPreview(null); onChange(null, null); }} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
+            <p className="truncate text-sm font-medium text-[#29483B]">{file.name}</p>
+            <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round(file.size / 1024))} KB · Kept on this device</p>
+            <button type="button" onClick={() => onChange(null, null)} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
           </div>
         </div>
       ) : (
         <label htmlFor={id} className="mt-4 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#BFCDBF] bg-white px-3 py-3 text-sm font-semibold text-[#315B49] transition hover:border-[#789780] hover:bg-[#F5F8F2] focus-within:ring-2 focus-within:ring-[#789780]">
           <span aria-hidden="true">＋</span> Take a photo or choose an image
-          <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/heic" capture="environment" onChange={handleChange} className="sr-only" />
+          <input id={id} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={handleChange} className="sr-only" />
         </label>
       )}
     </div>
   );
 }
 
+function NumberField({
+  id,
+  label,
+  unit,
+  value,
+  onChange,
+  placeholder = "0",
+}: {
+  id: string;
+  label: string;
+  unit: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-xs font-semibold text-[#496354]">{label} <span className="font-normal text-[#87958B]">({unit})</span></label>
+      <input id={id} type="number" inputMode="decimal" min="0" step="any" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm text-[#183D30] outline-none transition placeholder:text-[#A3AEA5] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+    </div>
+  );
+}
+
+function validNumber(value: string): number | null {
+  if (!value.trim()) return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+function formatAmount(value: number, unit: string): string {
+  return `${Number(value.toFixed(2)).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${unit}`;
+}
+
 export default function AhuvaSnacking() {
   const [snack, setSnack] = useState("");
+  const [brand, setBrand] = useState("");
+  const [servingSize, setServingSize] = useState("30");
+  const [servingsEaten, setServingsEaten] = useState("1");
+  const [sodium, setSodium] = useState("");
+  const [saturatedFat, setSaturatedFat] = useState("");
+  const [fibre, setFibre] = useState("");
+  const [ingredients, setIngredients] = useState("");
   const [frontPhoto, setFrontPhoto] = useState<File | null>(null);
   const [labelPhoto, setLabelPhoto] = useState<File | null>(null);
   const [frontError, setFrontError] = useState<string | null>(null);
   const [labelError, setLabelError] = useState<string | null>(null);
-  const [reviewRequested, setReviewRequested] = useState(false);
+  const [showReview, setShowReview] = useState(false);
 
-  function updateFront(file: File | null, error: string | null) {
-    setFrontPhoto(file);
-    setFrontError(error);
-    setReviewRequested(false);
-  }
+  const servingGrams = validNumber(servingSize);
+  const eaten = validNumber(servingsEaten);
+  const sodiumMg = validNumber(sodium);
+  const saturatedFatG = validNumber(saturatedFat);
+  const fibreG = validNumber(fibre);
 
-  function updateLabel(file: File | null, error: string | null) {
-    setLabelPhoto(file);
-    setLabelError(error);
-    setReviewRequested(false);
-  }
+  const review = useMemo(() => {
+    if (!servingGrams || !eaten || eaten <= 0) return null;
+    return {
+      portionGrams: servingGrams * eaten,
+      sodiumMg: sodiumMg === null ? null : sodiumMg * eaten,
+      saturatedFatG: saturatedFatG === null ? null : saturatedFatG * eaten,
+      fibreG: fibreG === null ? null : fibreG * eaten,
+    };
+  }, [servingGrams, eaten, sodiumMg, saturatedFatG, fibreG]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const hasLabelData = sodiumMg !== null || saturatedFatG !== null || fibreG !== null;
+  const canReview = Boolean(snack.trim() || frontPhoto || labelPhoto || hasLabelData);
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (snack.trim() || frontPhoto || labelPhoto) setReviewRequested(true);
+    if (canReview && servingGrams !== null && eaten !== null && eaten > 0) setShowReview(true);
   }
 
   return (
@@ -115,56 +162,82 @@ export default function AhuvaSnacking() {
         <div className="max-w-2xl">
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#718477]">A little more heart in every bite</p>
           <h2 className="mt-4 font-serif text-[2.8rem] leading-[1.05] tracking-tight text-[#183D30] sm:text-6xl">Enjoy your snack. Make it work better for your heart.</h2>
-          <p className="mt-5 max-w-xl text-base leading-7 text-[#68796E] sm:text-lg">Tell me what you’re enjoying, or show me the packet. We’ll look at portions and the heart-health details that matter — without taking the enjoyment out of eating.</p>
+          <p className="mt-5 max-w-xl text-base leading-7 text-[#68796E] sm:text-lg">Tell me what you’re enjoying, or show me the packet. We’ll make sense of the portion and the label together — without taking the enjoyment out of eating.</p>
         </div>
 
         <form onSubmit={submit} className="mt-9 max-w-2xl rounded-[1.75rem] border border-[#183D30]/10 bg-white/90 p-5 shadow-[0_16px_44px_rgba(24,61,48,0.06)] sm:p-7">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Start with what you want</p>
+          <section>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">First, the snack</p>
             <label htmlFor="ahuva-snack" className="mt-3 block font-serif text-2xl text-[#183D30]">What are you snacking on?</label>
-            <textarea id="ahuva-snack" rows={3} maxLength={1200} value={snack} onChange={(event) => { setSnack(event.target.value); setReviewRequested(false); }} placeholder="e.g. A small packet of salted crisps, roasted nuts, yoghurt with fruit…" className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 text-[#183D30] outline-none transition placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+            <textarea id="ahuva-snack" rows={2} maxLength={1200} value={snack} onChange={(event) => { setSnack(event.target.value); setShowReview(false); }} placeholder="e.g. salted crisps, roasted nuts, yoghurt with fruit…" className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 text-[#183D30] outline-none transition placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+            <label htmlFor="ahuva-brand" className="mt-4 block text-xs font-semibold text-[#496354]">Brand or product name <span className="font-normal text-[#87958B]">· optional</span></label>
+            <input id="ahuva-brand" value={brand} onChange={(event) => { setBrand(event.target.value); setShowReview(false); }} maxLength={160} placeholder="Name on the packet" className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+          </section>
+
+          <div className="my-7 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9AA89D]">
+            <span className="h-px flex-1 bg-[#E8ECE5]" /> Add a photo if you like <span className="h-px flex-1 bg-[#E8ECE5]" />
           </div>
-
-          <div className="my-6 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#9AA89D]">
-            <span className="h-px flex-1 bg-[#E8ECE5]" /> Or show me the packet <span className="h-px flex-1 bg-[#E8ECE5]" />
-          </div>
-
-          <p className="mb-3 text-xs leading-5 text-[#829187]">Privacy note: in this preview, photos stay on this device. They are not uploaded or sent to an AI service.</p>
-
+          <p className="mb-3 text-xs leading-5 text-[#829187]">Photos are kept on this page for your reference only. They are not uploaded, identified or analysed yet.</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <PhotoField id="snack-front-photo" title="Front of the packet" description="Help identify the exact product and variant." file={frontPhoto} onChange={updateFront} />
+              <PhotoField id="snack-front-photo" title="Front of the packet" description="Keep the product name and variant visible." file={frontPhoto} onChange={(file, error) => { setFrontPhoto(file); setFrontError(error); setShowReview(false); }} />
               {frontError && <p role="alert" className="mt-2 text-xs text-red-700">{frontError}</p>}
             </div>
             <div>
-              <PhotoField id="snack-label-photo" title="Nutrition, ingredients or barcode" description="Capture the nutrition panel, ingredient list or barcode if available." file={labelPhoto} onChange={updateLabel} />
+              <PhotoField id="snack-label-photo" title="Nutrition or ingredients panel" description="Capture the serving size and nutrition table clearly." file={labelPhoto} onChange={(file, error) => { setLabelPhoto(file); setLabelError(error); setShowReview(false); }} />
               {labelError && <p role="alert" className="mt-2 text-xs text-red-700">{labelError}</p>}
             </div>
           </div>
 
-          <div className="mt-5 rounded-2xl bg-[#F5F7F1] p-4">
-            <p className="text-sm font-semibold text-[#29483B]">A clearer label means better guidance.</p>
-            <p className="mt-1 text-xs leading-5 text-[#718477]">Try to include the serving size, sodium, saturated fat, fibre and ingredients. You can still start with just the front of the packet.</p>
-          </div>
+          <section className="mt-8 border-t border-[#E8ECE5] pt-7">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Use the packet's nutrition label</p>
+            <h3 className="mt-2 font-serif text-2xl text-[#183D30]">Let’s get the serving right.</h3>
+            <p className="mt-2 text-xs leading-5 text-[#829187]">Enter the values exactly as printed, using the same serving basis. Leave anything you cannot read blank — Ahuva will not guess.</p>
 
-          <button type="submit" disabled={!snack.trim() && !frontPhoto && !labelPhoto} className="mt-6 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
-            Prepare my snack review <span aria-hidden="true">→</span>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <NumberField id="snack-serving-size" label="Label serving size" unit="grams" value={servingSize} onChange={(value) => { setServingSize(value); setShowReview(false); }} />
+              <NumberField id="snack-servings-eaten" label="How many servings do you plan to eat?" unit="servings" value={servingsEaten} onChange={(value) => { setServingsEaten(value); setShowReview(false); }} placeholder="1" />
+              <NumberField id="snack-sodium" label="Sodium" unit="mg per serving" value={sodium} onChange={(value) => { setSodium(value); setShowReview(false); }} />
+              <NumberField id="snack-saturated-fat" label="Saturated fat" unit="g per serving" value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
+              <NumberField id="snack-fibre" label="Fibre" unit="g per serving" value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
+            </div>
+            <label htmlFor="snack-ingredients" className="mt-5 block text-xs font-semibold text-[#496354]">Ingredients <span className="font-normal text-[#87958B]">· optional</span></label>
+            <textarea id="snack-ingredients" rows={2} maxLength={2000} value={ingredients} onChange={(event) => { setIngredients(event.target.value); setShowReview(false); }} placeholder="You can add the ingredients here if useful…" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm leading-6 text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+          </section>
+
+          <button type="submit" disabled={!canReview || servingGrams === null || eaten === null || eaten <= 0} className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
+            Review my portion <span aria-hidden="true">→</span>
           </button>
 
-          {reviewRequested && (
-            <div role="status" aria-live="polite" className="mt-5 rounded-2xl border border-[#D8E3D5] bg-[#F6F9F3] p-4">
-              <p className="text-sm font-semibold text-[#29483B]">Your snack details are ready for review.</p>
-              <p className="mt-1 text-sm leading-6 text-[#718477]">This first build captures your description and previews your photos on this device only. Product lookup and AI analysis are not connected yet, so nothing has been uploaded or sent to an AI service. We will not invent nutrition values or give you an unverified assessment.</p>
-            </div>
+          {showReview && review && (
+            <section role="status" aria-live="polite" className="mt-6 rounded-2xl border border-[#D8E3D5] bg-[#F6F9F3] p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your portion summary</p>
+              <h3 className="mt-2 font-serif text-2xl text-[#183D30]">{snack.trim() || brand.trim() || "Your snack"}</h3>
+              {brand.trim() && snack.trim() && <p className="mt-1 text-sm text-[#718477]">{brand}</p>}
+              <p className="mt-4 text-sm leading-6 text-[#496354]">At {eaten} {eaten === 1 ? "serving" : "servings"}, your portion is approximately <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {review.sodiumMg !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Sodium</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.sodiumMg, "mg")}</p></div>}
+                {review.saturatedFatG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatG, "g")}</p></div>}
+                {review.fibreG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreG, "g")}</p></div>}
+              </div>
+              <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
+                {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
+                {review.saturatedFatG !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
+                {review.fibreG !== null && <p><strong>Fibre:</strong> this is the amount in your portion. Fibre-rich foods can support a heart-healthy eating pattern.</p>}
+                {!hasLabelData && <p>Add any readable label values to see the corresponding amounts for your portion.</p>}
+              </div>
+              {ingredients.trim() && <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#718477]"><strong>Ingredients you entered:</strong> {ingredients}</p>}
+              <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#829187]">Calculated directly from the values you entered, assuming the label values are per stated serving. Check the packet before relying on the result. This is food-label support, not a personalised medical assessment.</p>
+            </section>
           )}
         </form>
 
         <div className="mt-8 max-w-2xl rounded-2xl border border-[#E7E9E1] bg-white/55 p-4">
-          <p className="text-sm font-semibold text-[#29483B]">What Ahuva is being built to help with</p>
+          <p className="text-sm font-semibold text-[#29483B]">What Ahuva is here to support</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <div><p className="text-xs font-bold text-[#315B49]">Portions</p><p className="mt-1 text-xs leading-5 text-[#829187]">A practical amount to enjoy.</p></div>
-            <div><p className="text-xs font-bold text-[#315B49]">Your heart</p><p className="mt-1 text-xs leading-5 text-[#829187]">The relevant cardiovascular context.</p></div>
-            <div><p className="text-xs font-bold text-[#315B49]">Small changes</p><p className="mt-1 text-xs leading-5 text-[#829187]">Optional ways to make it more balanced.</p></div>
+            <div><p className="text-xs font-bold text-[#315B49]">Enjoyment</p><p className="mt-1 text-xs leading-5 text-[#829187]">Your snack, without guilt.</p></div>
+            <div><p className="text-xs font-bold text-[#315B49]">Understanding</p><p className="mt-1 text-xs leading-5 text-[#829187]">Clear portions and label details.</p></div>
+            <div><p className="text-xs font-bold text-[#315B49]">Choice</p><p className="mt-1 text-xs leading-5 text-[#829187]">Practical options, always yours.</p></div>
           </div>
         </div>
       </div>
