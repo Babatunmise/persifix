@@ -21,7 +21,7 @@ const cardClass = "rounded-[26px] border border-[#E5E8DF] bg-white p-5 shadow-[0
 const testMode = process.env.NEXT_PUBLIC_SANCTOS_EXTERNAL_AI_TEST_MODE === "true";
 
 function cleanItem(value: string) {
-  return value.trim().replace(/\s+/g, " ").slice(0, 100);
+  return value.trim().replace(/\s+/g, " ").slice(0, 80);
 }
 
 function Counter({ label, value, onChange, max = 39 }: {
@@ -82,7 +82,7 @@ function EntrySection({ kind, values, draft, setDraft, onAdd, onRemove, suggesti
         ) : <p className="py-2 text-sm text-[#9AA69A]">{isIngredient ? "Your ingredients will appear here." : "Your seasonings will appear here."}</p>}
       </div>
       <form onSubmit={(event) => { event.preventDefault(); onAdd(draft); }} className="mt-3 flex flex-col gap-2 sm:flex-row">
-        <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={100} placeholder={isIngredient ? "Add one ingredient…" : "Add one seasoning or sauce…"} className={fieldClass} />
+        <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={80} placeholder={isIngredient ? "Add one ingredient…" : "Add one seasoning or sauce…"} className={fieldClass} />
         <button type="submit" disabled={!draft.trim()} className="rounded-2xl bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:opacity-35">Add</button>
       </form>
       {suggestions.length > 0 && (
@@ -127,7 +127,15 @@ export default function AhuvaCookingStudio() {
     const item = cleanItem(value);
     if (!item) return;
     const setter = kind === "ingredient" ? setIngredients : setSeasonings;
-    setter((current) => current.some((entry) => entry.toLocaleLowerCase() === item.toLocaleLowerCase()) ? current : [...current, item]);
+    setter((current) => {
+      if (current.some((entry) => entry.toLocaleLowerCase() === item.toLocaleLowerCase())) return current;
+      if (current.length >= 8) {
+        setError("You can add up to eight entries in each section for this meal.");
+        return current;
+      }
+      setError("");
+      return [...current, item];
+    });
     if (kind === "ingredient") setIngredientDraft("");
     else setSeasoningDraft("");
   }
@@ -288,7 +296,7 @@ export default function AhuvaCookingStudio() {
             <div className="mb-7">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your kitchen, your rhythm</p>
               <h2 className="mt-2 font-serif text-[2.5rem] leading-[1.02] tracking-tight text-[#183D30] sm:text-5xl">What are we making?</h2>
-              <input value={meal} onChange={(event) => setMeal(event.target.value)} placeholder="Name the meal you have in mind…" className="mt-4 w-full border-0 border-b border-[#DDE4DA] bg-transparent px-0 py-3 font-serif text-xl text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-0 sm:text-2xl" aria-label="What would you like to make?" />
+              <input value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={120} placeholder="Name the meal you have in mind…" className="mt-4 w-full border-0 border-b border-[#DDE4DA] bg-transparent px-0 py-3 font-serif text-xl text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-0 sm:text-2xl" aria-label="What would you like to make?" />
             </div>
 
             <div className="space-y-4">
