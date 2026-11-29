@@ -98,13 +98,33 @@ Run locally with:
 
 The test file is not yet wired into the main build script. That should happen only after the spike is reviewed and its boundary accepted.
 
-## 7. Findings and limits
 
-The initial architecture is viable as a pure calculation boundary, but the spike does not establish that the source dataset has adequate food coverage for Ahuva's intended global use. Foundation Foods is a US analytical sampling source, not a global food catalogue. A real-record sample must test food identity, raw/cooked distinctions, nutrient completeness, units, sample metadata and record-level provenance.
+## 7. Real-source review (metadata and catalogue coverage)
 
-The current implementation also intentionally has no food resolver, household conversion table, regional source ranking, recipe yield/retention model, nutrient uncertainty model, database persistence or UI integration.
+The October 29, 2026 release is confirmed by USDA's official download catalogue and update log. The official catalogue lists the Foundation Foods JSON archive as 681 KB compressed / 9 MB uncompressed and the CSV archive as 4.1 MB compressed / 35 MB uncompressed. The October 29 update log identifies the release as FoodData Central Version 16.0.
 
-## 8. Acceptance decision still required
+A direct archive download was attempted in this environment but could not be completed. Therefore, the archive checksum, complete record count, real JSON payload shape, and full-dataset nutrient coverage have **not** been verified. No source records have been copied into the repository.
+
+Official USDA food-search results provide a limited, useful coverage check:
+- Searching Foundation Foods for chickpeas returns two entries: dry chickpeas and canned chickpeas (sodium added, drained and rinsed). The result does not show a cooked-from-dry chickpea entry in Foundation Foods.
+- The same USDA search result reports additional chickpea matches in SR Legacy and FNDDS. These are distinct dataset types and must not be silently merged with Foundation Foods.
+- A Foundation Foods search for beans returns 34 results, including dry and canned entries, but this is a query result, not a complete catalogue coverage metric.
+
+This supports a practical limitation: Foundation Foods is not, by itself, a ready-made global recipe database or a comprehensive source of cooked forms and mixed dishes. Ahuva will need a governed multi-source strategy, with each source type, preparation state, licence, nutrient derivation and uncertainty kept visible.
+
+USDA's Foundation Foods documentation explicitly warns that newly added foods may not have all nutrients. It also describes sample-level data points and metadata such as sample count, acquisition location/date and analytical methods. A production ingestion adapter must preserve those distinctions; it must not treat a single mean value as a fully characterised, universally representative food.
+
+**Real-source verification achieved:** release identity, published archive sizes, food-search catalogue examples, and documented source limitations.
+
+**Real-source verification not achieved:** archive integrity/hash, record count, real-record JSON mapping, per-nutrient completeness percentages, sample-level variability review, and calculation output against imported source observations.
+
+## 8. Findings and limits
+
+The initial architecture is viable as a pure calculation boundary, but the source review reinforces that Foundation Foods alone does not establish adequate food coverage for Ahuva's intended global use. Foundation Foods is a US analytical sampling source, not a global food catalogue. A real-record sample must test food identity, raw/cooked distinctions, nutrient completeness, units, sample metadata and record-level provenance.
+
+The current implementation also intentionally has no food resolver, household conversion table, regional source ranking, recipe yield/retention model, nutrient uncertainty model, database persistence or UI integration. The adapter still needs a source-archive-backed schema review before it can be accepted: it does not yet retain Foundation Foods sample-level variability, acquisition metadata, analytical method/derivation metadata or food-portion records.
+
+## 9. Acceptance decision still required
 
 This spike is a technical proposal, not production approval. Before expanding it, review:
 
@@ -114,7 +134,7 @@ This spike is a technical proposal, not production approval. Before expanding it
 - Which regional food datasets should be prioritised and under what reuse terms.
 - What uncertainty language and completeness thresholds should appear to users.
 
-## 9. Explicit non-actions
+## 10. Explicit non-actions
 
 - No USDA archive imported or redistributed.
 - No real user data used.
@@ -124,4 +144,4 @@ This spike is a technical proposal, not production approval. Before expanding it
 - No PR opened, merged or deployed.
 - No production readiness claim made.
 
-**Current conclusion:** The deterministic calculation boundary is prototyped against synthetic fixtures. Blocker B remains open pending source-snapshot verification, real-record coverage review, clinical/product acceptance and a separate decision on implementation scope.
+**Current conclusion:** The deterministic calculation boundary is prototyped against synthetic fixtures and a limited official catalogue review has confirmed important coverage gaps. Blocker B remains open pending archive acquisition and checksum, real-record schema validation, measured nutrient-coverage analysis, clinical/product acceptance and a separate decision on implementation scope.
