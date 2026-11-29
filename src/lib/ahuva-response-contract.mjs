@@ -31,8 +31,8 @@ export function normalizeAhuvaResult(value, options = {}) {
 
   const questions = value.questions === undefined ? [] : value.questions;
   if (!isTextArray(questions, 5, 300)) return { ok: false, reason: "invalid_questions" };
-  if (value.status === "needs_clarification" && (questions.length < 1 || questions.length > 5)) {
-    return { ok: false, reason: "clarification_batch_required" };
+  if (value.status === "needs_clarification" && questions.length !== 1) {
+    return { ok: false, reason: "single_clarification_required" };
   }
 
   const rawRecommendations = value.recommendations === undefined ? [] : value.recommendations;
