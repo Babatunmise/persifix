@@ -264,3 +264,17 @@ The source-backed validation exposed two mapping defects in the first prototype.
 The final audit artifact also includes up to 20 examples of unresolved zeros and invalid source values. The archive's observed nested nutrient schema still has no `loq` field, so the adapter can preserve LOQ only if a future approved source endpoint supplies it. Until then, zero semantics remain unresolved and the calculation engine must not treat those values as confirmed zero.
 
 **Current technical conclusion:** the isolated mapper now handles the actual 2026 Foundation Foods record shape and its observed nutrient definitions without rejecting the 424-record source sample. This is a source-adapter validation milestone only. It does not validate global food coverage, household measures, cooked/raw equivalence, recipe yield or retention, clinical nutrient targets, or the adequacy of the dataset for Ahuva's first release.
+
+
+## 16. Real-record calculation smoke test
+
+The adapter validation workflow now also maps the real Foundation Foods record `Spinach, baby` (FDC ID `1999632`) and passes its mapped record through the deterministic calculation function using a test quantity of 150 g and 2 servings.
+
+- Workflow run: https://github.com/Babatunmise/persifix/actions/runs/46243550548
+- Result: success
+- Synthetic unit tests: 10 passed, 0 failed
+- All 424 real source records mapped without a mapping failure.
+- The 150 g / 2-serving calculation matched the mapped source observations for Atwater general energy, Atwater specific energy, protein, sodium and potassium.
+- The result correctly remained `partial` because the source record lacks some target nutrients; missing values were not converted to zero.
+
+This is a narrow calculation smoke test, not a validated recipe, meal, household conversion, clinical estimate or user-facing nutrition result. It demonstrates that the corrected mapper and deterministic arithmetic agree for one real source record while retaining incomplete nutrient status.
