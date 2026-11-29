@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
  type PhotoFieldProps = {
   id: string;
@@ -36,7 +36,7 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
       event.target.value = "";
       return;
     }
-    onChange(selected, null);
+    setPreview(URL.createObjectURL(selected));\n    onChange(selected, null);
   }
 
   return (
@@ -54,7 +54,7 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-[#29483B]">{file?.name}</p>
             <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round((file?.size ?? 0) / 1024))} KB · Stored only in this page</p>
-            <button type="button" onClick={() => onChange(null, null)} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
+            <button type="button" onClick={() => { setPreview(null); onChange(null, null); }} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
           </div>
         </div>
       ) : (
