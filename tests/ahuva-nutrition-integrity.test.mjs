@@ -23,10 +23,13 @@ const syntheticFoods = [
       licence: "internal-test-only",
     },
     nutrients: {
-      energyKcal: { value: 350, unit: "kcal" },
+      legacyEnergyKcal: { value: 350, unit: "kcal" },
+      energyAtwaterGeneralKcal: { value: 350, unit: "kcal" },
+      energyAtwaterSpecificKcal: { value: 350, unit: "kcal" },
       proteinG: { value: 10, unit: "g" },
       carbohydrateG: { value: 70, unit: "g" },
-      sugarsG: { value: 2, unit: "g" },
+      sugarsTotalG: { value: 2, unit: "g" },
+      sugarsTotalNleaG: { value: 2, unit: "g" },
       fibreG: { value: 8, unit: "g" },
       totalFatG: { value: 3, unit: "g" },
       saturatedFatG: { value: 0.5, unit: "g" },
@@ -48,10 +51,13 @@ const syntheticFoods = [
       licence: "internal-test-only",
     },
     nutrients: {
-      energyKcal: { value: 120, unit: "kcal" },
+      legacyEnergyKcal: { value: 120, unit: "kcal" },
+      energyAtwaterGeneralKcal: { value: 120, unit: "kcal" },
+      energyAtwaterSpecificKcal: { value: 120, unit: "kcal" },
       proteinG: { value: 7, unit: "g" },
       carbohydrateG: { value: 20, unit: "g" },
-      sugarsG: { value: 1, unit: "g" },
+      sugarsTotalG: { value: 1, unit: "g" },
+      sugarsTotalNleaG: { value: 1, unit: "g" },
       fibreG: { value: 6, unit: "g" },
       totalFatG: { value: 1, unit: "g" },
       saturatedFatG: { value: 0.2, unit: "g" },
@@ -67,7 +73,9 @@ test("maps a Foundation-shaped record and pins release provenance", () => {
     dataType: "Foundation",
     description: "Synthetic test food",
     foodNutrients: [
-      { nutrient: { id: 1008, name: "Energy", unitName: "kcal" }, amount: 123 },
+      { nutrient: { id: 1008, number: "208", name: "Energy", unitName: "kcal" }, amount: 123 },
+      { nutrient: { id: 2047, number: "957", name: "Energy (Atwater General Factors)", unitName: "kcal" }, amount: 130 },
+      { nutrient: { id: 1063, number: "269.3", name: "Sugars, Total", unitName: "g" }, amount: 4.5 },
       { nutrient: { id: 1003, name: "Protein", unitName: "g" }, amount: 4.5 },
       { nutrient: { id: 1093, name: "Sodium", unitName: "mg" }, amount: null },
     ],
@@ -77,7 +85,9 @@ test("maps a Foundation-shaped record and pins release provenance", () => {
   assert.equal(mapped.food.source.release, FDC_FOUNDATION_RELEASE);
   assert.equal(mapped.food.source.sourceVersion, "16.0");
   assert.equal(mapped.food.source.recordId, "999999");
-  assert.equal(mapped.food.nutrients.energyKcal.value, 123);
+  assert.equal(mapped.food.nutrients.legacyEnergyKcal.value, 123);
+  assert.equal(mapped.food.nutrients.energyAtwaterGeneralKcal.value, 130);
+  assert.equal(mapped.food.nutrients.sugarsTotalG.value, 4.5);
   assert.equal(mapped.food.nutrients.sodiumMg.value, null);
   assert.equal(mapped.food.nutrients.sodiumMg.missingness, "not_reported");
 });
@@ -105,8 +115,8 @@ test("calculates deterministic per-serving totals from edible grams", () => {
 
   assert.equal(result.ok, true);
   assert.equal(result.status, "complete");
-  assert.equal(result.totals.energyKcal.value, 590);
-  assert.equal(result.totals.energyKcal.perServingValue, 295);
+  assert.equal(result.totals.energyAtwaterGeneralKcal.value, 590);
+  assert.equal(result.totals.energyAtwaterGeneralKcal.perServingValue, 295);
   assert.equal(result.totals.proteinG.value, 24);
   assert.equal(result.totals.sodiumMg.value, 9);
 });
@@ -185,4 +195,36 @@ test("requires a pinned dataset release and valid servings", () => {
   };
   assert.equal(calculateMealNutrition({ ...common, servings: 0, datasetRelease: "fixture-1" }).reason, "invalid_servings");
   assert.equal(calculateMealNutrition({ ...common, servings: 1 }).reason, "missing_dataset_release");
+});
+
+
+test("does not interpret an unqualified source zero as a confirmed zero", () => {
+  const mapped = mapFdcFoundationFood({
+    fdcId: 999998,
+    dataType: "Foundation",
+    description: "Synthetic zero-semantics test",
+    foodNutrients: [
+      { nutrient: { id: 1093, name: "Sodium", unitName: "mg" }, amount: 0 },
+    ],
+  });
+  const sodium = mapped.food.nutrients.sodiumMg;
+  assert.equal(sodium.value, null);
+  assert.equal(sodium.rawValue, 0);
+  assert.equal(sodium.missingness, "zero_semantics_unverified");
+});
+
+test("preserves a zero with LOQ as below-quantification, not as zero", () => {
+  const mapped = mapFdcFoundationFood({
+    fdcId: 999997,
+    dataType: "Foundation",
+    description: "Synthetic LOQ test",
+    foodNutrients: [
+      { nutrient: { id: 1093, name: "Sodium", unitName: "mg" }, amount: 0, loq: 0.03 },
+    ],
+  });
+  const sodium = mapped.food.nutrients.sodiumMg;
+  assert.equal(sodium.value, null);
+  assert.equal(sodium.rawValue, 0);
+  assert.equal(sodium.loq, 0.03);
+  assert.equal(sodium.missingness, "below_quantification");
 });
