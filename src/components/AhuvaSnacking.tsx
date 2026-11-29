@@ -36,7 +36,8 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
       event.target.value = "";
       return;
     }
-    setPreview(URL.createObjectURL(selected));\n    onChange(selected, null);
+    setPreview(URL.createObjectURL(selected));
+    onChange(selected, null);
   }
 
   return (
