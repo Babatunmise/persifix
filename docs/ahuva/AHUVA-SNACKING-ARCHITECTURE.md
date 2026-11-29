@@ -77,8 +77,9 @@ Help people enjoy the snacks they want while making informed choices about porti
 The Snacking screen now supports a real, limited label-based review without external services:
 - Users describe the snack and may enter its brand/product name.
 - Users can keep a front-of-pack photo and a nutrition-panel photo locally for their own reference. Supported preview formats are JPEG, PNG and WebP; HEIC/HEIF is rejected with a clear message until safe conversion is implemented.
-- Users enter the serving size in grams, the number of servings they plan to eat, and any readable sodium (mg), saturated fat (g) and fibre (g) values exactly as printed per serving.
-- The app calculates the portion weight and corresponding nutrient amounts by multiplying the entered per-serving values by the selected serving count. It does not estimate or fill missing values.
+- Users select whether the packet values are listed per serving or per 100 g. For per-serving labels they enter the declared serving size and number of servings; for per-100-g labels they enter the planned portion weight.
+- Users can enter sodium (mg), salt (g), saturated fat (g) and fibre (g) on the selected basis. If sodium is absent but salt is supplied, the app converts salt to sodium equivalent using the 2.5:1 salt-to-sodium relationship. If both are supplied, the directly printed sodium value takes precedence.
+- The app scales the entered values to the selected portion deterministically. It does not estimate or fill missing values.
 - The screen explains the relevance of the entered nutrients in general terms and clearly labels the calculation as based on user-entered values, not verified product data or personalised medical advice.
 - No values are persisted, no photos leave the page, and no external provider or product database is called.
 
