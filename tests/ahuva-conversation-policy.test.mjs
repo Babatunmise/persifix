@@ -18,6 +18,19 @@ const details = [
   "People eating at this meal, including the user: 1",
 ].join("\n");
 
+test("accepts a complete natural-language meal description without separately entered ingredients", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "I want to make my grandmother's lentil stew. I have a tin of tomatoes, half a bag of lentils, and some spinach. I usually add a little oil.",
+    ingredients: [],
+    seasonings: [],
+    peopleEating: 2,
+    personalServings: 1,
+  });
+  assert.match(brief, /grandmother's lentil stew/i);
+  assert.match(brief, /None entered separately; interpret the user's own description/);
+  assert.match(brief, /Total portions to prepare.*2/);
+});
+
 test("asks for the primary ingredient amount when none is supplied", () => {
   const result = getPrimaryIngredientQuantityClarification(details, [{ role: "user", content: details }]);
   assert.equal(result.ingredient, "Oats");
