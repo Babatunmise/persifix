@@ -19,6 +19,10 @@ type Turn = { role: "user" | "assistant"; content: string };
 
 const SENSITIVE_CONTEXT = /\b(?:blood pressure|high blood pressure|low blood pressure|\bbp\b|hypertension|hypertensive|hypotension|hypotensive|medication|medicines|prescription|insulin|warfarin|blood thinner|anticoagulant|glp[- ]?1|diagnos(?:is|ed)|allerg(?:y|ies|ic)|intoleran(?:ce|t)|kidney disease|renal disease|dialysis|liver disease|hepatitis|diabetes|type 1 diabetes|type 2 diabetes|pre[- ]?diabetes|blood sugar|high cholesterol|heart failure|heart disease|cardiovascular|stroke|gout|celiac|coeliac|crohn(?:'s)?|ulcerative colitis|irritable bowel syndrome|ibs|autoimmune|immunocompromised|cancer|chemotherapy|eating disorder|anorexia|bulimia|pregnan(?:t|cy)|breastfeed(?:ing)?|medical condition|medical history|health condition|symptom(?:s)?|disease|disorder|doctor|physician|clinician|dietitian|nurse|hospital|clinic|prescribed|treatment|therapy|surgery|chronic|acute|doctor told me|low[- ]?sodium|low[- ]?salt diet|sodium restriction|salt restriction)\b/i;
 
+
+const INGREDIENT_SUGGESTIONS_PROMPT = `You are Ahuva, Sanctos' food companion.
+Suggest up to six optional ingredients or seasonings that could naturally complement the exact meal the user named. Keep suggestions culturally broad and meal-specific. Do not replace the meal, assume the user owns any item, or make health claims. Never suggest items already listed. Suggestions are ideas only, not confirmed ingredients. Return ONLY valid JSON: {"suggestions":[{"name":"...","kind":"ingredient"|"seasoning","reason":"brief reason"}]}. Use an empty array if no useful suggestions exist.`;
+
 const SYSTEM_PROMPT = `You are Ahuva, Sanctos' food, nutrition and heart-health companion.
 
 Help users understand the meal they have chosen, its ingredients and seasonings, relevant nutritional characteristics, and optional practical adjustments. Do not teach cooking steps or replace the user's chosen meal.
@@ -167,8 +171,11 @@ export async function POST(req: NextRequest) {
   const confirmedIngredientText =
     extractStructuredConfirmedIngredients(safeDetails) ??
     extractConfirmedIngredientText(body.intent, safeDetails, conversation);
+  const isIngredientSuggestion = body.intent === "ingredients";
   const context = [
-    "Task: explain the nutritional composition and heart-health considerations of the meal the user chose; offer optional evidence-based adjustments without teaching cooking steps.",
+    isIngredientSuggestion
+      ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
+      : "Task: explain the nutritional composition and heart-health considerations of the meal the user chose; offer optional evidence-based adjustments without teaching cooking steps.",
     `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
     "The user wants nutrition and heart-health guidance, not cooking instructions.",
     "Assess seasonings separately and identify relevant nutritional pressure points, including sodium sources, fat type and preparation method where known. Preserve the chosen meal and user autonomy.",
@@ -184,7 +191,7 @@ export async function POST(req: NextRequest) {
         thinking: { type: "disabled" },
         max_tokens: 2600,
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
+          { role: "system", content: isIngredientSuggestion ? INGREDIENT_SUGGESTIONS_PROMPT : SYSTEM_PROMPT },
           { role: "user", content: context },
           ...conversation.slice(1),
         ],
@@ -410,6 +417,26 @@ export async function POST(req: NextRequest) {
         category: "provider_empty_completion_final",
       });
       return jsonError("Ahuva couldn’t finish that response. Your meal is still here—please try once more.", 502);
+    }
+
+    if (isIngredientSuggestion) {
+      let suggestionPayload: unknown;
+      try {
+        suggestionPayload = JSON.parse(data.choices[0].message.content);
+      } catch {
+        return jsonError("Ahuva could not organise those suggestions. Please try again.", 502);
+      }
+      if (!isRecord(suggestionPayload) || !Array.isArray(suggestionPayload.suggestions) ||
+          suggestionPayload.suggestions.length > 6 ||
+          !suggestionPayload.suggestions.every((item) =>
+            isRecord(item) &&
+            safeString(item.name, 100) &&
+            (item.kind === "ingredient" || item.kind === "seasoning") &&
+            safeString(item.reason, 240)
+          )) {
+        return jsonError("Ahuva returned suggestions in an unexpected format.", 502);
+      }
+      return Response.json({ suggestions: suggestionPayload.suggestions });
     }
 
     const parsed = parseAhuvaResponseContent(data.choices[0].message.content);
