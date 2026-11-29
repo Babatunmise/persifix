@@ -10,7 +10,8 @@ Help people enjoy the snacks they want while making informed choices about porti
 - User can optionally photograph the front of a package and its nutrition/ingredients panel.
 - Photo inputs are validated as images and bounded to 8 MB each.
 - Selected photos stay local to the browser page. They are not uploaded or transmitted.
-- Users can manually enter the declared serving size and label values for sodium, saturated fat and fibre, plus the number of servings they plan to eat.
+- Users select the label basis (per serving or per 100 g). Per-serving review requires the declared serving weight and planned serving count; per-100-g review requires the planned portion weight.
+- Users can enter sodium (mg), salt (g), saturated fat (g) and fibre (g) on the selected basis. When sodium is absent, salt is converted to sodium equivalent using 1 g salt ≈ 400 mg sodium; directly entered sodium takes precedence if both are present.
 - A deterministic client-side calculation scales only those user-entered label values to the stated portion. It does not infer missing values or claim to have verified the product.
 - The experience clearly states that photo identification, external product research and AI analysis are not yet connected.
 
