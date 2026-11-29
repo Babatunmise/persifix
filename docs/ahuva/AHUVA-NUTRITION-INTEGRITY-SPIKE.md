@@ -184,3 +184,55 @@ The audit now counts nutrient records with numeric values, missing records, repe
 **Execution status:** The workflow definition and audit script are committed, but a successful real-archive run and its artifact have not yet been independently verified. The local environment also cannot resolve the USDA download host. Therefore, no checksum, real record count or quantitative nutrient-coverage result is claimed.
 
 The report is deliberately exploratory: description-derived food-state labels are not a validated classifier, record-level presence is not proof of clinical suitability, and food-portion availability does not automatically validate household conversions. The source archive and actual JSON schema must be inspected before changing the production adapter.
+
+
+## 14. Actual October 2026 archive audit — verified results
+
+The official October 29, 2026 Foundation Foods JSON archive was successfully downloaded and inspected by GitHub Actions. The archive was not committed to the repository; only the compact audit report and checksum were retained as a short-lived workflow artifact.
+
+- Workflow run: https://github.com/Babatunmise/persifix/actions/runs/46243257857
+- Result: success
+- Commit audited: `ff472e0593efdaaf82b86cb77f97493bd6430ddb`
+- Foundation food records: 424
+- Data type in all 424 records: Foundation
+- Archive SHA-256: `dd414cc9f1a132626bad354ef6655972c78b44aff14f16114dc899708663c579`
+- Artifact: `ahuva-usda-foundation-audit` (expires 14 days after upload)
+
+### Record-level nutrient presence
+
+Percentages are the share of the 424 Foundation food records with at least one numeric observation for the specified nutrient ID. They are not measures of food-market coverage, clinical quality, or confidence.
+
+| Nutrient / exact USDA definition | FDC ID | Records | Coverage |
+|---|---:|---:|---:|
+| Energy (legacy) | 1008 | 95 | 22.41% |
+| Energy (Atwater General Factors) | 2047 | 279 | 65.80% |
+| Energy (Atwater Specific Factors) | 2048 | 200 | 47.17% |
+| Protein | 1003 | 407 | 95.99% |
+| Carbohydrate by difference | 1005 | 374 | 88.21% |
+| Sugars, Total | 1063 | 161 | 37.97% |
+| Total Sugars (NLEA) | 2000 | 5 | 1.18% |
+| Dietary fibre | 1079 | 234 | 55.19% |
+| Total fat | 1004 | 393 | 92.69% |
+| Saturated fat | 1258 | 174 | 41.04% |
+| Sodium | 1093 | 378 | 89.15% |
+| Potassium | 1092 | 396 | 93.40% |
+
+The Atwater general and specific energy sets overlap: 200 records have both; 279 have at least one of the two; 145 have neither. Do not add general and specific energy values together. The product/clinical source-selection policy must choose the appropriate energy value or preserve both with a documented selection rule.
+
+The initial prototype maps Foundation energy using ID 1008. USDA's documentation says ID 1008 ceased to be displayed for Foundation Foods after October 2020; Foundation uses ID 2047 for Atwater general factors and ID 2048 for Atwater specific factors. Therefore the current prototype's energy mapping is not acceptable for this 2026 Foundation release and must not be treated as ingestion-ready.
+
+The audit also shows that ID 2000 (Total Sugars, NLEA) is not interchangeable with ID 1063 (Sugars, Total). The current prototype maps ID 2000 only; it would miss the ID 1063 observations. A clinically reviewed definition and mapping policy is required before implementation.
+
+### Portions and metadata
+
+- 291 of 424 foods (68.63%) have at least one food-portion row.
+- All 394 portion rows include a positive gram weight (100% of rows).
+- Food-portion weights are food/measure-specific; this does not justify generic cup, bowl, spoon or ladle conversions.
+- The downloaded JSON exposes `dataPoints`, `min`, `max`, `median`, and derivation metadata on nutrient observations. It does not expose a `standardError` or `loq` key in the observed `foodNutrients` objects.
+- USDA documentation describes LOQ as a separate field and warns that unavailable LOQ values may be reported as zero. The downloaded archive schema observed here does not provide that field on the nested nutrient observations. This is an unresolved source-ingestion limitation: do not infer that zero means a true absence, and do not claim LOQ semantics have been preserved by this archive adapter.
+
+### Decision impact
+
+This audit is enough to reject a Foundation-only, one-record-per-food assumption for Ahuva's global meal calculations. It also identifies two concrete mapping defects in the initial prototype (energy ID and sugar ID semantics). The current calculation boundary remains synthetic-only and must be corrected and revalidated before any source-backed technical spike can be accepted.
+
+Foundation Foods remains a useful analytical reference source, not a complete global ingredient catalogue. Regional coverage, prepared-food coverage, clinical acceptance, licensing interpretation, source ranking, LOQ handling, and food identity/state resolution remain open. No production integration is authorised by these findings.
