@@ -1,0 +1,27 @@
+name: Ahuva Nutrition Integrity Spike
+
+on:
+  push:
+    branches:
+      - spike/ahuva-nutrition-integrity
+    paths:
+      - "src/lib/ahuva-nutrition-integrity.mjs"
+      - "tests/ahuva-nutrition-integrity.test.mjs"
+      - ".github/workflows/ahuva-nutrition-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-spike-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out spike branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run isolated synthetic test suite
+        run: node --test tests/ahuva-nutrition-integrity.test.mjs
