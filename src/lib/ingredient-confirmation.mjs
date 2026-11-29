@@ -18,8 +18,11 @@ export function extractStructuredConfirmedIngredients(details) {
 
 export function extractConfirmedIngredientText(intent, details, conversation) {
   if (intent === "ingredients") return details;
+  // The first message may already contain an explicit inventory ("I have ...").
+  // Only explicit availability language is treated as confirmation; a dish name
+  // or an ingredient mentioned in a question never becomes inventory.
   const confirmations = conversation
-    .filter((turn, index) => turn.role === "user" && index > 0)
+    .filter((turn) => turn.role === "user")
     .map((turn) => turn.content)
     .flatMap((content) => {
       const matches = [];
