@@ -16,6 +16,8 @@ const summary = {
   unresolvedZeroObservations: 0,
   belowQuantificationObservations: 0,
   invalidSourceValueObservations: 0,
+  invalidSourceValueExamples: [],
+  unresolvedZeroExamples: [],
   positiveObservations: 0,
   missingObservations: 0,
   sampleRecords: []
@@ -33,9 +35,21 @@ for (const rawFood of records) {
     const observation = mappedNutrients[nutrient.key];
     if (!observation) continue;
     summary.mappedNutrientObservations[nutrient.key]++;
-    if (observation.missingness === "zero_semantics_unverified") summary.unresolvedZeroObservations++;
-    else if (observation.missingness === "below_quantification") summary.belowQuantificationObservations++;
-    else if (observation.missingness === "invalid_source_value") summary.invalidSourceValueObservations++;
+    if (observation.missingness === "zero_semantics_unverified") {
+      summary.unresolvedZeroObservations++;
+      if (summary.unresolvedZeroExamples.length < 20) summary.unresolvedZeroExamples.push({
+        fdcId: rawFood.fdcId, food: rawFood.description, nutrientKey: nutrient.key,
+        sourceNutrientId: observation.sourceNutrientId, rawValue: observation.rawValue
+      });
+    } else if (observation.missingness === "below_quantification") summary.belowQuantificationObservations++;
+    else if (observation.missingness === "invalid_source_value") {
+      summary.invalidSourceValueObservations++;
+      if (summary.invalidSourceValueExamples.length < 20) summary.invalidSourceValueExamples.push({
+        fdcId: rawFood.fdcId, food: rawFood.description, nutrientKey: nutrient.key,
+        sourceNutrientId: observation.sourceNutrientId, rawValue: observation.rawValue,
+        sourceNutrientName: observation.sourceNutrientName
+      });
+    }
     else if (observation.missingness === "not_reported") summary.missingObservations++;
     else if (typeof observation.value === "number") summary.positiveObservations++;
   }
@@ -69,6 +83,8 @@ console.log(JSON.stringify({
   unresolvedZeroObservations: summary.unresolvedZeroObservations,
   belowQuantificationObservations: summary.belowQuantificationObservations,
   invalidSourceValueObservations: summary.invalidSourceValueObservations,
+  invalidSourceValueExamples: summary.invalidSourceValueExamples,
+  unresolvedZeroExamples: summary.unresolvedZeroExamples,
   positiveObservations: summary.positiveObservations,
   missingObservations: summary.missingObservations
 }, null, 2));
