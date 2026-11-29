@@ -1,0 +1,125 @@
+import fs from "node:fs";
+
+const file = process.argv[2];
+if (!file) throw new Error("Usage: node audit-fdc-foundation.mjs <foundation-json>");
+const raw = JSON.parse(fs.readFileSync(file, "utf8"));
+const records = Array.isArray(raw) ? raw
+  : raw.FoundationFoods ?? raw.foundationFoods ?? raw.foods ?? null;
+if (!Array.isArray(records)) {
+  throw new Error(`Unrecognised Foundation Foods JSON root keys: ${Object.keys(raw).join(", ")}`);
+}
+
+const targetNutrients = [
+  [1008, "energy_kcal"], [1003, "protein_g"], [1005, "carbohydrate_g"],
+  [2000, "sugars_g"], [1079, "fibre_g"], [1004, "total_fat_g"],
+  [1258, "saturated_fat_g"], [1093, "sodium_mg"], [1092, "potassium_mg"]
+];
+const totals = Object.fromEntries(targetNutrients.map(([id, key]) => [key, {
+  recordsWithValue: 0, recordsMissing: 0, recordsWithMultipleObservations: 0,
+  sampleValues: 0, derivationCodes: {}, units: {}
+}]));
+const dataTypes = {};
+const foodStates = {};
+const portionStats = { foodsWithPortions: 0, portionRows: 0, rowsWithGramWeight: 0 };
+const examples = [];
+let recordsWithNutrients = 0;
+let recordsWithSampleMetadata = 0;
+let recordsWithDerivationMetadata = 0;
+
+for (const food of records) {
+  dataTypes[food.dataType ?? "missing"] = (dataTypes[food.dataType ?? "missing"] ?? 0) + 1;
+  const desc = String(food.description ?? "").toLowerCase();
+  const state = /cooked|boiled|steamed|roasted|baked|fried|raw|dry|dried|canned/.exec(desc)?.[0] ?? "unspecified";
+  foodStates[state] = (foodStates[state] ?? 0) + 1;
+  const nutrients = Array.isArray(food.foodNutrients) ? food.foodNutrients : [];
+  if (nutrients.length) recordsWithNutrients++;
+  if (nutrients.some(n => n.dataPoints != null || n.min != null || n.max != null || n.median != null)) recordsWithSampleMetadata++;
+  if (nutrients.some(n => n.foodNutrientDerivation || n.derivationCode || n.derivationDescription)) recordsWithDerivationMetadata++;
+
+  const byId = new Map();
+  for (const item of nutrients) {
+    const id = item.nutrient?.id ?? item.nutrientId;
+    if (id != null) {
+      if (!byId.has(Number(id))) byId.set(Number(id), []);
+      byId.get(Number(id)).push(item);
+    }
+  }
+  for (const [id, key] of targetNutrients) {
+    const observations = byId.get(id) ?? [];
+    const valid = observations.filter(n => typeof n.amount === "number" && Number.isFinite(n.amount));
+    const metric = totals[key];
+    if (valid.length) metric.recordsWithValue++;
+    else metric.recordsMissing++;
+    if (observations.length > 1) metric.recordsWithMultipleObservations++;
+    metric.sampleValues += valid.length;
+    for (const n of observations) {
+      const code = n.foodNutrientDerivation?.code ?? n.derivationCode ?? "not-specified";
+      metric.derivationCodes[code] = (metric.derivationCodes[code] ?? 0) + 1;
+      const unit = n.nutrient?.unitName ?? "not-specified";
+      metric.units[unit] = (metric.units[unit] ?? 0) + 1;
+    }
+  }
+
+  const portions = Array.isArray(food.foodPortions) ? food.foodPortions : [];
+  if (portions.length) portionStats.foodsWithPortions++;
+  portionStats.portionRows += portions.length;
+  portionStats.rowsWithGramWeight += portions.filter(p => typeof p.gramWeight === "number" && p.gramWeight > 0).length;
+
+  if (examples.length < 12 && /(chickpea|rice|oat|tomato|spinach|chicken|lentil|potato|olive oil)/i.test(food.description ?? "")) {
+    examples.push({
+      fdcId: food.fdcId, description: food.description, dataType: food.dataType,
+      foodCategory: food.foodCategory?.description ?? null,
+      nutrientCount: nutrients.length,
+      targetNutrients: Object.fromEntries(targetNutrients.map(([id, key]) => [
+        key, (byId.get(id) ?? []).map(n => ({
+          amount: n.amount ?? null, unit: n.nutrient?.unitName ?? null,
+          dataPoints: n.dataPoints ?? null,
+          min: n.min ?? null, max: n.max ?? null, median: n.median ?? null,
+          derivation: n.foodNutrientDerivation?.code ?? null
+        }))
+      ])),
+      foodPortions: portions.slice(0, 5).map(p => ({
+        amount: p.amount ?? null, modifier: p.modifier ?? null,
+        gramWeight: p.gramWeight ?? null,
+        measureUnit: p.measureUnit?.name ?? p.measureUnit?.abbreviation ?? null
+      }))
+    });
+  }
+}
+
+const pct = n => records.length ? Number((100 * n / records.length).toFixed(2)) : 0;
+const report = {
+  audit: "USDA FoodData Central Foundation Foods",
+  release: "2026-10-29 / Version 16.0",
+  recordCount: records.length,
+  dataTypeCounts: dataTypes,
+  descriptiveStateCounts: foodStates,
+  nutrientCoverage: Object.fromEntries(Object.entries(totals).map(([key, v]) => [key, {
+    ...v, coveragePercent: pct(v.recordsWithValue), missingPercent: pct(v.recordsMissing)
+  }])),
+  metadataCoverage: {
+    recordsWithNutrients, recordsWithSampleMetadata, recordsWithDerivationMetadata,
+    sampleMetadataPercent: pct(recordsWithSampleMetadata),
+    derivationMetadataPercent: pct(recordsWithDerivationMetadata)
+  },
+  foodPortions: {
+    ...portionStats,
+    foodsWithPortionsPercent: pct(portionStats.foodsWithPortions),
+    gramWeightRowsPercent: portionStats.portionRows
+      ? Number((100 * portionStats.rowsWithGramWeight / portionStats.portionRows).toFixed(2)) : 0
+  },
+  representativeRecords: examples,
+  limitations: [
+    "Description-based food-state counts are exploratory labels, not validated classifications.",
+    "Nutrient coverage is record-level presence only; it does not establish analytical quality, food identity match, clinical suitability, or regional coverage.",
+    "Sample-level metadata fields are reported only where present in the downloaded JSON; inspect schema and derivation semantics before ingestion.",
+    "No household conversion, cooking yield/retention, resolver, or meal-level calculation is validated by this audit."
+  ]
+};
+fs.writeFileSync("fdc-foundation-audit-report.json", JSON.stringify(report, null, 2) + "\n");
+console.log(JSON.stringify({
+  recordCount: report.recordCount,
+  nutrientCoverage: Object.fromEntries(Object.entries(report.nutrientCoverage).map(([k, v]) => [k, v.coveragePercent])),
+  metadataCoverage: report.metadataCoverage,
+  foodPortions: report.foodPortions
+}, null, 2));
