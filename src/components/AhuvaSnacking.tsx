@@ -1,8 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 
-type PhotoFieldProps = {
+ type PhotoFieldProps = {
   id: string;
   title: string;
   description: string;
@@ -49,8 +50,7 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
       </div>
       {preview ? (
         <div className="mt-4 flex items-center gap-3">
-          {/* Local preview only; this image is not uploaded or transmitted. */}
-          <img src={preview} alt={`Preview of ${title.toLowerCase()}`} className="h-20 w-20 rounded-xl border border-[#E1E8DE] object-cover" />
+          <Image src={preview} alt={`Preview of ${title.toLowerCase()}`} width={80} height={80} unoptimized className="h-20 w-20 rounded-xl border border-[#E1E8DE] object-cover" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-[#29483B]">{file?.name}</p>
             <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round((file?.size ?? 0) / 1024))} KB · Stored only in this page</p>
