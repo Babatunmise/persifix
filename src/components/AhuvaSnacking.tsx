@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, useRef, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, useRef, type ChangeEvent, type FormEvent } from "react";
+import { calculateSnackReview } from "@/lib/snacking-math";
 
 type PhotoFieldProps = {
   id: string;
@@ -129,25 +130,17 @@ export default function AhuvaSnacking() {
   const saltGrams = validNumber(salt);
   const saturatedFatG = validNumber(saturatedFat);
   const fibreG = validNumber(fibre);
-  const portionGrams = labelBasis === "serving"
-    ? servingGrams !== null && eaten !== null && servingGrams > 0 && eaten > 0 ? servingGrams * eaten : null
-    : plannedGrams !== null && plannedGrams > 0 ? plannedGrams : null;
-  const scaleFactor = labelBasis === "serving"
-    ? eaten !== null && eaten > 0 ? eaten : null
-    : plannedGrams !== null && plannedGrams > 0 ? plannedGrams / 100 : null;
-  const sodiumPerBasis = sodiumMg !== null ? sodiumMg : saltGrams !== null ? saltGrams * 400 : null;
-  const sodiumFromSalt = sodiumMg === null && saltGrams !== null;
-
-  const review = useMemo(() => {
-    if (portionGrams === null || scaleFactor === null) return null;
-    return {
-      portionGrams,
-      sodiumMg: sodiumPerBasis === null ? null : sodiumPerBasis * scaleFactor,
-      sodiumFromSalt,
-      saturatedFatG: saturatedFatG === null ? null : saturatedFatG * scaleFactor,
-      fibreG: fibreG === null ? null : fibreG * scaleFactor,
-    };
-  }, [portionGrams, scaleFactor, sodiumPerBasis, sodiumFromSalt, saturatedFatG, fibreG]);
+  const review = calculateSnackReview({
+    basis: labelBasis,
+    servingSizeGrams: servingGrams,
+    servingsPlanned: eaten,
+    plannedPortionGrams: plannedGrams,
+    sodiumMgPerBasis: sodiumMg,
+    saltGramsPerBasis: saltGrams,
+    saturatedFatGramsPerBasis: saturatedFatG,
+    fibreGramsPerBasis: fibreG,
+  });
+  const portionGrams = review?.portionGrams ?? null;
 
   const hasLabelData = sodiumMg !== null || saltGrams !== null || saturatedFatG !== null || fibreG !== null;
   const canReview = Boolean(snack.trim() || frontPhoto || labelPhoto || hasLabelData);
@@ -244,8 +237,8 @@ export default function AhuvaSnacking() {
               <p className="mt-4 text-sm leading-6 text-[#496354]">Your planned portion is <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {review.sodiumMg !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Sodium</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.sodiumMg, "mg")}</p></div>}
-                {review.saturatedFatG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatG, "g")}</p></div>}
-                {review.fibreG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreG, "g")}</p></div>}
+                {review.saturatedFatGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatG, "g")}</p></div>}
+                {review.fibreGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreG, "g")}</p></div>}
               </div>
               <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
                 {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered{review.sodiumFromSalt ? " (converted from the salt value on your label)" : ""}. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
