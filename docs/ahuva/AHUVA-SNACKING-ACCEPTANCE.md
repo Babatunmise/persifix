@@ -36,3 +36,10 @@
 - [ ] Exact product/variant lookup has source provenance and licensing review.
 - [ ] Clinical review approves the cardiovascular explanation and any decision rules.
 - [ ] User confirms extracted product identity and uncertain label values before calculations.
+
+## Arithmetic examples for manual QA
+
+- Per serving: 30 g serving, 2 servings planned, sodium 120 mg/serving → 60 g portion and 240 mg sodium.
+- Per 100 g: 45 g portion, sodium 400 mg/100 g → 180 mg sodium.
+- Salt conversion: 50 g portion, salt 1.5 g/100 g, sodium left blank → 0.75 g salt, equivalent to 300 mg sodium.
+- Missing data: if fibre is blank, the result must not display a fibre value.
