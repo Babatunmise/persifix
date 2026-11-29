@@ -100,7 +100,7 @@ export async function POST(req: NextRequest) {
 
   const conversation: Turn[] = [];
   for (const item of body.conversation) {
-    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 1_200)) {
+    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 2_000)) {
       return jsonError("Invalid conversation turn", 400);
     }
     conversation.push({ role: item.role, content: redactDirectIdentifiers(item.content.trim()) });
