@@ -210,8 +210,8 @@ export default function AhuvaSnacking() {
             <p className="mt-2 text-xs leading-5 text-[#829187]">Choose the basis printed on your packet. Enter only values you can read clearly; leave the rest blank.</p>
 
             <div role="group" aria-label="Nutrition label basis" className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#F1F4EE] p-1">
-              <button type="button" aria-pressed={labelBasis === "serving"} onClick={() => { setLabelBasis("serving"); setShowReview(false); }} className={labelBasis === "serving" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per serving</button>
-              <button type="button" aria-pressed={labelBasis === "100g"} onClick={() => { setLabelBasis("100g"); setShowReview(false); }} className={labelBasis === "100g" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per 100 g</button>
+              <button type="button" aria-pressed={labelBasis === "serving"} onClick={() => { setLabelBasis("serving"); setSodium(""); setSalt(""); setSaturatedFat(""); setFibre(""); setShowReview(false); }} className={labelBasis === "serving" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per serving</button>
+              <button type="button" aria-pressed={labelBasis === "100g"} onClick={() => { setLabelBasis("100g"); setSodium(""); setSalt(""); setSaturatedFat(""); setFibre(""); setShowReview(false); }} className={labelBasis === "100g" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per 100 g</button>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -228,7 +228,7 @@ export default function AhuvaSnacking() {
               <NumberField id="snack-saturated-fat" label="Saturated fat" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
               <NumberField id="snack-fibre" label="Fibre" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, enter salt in its own field. Ahuva converts salt to sodium equivalent using the standard 2.5:1 salt-to-sodium relationship.</p>
+            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, use the salt field; Ahuva converts it to sodium equivalent using the 2.5:1 relationship. If both are entered, the printed sodium value is used. Changing the label basis clears nutrient entries to prevent mixing per-serving and per-100-g values.</p>
             <label htmlFor="snack-ingredients" className="mt-5 block text-xs font-semibold text-[#496354]">Ingredients <span className="font-normal text-[#87958B]">· optional</span></label>
             <textarea id="snack-ingredients" rows={2} maxLength={2000} value={ingredients} onChange={(event) => { setIngredients(event.target.value); setShowReview(false); }} placeholder="You can add the ingredients here if useful…" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm leading-6 text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
           </section>
