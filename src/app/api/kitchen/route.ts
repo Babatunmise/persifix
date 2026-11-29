@@ -177,8 +177,10 @@ export async function POST(req: NextRequest) {
       ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
       : "Task: explain the nutritional composition and heart-health considerations of the meal the user chose; offer optional evidence-based adjustments without teaching cooking steps.",
     `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
-    "The user wants nutrition and heart-health guidance, not cooking instructions.",
-    "Assess seasonings separately and identify relevant nutritional pressure points, including sodium sources, fat type and preparation method where known. Preserve the chosen meal and user autonomy.",
+    isIngredientSuggestion
+      ? "The user wants optional meal-specific ideas only; do not assess nutrition or make health claims."
+      : "The user wants nutrition and heart-health guidance, not cooking instructions.",
+    ...(isIngredientSuggestion ? [] : ["Assess seasonings separately and identify relevant nutritional pressure points, including sodium sources, fat type and preparation method where known. Preserve the chosen meal and user autonomy."]),
   ].join("\n");
 
   try {
