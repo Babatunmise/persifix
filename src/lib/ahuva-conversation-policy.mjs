@@ -3,9 +3,9 @@ const TASK = "Task: enter Ahuva Step 2. Review the confirmed meal brief and iden
 export function buildAhuvaMealBrief({ meal, ingredients, seasonings, peopleEating, personalServings }) {
   const totalServings = Math.max(1, peopleEating - 1 + personalServings);
   return [
-    `Meal the user intends to prepare: ${meal}`,
-    `Confirmed main ingredients: ${ingredients.join("; ")}`,
-    `Confirmed seasonings, sauces, herbs and spices: ${seasonings.length ? seasonings.join("; ") : "Not specified"}`,
+    `User's own description of the meal and anything they want Ahuva to understand: ${meal}`,
+    `Separately confirmed main ingredients (if any): ${ingredients.length ? ingredients.join("; ") : "None entered separately; interpret the user's own description"}`,
+    `Separately confirmed seasonings, sauces, herbs and spices (if any): ${seasonings.length ? seasonings.join("; ") : "None entered separately; interpret the user's own description"}`,
     `People eating at this meal, including the user: ${peopleEating}`,
     `Personal servings the user expects to consume across meals: ${personalServings}`,
     `Total portions to prepare, assuming one portion for each other diner: ${totalServings}`,
