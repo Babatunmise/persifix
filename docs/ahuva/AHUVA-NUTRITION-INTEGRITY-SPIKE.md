@@ -159,3 +159,28 @@ This spike is a technical proposal, not production approval. Before expanding it
 - No production readiness claim made.
 
 **Current conclusion:** The deterministic calculation boundary is prototyped against synthetic fixtures and a limited official catalogue review has confirmed important coverage gaps. Blocker B remains open pending archive acquisition and checksum, real-record schema validation, measured nutrient-coverage analysis, clinical/product acceptance and a separate decision on implementation scope.
+
+
+## 12. USDA field-semantics finding: limits of quantification
+
+The official USDA Foundation Foods documentation explains that values below a laboratory's limit of quantification (LOQ) may be represented as a numeric nutrient amount of zero with a separate LOQ field. Therefore, a numeric zero is not always equivalent to a confirmed absence or a true measured zero.
+
+This is a critical distinction for deterministic calculations. Any accepted source adapter must preserve the amount and LOQ fields independently and represent an LOQ-qualified zero as a censored/below-quantification observation, not as an ordinary numeric zero. The calculation engine must not silently treat it as a precise zero. The product/clinical layer must decide how to communicate or aggregate such observations; this spike does not prescribe a clinical interpretation.
+
+The official USDA download field dictionary also documents food_nutrient fields including data_points, derivation_id, standard_error, min, max, median, and min_year_acquired; food_portion includes amount, measure_unit_id, portion_description, modifier, gram_weight, data_points, and min_year_acquired. Foundation source/acquisition relationships and subsample tables are separate entities. The JSON adapter must be verified against the actual archive and its precise object nesting rather than assuming that all sample-level observations are embedded in one foodNutrients item.
+
+References:
+- https://fdc.nal.usda.gov/Foundation_Foods_Documentation/
+- https://fdc.nal.usda.gov/portal-data/external/dataDictionary
+
+## 13. Real archive audit automation
+
+Added:
+- scripts/audit-fdc-foundation.mjs — produces a reproducible record-level coverage and missingness report from the downloaded Foundation Foods JSON.
+- .github/workflows/ahuva-fdc-foundation-audit.yml — downloads the pinned October 29, 2026 USDA archive in GitHub Actions, records its SHA-256 checksum, inspects the JSON and uploads a short-lived report artifact.
+
+The audit now counts nutrient records with numeric values, missing records, repeated observations, LOQ-annotated values, zero values with and without LOQ, data-point counts, standard errors, min/max/median availability, derivation codes, units and gram-weighted household portions. It includes representative food records for manual review.
+
+**Execution status:** The workflow definition and audit script are committed, but a successful real-archive run and its artifact have not yet been independently verified. The local environment also cannot resolve the USDA download host. Therefore, no checksum, real record count or quantitative nutrient-coverage result is claimed.
+
+The report is deliberately exploratory: description-derived food-state labels are not a validated classifier, record-level presence is not proof of clinical suitability, and food-portion availability does not automatically validate household conversions. The source archive and actual JSON schema must be inspected before changing the production adapter.
