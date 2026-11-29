@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildAhuvaMealBrief, SYNTHETIC_TEST_FIXTURES } from "@/lib/ahuva-conversation-policy.mjs";
 
@@ -122,8 +122,6 @@ export default function AhuvaCookingStudio() {
   const [error, setError] = useState("");
 
   const totalPortions = Math.max(1, peopleEating - 1 + personalServings);
-  const ingredientSummary = useMemo(() => ingredients.length ? ingredients.join(", ") : "Add ingredients one at a time", [ingredients]);
-  const seasoningSummary = useMemo(() => seasonings.length ? seasonings.join(", ") : "Add seasonings one at a time", [seasonings]);
 
   function addItem(kind: "ingredient" | "seasoning", value: string) {
     const item = cleanItem(value);
