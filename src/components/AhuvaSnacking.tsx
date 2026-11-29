@@ -108,9 +108,12 @@ function formatAmount(value: number, unit: string): string {
 export default function AhuvaSnacking() {
   const [snack, setSnack] = useState("");
   const [brand, setBrand] = useState("");
+  const [labelBasis, setLabelBasis] = useState<"serving" | "100g">("serving");
   const [servingSize, setServingSize] = useState("");
   const [servingsEaten, setServingsEaten] = useState("1");
+  const [plannedPortionGrams, setPlannedPortionGrams] = useState("");
   const [sodium, setSodium] = useState("");
+  const [salt, setSalt] = useState("");
   const [saturatedFat, setSaturatedFat] = useState("");
   const [fibre, setFibre] = useState("");
   const [ingredients, setIngredients] = useState("");
@@ -122,26 +125,37 @@ export default function AhuvaSnacking() {
 
   const servingGrams = validNumber(servingSize);
   const eaten = validNumber(servingsEaten);
+  const plannedGrams = validNumber(plannedPortionGrams);
   const sodiumMg = validNumber(sodium);
+  const saltGrams = validNumber(salt);
   const saturatedFatG = validNumber(saturatedFat);
   const fibreG = validNumber(fibre);
+  const portionGrams = labelBasis === "serving"
+    ? servingGrams !== null && eaten !== null && servingGrams > 0 && eaten > 0 ? servingGrams * eaten : null
+    : plannedGrams !== null && plannedGrams > 0 ? plannedGrams : null;
+  const scaleFactor = labelBasis === "serving"
+    ? eaten !== null && eaten > 0 ? eaten : null
+    : plannedGrams !== null && plannedGrams > 0 ? plannedGrams / 100 : null;
+  const sodiumPerBasis = sodiumMg !== null ? sodiumMg : saltGrams !== null ? saltGrams * 400 : null;
+  const sodiumFromSalt = sodiumMg === null && saltGrams !== null;
 
   const review = useMemo(() => {
-    if (!servingGrams || !eaten || eaten <= 0) return null;
+    if (portionGrams === null || scaleFactor === null) return null;
     return {
-      portionGrams: servingGrams * eaten,
-      sodiumMg: sodiumMg === null ? null : sodiumMg * eaten,
-      saturatedFatG: saturatedFatG === null ? null : saturatedFatG * eaten,
-      fibreG: fibreG === null ? null : fibreG * eaten,
+      portionGrams,
+      sodiumMg: sodiumPerBasis === null ? null : sodiumPerBasis * scaleFactor,
+      sodiumFromSalt,
+      saturatedFatG: saturatedFatG === null ? null : saturatedFatG * scaleFactor,
+      fibreG: fibreG === null ? null : fibreG * scaleFactor,
     };
-  }, [servingGrams, eaten, sodiumMg, saturatedFatG, fibreG]);
+  }, [portionGrams, scaleFactor, sodiumPerBasis, sodiumFromSalt, saturatedFatG, fibreG]);
 
-  const hasLabelData = sodiumMg !== null || saturatedFatG !== null || fibreG !== null;
+  const hasLabelData = sodiumMg !== null || saltGrams !== null || saturatedFatG !== null || fibreG !== null;
   const canReview = Boolean(snack.trim() || frontPhoto || labelPhoto || hasLabelData);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (canReview && servingGrams !== null && eaten !== null && eaten > 0) setShowReview(true);
+    if (canReview && portionGrams !== null) setShowReview(true);
   }
 
   return (
@@ -193,20 +207,33 @@ export default function AhuvaSnacking() {
           <section className="mt-8 border-t border-[#E8ECE5] pt-7">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Use the packet's nutrition label</p>
             <h3 className="mt-2 font-serif text-2xl text-[#183D30]">Let’s get the serving right.</h3>
-            <p className="mt-2 text-xs leading-5 text-[#829187]">Enter the values exactly as printed, using the same serving basis. Leave anything you cannot read blank — Ahuva will not guess.</p>
+            <p className="mt-2 text-xs leading-5 text-[#829187]">Choose the basis printed on your packet. Enter only values you can read clearly; leave the rest blank.</p>
+
+            <div role="group" aria-label="Nutrition label basis" className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-[#F1F4EE] p-1">
+              <button type="button" aria-pressed={labelBasis === "serving"} onClick={() => { setLabelBasis("serving"); setShowReview(false); }} className={labelBasis === "serving" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per serving</button>
+              <button type="button" aria-pressed={labelBasis === "100g"} onClick={() => { setLabelBasis("100g"); setShowReview(false); }} className={labelBasis === "100g" ? "rounded-lg bg-white px-3 py-2.5 text-xs font-semibold text-[#244B39] shadow-sm" : "rounded-lg px-3 py-2.5 text-xs font-medium text-[#718477]"}>Per 100 g</button>
+            </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <NumberField id="snack-serving-size" label="Label serving size" unit="grams" value={servingSize} onChange={(value) => { setServingSize(value); setShowReview(false); }} placeholder="e.g. 30" />
-              <NumberField id="snack-servings-eaten" label="How many servings do you plan to eat?" unit="servings" value={servingsEaten} onChange={(value) => { setServingsEaten(value); setShowReview(false); }} placeholder="1" />
-              <NumberField id="snack-sodium" label="Sodium" unit="mg per serving" value={sodium} onChange={(value) => { setSodium(value); setShowReview(false); }} />
-              <NumberField id="snack-saturated-fat" label="Saturated fat" unit="g per serving" value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
-              <NumberField id="snack-fibre" label="Fibre" unit="g per serving" value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
+              {labelBasis === "serving" ? (
+                <>
+                  <NumberField id="snack-serving-size" label="Serving size on the packet" unit="grams" value={servingSize} onChange={(value) => { setServingSize(value); setShowReview(false); }} placeholder="e.g. 30" />
+                  <NumberField id="snack-servings-eaten" label="How many servings will you eat?" unit="servings" value={servingsEaten} onChange={(value) => { setServingsEaten(value); setShowReview(false); }} placeholder="1" />
+                </>
+              ) : (
+                <NumberField id="snack-planned-portion" label="How much will you eat?" unit="grams" value={plannedPortionGrams} onChange={(value) => { setPlannedPortionGrams(value); setShowReview(false); }} placeholder="e.g. 30" />
+              )}
+              <NumberField id="snack-sodium" label="Sodium" unit={labelBasis === "serving" ? "mg per serving" : "mg per 100 g"} value={sodium} onChange={(value) => { setSodium(value); setShowReview(false); }} />
+              <NumberField id="snack-salt" label="Salt (if shown instead of sodium)" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={salt} onChange={(value) => { setSalt(value); setShowReview(false); }} />
+              <NumberField id="snack-saturated-fat" label="Saturated fat" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
+              <NumberField id="snack-fibre" label="Fibre" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
             </div>
+            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, enter salt in its own field. Ahuva converts salt to sodium equivalent using the standard 2.5:1 salt-to-sodium relationship.</p>
             <label htmlFor="snack-ingredients" className="mt-5 block text-xs font-semibold text-[#496354]">Ingredients <span className="font-normal text-[#87958B]">· optional</span></label>
             <textarea id="snack-ingredients" rows={2} maxLength={2000} value={ingredients} onChange={(event) => { setIngredients(event.target.value); setShowReview(false); }} placeholder="You can add the ingredients here if useful…" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm leading-6 text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
           </section>
 
-          <button type="submit" disabled={!canReview || servingGrams === null || eaten === null || eaten <= 0} className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
+          <button type="submit" disabled={!canReview || portionGrams === null} className="mt-7 inline-flex w-full items-center justify-center gap-3 rounded-full bg-[#183D30] px-6 py-4 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-35">
             Review my portion <span aria-hidden="true">→</span>
           </button>
 
@@ -215,20 +242,20 @@ export default function AhuvaSnacking() {
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your portion summary</p>
               <h3 className="mt-2 font-serif text-2xl text-[#183D30]">{snack.trim() || brand.trim() || "Your snack"}</h3>
               {brand.trim() && snack.trim() && <p className="mt-1 text-sm text-[#718477]">{brand}</p>}
-              <p className="mt-4 text-sm leading-6 text-[#496354]">At {eaten} {eaten === 1 ? "serving" : "servings"}, your portion is approximately <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
+              <p className="mt-4 text-sm leading-6 text-[#496354]">Your planned portion is <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {review.sodiumMg !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Sodium</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.sodiumMg, "mg")}</p></div>}
                 {review.saturatedFatG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatG, "g")}</p></div>}
                 {review.fibreG !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreG, "g")}</p></div>}
               </div>
               <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
-                {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
+                {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered{review.sodiumFromSalt ? " (converted from the salt value on your label)" : ""}. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
                 {review.saturatedFatG !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
                 {review.fibreG !== null && <p><strong>Fibre:</strong> this is the amount in your portion. Fibre-rich foods can support a heart-healthy eating pattern.</p>}
                 {!hasLabelData && <p>Add any readable label values to see the corresponding amounts for your portion.</p>}
               </div>
               {ingredients.trim() && <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#718477]"><strong>Ingredients you entered:</strong> {ingredients}</p>}
-              <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#829187]">Calculated directly from the values you entered, assuming the label values are per stated serving. Check the packet before relying on the result. This is food-label support, not a personalised medical assessment.</p>
+              <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#829187]">Calculated directly from the values you entered, assuming the label values use the selected basis. Check the packet before relying on the result. This is food-label support, not a personalised medical assessment.</p>
             </section>
           )}
         </form>
