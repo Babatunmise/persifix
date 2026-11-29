@@ -334,12 +334,12 @@ export default function AhuvaCookingStudio() {
         ) : (
           <section className="mx-auto max-w-3xl">
             <div className="mb-6">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your cooking studio · Ahuva's review</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your cooking studio · Ahuva&apos;s review</p>
               <h2 className="mt-2 font-serif text-4xl tracking-tight text-[#183D30] sm:text-5xl">{meal}</h2>
               <p className="mt-2 text-sm text-[#718076]">{totalPortions} portions · {ingredients.length} ingredients · {seasonings.length} seasonings</p>
             </div>
             <section className={cardClass}>
-              <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Ahuva's understanding</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Ahuva&apos;s understanding</p>
               <h3 className="mt-2 font-serif text-2xl text-[#183D30]">Your meal, made better.</h3>
               <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#405C4D]">{result.assistantMessage}</p>
               {result.interpretation && <div className="mt-4 rounded-2xl bg-[#F6F8F3] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#849084]">The meal we understand</p><p className="mt-2 text-sm leading-6 text-[#365444]">{result.interpretation}</p></div>}
