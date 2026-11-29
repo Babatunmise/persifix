@@ -144,7 +144,7 @@ export default function AhuvaSnacking() {
   const portionGrams = review?.portionGrams ?? null;
 
   const hasLabelData = sodiumMg !== null || saltGrams !== null || saturatedFatG !== null || fibreG !== null;
-  const canReview = Boolean(snack.trim() || frontPhoto || labelPhoto || hasLabelData);
+  const canReview = Boolean(snack.trim() || brand.trim() || ingredients.trim() || frontPhoto || labelPhoto || hasLabelData);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
