@@ -1,0 +1,54 @@
+name: Ahuva USDA Foundation Foods Audit
+
+on:
+  push:
+    branches:
+      - spike/ahuva-nutrition-integrity
+    paths:
+      - ".github/workflows/ahuva-fdc-foundation-audit.yml"
+      - "scripts/audit-fdc-foundation.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out audit code
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Download official USDA Foundation Foods release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-data
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_json_2026-10-29.zip" \
+            --output audit-data/foundation-foods-2026-10-29.zip
+          sha256sum audit-data/foundation-foods-2026-10-29.zip | tee audit-data/SHA256SUMS
+          unzip -q audit-data/foundation-foods-2026-10-29.zip -d audit-data/unpacked
+          JSON_FILE="$(find audit-data/unpacked -type f -name '*.json' -print -quit)"
+          test -n "$JSON_FILE"
+          echo "FDC_JSON_FILE=$JSON_FILE" >> "$GITHUB_ENV"
+          echo "Downloaded archive bytes: $(stat -c '%s' audit-data/foundation-foods-2026-10-29.zip)"
+
+      - name: Inspect real records and nutrient coverage
+        run: node scripts/audit-fdc-foundation.mjs "$FDC_JSON_FILE"
+
+      - name: Upload audit report and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahuva-usda-foundation-audit
+          path: |
+            fdc-foundation-audit-report.json
+            audit-data/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
