@@ -237,13 +237,13 @@ export default function AhuvaSnacking() {
               <p className="mt-4 text-sm leading-6 text-[#496354]">Your planned portion is <strong>{formatAmount(review.portionGrams, "g")}</strong>.</p>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {review.sodiumMg !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Sodium</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.sodiumMg, "mg")}</p></div>}
-                {review.saturatedFatGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatG, "g")}</p></div>}
-                {review.fibreGrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreG, "g")}</p></div>}
+                {review.saturatedFatGramsrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Saturated fat</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.saturatedFatGrams, "g")}</p></div>}
+                {review.fibreGramsrams !== null && <div className="rounded-xl bg-white p-3"><p className="text-xs text-[#829187]">Fibre</p><p className="mt-1 text-lg font-semibold text-[#183D30]">{formatAmount(review.fibreGrams, "g")}</p></div>}
               </div>
               <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
                 {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered{review.sodiumFromSalt ? " (converted from the salt value on your label)" : ""}. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
-                {review.saturatedFatG !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Saturated fat can affect LDL cholesterol, but its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
-                {review.fibreG !== null && <p><strong>Fibre:</strong> this is the amount in your portion. Fibre-rich foods can support a heart-healthy eating pattern.</p>}
+                {review.saturatedFatGrams !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Saturated fat can affect LDL cholesterol, but its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
+                {review.fibreGrams !== null && <p><strong>Fibre:</strong> this is the amount in your portion. Fibre-rich foods can support a heart-healthy eating pattern.</p>}
                 {!hasLabelData && <p>Add any readable label values to see the corresponding amounts for your portion.</p>}
               </div>
               {ingredients.trim() && <p className="mt-4 border-t border-[#DCE6D8] pt-3 text-xs leading-5 text-[#718477]"><strong>Ingredients you entered:</strong> {ingredients}</p>}
