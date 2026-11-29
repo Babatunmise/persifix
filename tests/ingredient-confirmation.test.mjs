@@ -55,3 +55,19 @@ test("matches common singular and plural ingredient forms", () => {
   assert.equal(isIngredientConfirmed("potato", list, list), true);
   assert.equal(isIngredientConfirmed("berry", list, list), true);
 });
+
+
+test("recognises ingredients explicitly confirmed in the opening message", () => {
+  const turns = [{ role: "user", content: "I want to cook with what I have: chicken, rice, tomatoes and onions." }];
+  const list = extractConfirmedIngredientText("meal", turns[0].content, turns);
+  for (const item of ["chicken", "rice", "tomatoes", "onions"]) {
+    assert.equal(isIngredientConfirmed(item, list, turns[0].content), true, item);
+  }
+});
+
+test("does not treat a meal name as confirmed inventory in the opening message", () => {
+  const turns = [{ role: "user", content: "I want chicken curry with rice." }];
+  const list = extractConfirmedIngredientText("meal", turns[0].content, turns);
+  assert.equal(isIngredientConfirmed("chicken", list, turns[0].content), false);
+  assert.equal(isIngredientConfirmed("rice", list, turns[0].content), false);
+});
