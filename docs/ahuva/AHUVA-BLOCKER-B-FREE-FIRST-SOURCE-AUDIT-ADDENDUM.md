@@ -127,3 +127,33 @@ Not completed:
 
 ---
 This addendum records public-source research, not legal advice. Official source terms and the exact release-specific licence govern. Where rights are ambiguous, the source remains excluded from production pending clarification.
+
+
+## 8. First live API metadata inspection — Sweden
+
+**Inspection date:** 29 November 2026  
+**Endpoint:** Official Swedish Food Agency JSON API, `/api/v1/livsmedel`  
+**Observed response:** The live API metadata reported **2,606 total food records**, with a default page size of 20. The Agency's overview page describes the database as roughly 2,500 foods; the live API total is the more precise observed count for this inspection date.
+
+The first returned page was inspected only as a schema/sample check, not as a representative sample. It included both analysed and calculated food records. The records exposed original food codes, dataset version timestamps, English food names, scientific names where applicable, project labels, analytical sample descriptions and cooking methods for calculated items.
+
+The official API documentation describes these additional endpoints and fields:
+
+- **Nutrient values:** component name and EuroFIR identifier, value, unit, 100-g basis, edible-part matrix, calculation expression, value type, acquisition/source type, method type and indicator, publication/reference and comments.
+- **Classifications:** FoodEx2 and LanguaL classifications.
+- **Raw agricultural commodities:** underlying raw commodity, processing method, proportion and conversion factor.
+- **Calculated-food ingredients:** ingredient identity, pre- and post-cooking weights, water/fat weight-change factors, cooking/yield factor and nutrient-specific retention factors.
+
+### Why this matters
+
+Sweden is now a particularly strong candidate for the Ahuva audit because its API design exposes not only nutrient values but also the evidence class and calculation pathway behind them. This is directly relevant to Ahuva's requirement to distinguish analytical from calculated foods and to avoid inventing cooking conversions.
+
+### Limits of this inspection
+
+- Only the API metadata and first page were inspected.
+- No complete API export or dataset file was downloaded.
+- No records from the 55-item coverage probe have yet been matched.
+- No food-state or nutrient-completeness rates have been calculated.
+- The API's available metadata does not by itself prove every record has complete or validated retention factors.
+
+**Disposition remains Green candidate / research only.** The next step is to query specific representative foods and inspect their linked nutrient, classification, raw-commodity and ingredient records before any source is considered for production.
