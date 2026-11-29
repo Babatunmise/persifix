@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildAhuvaMealBrief, isApprovedSyntheticTestBrief, SYNTHETIC_TEST_FIXTURES } from "@/lib/ahuva-conversation-policy.mjs";
@@ -275,7 +276,10 @@ export default function AhuvaCookingStudio() {
             <div><p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#7C897D]">Sanctos · Kitchen</p><h1 className="font-serif text-[22px] leading-none tracking-tight">Ahuva</h1></div>
           </div>
           <span className="hidden rounded-full border border-[#DCE4DA] bg-white/70 px-3 py-2 text-xs text-[#68796E] sm:block">Your food. Your heart health.</span>
-          <button type="button" onClick={startAgain} className="text-xs font-semibold text-[#627568] transition hover:text-[#183D30]">New meal ↗</button>
+          <div className="flex items-center gap-3">
+            <Link href="/ahuva" className="text-xs font-semibold text-[#627568] transition hover:text-[#183D30] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#789780]">← Back to Ahuva</Link>
+            <button type="button" onClick={startAgain} className="text-xs font-semibold text-[#627568] transition hover:text-[#183D30]">New meal ↗</button>
+          </div>
         </div>
       </header>
 
