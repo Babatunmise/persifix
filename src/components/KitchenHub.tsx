@@ -23,11 +23,11 @@ const activities = [
   },
   {
     title: "Snacking",
-    description: "Make thoughtful snack choices for the moments between meals.",
-    href: "#snacking",
-    status: "Coming next",
+    description: "Enjoy your snacks with practical portion and heart-health guidance.",
+    href: "/kitchen/snacking",
+    status: "In progress",
     symbol: "◇",
-    active: false,
+    active: true,
     tone: "bg-[#E9EAF2]",
   },
 ];
@@ -53,7 +53,7 @@ export default function KitchenHub() {
           <p className="mt-5 max-w-xl text-base leading-7 text-[#68796E] sm:text-lg">Whether you’re cooking at home, eating out or looking for a snack, Kitchen helps you make a good food decision.</p>
         </div>
         <section aria-label="Kitchen activities" className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {activities.map((activity, index) => {
+          {activities.map((activity) => {
             const content = (
               <>
                 <div className="flex items-start justify-between gap-4">
@@ -69,14 +69,11 @@ export default function KitchenHub() {
                 </div>
               </>
             );
+            const className = "group flex min-h-52 flex-col rounded-[1.5rem] border border-[#183D30]/10 bg-white/90 p-4 shadow-[0_12px_36px_rgba(24,61,48,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#6F927B]/50 hover:shadow-[0_18px_42px_rgba(24,61,48,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F927B] focus-visible:ring-offset-2 sm:min-h-64 sm:rounded-[1.75rem] sm:p-6";
             return activity.active ? (
-              <Link key={activity.title} href={activity.href} className="group flex min-h-52 flex-col rounded-[1.5rem] border border-[#183D30]/10 bg-white/90 p-4 shadow-[0_12px_36px_rgba(24,61,48,0.045)] transition duration-200 hover:-translate-y-0.5 hover:border-[#6F927B]/50 hover:shadow-[0_18px_42px_rgba(24,61,48,0.09)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F927B] focus-visible:ring-offset-2 sm:min-h-64 sm:rounded-[1.75rem] sm:p-6">
-                {content}
-              </Link>
+              <Link key={activity.title} href={activity.href} className={className}>{content}</Link>
             ) : (
-              <div key={activity.title} aria-disabled="true" className="flex min-h-52 flex-col rounded-[1.5rem] border border-[#183D30]/8 bg-white/55 p-4 sm:min-h-64 sm:rounded-[1.75rem] sm:p-6">
-                {content}
-              </div>
+              <div key={activity.title} aria-disabled="true" className="flex min-h-52 flex-col rounded-[1.5rem] border border-[#183D30]/8 bg-white/55 p-4 sm:min-h-64 sm:rounded-[1.75rem] sm:p-6">{content}</div>
             );
           })}
         </section>
