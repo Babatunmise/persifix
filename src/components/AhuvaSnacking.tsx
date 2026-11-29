@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, useRef, type ChangeEvent, type FormEvent } from "react";
 
 type PhotoFieldProps = {
   id: string;
@@ -16,6 +16,7 @@ const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps) {
   const [preview, setPreview] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!file) {
@@ -58,13 +59,13 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-[#29483B]">{file.name}</p>
             <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round(file.size / 1024))} KB · Kept on this device</p>
-            <button type="button" onClick={() => onChange(null, null)} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
+            <button type="button" onClick={() => { onChange(null, null); if (inputRef.current) inputRef.current.value = ""; }} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
           </div>
         </div>
       ) : (
         <label htmlFor={id} className="mt-4 flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#BFCDBF] bg-white px-3 py-3 text-sm font-semibold text-[#315B49] transition hover:border-[#789780] hover:bg-[#F5F8F2] focus-within:ring-2 focus-within:ring-[#789780]">
           <span aria-hidden="true">＋</span> Take a photo or choose an image
-          <input id={id} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={handleChange} className="sr-only" />
+          <input ref={inputRef} id={id} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={handleChange} className="sr-only" />
         </label>
       )}
     </div>
@@ -107,7 +108,7 @@ function formatAmount(value: number, unit: string): string {
 export default function AhuvaSnacking() {
   const [snack, setSnack] = useState("");
   const [brand, setBrand] = useState("");
-  const [servingSize, setServingSize] = useState("30");
+  const [servingSize, setServingSize] = useState("");
   const [servingsEaten, setServingsEaten] = useState("1");
   const [sodium, setSodium] = useState("");
   const [saturatedFat, setSaturatedFat] = useState("");
@@ -195,7 +196,7 @@ export default function AhuvaSnacking() {
             <p className="mt-2 text-xs leading-5 text-[#829187]">Enter the values exactly as printed, using the same serving basis. Leave anything you cannot read blank — Ahuva will not guess.</p>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <NumberField id="snack-serving-size" label="Label serving size" unit="grams" value={servingSize} onChange={(value) => { setServingSize(value); setShowReview(false); }} />
+              <NumberField id="snack-serving-size" label="Label serving size" unit="grams" value={servingSize} onChange={(value) => { setServingSize(value); setShowReview(false); }} placeholder="e.g. 30" />
               <NumberField id="snack-servings-eaten" label="How many servings do you plan to eat?" unit="servings" value={servingsEaten} onChange={(value) => { setServingsEaten(value); setShowReview(false); }} placeholder="1" />
               <NumberField id="snack-sodium" label="Sodium" unit="mg per serving" value={sodium} onChange={(value) => { setSodium(value); setShowReview(false); }} />
               <NumberField id="snack-saturated-fat" label="Saturated fat" unit="g per serving" value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
