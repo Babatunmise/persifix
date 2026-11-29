@@ -87,7 +87,7 @@ function EntrySection({ kind, values, draft, setDraft, onAdd, onRemove, suggesti
       </form>
       {suggestions.length > 0 && (
         <div className="mt-4 rounded-2xl bg-[#F7F8F4] p-4">
-          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#849084]">Ahuva's suggestions · choose what you like</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#849084]">Ahuva&apos;s suggestions · choose what you like</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {suggestions.map((item) => (
               <button key={item.name} type="button" onClick={() => onAdd(item.name)} title={item.reason} className="rounded-xl border border-[#DCE4DA] bg-white px-3 py-2 text-left text-xs text-[#365444] hover:border-[#789780]">
@@ -316,7 +316,7 @@ export default function AhuvaCookingStudio() {
                 <input type="checkbox" checked={externalAiConsent} onChange={(event) => setExternalAiConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#365D45]" />
                 <span>
                   <span className="block text-sm font-semibold text-[#365444]">Allow Ahuva to use external AI for this meal</span>
-                  <span className="mt-1 block text-xs leading-5 text-[#718076]">Your meal details will be sent to Sanctos' external AI provider to generate suggestions and a response. Do not include personal medical information, diagnoses, allergies or medication details.</span>
+                  <span className="mt-1 block text-xs leading-5 text-[#718076]">Your meal details will be sent to Sanctos&apos; external AI provider to generate suggestions and a response. Do not include personal medical information, diagnoses, allergies or medication details.</span>
                 </span>
               </label>
             </section>
@@ -324,7 +324,7 @@ export default function AhuvaCookingStudio() {
             {error && <p role="alert" className="mt-4 rounded-xl border border-[#EBD9CF] bg-[#FFF7F1] px-4 py-3 text-sm leading-6 text-[#8B4229]">{error}</p>}
 
             <div className="mt-5 flex flex-col gap-3 rounded-[24px] bg-[#183D30] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
-              <div><p className="font-serif text-xl">Ready when you are.</p><p className="mt-1 text-xs text-white/65">Your meal. Your choices. Ahuva's guidance.</p></div>
+              <div><p className="font-serif text-xl">Ready when you are.</p><p className="mt-1 text-xs text-white/65">Your meal. Your choices. Ahuva&apos;s guidance.</p></div>
               <button type="button" onClick={cook} disabled={!meal.trim() || ingredients.length === 0 || !externalAiConsent || loading} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-[#E7EBDD] px-6 py-3 text-sm font-bold text-[#183D30] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45">{loading ? "Ahuva is thinking…" : "Continue with Ahuva"} <span aria-hidden="true">↗</span></button>
             </div>
             {testMode && (
