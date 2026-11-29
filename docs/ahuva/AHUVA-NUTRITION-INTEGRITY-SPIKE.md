@@ -118,13 +118,27 @@ USDA's Foundation Foods documentation explicitly warns that newly added foods ma
 
 **Real-source verification not achieved:** archive integrity/hash, record count, real-record JSON mapping, per-nutrient completeness percentages, sample-level variability review, and calculation output against imported source observations.
 
-## 8. Findings and limits
+
+## 8. Automated test execution
+
+An isolated GitHub Actions workflow was added for this spike. It runs only the synthetic test file on pushes to this spike branch; it does not install application dependencies, build the product, deploy the application or access secrets.
+
+- Workflow run: https://github.com/Babatunmise/persifix/actions/runs/46241662283
+- Run result: success
+- Runner: Node.js 22.23.5
+- Tests: 8 passed, 0 failed
+- Runtime: approximately 73 ms
+- Tested commit: `6348464dec8778a2c3c180f13ef165dfb5085215`
+
+This verifies the current synthetic calculation and guardrail tests only. It does not validate the mapper against a downloaded USDA record or establish full application build/test health.
+
+## 9. Findings and limits
 
 The initial architecture is viable as a pure calculation boundary, but the source review reinforces that Foundation Foods alone does not establish adequate food coverage for Ahuva's intended global use. Foundation Foods is a US analytical sampling source, not a global food catalogue. A real-record sample must test food identity, raw/cooked distinctions, nutrient completeness, units, sample metadata and record-level provenance.
 
 The current implementation also intentionally has no food resolver, household conversion table, regional source ranking, recipe yield/retention model, nutrient uncertainty model, database persistence or UI integration. The adapter still needs a source-archive-backed schema review before it can be accepted: it does not yet retain Foundation Foods sample-level variability, acquisition metadata, analytical method/derivation metadata or food-portion records.
 
-## 9. Acceptance decision still required
+## 10. Acceptance decision still required
 
 This spike is a technical proposal, not production approval. Before expanding it, review:
 
@@ -134,7 +148,7 @@ This spike is a technical proposal, not production approval. Before expanding it
 - Which regional food datasets should be prioritised and under what reuse terms.
 - What uncertainty language and completeness thresholds should appear to users.
 
-## 10. Explicit non-actions
+## 11. Explicit non-actions
 
 - No USDA archive imported or redistributed.
 - No real user data used.
