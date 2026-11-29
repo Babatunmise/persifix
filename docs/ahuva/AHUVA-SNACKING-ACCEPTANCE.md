@@ -1,30 +1,34 @@
 # Ahuva Snacking — acceptance criteria
 
 ## Product behaviour
-- [ ] A user can describe a snack without being pushed into a different food choice.
-- [ ] A user can optionally enter the product/brand name.
-- [ ] A user can optionally attach a front-of-pack photo and a nutrition-panel photo.
-- [ ] Photos are visibly identified as local-only references; there is no implication that they have been analysed.
-- [ ] JPEG, PNG and WebP previews work. Unsupported formats and files over 8 MB are rejected with a useful message.
-- [ ] The declared serving size is required; it is never silently assumed.
-- [ ] The user can enter servings planned and exact per-serving sodium, saturated fat and fibre values.
-- [ ] Missing label values remain missing. The app never fabricates or estimates them.
-- [ ] The displayed portion weight and nutrient amounts are deterministic multiplications of the user-entered values.
-- [ ] Editing any input invalidates the previous result until the user reviews again.
-- [ ] The result explains the limits of user-entered label data and avoids diagnosis, treatment advice, guilt or restrictive scoring.
+- [x] A user can describe a snack without being pushed into a different food choice.
+- [x] A user can optionally enter the product/brand name.
+- [x] A user can optionally attach a front-of-pack photo and a nutrition-panel photo.
+- [x] Photos are visibly identified as local-only references; there is no implication that they have been analysed.
+- [x] JPEG, PNG and WebP previews work. Unsupported formats and files over 8 MB are rejected with a useful message.
+- [x] The user can select per-serving or per-100-g label basis.
+- [x] Per-serving calculations require a declared serving size and planned serving count; per-100-g calculations require a planned portion weight.
+- [x] The user can enter sodium (mg), salt (g), saturated fat (g) and fibre (g) on the selected label basis.
+- [x] If sodium is absent but salt is supplied, the helper converts salt to sodium equivalent; directly entered sodium takes precedence when both are supplied.
+- [x] Missing label values remain missing. The app never fabricates or estimates them.
+- [x] The displayed portion weight and nutrient amounts are deterministic calculations from user-entered values.
+- [x] Editing inputs invalidates the previous result until the user reviews again.
+- [x] If a user provides snack details without enough portion information, the page explains what is needed rather than silently failing.
+- [x] The result explains the limits of user-entered label data and avoids diagnosis, treatment advice, guilt or restrictive scoring.
 
 ## Privacy and safety
-- [ ] No image upload, AI call, product lookup, analytics event containing food data or persistence occurs in this implementation.
-- [ ] No external-AI approval flag is enabled.
-- [ ] No production Supabase bucket, storage policy, migration or schema change is introduced.
-- [ ] No clinical assessment is presented as product-verified or personalised medical advice.
+- [x] No image upload, AI call, product lookup, analytics event containing food data or persistence occurs in this implementation.
+- [x] No external-AI approval flag is enabled by this branch.
+- [x] No production Supabase bucket, storage policy, migration or schema change is introduced.
+- [x] No clinical assessment is presented as product-verified or personalised medical advice.
 
 ## Engineering verification
-- [ ] Vercel preview deployment reaches READY for the latest branch commit.
-- [ ] GitHub required checks pass for the latest branch commit.
-- [ ] Manual authenticated browser testing covers Kitchen navigation, mobile layout, keyboard interaction, photo selection/removal, invalid files, and label arithmetic.
+- [x] Vercel preview deployment reaches READY for commit `baf07725`.
+- [x] GitHub checks pass for commit `baf07725`.
+- [x] CI runs changed-file lint, six arithmetic tests, TypeScript, Next.js production build, dependency audit and isolated PostgreSQL/security tests.
+- [ ] Authenticated browser testing covers Kitchen navigation, mobile layout, keyboard interaction, photo selection/removal, invalid files and label arithmetic.
 - [ ] Accessibility review checks labels, focus visibility, keyboard access, status announcements and contrast.
-- [ ] Regression review confirms Kitchen Studio PR #10 and production remain untouched.
+- [ ] Regression review confirms Kitchen Studio PR #10 and production remain untouched after final review.
 
 ## Future photo-intelligence release gate
 - [ ] Exact consent copy/version and third-party processing terms approved.
