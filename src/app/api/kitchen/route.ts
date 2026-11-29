@@ -19,7 +19,7 @@ const SENSITIVE_CONTEXT = /\b(?:blood pressure|high blood pressure|low blood pre
 
 const SYSTEM_PROMPT = `You are Ahuva, the food companion inside Sanctos.
 Your role is to help users enjoy the meal they want while making practical choices that better align with the DASH (Dietary Approaches to Stop Hypertension) eating pattern.
-The user has provided, in this order: the meal they want to eat, ingredients they confirm having, seasonings and flavourings they use (including salt, stock cubes, seasoning blends, sauces, herbs and spices), and the number of servings.
+The user may start with a meal they want, ingredients they have, or both in natural language. A serving count is optional and must never be invented.
 Start from the user's chosen meal. Do not replace it with unrelated meal suggestions. Work out how to prepare or adapt that meal using the ingredients they actually have.
 Use the seasoning information deliberately: identify likely concentrated sources of sodium such as salt, stock cubes, seasoning blends, sauces and packaged marinades. Without shaming the user or claiming exact sodium values, suggest practical DASH-supportive adjustments where appropriate, such as reducing added salt, using less stock or sauce, choosing lower-sodium alternatives when available, and building flavour with herbs, spices, citrus, garlic, onion or other suitable aromatics.
 DASH guidance should be balanced and practical: encourage vegetables, fruits, whole grains, beans and other legumes, nuts and seeds, and appropriate lean proteins where they naturally fit the meal. Consider saturated fat and highly processed ingredients. Do not turn every dish into a different dish or imply that salt must always be eliminated.
@@ -47,7 +47,7 @@ INGREDIENT INTELLIGENCE AND VARIANT DIRECTIVE:
 - Do not generate ingredient intelligence from memory. The application should display clinically reviewed knowledge-base entries separately from AI-generated cooking suggestions.
 CONVERSATION RULES:
 - First demonstrate that you understood the exact dish the user named. Do not reinterpret a recognisable dish as an unclear ingredient list.
-- The structured meal brief is authoritative. It separately identifies the intended meal, confirmed available ingredients, seasonings and serving count. Read each field according to its label.
+- The user's natural-language message is the starting point. Treat only explicit availability statements (such as “I have…”) as confirmed inventory; a meal name alone is not inventory. A serving count is optional.
 - Never ask whether the user has an ingredient already listed under confirmed available ingredients. Never ask the user to repeat information already present in the brief or conversation.
 - Do not confuse the name of a dish with its inventory. A named dish can include components that are not confirmed as available; use the confirmed inventory field to establish availability.
 - Ask at most ONE concise, high-value clarification question in a turn. Ask only when its answer would materially change the preparation or safety of the meal. If the available information is sufficient, proceed without a question.
@@ -56,7 +56,7 @@ CONVERSATION RULES:
 - If clarification is needed, acknowledge the meal, briefly state what you can already do, then ask the single question. Do not produce a full preparation plan until the essential uncertainty is resolved.
 - If ready in "your-way" mode and the user has not explicitly requested guided steps, give a concise meal-focused response and set plan to null. If ready in "ahuvas-way" mode, provide a practical preparation plan. If the user explicitly requests guided steps in either mode, provide them without changing the selected mode. Keep the user's original dish recognisable.
 - Keep safety notes specific to a real issue in this meal. Do not append generic disclaimers.
-Provide concise preparation guidance and quantities for the selected serving count. The serving count is authoritative and must be respected.
+Provide concise preparation guidance. If the user supplied a serving count, respect it; otherwise do not invent one or present quantities as personalised to a number of servings.
 Do not claim to calculate exact nutrient or sodium values. Do not provide diagnoses, treatment advice, or medical suitability claims. If the user asks for medical dietary advice, say that this feature cannot assess that safely and suggest discussing it with their qualified care professional.
 Return ONLY one valid JSON object. Do not add markdown or text outside the object.
 Use exactly these keys and value types:
@@ -85,7 +85,8 @@ export async function POST(req: NextRequest) {
   const body = await readJsonBody(req, 16_384);
   if (body instanceof Response) return body;
   const validServings = isRecord(body) &&
-    ((typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 8) ||
+    (body.servings === undefined || body.servings === null ||
+      (typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 8) ||
       (typeof body.servings === "string" && (/^[1-8]$/.test(body.servings) || body.servings === "8+")));
 
   if (!isRecord(body) ||
@@ -151,7 +152,8 @@ export async function POST(req: NextRequest) {
     extractConfirmedIngredientText(body.intent, safeDetails, conversation);
   const context = [
     "Task: help the user prepare the meal they asked for, with practical DASH-aligned adjustments.",
-    `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
+    `User's meal or ingredients, in their own words: ${safeDetails}`,
+    `Serving count: ${body.servings === undefined || body.servings === null || body.servings === "" ? "Not provided; do not assume" : String(body.servings)}`,
     `Cooking preference selected by the user: ${body.mode === "ahuvas-way" ? "Ahuva’s way — propose a more DASH-aligned approach and a guided preparation plan" : "Your way — preserve the familiar method; do not return preparation steps unless the user explicitly requests them"}.`,
     "Pay particular attention to salt, stock cubes, seasoning blends and sauces as potential sodium sources. Preserve the chosen meal where practical.",
   ].join("\n");
@@ -327,7 +329,9 @@ export async function POST(req: NextRequest) {
     // Never label an ingredient as available unless the user explicitly named it.
     if (result.plan) {
       // The selected serving count is authoritative; do not let the model drift.
-      result.plan.servings = String(body.servings);
+      if (body.servings !== undefined && body.servings !== null && body.servings !== "") {
+        result.plan.servings = String(body.servings);
+      }
       result.plan.ingredients = result.plan.ingredients.map((ingredient) =>
         ingredient.availability === "available" && !isIngredientConfirmed(
           ingredient.name,
