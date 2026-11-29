@@ -1,0 +1,127 @@
+# Ahuva Nutrition Integrity Spike
+
+**Status:** Isolated technical spike — synthetic fixtures only  
+**Approved scope:** Blocker B / Nutrition Integrity  
+**Branch:** `spike/ahuva-nutrition-integrity`  
+**Baseline:** `docs/ahuva-nutrition-data-audit` at `b6d812d1f77cc2379acd0e4a26679e4c74694c9b`  
+**Data source candidate:** USDA FoodData Central Foundation Foods  
+**Pinned candidate release:** October 29, 2026  
+**Production status:** Not approved; no production data or runtime integration
+
+## 1. Purpose
+
+Test the smallest viable deterministic nutrition calculation boundary before committing to dataset ingestion or a production food-composition architecture.
+
+This spike tests:
+- Mapping a Foundation Foods-shaped record into a source-neutral record.
+- Explicit source and release provenance.
+- Per-100 g edible-portion nutrient observations.
+- Deterministic calculations from already-known edible grams.
+- Food-state matching.
+- Missing nutrient handling that never silently converts missing values to zero.
+- Reproducible outputs carrying dataset and calculation versions.
+
+It does not attempt to build the complete Ahuva nutrition system.
+
+## 2. Files added
+
+- `src/lib/ahuva-nutrition-integrity.mjs` — pure mapping and calculation functions.
+- `tests/ahuva-nutrition-integrity.test.mjs` — synthetic-only tests.
+- This document — scope, limitations and review record.
+
+No existing Ahuva route, UI, provider call, database schema, migration or production configuration was changed.
+
+## 3. Source snapshot status
+
+The USDA download catalogue lists the October 2026 Foundation Foods release, with JSON and CSV downloads. USDA describes Foundation Foods as analytical data for individual commodity and minimally processed food samples, updated twice yearly. USDA states FoodData Central data are public domain under CC0 1.0 and requests source attribution.
+
+References:
+- https://fdc.nal.usda.gov/download-datasets/
+- https://fdc.nal.usda.gov/data-documentation/
+- https://fdc.nal.usda.gov/
+
+**Important:** This spike pins the adapter's candidate release identifier to `2026-10-29`, but it does not contain or import USDA food observations. The test records are clearly labelled synthetic and are not represented as USDA data. The source archive must be separately downloaded, checksummed, its internal metadata verified, and a small set of real records reviewed before any ingestion experiment can claim source-data validation.
+
+The October 2026 download page reports the Foundation Foods archive at approximately 681 KB zipped / 9 MB unzipped (JSON). No API key or live runtime dependency is introduced by this spike.
+
+## 4. Calculation boundary
+
+The spike accepts only a positive `edibleGrams` value for each ingredient. It computes each known nutrient contribution as:
+
+`nutrient per 100 g × edible grams ÷ 100`
+
+Recipe totals are divided by the confirmed serving count. Values are rounded to two decimal places for this technical test only; display precision and rounding policy require product/clinical review.
+
+The calculation does not:
+- Convert cups, bowls, ladles, pieces or spoons into grams.
+- Infer edible mass or density.
+- Apply cooking yield, water-loss or nutrient-retention factors.
+- Combine raw and cooked food records.
+- Infer a missing nutrient value or convert it to zero.
+- Claim laboratory precision or provide clinical risk interpretation.
+
+If a nutrient is absent or has a missingness state, its total is returned as `incomplete` with `value: null`. A known subtotal may be returned for internal transparency, but it is not represented as the complete nutrient total. A reported numeric zero remains a valid observed value.
+
+## 5. Initial nutrient set
+
+The adapter maps the initial candidate set by USDA nutrient identifier:
+
+| Nutrient | FDC ID | Unit |
+|---|---:|---|
+| Energy | 1008 | kcal |
+| Protein | 1003 | g |
+| Carbohydrate | 1005 | g |
+| Total sugars | 2000 | g |
+| Dietary fibre | 1079 | g |
+| Total fat | 1004 | g |
+| Saturated fat | 1258 | g |
+| Sodium | 1093 | mg |
+| Potassium | 1092 | mg |
+
+The mapping must be checked against the exact pinned release's field descriptions and real source records before an ingestion adapter is accepted. Unsupported nutrient IDs are ignored rather than silently coerced.
+
+## 6. Synthetic test coverage
+
+The test file covers:
+1. Foundation-shaped record mapping and pinned provenance.
+2. Rejection of non-Foundation source types.
+3. Deterministic meal totals and per-serving calculations.
+4. Missing nutrient values remaining incomplete, not zero.
+5. A reported zero remaining a valid observation.
+6. Raw/cooked state mismatch rejection.
+7. Household-volume input rejection.
+8. Required release and serving-count validation.
+
+Run locally with:
+
+`node --test tests/ahuva-nutrition-integrity.test.mjs`
+
+The test file is not yet wired into the main build script. That should happen only after the spike is reviewed and its boundary accepted.
+
+## 7. Findings and limits
+
+The initial architecture is viable as a pure calculation boundary, but the spike does not establish that the source dataset has adequate food coverage for Ahuva's intended global use. Foundation Foods is a US analytical sampling source, not a global food catalogue. A real-record sample must test food identity, raw/cooked distinctions, nutrient completeness, units, sample metadata and record-level provenance.
+
+The current implementation also intentionally has no food resolver, household conversion table, regional source ranking, recipe yield/retention model, nutrient uncertainty model, database persistence or UI integration.
+
+## 8. Acceptance decision still required
+
+This spike is a technical proposal, not production approval. Before expanding it, review:
+
+- Whether the source-neutral record boundary is acceptable.
+- Whether the initial nutrient set is appropriate for Ahuva's first release.
+- Whether the real-record sample and source metadata are adequate.
+- Which regional food datasets should be prioritised and under what reuse terms.
+- What uncertainty language and completeness thresholds should appear to users.
+
+## 9. Explicit non-actions
+
+- No USDA archive imported or redistributed.
+- No real user data used.
+- No production code path calls this module.
+- No database schema or migration changed.
+- No external AI provider enabled.
+- No PR opened, merged or deployed.
+- No production readiness claim made.
+
+**Current conclusion:** The deterministic calculation boundary is prototyped against synthetic fixtures. Blocker B remains open pending source-snapshot verification, real-record coverage review, clinical/product acceptance and a separate decision on implementation scope.
