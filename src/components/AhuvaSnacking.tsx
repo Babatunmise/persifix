@@ -129,7 +129,9 @@ export default function AhuvaSnacking() {
             <span className="h-px flex-1 bg-[#E8ECE5]" /> Or show me the packet <span className="h-px flex-1 bg-[#E8ECE5]" />
           </div>
 
-          <p className="mb-3 text-xs leading-5 text-[#829187]">Privacy note: in this preview, photos stay on this device. They are not uploaded or sent to an AI service.</p>\n\n          <div className="grid gap-3 sm:grid-cols-2">
+          <p className="mb-3 text-xs leading-5 text-[#829187]">Privacy note: in this preview, photos stay on this device. They are not uploaded or sent to an AI service.</p>
+
+          <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <PhotoField id="snack-front-photo" title="Front of the packet" description="Help identify the exact product and variant." file={frontPhoto} onChange={updateFront} />
               {frontError && <p role="alert" className="mt-2 text-xs text-red-700">{frontError}</p>}
