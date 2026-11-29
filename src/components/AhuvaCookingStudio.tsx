@@ -299,7 +299,7 @@ export default function AhuvaCookingStudio() {
             </div>
 
             <div className="space-y-4">
-              <EntrySection kind="ingredient" values={ingredients} draft={ingredientDraft} setDraft={setIngredientDraft} onAdd={(value) => addItem("ingredient", value)} onRemove={(index) => removeItem("ingredient", index)} suggestions={ingredientSuggestions} onSuggest={() => requestSuggestions("ingredients")} suggestionLoading={suggestionLoading === "ingredients"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
+              <EntrySection kind="ingredient" values={ingredients} draft={ingredientDraft} setDraft={setIngredientDraft} onAdd={(value) => addItem("ingredient", value)} onRemove={(index) => removeItem("ingredient", index)} suggestions={ingredientSuggestions} onSuggest={() => requestSuggestions("ingredients")} suggestionLoading={suggestionLoading === "ingredients"} consent={externalAiConsent} disabled={testMode || suggestionLoading !== null || !meal.trim()} />
               <EntrySection kind="seasoning" values={seasonings} draft={seasoningDraft} setDraft={setSeasoningDraft} onAdd={(value) => addItem("seasoning", value)} onRemove={(index) => removeItem("seasoning", index)} suggestions={seasoningSuggestions} onSuggest={() => requestSuggestions("seasonings")} suggestionLoading={suggestionLoading === "seasonings"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
             </div>
 
@@ -322,17 +322,18 @@ export default function AhuvaCookingStudio() {
               <label className="flex cursor-pointer items-start gap-3">
                 <input type="checkbox" checked={externalAiConsent} onChange={(event) => setExternalAiConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#365D45]" />
                 <span>
-                  <span className="block text-sm font-semibold text-[#365444]">Allow Ahuva to use external AI for this meal</span>
-                  <span className="mt-1 block text-xs leading-5 text-[#718076]">Your meal details will be sent to Sanctos&apos; external AI provider to generate suggestions and a response. Do not include personal medical information, diagnoses, allergies or medication details.</span>
+                  <span className="block text-sm font-semibold text-[#365444]">Allow Ahuva to use external AI for the fictional preview test</span>
+                  <span className="mt-1 block text-xs leading-5 text-[#718076]">In this preview, only the built-in fictional oats example is sent to the provider. Your own meal details remain blocked. Do not include personal medical information, diagnoses, allergies or medication details.</span>
                 </span>
               </label>
+              {testMode && <p className="mt-3 text-xs leading-5 text-[#718076]">AI suggestions and analysis for your own meal are disabled in this preview. Use the fictional test below to verify Ahuva’s live response.</p>}
             </section>
 
             {error && <p role="alert" className="mt-4 rounded-xl border border-[#EBD9CF] bg-[#FFF7F1] px-4 py-3 text-sm leading-6 text-[#8B4229]">{error}</p>}
 
             <div className="mt-5 flex flex-col gap-3 rounded-[24px] bg-[#183D30] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div><p className="font-serif text-xl">Ready when you are.</p><p className="mt-1 text-xs text-white/65">Your meal. Your choices. Ahuva&apos;s guidance.</p></div>
-              <button type="button" onClick={cook} disabled={!meal.trim() || ingredients.length === 0 || !externalAiConsent || loading} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-[#E7EBDD] px-6 py-3 text-sm font-bold text-[#183D30] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45">{loading ? "Ahuva is thinking…" : "Continue with Ahuva"} <span aria-hidden="true">↗</span></button>
+              <button type="button" onClick={cook} disabled={testMode || !meal.trim() || ingredients.length === 0 || !externalAiConsent || loading} className="inline-flex min-h-12 items-center justify-center gap-3 rounded-2xl bg-[#E7EBDD] px-6 py-3 text-sm font-bold text-[#183D30] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-45">{loading ? "Ahuva is thinking…" : "Continue with Ahuva"} <span aria-hidden="true">↗</span></button>
             </div>
             {testMode && (
               <button type="button" onClick={runSyntheticDemo} disabled={!externalAiConsent || loading} className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-xs font-semibold text-[#536A59] disabled:opacity-40">Run fictional AI preview test · oats and cinnamon</button>
