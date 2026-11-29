@@ -75,6 +75,7 @@ test("maps a Foundation-shaped record and pins release provenance", () => {
 
   assert.equal(mapped.ok, true);
   assert.equal(mapped.food.source.release, FDC_FOUNDATION_RELEASE);
+  assert.equal(mapped.food.source.sourceVersion, "16.0");
   assert.equal(mapped.food.source.recordId, "999999");
   assert.equal(mapped.food.nutrients.energyKcal.value, 123);
   assert.equal(mapped.food.nutrients.sodiumMg.value, null);
