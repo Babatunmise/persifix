@@ -16,7 +16,9 @@ const targetNutrients = [
 ];
 const totals = Object.fromEntries(targetNutrients.map(([id, key]) => [key, {
   recordsWithValue: 0, recordsMissing: 0, recordsWithMultipleObservations: 0,
-  sampleValues: 0, derivationCodes: {}, units: {}
+  sampleValues: 0, numericZeroValues: 0, belowLoqValues: 0, loqAnnotatedValues: 0,
+  sampleCountObservations: 0, standardErrorObservations: 0,
+  minMaxMedianObservations: 0, derivationCodes: {}, units: {}
 }]));
 const dataTypes = {};
 const foodStates = {};
@@ -52,6 +54,12 @@ for (const food of records) {
     else metric.recordsMissing++;
     if (observations.length > 1) metric.recordsWithMultipleObservations++;
     metric.sampleValues += valid.length;
+    metric.numericZeroValues += valid.filter(n => n.amount === 0 && !(typeof n.loq === "number" && n.loq > 0)).length;
+    metric.belowLoqValues += valid.filter(n => n.amount === 0 && typeof n.loq === "number" && n.loq > 0).length;
+    metric.loqAnnotatedValues += observations.filter(n => typeof n.loq === "number" && n.loq > 0).length;
+    metric.sampleCountObservations += observations.filter(n => typeof n.dataPoints === "number").length;
+    metric.standardErrorObservations += observations.filter(n => typeof n.standardError === "number").length;
+    metric.minMaxMedianObservations += observations.filter(n => n.min != null || n.max != null || n.median != null).length;
     for (const n of observations) {
       const code = n.foodNutrientDerivation?.code ?? n.derivationCode ?? "not-specified";
       metric.derivationCodes[code] = (metric.derivationCodes[code] ?? 0) + 1;
@@ -75,7 +83,8 @@ for (const food of records) {
           amount: n.amount ?? null, unit: n.nutrient?.unitName ?? null,
           dataPoints: n.dataPoints ?? null,
           min: n.min ?? null, max: n.max ?? null, median: n.median ?? null,
-          derivation: n.foodNutrientDerivation?.code ?? null
+          standardError: n.standardError ?? null, loq: n.loq ?? null,
+          derivation: n.foodNutrientDerivation?.code ?? n.derivationCode ?? null
         }))
       ])),
       foodPortions: portions.slice(0, 5).map(p => ({
@@ -112,6 +121,8 @@ const report = {
   limitations: [
     "Description-based food-state counts are exploratory labels, not validated classifications.",
     "Nutrient coverage is record-level presence only; it does not establish analytical quality, food identity match, clinical suitability, or regional coverage.",
+    "LOQ-annotated zero values are counted separately from numeric zeros without LOQ; neither should be interpreted clinically without preserving its source semantics.",
+    "The downloaded food-level JSON may not expose all underlying subsample results; API-only nutrient analysis details and linked sample tables require separate schema review.",
     "Sample-level metadata fields are reported only where present in the downloaded JSON; inspect schema and derivation semantics before ingestion.",
     "No household conversion, cooking yield/retention, resolver, or meal-level calculation is validated by this audit."
   ]
