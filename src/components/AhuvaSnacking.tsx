@@ -228,7 +228,7 @@ export default function AhuvaSnacking() {
               <NumberField id="snack-saturated-fat" label="Saturated fat" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={saturatedFat} onChange={(value) => { setSaturatedFat(value); setShowReview(false); }} />
               <NumberField id="snack-fibre" label="Fibre" unit={labelBasis === "serving" ? "g per serving" : "g per 100 g"} value={fibre} onChange={(value) => { setFibre(value); setShowReview(false); }} />
             </div>
-            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, use the salt field; Ahuva converts it to sodium equivalent using the 2.5:1 relationship. If both are entered, the printed sodium value is used. Changing the label basis clears nutrient entries to prevent mixing per-serving and per-100-g values.</p>
+            <p className="mt-3 text-xs leading-5 text-[#829187]">If the label lists salt rather than sodium, use the salt field; Ahuva converts it to sodium equivalent using the 2.5:1 relationship. If both are entered, the printed sodium value is used. Changing the label basis clears nutrient entries to prevent mixing per-serving and per-100-g values. A packet serving is a reference, not a personal target.</p>
             <label htmlFor="snack-ingredients" className="mt-5 block text-xs font-semibold text-[#496354]">Ingredients <span className="font-normal text-[#87958B]">· optional</span></label>
             <textarea id="snack-ingredients" rows={2} maxLength={2000} value={ingredients} onChange={(event) => { setIngredients(event.target.value); setShowReview(false); }} placeholder="You can add the ingredients here if useful…" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm leading-6 text-[#183D30] outline-none focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
           </section>
@@ -250,7 +250,7 @@ export default function AhuvaSnacking() {
               </div>
               <div className="mt-4 space-y-2 text-sm leading-6 text-[#496354]">
                 {review.sodiumMg !== null && <p><strong>Sodium:</strong> this is the amount in the portion you entered{review.sodiumFromSalt ? " (converted from the salt value on your label)" : ""}. Sodium is relevant to blood pressure, so it helps to consider this alongside the rest of your day’s food.</p>}
-                {review.saturatedFatG !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
+                {review.saturatedFatG !== null && <p><strong>Saturated fat:</strong> this is the amount in your portion. Saturated fat can affect LDL cholesterol, but its relevance depends on your overall eating pattern, not one snack in isolation.</p>}
                 {review.fibreG !== null && <p><strong>Fibre:</strong> this is the amount in your portion. Fibre-rich foods can support a heart-healthy eating pattern.</p>}
                 {!hasLabelData && <p>Add any readable label values to see the corresponding amounts for your portion.</p>}
               </div>
