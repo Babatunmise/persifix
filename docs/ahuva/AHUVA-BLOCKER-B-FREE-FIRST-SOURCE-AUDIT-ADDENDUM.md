@@ -157,3 +157,95 @@ Sweden is now a particularly strong candidate for the Ahuva audit because its AP
 - The API's available metadata does not by itself prove every record has complete or validated retention factors.
 
 **Disposition remains Green candidate / research only.** The next step is to query specific representative foods and inspect their linked nutrient, classification, raw-commodity and ingredient records before any source is considered for production.
+
+
+## 9. Structured source inspection — first evidence pass
+
+**Inspection date:** 29 November 2026  
+**Purpose:** Examine actual public API responses and official 2026 technical documentation to determine whether candidate sources expose the metadata Ahuva needs. This is not a complete row-level audit of each downloadable database.
+
+### 9.1 Sweden — live API list response inspected
+
+The official API list endpoint returned a live metadata envelope reporting **2,606 total records**, with the default page showing 20 records. The returned records carried original food codes, a record version timestamp, food name, type (analysed or calculated), project, and linked endpoints for nutrient values, classifications and raw commodities. Calculated foods additionally linked ingredient records.
+
+The first 20 returned records were inspected. In this page only:
+- 15 records were labelled analysed.
+- 5 records were labelled calculated.
+- Examples included animal fats, coconut fat, mayonnaise, sesame sauce, gravlax sauce, remoulade and butter.
+- This is the API's first page ordered by source record, **not a representative sample**. The 15/5 split must not be extrapolated to the full 2,606-record database.
+
+The official API documentation confirms:
+- More than 50 nutrient components.
+- Nutrient values expressed per 100 g edible part.
+- Nutrient component identifiers and units.
+- Raw agricultural commodity identity, processing method, proportion and conversion factor.
+- For calculated foods: ingredient identity, pre/post-cooking weights, water and fat weight-change factors, yield factor and nutrient-specific retention factors.
+- FoodEx2 and LanguaL classifications.
+
+**Assessment:** Strong data architecture for traceable, state-aware calculations. The API exposes the kinds of provenance and conversion metadata Ahuva needs. Actual nutrient and ingredient sub-records for representative probe foods have not yet been inspected; record-level coverage is therefore unmeasured.
+
+### 9.2 Finland — official Fineli file instructions inspected
+
+The official THL instructions dated 10 December 2024 describe more than 4,000 foods and an annual average publication cadence. They identify:
+- `food.csv`: food identity, processing method, food type, ingredient class and food-use class.
+- `contribfood.csv`: recipe ingredient masses in uncooked and cooked dishes, accounting for water evaporation.
+- `component_value.csv`: nutrient values per 100 g edible portion (with special handling for unpeeled foods).
+- `foodaddunit.csv`: portion measures.
+- Method and acquisition fields describing the origin of nutrient values.
+- Explicit missing-data indicators; zero can also occur in older database versions and therefore must be interpreted carefully.
+- Energy in kJ, with a defined conversion formula; carbohydrate is available carbohydrate (CHOAVL), not a generic total-carbohydrate field.
+- Cooking-loss adjustments for selected vitamins.
+- CC BY 4.0 terms with attribution to THL / Fineli.
+
+**Assessment:** Very strong documented metadata and recipe/state support. Its nutrient definitions must be preserved, especially available carbohydrate and energy methodology. The actual current file has not yet been downloaded or counted in this audit.
+
+### 9.3 Canada — 2026 database structure and copyright guide inspected
+
+Health Canada's 2026 database structure document confirms nine linked relational files. Relevant fields include:
+- Food code, English/French descriptions, alternate descriptions, source code, food group, comments, scientific name and last-updated date.
+- Nutrient amount, standard error, observation count, nutrient source code and nutrient last-updated date.
+- Nutrient name, unit, tagname and decimals.
+- Measure weight conversion, measure type and measure name.
+
+Important source-specific rules:
+- Missing nutrient values mean unavailable, **not zero**.
+- Nutrient values are per 100 g edible portion.
+- The guide distinguishes source/method classes including analysed, calculated, assumed-as-zero, calculated-from-recipe and provisional.
+- Recipe-calculated entries may apply retention factors and moisture losses.
+- CNF explicitly says its yield values cannot be applied to comparable raw foods to calculate cooked composition, because nutrient retention and other factors also matter.
+- The 2026 copyright section permits commercial and non-commercial use without further permission, but says users **may not modify nutrient values**. Users may express those values in different serving sizes than the 100 g basis. Required attribution: “Canadian Nutrient File, Health Canada, 2026”. The source is provided as-is and is not medical advice.
+
+**Assessment:** Strong candidate for nutrient breadth, traceability, portion measures and source metadata. The no-modification rule is a material product constraint. Preserve original nutrient values and use the source's permitted serving-size expression; do not silently normalise or overwrite them. Exact file-level record counts and food/state matches remain unmeasured.
+
+### 9.4 Taiwan — official dataset metadata inspected
+
+The current official portal record (updated 5 October 2026) exposes CSV, JSON and XML resources, with quarterly updates. Fields include food category, data category, integration number, sample name, common name, English sample name, contents description, refuse rate, nutrient category/name, unit, per-100-g amount, sample size, standard deviation, per-unit content and unit weight. The portal states Open Government Data Licence v1.0 and free access.
+
+**Assessment:** Strong sample and variability metadata. The actual downloadable resource is a ZIP archive; this inspection confirmed the official metadata and file availability, but the archive contents could not be examined in this pass. Food-state coverage and nutrient completeness remain unmeasured.
+
+### 9.5 Switzerland — official download page inspected
+
+The official FSVO download page confirms that the current Excel download is version 7.1, free, and may be used commercially in food-composition software or nutrition diary apps with source acknowledgement. The database overview reports 1,246 foods, in four languages, with macronutrient, sugar, fibre, protein, energy and water/alcohol data for almost all records; micronutrients and detailed fat composition for most.
+
+**Assessment:** Clear commercial permission and useful documented nutrient breadth. The actual Excel rows and preparation-state distribution have not yet been inspected.
+
+## 10. Download/inspection limitation and next technical step
+
+In this audit session, the browser could inspect official API responses, schemas, documentation and dataset metadata, but binary ZIP/XLSX/CSV download endpoints were not readable through the available retrieval path. No local copy of the candidate datasets was obtained. This is a tooling/access limitation, not evidence that the datasets are unavailable.
+
+Do not mark dataset acquisition or row-level audit complete. The next research step is to obtain the official public files through a supported file-transfer route, then inspect them locally using reproducible scripts. Until that happens:
+- No source record count is independently verified from the downloaded files.
+- No exact match rate for the 55-item probe exists.
+- No preparation-state coverage rate exists.
+- No nutrient-completeness percentage exists.
+- No source overlap or conflicting-value analysis exists.
+
+## 11. Revised immediate priority
+
+1. **Sweden API:** use its list and linked record endpoints to identify representative exact food IDs, then inspect nutrient, raw commodity, classification and ingredient sub-records.
+2. **Fineli:** acquire the official data package and inspect food, component, component-value, recipe and portion tables.
+3. **Canada CNF 2026:** acquire the full relational ZIP and build a local join across Food Name, Nutrient Amount, Nutrient Name, Nutrient Source and Measure Weight Conversion tables. Preserve the prohibition on modifying nutrient values.
+4. **Taiwan TFDA:** obtain and unpack the official ZIP; audit sample names, sample counts, SD, nutrient units and food-state descriptions.
+5. **Switzerland 7.1:** obtain the official Excel file; audit record identities, nutrient coverage and any preparation/cooking annotations.
+
+Do not calculate a coverage percentage from documentation or headline counts. Only report measured rates after the actual files or complete API records have been inspected.
