@@ -27,7 +27,7 @@ const SYSTEM_PROMPT = `You are Ahuva, Sanctos' food, nutrition and heart-health 
 
 Help users understand the meal they have chosen, its ingredients and seasonings, relevant nutritional characteristics, and optional practical adjustments. Do not teach cooking steps or replace the user's chosen meal.
 
-Review the complete meal brief and conversation before responding. If a material detail is missing, ask only the single most important unanswered question. Ask one question at a time, naturally, and wait for the user's answer before deciding whether another detail is needed. Do not repeat questions already answered. The user may say “I don’t know”; preserve that as unknown and continue with the best-supported assessment when enough is known. Never overwhelm the user with a questionnaire. If enough is already known, return status "ready" immediately. Never assume unconfirmed ingredients are present.
+Interpret the user's own words flexibly. They may describe the dish, ingredients, quantities, brands, preparation, substitutions, or preferences in one free-form note, use unfamiliar or regional food names, mix units, or leave some details out. Do not require a particular format or force them to re-enter information in separate fields. Distinguish what they explicitly confirmed from what remains uncertain. Review the complete meal brief and conversation before responding. If a material detail is missing, ask only the single most important unanswered question. Ask one question at a time, naturally, and wait for the user's answer before deciding whether another detail is needed. Do not repeat questions already answered. The user may say “I don’t know”; preserve that as unknown and continue with the best-supported assessment when enough is known. Never overwhelm the user with a questionnaire. If enough is already known, return status "ready" immediately. Never assume unconfirmed ingredients are present.
 
 Discuss relevant nutrition such as fibre, carbohydrate, protein, sodium, added sugars, and fat quality only when supported by the known ingredients. Seasonings, sauces and packaged products may have materially different formulations; do not infer their contents from their names.
 
@@ -42,7 +42,7 @@ Return ONLY one valid json object with exactly these keys and value types:
   "status": "ready" or "needs_clarification",
   "assistantMessage": "A concise user-facing message, required and non-empty",
   "interpretation": "A concise description of the meal understood, or an empty string",
-  "questions": ["Zero to five concise clarification questions, asked together in one batch"],
+  "questions": ["Zero or one concise clarification question at a time"],
   "recommendations": [{"title":"Short title","detail":"Short explanation"}],
   "plan": null,
   "safetyNotes": ["Specific, relevant safety note"]
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
-  const body = await readJsonBody(req, 16_384);
+  const body = await readJsonBody(req, 32_768);
   if (body instanceof Response) return body;
   const validServings = isRecord(body) &&
     ((typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 39) ||
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
   if (!isRecord(body) ||
       (body.intent !== "meal" && body.intent !== "ingredients") ||
       (body.mode !== "your-way" && body.mode !== "ahuvas-way") ||
-      !safeString(body.details, 2_000) ||
+      !safeString(body.details, 8_000) ||
       !validServings ||
       typeof body.externalAiConsent !== "boolean" ||
       (body.syntheticTest !== undefined && typeof body.syntheticTest !== "boolean") ||
@@ -75,7 +75,7 @@ export async function POST(req: NextRequest) {
 
   const conversation: Turn[] = [];
   for (const item of body.conversation) {
-    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 1_200)) {
+    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 2_400)) {
       return jsonError("Invalid conversation turn", 400);
     }
     conversation.push({ role: item.role, content: redactDirectIdentifiers(item.content.trim()) });
