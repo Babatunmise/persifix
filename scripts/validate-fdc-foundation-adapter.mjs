@@ -15,6 +15,7 @@ const summary = {
   mappedNutrientObservations: Object.fromEntries(INITIAL_NUTRIENTS.map(n => [n.key, 0])),
   unresolvedZeroObservations: 0,
   belowQuantificationObservations: 0,
+  invalidSourceValueObservations: 0,
   positiveObservations: 0,
   missingObservations: 0,
   sampleRecords: []
@@ -34,6 +35,7 @@ for (const rawFood of records) {
     summary.mappedNutrientObservations[nutrient.key]++;
     if (observation.missingness === "zero_semantics_unverified") summary.unresolvedZeroObservations++;
     else if (observation.missingness === "below_quantification") summary.belowQuantificationObservations++;
+    else if (observation.missingness === "invalid_source_value") summary.invalidSourceValueObservations++;
     else if (observation.missingness === "not_reported") summary.missingObservations++;
     else if (typeof observation.value === "number") summary.positiveObservations++;
   }
@@ -66,6 +68,7 @@ console.log(JSON.stringify({
   mappedNutrientObservations: summary.mappedNutrientObservations,
   unresolvedZeroObservations: summary.unresolvedZeroObservations,
   belowQuantificationObservations: summary.belowQuantificationObservations,
+  invalidSourceValueObservations: summary.invalidSourceValueObservations,
   positiveObservations: summary.positiveObservations,
   missingObservations: summary.missingObservations
 }, null, 2));
