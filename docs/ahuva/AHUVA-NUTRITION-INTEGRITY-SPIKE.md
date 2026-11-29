@@ -5,7 +5,7 @@
 **Branch:** `spike/ahuva-nutrition-integrity`  
 **Baseline:** `docs/ahuva-nutrition-data-audit` at `b6d812d1f77cc2379acd0e4a26679e4c74694c9b`  
 **Data source candidate:** USDA FoodData Central Foundation Foods  
-**Pinned candidate release:** October 29, 2026  
+**Pinned candidate release:** October 29, 2026 (FoodData Central Version 16.0)  
 **Production status:** Not approved; no production data or runtime integration
 
 ## 1. Purpose
@@ -33,7 +33,7 @@ No existing Ahuva route, UI, provider call, database schema, migration or produc
 
 ## 3. Source snapshot status
 
-The USDA download catalogue lists the October 2026 Foundation Foods release, with JSON and CSV downloads. USDA describes Foundation Foods as analytical data for individual commodity and minimally processed food samples, updated twice yearly. USDA states FoodData Central data are public domain under CC0 1.0 and requests source attribution.
+The USDA download catalogue lists the October 29, 2026 Foundation Foods release (FoodData Central Version 16.0), with JSON and CSV downloads. USDA describes Foundation Foods as analytical data for individual commodity and minimally processed food samples, updated twice yearly. USDA states FoodData Central data are public domain under CC0 1.0 and requests source attribution.
 
 References:
 - https://fdc.nal.usda.gov/download-datasets/
