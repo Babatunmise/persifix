@@ -54,14 +54,14 @@ test("normalizes an Ahuva's way plan and defaults unknown ingredient availabilit
   assert.equal(result.value.plan.ingredients[2].amount, "");
 });
 
-test("accepts a batch of clarification questions without a preparation plan", () => {
+test("accepts one focused clarification question without a preparation plan", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
     assistantMessage: "I can work with the ingredients you listed.",
-    questions: ["How much fish will you use?", "Is it battered or grilled?", "What oil is used?"],
+    questions: ["How much fish will you use?"],
   });
   assert.equal(result.ok, true);
-  assert.equal(result.value.questions.length, 3);
+  assert.equal(result.value.questions.length, 1);
   assert.equal(result.value.plan, null);
 });
 
@@ -70,16 +70,16 @@ test("rejects clarification without any questions", () => {
     status: "needs_clarification",
     assistantMessage: "I need one detail before proceeding.",
   });
-  assert.deepEqual(result, { ok: false, reason: "clarification_batch_required" });
+  assert.deepEqual(result, { ok: false, reason: "single_clarification_required" });
 });
 
-test("rejects clarification batches longer than five questions", () => {
+test("rejects multiple clarification questions in one response", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
-    assistantMessage: "A few details will help.",
-    questions: ["Q1?", "Q2?", "Q3?", "Q4?", "Q5?", "Q6?"],
+    assistantMessage: "One detail will help.",
+    questions: ["How much rice will you use?", "Which oil will you use?"],
   });
-  assert.deepEqual(result, { ok: false, reason: "invalid_questions" });
+  assert.deepEqual(result, { ok: false, reason: "single_clarification_required" });
 });
 test("rejects ready responses that contain clarification questions", () => {
   const result = normalizeAhuvaResult({
