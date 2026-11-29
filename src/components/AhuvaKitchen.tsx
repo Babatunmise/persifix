@@ -135,14 +135,14 @@ export default function AhuvaKitchen() {
 
   async function requestGuidedCooking() {
     if (loading) return;
-    setShowGuidedCooking(true);
     const request = "Please show optional guided cooking steps for this meal. Preserve my usual cooking method and do not invent ingredient quantities or assume equipment.";
     const turns: Turn[] = [
       ...conversation,
       { role: "assistant", content: result?.assistantMessage ?? "" },
       { role: "user", content: request },
     ];
-    await askAhuva(turns);
+    const sent = await askAhuva(turns);
+    if (sent) setShowGuidedCooking(true);
   }
 
   const ingredientInsights = getIngredientInsights(details);
