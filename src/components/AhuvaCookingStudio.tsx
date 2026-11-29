@@ -126,16 +126,15 @@ export default function AhuvaCookingStudio() {
   function addItem(kind: "ingredient" | "seasoning", value: string) {
     const item = cleanItem(value);
     if (!item) return;
+    const currentItems = kind === "ingredient" ? ingredients : seasonings;
+    if (currentItems.some((entry) => entry.toLocaleLowerCase() === item.toLocaleLowerCase())) return;
+    if (currentItems.length >= 8) {
+      setError("You can add up to eight entries in each section for this meal.");
+      return;
+    }
     const setter = kind === "ingredient" ? setIngredients : setSeasonings;
-    setter((current) => {
-      if (current.some((entry) => entry.toLocaleLowerCase() === item.toLocaleLowerCase())) return current;
-      if (current.length >= 8) {
-        setError("You can add up to eight entries in each section for this meal.");
-        return current;
-      }
-      setError("");
-      return [...current, item];
-    });
+    setter((current) => current.length >= 8 || current.some((entry) => entry.toLocaleLowerCase() === item.toLocaleLowerCase()) ? current : [...current, item]);
+    setError("");
     if (kind === "ingredient") setIngredientDraft("");
     else setSeasoningDraft("");
   }
