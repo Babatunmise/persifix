@@ -10,8 +10,10 @@ if (!Array.isArray(records)) {
 }
 
 const targetNutrients = [
-  [1008, "energy_kcal"], [1003, "protein_g"], [1005, "carbohydrate_g"],
-  [2000, "sugars_g"], [1079, "fibre_g"], [1004, "total_fat_g"],
+  [1008, "legacy_energy_1008_kcal"], [2047, "energy_atwater_general_kcal"],
+  [2048, "energy_atwater_specific_kcal"], [1003, "protein_g"], [1005, "carbohydrate_g"],
+  [2000, "sugars_total_nlea_g"], [1063, "sugars_total_alt_g"],
+  [1079, "fibre_g"], [1004, "total_fat_g"],
   [1258, "saturated_fat_g"], [1093, "sodium_mg"], [1092, "potassium_mg"]
 ];
 const totals = Object.fromEntries(targetNutrients.map(([id, key]) => [key, {
@@ -22,6 +24,7 @@ const totals = Object.fromEntries(targetNutrients.map(([id, key]) => [key, {
 }]));
 const dataTypes = {};
 const foodStates = {};
+const nutrientIdFrequency = new Map();
 const portionStats = { foodsWithPortions: 0, portionRows: 0, rowsWithGramWeight: 0 };
 const examples = [];
 const schemaKeys = { food: new Set(), nutrientObservation: new Set(), nutrientDefinition: new Set(), foodPortion: new Set(), derivation: new Set() };
@@ -47,9 +50,21 @@ for (const food of records) {
     if (item.foodNutrientDerivation && typeof item.foodNutrientDerivation === "object") Object.keys(item.foodNutrientDerivation).forEach(key => schemaKeys.derivation.add(key));
     const id = item.nutrient?.id ?? item.nutrientId;
     if (id != null) {
-      if (!byId.has(Number(id))) byId.set(Number(id), []);
-      byId.get(Number(id)).push(item);
+      const numericId = Number(id);
+      if (!byId.has(numericId)) byId.set(numericId, []);
+      byId.get(numericId).push(item);
+      const existing = nutrientIdFrequency.get(numericId) ?? {
+        id: numericId, number: item.nutrient?.number ?? null,
+        name: item.nutrient?.name ?? null, unit: item.nutrient?.unitName ?? null,
+        observations: 0, foods: 0
+      };
+      existing.observations++;
+      nutrientIdFrequency.set(numericId, existing);
     }
+  }
+  for (const id of byId.keys()) {
+    const entry = nutrientIdFrequency.get(id);
+    if (entry) entry.foods++;
   }
   for (const [id, key] of targetNutrients) {
     const observations = byId.get(id) ?? [];
@@ -112,6 +127,7 @@ const report = {
   nutrientCoverage: Object.fromEntries(Object.entries(totals).map(([key, v]) => [key, {
     ...v, coveragePercent: pct(v.recordsWithValue), missingPercent: pct(v.recordsMissing)
   }])),
+  nutrientIdCatalogue: [...nutrientIdFrequency.values()].sort((a, b) => a.id - b.id),
   metadataCoverage: {
     recordsWithNutrients, recordsWithSampleMetadata, recordsWithDerivationMetadata,
     sampleMetadataPercent: pct(recordsWithSampleMetadata),
@@ -140,5 +156,6 @@ console.log(JSON.stringify({
   nutrientCoverage: Object.fromEntries(Object.entries(report.nutrientCoverage).map(([k, v]) => [k, v.coveragePercent])),
   metadataCoverage: report.metadataCoverage,
   foodPortions: report.foodPortions,
-  observedSchemaKeys: report.observedSchemaKeys
+  observedSchemaKeys: report.observedSchemaKeys,
+  nutrientIdCatalogue: report.nutrientIdCatalogue
 }, null, 2));
