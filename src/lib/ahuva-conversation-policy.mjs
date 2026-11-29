@@ -4,7 +4,7 @@ export function buildAhuvaMealBrief({ meal, ingredients, seasonings, peopleEatin
   const totalServings = Math.max(1, peopleEating - 1 + personalServings);
   return [
     `User's own description of the meal and anything they want Ahuva to understand: ${meal}`,
-    `Separately confirmed main ingredients (if any): ${ingredients.length ? ingredients.join("; ") : "None entered separately; interpret the user's own description"}`,
+    `Confirmed main ingredients: ${ingredients.length ? ingredients.join("; ") : "None entered separately; interpret the user's own description"}`,
     `Separately confirmed seasonings, sauces, herbs and spices (if any): ${seasonings.length ? seasonings.join("; ") : "None entered separately; interpret the user's own description"}`,
     `People eating at this meal, including the user: ${peopleEating}`,
     `Personal servings the user expects to consume across meals: ${personalServings}`,
