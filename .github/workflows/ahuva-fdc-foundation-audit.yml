@@ -7,6 +7,9 @@ on:
     paths:
       - ".github/workflows/ahuva-fdc-foundation-audit.yml"
       - "scripts/audit-fdc-foundation.mjs"
+      - "scripts/validate-fdc-foundation-adapter.mjs"
+      - "src/lib/ahuva-nutrition-integrity.mjs"
+      - "tests/ahuva-nutrition-integrity.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -43,12 +46,19 @@ jobs:
       - name: Inspect real records and nutrient coverage
         run: node scripts/audit-fdc-foundation.mjs "$FDC_JSON_FILE"
 
+      - name: Run synthetic calculation guardrail tests
+        run: node --test tests/ahuva-nutrition-integrity.test.mjs
+
+      - name: Validate mapper against actual USDA Foundation records
+        run: node scripts/validate-fdc-foundation-adapter.mjs "$FDC_JSON_FILE"
+
       - name: Upload audit report and checksum
         uses: actions/upload-artifact@v4
         with:
           name: ahuva-usda-foundation-audit
           path: |
             fdc-foundation-audit-report.json
+            fdc-foundation-adapter-validation.json
             audit-data/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
