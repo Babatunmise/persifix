@@ -146,7 +146,7 @@ Blocker B remains open until all of the following are evidenced:
 7. **Quality scoring:** sources pass the FAO/INFOODS framework plus Sanctos-specific rights and calculation suitability gates.
 8. **Clinical/product review:** nutrition and health claims are independently reviewed; AI is not the source of nutrient values or clinical decisions.
 
-**Until then:** no production nutrition engine, bulk data import, provider integration, database migration, PR merge or deployment is authorised. The existing hard-coded sodium dictionary and language-model outputs are not an approved production nutrition engine.
+**Until then:** no production nutrition engine, bulk data import, provider integration, database migration, PR merge or production deployment is authorised. The existing hard-coded sodium dictionary and language-model outputs are not an approved production nutrition engine.
 
 ## 10. Immediate due-diligence actions
 
