@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { mapFdcFoundationFood, INITIAL_NUTRIENTS } from "../src/lib/ahuva-nutrition-integrity.mjs";
+import { mapFdcFoundationFood, calculateMealNutrition, INITIAL_NUTRIENTS } from "../src/lib/ahuva-nutrition-integrity.mjs";
 
 const file = process.argv[2];
 if (!file) throw new Error("Usage: node validate-fdc-foundation-adapter.mjs <foundation-json>");
@@ -75,6 +75,38 @@ if (summary.mappedNutrientObservations.sugarsTotalG === 0) {
   throw new Error("No total-sugars observations mapped");
 }
 
+const spinach = records.find(food => food.description === "Spinach, baby");
+if (!spinach) throw new Error("Expected real-source smoke-test food not found");
+const mappedSpinach = mapFdcFoundationFood(spinach);
+if (!mappedSpinach.ok) throw new Error("Could not map real-source smoke-test food");
+const realRecordCalculation = calculateMealNutrition({
+  foods: [mappedSpinach.food],
+  ingredients: [{ foodId: mappedSpinach.food.id, edibleGrams: 150 }],
+  servings: 2,
+  datasetRelease: "2026-10-29",
+});
+if (!realRecordCalculation.ok) {
+  throw new Error(`Real-source calculation failed: ${realRecordCalculation.reason}`);
+}
+for (const key of ["energyAtwaterGeneralKcal", "proteinG", "sodiumMg", "potassiumMg"]) {
+  const sourceValue = mappedSpinach.food.nutrients[key]?.value;
+  if (typeof sourceValue !== "number") throw new Error(`Smoke-test source nutrient missing: ${key}`);
+  const expectedTotal = Math.round((sourceValue * 1.5 + Number.EPSILON) * 100) / 100;
+  const actualTotal = realRecordCalculation.totals[key].value;
+  if (actualTotal !== expectedTotal) {
+    throw new Error(`Real-source calculation mismatch for ${key}: expected ${expectedTotal}, got ${actualTotal}`);
+  }
+}
+summary.realRecordCalculation = {
+  food: spinach.description,
+  fdcId: spinach.fdcId,
+  edibleGrams: 150,
+  servings: 2,
+  status: realRecordCalculation.status,
+  totals: realRecordCalculation.totals,
+  note: "Single real Foundation Foods record smoke test; not a validated meal or household conversion."
+};
+
 fs.writeFileSync("fdc-foundation-adapter-validation.json", JSON.stringify(summary, null, 2) + "\n");
 console.log(JSON.stringify({
   sourceRecords: summary.sourceRecords,
@@ -86,5 +118,6 @@ console.log(JSON.stringify({
   invalidSourceValueExamples: summary.invalidSourceValueExamples,
   unresolvedZeroExamples: summary.unresolvedZeroExamples,
   positiveObservations: summary.positiveObservations,
-  missingObservations: summary.missingObservations
+  missingObservations: summary.missingObservations,
+  realRecordCalculation: summary.realRecordCalculation
 }, null, 2));
