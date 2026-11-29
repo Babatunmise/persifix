@@ -8,6 +8,7 @@
  */
 
 export const FDC_FOUNDATION_RELEASE = "2026-10-29";
+export const FDC_FOUNDATION_VERSION = "16.0";
 export const FDC_FOUNDATION_DATA_TYPE = "Foundation";
 
 export const INITIAL_NUTRIENTS = Object.freeze([
@@ -96,6 +97,7 @@ export function mapFdcFoundationFood(rawFood, { release = FDC_FOUNDATION_RELEASE
         dataset: "FoodData Central Foundation Foods",
         dataType: FDC_FOUNDATION_DATA_TYPE,
         release,
+        sourceVersion: FDC_FOUNDATION_VERSION,
         recordId: String(rawFood.fdcId),
         licence: "CC0-1.0",
       },
