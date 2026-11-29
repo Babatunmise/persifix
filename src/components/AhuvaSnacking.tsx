@@ -19,28 +19,27 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null;
     if (!selected) return;
     if (!ACCEPTED_IMAGE_TYPES.includes(selected.type)) {
+      setPreview(null);
       onChange(null, "For now, use a JPEG, PNG or WebP image. HEIC photos are not supported yet.");
       event.target.value = "";
       return;
     }
     if (selected.size > MAX_IMAGE_BYTES) {
+      setPreview(null);
       onChange(null, "This image is larger than 8 MB. Choose a smaller image.");
       event.target.value = "";
       return;
     }
+    setPreview(URL.createObjectURL(selected));
     onChange(selected, null);
   }
 
@@ -59,7 +58,7 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-[#29483B]">{file.name}</p>
             <p className="mt-1 text-xs text-[#829187]">{Math.max(1, Math.round(file.size / 1024))} KB · Kept on this device</p>
-            <button type="button" onClick={() => { onChange(null, null); if (inputRef.current) inputRef.current.value = ""; }} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
+            <button type="button" onClick={() => { setPreview(null); onChange(null, null); if (inputRef.current) inputRef.current.value = ""; }} className="mt-2 text-xs font-semibold text-[#6A806F] underline underline-offset-4">Remove photo</button>
           </div>
         </div>
       ) : (
@@ -205,7 +204,7 @@ export default function AhuvaSnacking() {
           </div>
 
           <section className="mt-8 border-t border-[#E8ECE5] pt-7">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Use the packet's nutrition label</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Use the packet&apos;s nutrition label</p>
             <h3 className="mt-2 font-serif text-2xl text-[#183D30]">Let’s get the serving right.</h3>
             <p className="mt-2 text-xs leading-5 text-[#829187]">Choose the basis printed on your packet. Enter only values you can read clearly; leave the rest blank.</p>
 
