@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 
 type PhotoFieldProps = {
   id: string;
@@ -138,7 +138,7 @@ export default function AhuvaSnacking() {
   const hasLabelData = sodiumMg !== null || saturatedFatG !== null || fibreG !== null;
   const canReview = Boolean(snack.trim() || frontPhoto || labelPhoto || hasLabelData);
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (canReview && servingGrams !== null && eaten !== null && eaten > 0) setShowReview(true);
   }
