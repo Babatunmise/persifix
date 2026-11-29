@@ -236,3 +236,31 @@ The audit also shows that ID 2000 (Total Sugars, NLEA) is not interchangeable wi
 This audit is enough to reject a Foundation-only, one-record-per-food assumption for Ahuva's global meal calculations. It also identifies two concrete mapping defects in the initial prototype (energy ID and sugar ID semantics). The current calculation boundary remains synthetic-only and must be corrected and revalidated before any source-backed technical spike can be accepted.
 
 Foundation Foods remains a useful analytical reference source, not a complete global ingredient catalogue. Regional coverage, prepared-food coverage, clinical acceptance, licensing interpretation, source ranking, LOQ handling, and food identity/state resolution remain open. No production integration is authorised by these findings.
+
+
+## 15. Source-backed mapper correction and validation
+
+The source-backed validation exposed two mapping defects in the first prototype. The mapper was corrected in the isolated spike to:
+
+- Keep legacy Energy (1008), Atwater general energy (2047), and Atwater specific energy (2048) as separate observations. It never adds these values together.
+- Keep Sugars, Total (1063) and Total Sugars (NLEA, 2000) as separate definitions.
+- Preserve the USDA nutrient ID/number/name, unit, derivation code/description, data-point count, minimum, maximum, median and LOQ field if supplied.
+- Treat a source-reported zero without LOQ metadata as unresolved/incomplete, preserving the raw zero but not calculating it as a confirmed zero.
+- Treat a zero with a positive LOQ as below-quantification/incomplete.
+- Preserve negative or otherwise invalid source values as incomplete with the original raw value, rather than silently coercing them or rejecting the entire food record.
+
+**Real-source validation:**
+- Workflow run: https://github.com/Babatunmise/persifix/actions/runs/46243483042
+- Result: success
+- Source records inspected: 424
+- Records mapped: 424
+- Mapping failures: 0
+- Synthetic guardrail tests: 10 passed, 0 failed
+- Mapped observation counts match the coverage audit for each nutrient ID.
+- Source-reported zero observations without LOQ: 142 preserved as unresolved/incomplete.
+- LOQ-qualified observations: 0 in the downloaded nested nutrient records.
+- Invalid source values: 10 preserved as incomplete. All 10 are negative carbohydrate-by-difference observations in meat/fish records (for example raw chicken, lamb, pork and frozen fish); the raw values remain visible in the validation report and are not used in calculations.
+
+The final audit artifact also includes up to 20 examples of unresolved zeros and invalid source values. The archive's observed nested nutrient schema still has no `loq` field, so the adapter can preserve LOQ only if a future approved source endpoint supplies it. Until then, zero semantics remain unresolved and the calculation engine must not treat those values as confirmed zero.
+
+**Current technical conclusion:** the isolated mapper now handles the actual 2026 Foundation Foods record shape and its observed nutrient definitions without rejecting the 424-record source sample. This is a source-adapter validation milestone only. It does not validate global food coverage, household measures, cooked/raw equivalence, recipe yield or retention, clinical nutrient targets, or the adequacy of the dataset for Ahuva's first release.
