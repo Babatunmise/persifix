@@ -33,6 +33,7 @@ const MISSING_STATES = new Set([
   "below_detection",
   "below_quantification",
   "zero_semantics_unverified",
+  "invalid_source_value",
   "not_applicable",
   "unknown",
 ]);
@@ -94,7 +95,14 @@ export function mapFdcFoundationFood(rawFood, { release = FDC_FOUNDATION_RELEASE
       continue;
     }
     if (!isNonNegativeNumber(amount)) {
-      return fail("invalid_nutrient_amount", { nutrientId });
+      nutrients[definition.key] = {
+        value: null,
+        rawValue: amount,
+        unit: definition.unit,
+        missingness: "invalid_source_value",
+        ...observationMetadata,
+      };
+      continue;
     }
     const sourceUnit = String(entry.nutrient.unitName || "").toLowerCase();
     const expectedUnit = definition.unit.toLowerCase();
