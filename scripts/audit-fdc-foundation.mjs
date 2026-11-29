@@ -25,6 +25,7 @@ const totals = Object.fromEntries(targetNutrients.map(([id, key]) => [key, {
 const dataTypes = {};
 const foodStates = {};
 const nutrientIdFrequency = new Map();
+const nutrientFoods = new Map();
 const portionStats = { foodsWithPortions: 0, portionRows: 0, rowsWithGramWeight: 0 };
 const examples = [];
 const schemaKeys = { food: new Set(), nutrientObservation: new Set(), nutrientDefinition: new Set(), foodPortion: new Set(), derivation: new Set() };
@@ -60,6 +61,8 @@ for (const food of records) {
       };
       existing.observations++;
       nutrientIdFrequency.set(numericId, existing);
+      if (!nutrientFoods.has(numericId)) nutrientFoods.set(numericId, new Set());
+      nutrientFoods.get(numericId).add(food.fdcId);
     }
   }
   for (const id of byId.keys()) {
@@ -118,6 +121,14 @@ for (const food of records) {
 }
 
 const pct = n => records.length ? Number((100 * n / records.length).toFixed(2)) : 0;
+const foodSet = id => nutrientFoods.get(id) ?? new Set();
+const energyGeneral = foodSet(2047);
+const energySpecific = foodSet(2048);
+const energyLegacy = foodSet(1008);
+const energyAnyAtwater = new Set([...energyGeneral, ...energySpecific]);
+const energyBothAtwater = [...energyGeneral].filter(id => energySpecific.has(id)).length;
+const sugarTotal = foodSet(1063);
+const sugarNlea = foodSet(2000);
 const report = {
   audit: "USDA FoodData Central Foundation Foods",
   release: "2026-10-29 / Version 16.0",
@@ -128,6 +139,22 @@ const report = {
     ...v, coveragePercent: pct(v.recordsWithValue), missingPercent: pct(v.recordsMissing)
   }])),
   nutrientIdCatalogue: [...nutrientIdFrequency.values()].sort((a, b) => a.id - b.id),
+  energyCoverageSummary: {
+    legacy1008Foods: energyLegacy.size,
+    atwaterGeneral2047Foods: energyGeneral.size,
+    atwaterSpecific2048Foods: energySpecific.size,
+    foodsWithEitherAtwaterValue: energyAnyAtwater.size,
+    foodsWithBothAtwaterValues: energyBothAtwater,
+    foodsWithNoAtwaterValue: records.length - energyAnyAtwater.size,
+    legacy1008Percent: pct(energyLegacy.size),
+    eitherAtwaterPercent: pct(energyAnyAtwater.size)
+  },
+  sugarCoverageSummary: {
+    sugarsTotal1063Foods: sugarTotal.size,
+    totalSugarsNlea2000Foods: sugarNlea.size,
+    foodsWithEitherSugarDefinition: new Set([...sugarTotal, ...sugarNlea]).size,
+    foodsWithBothSugarDefinitions: [...sugarTotal].filter(id => sugarNlea.has(id)).length
+  },
   metadataCoverage: {
     recordsWithNutrients, recordsWithSampleMetadata, recordsWithDerivationMetadata,
     sampleMetadataPercent: pct(recordsWithSampleMetadata),
@@ -157,5 +184,7 @@ console.log(JSON.stringify({
   metadataCoverage: report.metadataCoverage,
   foodPortions: report.foodPortions,
   observedSchemaKeys: report.observedSchemaKeys,
-  nutrientIdCatalogue: report.nutrientIdCatalogue
+  nutrientIdCatalogue: report.nutrientIdCatalogue,
+  energyCoverageSummary: report.energyCoverageSummary,
+  sugarCoverageSummary: report.sugarCoverageSummary
 }, null, 2));
