@@ -9,8 +9,10 @@ Help people enjoy the snacks they want while making informed choices about porti
 - User can describe a snack in natural language.
 - User can optionally photograph the front of a package and its nutrition/ingredients panel.
 - Photo inputs are validated as images and bounded to 8 MB each.
-- The first implementation keeps selected photos local to the browser page. It does not upload or transmit them.
-- The experience clearly states that product identification, external research, AI analysis and nutritional guidance are not yet connected.
+- Selected photos stay local to the browser page. They are not uploaded or transmitted.
+- Users can manually enter the declared serving size and label values for sodium, saturated fat and fibre, plus the number of servings they plan to eat.
+- A deterministic client-side calculation scales only those user-entered label values to the stated portion. It does not infer missing values or claim to have verified the product.
+- The experience clearly states that photo identification, external product research and AI analysis are not yet connected.
 
 ## Intended future analysis flow
 1. Identify the exact product and variant from packaging/barcode/label.
@@ -68,3 +70,16 @@ Help people enjoy the snacks they want while making informed choices about porti
 - No bucket has been created or configured in the live Sanctos Supabase project. No storage policies or migrations have been applied.
 - No image is uploaded by the current UI; no provider is called; no AI analysis or product research is active.
 - The upload endpoint is not yet connected to the UI or a processing endpoint.
+
+
+## Current usable manual-review path
+
+The Snacking screen now supports a real, limited label-based review without external services:
+- Users describe the snack and may enter its brand/product name.
+- Users can keep a front-of-pack photo and a nutrition-panel photo locally for their own reference. Supported preview formats are JPEG, PNG and WebP; HEIC/HEIF is rejected with a clear message until safe conversion is implemented.
+- Users enter the serving size in grams, the number of servings they plan to eat, and any readable sodium (mg), saturated fat (g) and fibre (g) values exactly as printed per serving.
+- The app calculates the portion weight and corresponding nutrient amounts by multiplying the entered per-serving values by the selected serving count. It does not estimate or fill missing values.
+- The screen explains the relevance of the entered nutrients in general terms and clearly labels the calculation as based on user-entered values, not verified product data or personalised medical advice.
+- No values are persisted, no photos leave the page, and no external provider or product database is called.
+
+This is a functional manual-review foundation, not completion of the originally intended photo-recognition and product-research journey. That journey remains blocked on the approvals and infrastructure listed above.
