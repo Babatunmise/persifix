@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
- type PhotoFieldProps = {
+type PhotoFieldProps = {
   id: string;
   title: string;
   description: string;
@@ -12,7 +12,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 };
 
 function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps) {
-  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  const [preview, setPreview] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -23,15 +23,18 @@ function PhotoField({ id, title, description, file, onChange }: PhotoFieldProps)
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files?.[0] ?? null;
     if (!selected) {
+      setPreview(null);
       onChange(null, null);
       return;
     }
-    if (!selected.type.startsWith("image/")) {
-      onChange(null, "Choose an image file.");
+    if (!["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"].includes(selected.type)) {
+      setPreview(null);
+      onChange(null, "Choose a JPEG, PNG, WebP or HEIC image.");
       event.target.value = "";
       return;
     }
     if (selected.size > 8 * 1024 * 1024) {
+      setPreview(null);
       onChange(null, "Choose an image smaller than 8 MB.");
       event.target.value = "";
       return;
