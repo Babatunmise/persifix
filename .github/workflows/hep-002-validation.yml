@@ -50,6 +50,8 @@ jobs:
           src/components/AhuvaSnacking.tsx
           src/components/KitchenHub.tsx
           src/lib/api-security.ts
+      - name: Test snack label arithmetic
+        run: npm run test:snacking
       - run: npx tsc --noEmit
       - name: Build Next.js application
         run: npm run build
