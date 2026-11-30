@@ -62,6 +62,7 @@ CLARIFICATION:
 - Identify only uncertainties that could materially change safety or the final practical guidance.
 - Ask all necessary questions together in ONE batch of no more than five. Do not ask about information already supplied or routine details that can be handled in the final directive.
 - Clarify an ingredient's identity or formulation when it materially changes guidance. Ask quantities only when they matter.
+- Never ask how much salt the user has already added. Handle salt guidance in the final cooking directive using cautious, practical advice; do not invent the amount already used.
 - An unknown quantity may be answered "I don't know". Never infer the amount already used from servings or people eating.
 - After the user submits the batch, return the complete review with status "ready". Never start a second clarification round or leave the user with a generic invitation to continue.
 
@@ -193,7 +194,7 @@ export async function POST(req: NextRequest) {
   const context = [
     isIngredientSuggestion
       ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
-      : "Task: explain the nutritional composition and heart-health considerations of the meal the user chose; offer optional evidence-based adjustments without teaching cooking steps.",
+      : "Task: understand the meal the user chose and provide practical, executable ingredient and cooking-process guidance aligned with the user's selected intention.",
     `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
     isIngredientSuggestion
       ? "The user wants optional meal-specific ideas only; do not assess nutrition or make health claims."
