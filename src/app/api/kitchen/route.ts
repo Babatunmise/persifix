@@ -76,7 +76,7 @@ Return ONLY valid JSON with exactly these top-level keys:
       "kind": "ingredient" or "cooking_process" or "serving",
       "title": "Short, specific action title",
       "detail": "Executable instruction, not just an observation",
-      "resources": ["Every ingredient or appliance required by this action"],
+      "resources": ["Every ingredient required by this action"],
       "resourceStatus": "confirmed" or "conditional" or "optional",
       "fallback": "A practical fallback using confirmed resources, or empty string",
       "timing": "When to do it, or empty string",
