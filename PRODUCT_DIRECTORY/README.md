@@ -391,3 +391,48 @@ The user sees one organised, scrollable workspace with clearly separated section
 
 This agreement settles the overall workspace architecture and information sequence only. It does not approve a final visual design, detailed interaction specification, implementation, or deployment. Google Stitch may be evaluated later as a visual exploration/reference tool after the functional requirements are sufficiently defined; it is not a substitute for product requirements or usability validation.
 
+#### Kitchen Studio — Meal Understanding: design-work boundary and session checkpoint
+
+**Checkpoint date:** 30 November 2026  
+**Status:** Founder-confirmed direction and working checkpoint. Detailed functional specification remains outstanding.  
+**Next session:** Resume product requirements work; do not assume any visual design or implementation has begun.
+
+**Important distinction: product design versus visual design**
+
+The current work is product definition: establish the user's task, required information, system behaviour, controls at a functional level, states, exceptions, transitions, and acceptance criteria. The founder explicitly clarified that the team is **not creating visual designs or mock-ups at this stage**.
+
+Do not interpret discussion of UI, layout, controls, or a digital kitchen workspace as permission to produce visual designs now. The interface is being defined functionally: what each part does, what the user can enter or change, how the system responds, and how the workflow behaves.
+
+Only after the product requirements are sufficiently complete and accepted should visual design be considered. Google Stitch was mentioned as a possible later tool for visual exploration/reference, not as an immediate task or an approved design decision. Engineering follows only after the required product and design approval gates and explicit implementation authorisation.
+
+**Founder-confirmed experience expectations**
+- Kitchen Studio must feel like a properly functional, useful, technologically capable kitchen workspace.
+- It must feel like a tool, rather than a conversation with an AI. The product should make the user conscious that they are operating a useful kitchen instrument, not merely chatting with an assistant.
+- The AI should provide the intelligence behind the workspace; chat must not be the defining interaction model.
+- Product definition must be meticulous. The founder is dissatisfied with the quality of the experiences previously seen and expects a substantially stronger product standard.
+- The agreed continuous-workspace architecture should be organised into distinct, purposeful sections. It must not become either a chatbot transcript or an undifferentiated lengthy form.
+- The user should be able to review and correct previously entered information without losing progress.
+
+**Founder-confirmed initial information sequence and rationale**
+1. Ask what meal the user is making.
+2. Ask for a quick overview of how the user intends to make it. This is important in its own right: it helps the user reflect on their current method and creates an opportunity to discover whether their preparation approach could be improved. Do not reduce this to an unnecessary request for a complete recipe.
+3. Provide a properly designed functional ingredient-entry section in which ingredients are entered one by one.
+4. After ingredient entry, establish the amount being cooked and the number of servings. Treat batch amount/yield and servings as separate facts; do not infer one from the other.
+5. After the initial entry, Ahuva reviews the information and asks relevant ingredient and preparation clarification questions only. Questions must be driven by the actual information and uncertainties in the session, not by a fixed generic interrogation.
+6. After clarification, provide appropriate guidance. The guidance experience is a separate product-design task and must be refined when the workflow reaches that stage. Do not create a generic information page or decide its layout prematurely.
+
+**Continuous-workspace decision**
+The founder selected Direction A over a progressive multi-screen flow. Direction A means one continuous workspace with clearly separated sections and the ability to revisit and edit earlier entries before proceeding. This is the agreed architecture; exact layout and functional behaviour remain to be specified.
+
+**Next work session — exact restart point**
+Resume at **Meal Understanding: functional specification of the opening workspace sections**. Define, in order:
+- Meal identification: purpose, information required, user input behaviour, handling of vague or unfamiliar dish names, edits, and what constitutes enough information to continue.
+- Preparation overview: purpose, how the user describes their intended method, how Ahuva interprets it, how the information is retained, and how it informs later relevant clarification and guidance without prematurely advising.
+Then continue to the ingredient-entry section, batch quantity and servings, clarification behaviour, and the handover contract to the separately specified guidance experience.
+
+For each section, specify functional requirements, input/control behaviour, empty/populated/incomplete/editing/error states, validation and uncertainty rules, backtracking and change handling, session continuity, transitions, and testable acceptance criteria. Keep requirements grounded in the founder's agreed user journey and the cardiovascular scope of Ahuva.
+
+**Do not jump ahead:** The detailed guidance page, visual styling, mock-ups, Google Stitch exploration, technical architecture, and engineering implementation are not the next task. Do not proceed to the Safety development gate until Meal Understanding is fully specified, tested against representative scenarios, and accepted by the founder.
+
+**Unapproved suggestions must remain proposals:** A progress indicator, a specific header design, progress-step count, section expansion/collapse behaviour, and any particular visual treatment have been suggested during discussion but have not been approved by the founder. Do not present them as settled requirements.
+
