@@ -481,12 +481,81 @@ export async function POST(req: NextRequest) {
     }
     const explicitlyRequestedSteps =
       /(?:show|give|provide|walk me through|guide me through).{0,80}\b(?:steps|instructions|recipe|preparation)\b/i.test(latestUserTurn.content);
-    const contractInput = body.mode === "your-way" && !explicitlyRequestedSteps && isRecord(parsed)
+    const requirePlan = body.mode === "ahuvas-way" || explicitlyRequestedSteps;
+    let contractInput = body.mode === "your-way" && !explicitlyRequestedSteps && isRecord(parsed)
       ? { ...parsed, plan: null }
       : parsed;
-    const normalized = normalizeAhuvaResult(contractInput, {
-      requirePlan: body.mode === "ahuvas-way" || explicitlyRequestedSteps,
-    });
+
+    // DeepSeek sometimes returns the complete meal review but omits the guided
+    // plan. Recover only that missing component with one focused provider call;
+    // never discard the useful first response or weaken the response contract.
+    if (requirePlan && isRecord(contractInput) && contractInput.status === "ready" &&
+        (contractInput.plan === null || contractInput.plan === undefined)) {
+      console.warn("[ahuva] guided plan missing; requesting focused recovery", {
+        category: "guided_plan_recovery_started",
+      });
+      try {
+        const recoveryResponse = await fetch("https://api.deepseek.com/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: "deepseek-flash",
+            safety_check: { level: "high" },
+            thinking: { type: "disabled" },
+            max_tokens: 1400,
+            messages: [
+              {
+                role: "system",
+                content: `You are Ahuva's cooking-plan formatter. Return ONLY valid JSON in exactly this shape: {"plan":{"servings":"...","preparation":["..."],"ingredients":[{"name":"...","amount":"...","availability":"available|missing|optional"}]}}. Create 3-7 short, ordered, executable preparation steps for the user's exact meal. Preserve their chosen dish, cuisine and stated method. Use only confirmed ingredients from the brief; never invent ingredients, quantities, equipment, cooking temperatures or cooking times. Mark an ingredient "available" only when the user explicitly confirmed it; otherwise use "missing" or "optional". The serving count must match the supplied serving count exactly. If the method is unknown, give safe flexible steps without inventing equipment or timings. Do not repeat the meal review or recommendations.`,
+              },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  mealBrief: context,
+                  servingCount: String(body.servings),
+                  confirmedIngredients: confirmedIngredientText,
+                  mealUnderstanding: contractInput.interpretation ?? "",
+                  existingRecommendations: contractInput.recommendations ?? [],
+                }),
+              },
+            ],
+            stream: false,
+          }),
+          signal: AbortSignal.timeout(18_000),
+        });
+        if (recoveryResponse.ok) {
+          const recoveryData: unknown = await recoveryResponse.json();
+          const recoveryContent = isRecord(recoveryData) && Array.isArray(recoveryData.choices) &&
+            isRecord(recoveryData.choices[0]) && isRecord(recoveryData.choices[0].message)
+            ? recoveryData.choices[0].message.content
+            : null;
+          const recoveryPayload = parseAhuvaResponseContent(recoveryContent);
+          if (isRecord(recoveryPayload) && isRecord(recoveryPayload.plan)) {
+            contractInput = { ...contractInput, plan: recoveryPayload.plan };
+            console.info("[ahuva] guided plan recovery returned a plan", {
+              category: "guided_plan_recovery_succeeded",
+            });
+          } else {
+            console.error("[ahuva] guided plan recovery returned no valid plan", {
+              category: "guided_plan_recovery_invalid",
+            });
+          }
+        } else {
+          console.error("[ahuva] guided plan recovery provider request failed", {
+            category: "guided_plan_recovery_http_error",
+            status: recoveryResponse.status,
+          });
+        }
+      } catch (recoveryError) {
+        console.error("[ahuva] guided plan recovery failed", {
+          category: recoveryError instanceof Error && recoveryError.name === "TimeoutError"
+            ? "guided_plan_recovery_timeout"
+            : "guided_plan_recovery_transport_error",
+        });
+      }
+    }
+
+    const normalized = normalizeAhuvaResult(contractInput, { requirePlan });
     if (!normalized.ok) {
       // Diagnostic reason is a fixed enum from the normalizer. Never log model
       // output, user meal details, or health-related content.
