@@ -206,7 +206,7 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
   const mainLine = details.split(/\r?\n/).find((line) => /^Confirmed main ingredients:/i.test(line.trim())) ?? "";
   const seasoningLine = details.split(/\r?\n/).find((line) => /^Separately confirmed seasonings|^Confirmed seasonings/i.test(line.trim())) ?? "";
   const ingredientText = (mainLine + " " + seasoningLine + " " + firstUserText).toLowerCase();
-  const cookingTask = /\b(?:cook|cooking|prepare|preparing|make my meal|help me cook)\b/i.test(details);
+  const cookingTask = /^User\x27s requested help:\s*cook\b/im.test(details);
   const reviewOnly = /User's requested help:\s*review\b/i.test(details) && !cookingTask;
 
   const quantity = reviewOnly ? null : getPrimaryIngredientQuantityClarification(details, conversation);
