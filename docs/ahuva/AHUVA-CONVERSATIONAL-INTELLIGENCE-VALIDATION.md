@@ -2,7 +2,7 @@
 
 **Status:** One-pass batch clarification contract and interface implemented on the Preview feature branch; automated and live interaction verification remain pending.
 **Branch:** `feat/ahuva-home-experience`
-**Scope:** Evaluate conversation quality independently from provider connectivity and nutrient-calculation readiness. This document does not authorise broader external processing, provider activation, production changes, migrations, PR merge or release.
+**Scope:** Evaluate conversation quality independently from provider connectivity and nutrient-calculation readiness. Ordinary meal descriptions may be sent to DeepSeek only from the approved feature-branch Preview environment after explicit in-product consent. Production provider approval, PR merge, release, migrations and nutrition-source ingestion remain outside this scope.
 
 ## 1. Baseline result
 
@@ -79,17 +79,18 @@ A minimum evaluation should cover all scenarios above, with more than one cultur
 
 ## 6. Controls and remaining work
 
-- Keep the finite fixture list and server-side allowlist in sync.
-- Run automated gate-tampering tests and the full Preview build before manual provider evaluation.
-- Execute each approved fixture and score its response against the acceptance criteria.
-- Keep production and real-user provider approval disabled.
+- Keep the finite synthetic fixture list and server-side test allowlist in sync.
+- Keep real-meal provider approval scoped to the feature-branch Preview environment and require explicit in-product consent.
+- Run automated tests and the full Preview build before manual provider evaluation.
+- Execute each synthetic fixture and a small set of ordinary, non-sensitive meals; score every response against the acceptance criteria.
+- Keep production provider approval disabled.
 
 ## 7. Explicit blockers
 
 The expanded synthetic-only mode and batch clarification UI are implemented on the Preview branch. The latest Preview build passed automated tests, ESLint, TypeScript and the Next.js build. Live interaction scoring remains outstanding. The gate accepts only the five exact synthetic briefs and the defined bounded conversation shapes. The synthetic-only provider evaluation mode must:
-- accept only a finite, reviewed list of synthetic fixtures;
-- reject all real-user meal data and all unrecognised payloads;
-- keep production and real-user provider approval gates closed;
+- accept only a finite, reviewed list of synthetic fixtures when `syntheticTest=true`;
+- reject altered fixtures and malformed synthetic conversations;
+- keep real-meal approval scoped to the feature-branch Preview environment and production approval closed;
 - log only safe diagnostic metadata;
 - be separately tested for gate bypass and fixture tampering.
 
