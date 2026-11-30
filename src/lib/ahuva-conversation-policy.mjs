@@ -185,7 +185,7 @@ export function getPrimaryIngredientQuantityClarification(details, conversation 
   const ingredientLabel = primaryIngredient.charAt(0).toLocaleLowerCase() + primaryIngredient.slice(1);
   return {
     ingredient: primaryIngredient,
-    assistantMessage: `I have the meal and ingredient list. Before I assess its nutritional composition, I need to understand the amount of ${ingredientLabel} you plan to use.`,
+    assistantMessage: `I have the meal and ingredient list. Before I recommend ingredient quantities and adjustments, I need to understand the amount of ${ingredientLabel} you plan to use.`,
     question: `About how much ${ingredientLabel} will you use? A household measure, such as one cup, is fine.`,
   };
 }
@@ -219,7 +219,7 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
   if (cookingTask) {
     const proteinName = ingredientText.match(/\b(chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)?.[1] ?? "";
     const proteinStatePattern = proteinName
-      ? new RegExp("(?:\\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover)\\b.{0,50}\\b" + escapeRegExp(proteinName) + "\\b|\\b" + escapeRegExp(proteinName) + "\\b.{0,50}\\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover|cooking separately|cooked separately)\\b)", "i")
+      ? new RegExp("(?:\\b(?:raw|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover)\\s+(?:whole\\s+)?" + escapeRegExp(proteinName) + "\\b|\\b" + escapeRegExp(proteinName) + "\\b.{0,24}\\b(?:is|was|already|has been|will be)\\s+(?:raw|cooked|boiled|fried|grilled|roasted|baked|leftover)\\b|\\b" + escapeRegExp(proteinName) + "\\b.{0,24}\\b(?:cooking separately|cooked separately)\\b)", "i")
       : null;
     const proteinStateKnown = Boolean(proteinStatePattern?.test(fullText));
     if (proteinName && !proteinStateKnown && !askedBefore(/\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?).{0,70}\b(?:raw|cooked|boiled|fried|grilled|separately)\b|\b(?:raw|cooked|boiled|fried|grilled|separately).{0,70}\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)) {
@@ -232,7 +232,7 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
       questions.push("Have you already added the oil, or are you deciding how much to use?");
     }
 
-    const tomatoBase = /\b(?:jollof|tomato.{0,25}(?:pepper|onion)|(?:pepper|onion).{0,25}tomato|tomato[- ]pepper base)\b/i.test(ingredientText);
+    const tomatoBase = /\btomato\b/i.test(ingredientText) && /\b(?:pepper|onion)\b/i.test(ingredientText);
     const baseStageKnown = /\b(?:cooked down|fried the base|simmered the base|reduced the base|still raw|raw blend|blended tomatoes|already cooked the base|base is cooked)\b/i.test(fullText);
     if (tomatoBase && !baseStageKnown && !askedBefore(/\b(?:tomato|pepper).{0,80}\b(?:base|blend|cooked|raw)\b|\b(?:base|blend).{0,80}\b(?:tomato|pepper)\b/i)) {
       questions.push("Is the tomato-and-pepper base still raw/blended, or have you already cooked it down?");
