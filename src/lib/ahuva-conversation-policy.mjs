@@ -232,7 +232,7 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
       questions.push("Have you already added the oil, or are you deciding how much to use?");
     }
 
-    const tomatoBase = /\btomato\b/i.test(ingredientText) && /\b(?:pepper|onion)\b/i.test(ingredientText);
+    const tomatoBase = /\btomatoes?\b/i.test(ingredientText) && /\b(?:peppers?|onions?)\b/i.test(ingredientText);
     const baseStageKnown = /\b(?:cooked down|fried the base|simmered the base|reduced the base|still raw|raw blend|blended tomatoes|already cooked the base|base is cooked)\b/i.test(fullText);
     if (tomatoBase && !baseStageKnown && !askedBefore(/\b(?:tomato|pepper).{0,80}\b(?:base|blend|cooked|raw)\b|\b(?:base|blend).{0,80}\b(?:tomato|pepper)\b/i)) {
       questions.push("Is the tomato-and-pepper base still raw/blended, or have you already cooked it down?");
