@@ -126,6 +126,9 @@ export function normalizeAhuvaResult(value, options = {}) {
   if (value.status === "ready" && options.requirePlan === true && plan === null) {
     return { ok: false, reason: "guided_cooking_plan_missing" };
   }
+  if (value.status === "ready" && options.requirePlan === true && plan !== null && plan.preparation.length === 0) {
+    return { ok: false, reason: "invalid_plan_preparation" };
+  }
 
   return {
     ok: true,
