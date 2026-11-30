@@ -350,3 +350,44 @@ Before implementation:
 7. Report implementation, test, deployment, and user-verification status separately.
 
 **Founder retains final decision-making authority.** Product proposals, research reports, recommendations, and this register do not themselves authorise implementation or production changes.
+
+#### Kitchen Studio — Meal Understanding workspace architecture
+
+**Status:** Continuous-workspace architecture agreed by the founder on 30 November 2026. Detailed UI specification remains in progress.  
+**Implementation status:** Not authorised.
+
+The Meal Understanding experience should feel like a functional, technologically capable digital kitchen workspace — a practical tool, not a chatbot or a conversational interface with kitchen styling. AI should power the experience without making chat the primary interaction model.
+
+**Agreed architecture: one continuous workspace.**
+
+The user sees one organised, scrollable workspace with clearly separated sections, rather than a sequence of dedicated screens. They can review and edit earlier sections before proceeding. The workspace must remain structured and purposeful, not become a long undifferentiated form.
+
+**Agreed information sequence:**
+1. **Meal identification:** Ask what meal the user is preparing.
+2. **Preparation overview:** Ask for a brief overview of how the user intends to make it. This is important context for identifying possible improvements to the user's own preparation approach; it is not necessarily a request for a complete recipe.
+3. **Ingredient entry:** Provide a deliberately designed interface for adding ingredients individually, with appropriate controls to review, edit, and remove entries.
+4. **Batch quantity and servings:** Establish how much food is being prepared and how many servings the batch will produce. These are separate pieces of information and must not be inferred from one another.
+5. **Relevant clarification:** After the initial entry, Ahuva reviews the information and asks only material questions about ingredients, quantities, variants, and preparation details that remain unclear. It must not repeat known information or ask irrelevant questions.
+6. **Guidance handover:** Once sufficient reliable information is available, proceed to the separately designed guidance experience. The guidance screen and its information hierarchy have not yet been specified.
+
+**Design principles established:**
+- Make the experience feel like a real kitchen tool, not a chat-first AI product.
+- Use distinct, purposeful workspace sections and controls.
+- Make entered information visible, editable, and recoverable.
+- Preserve the user's progress and corrections throughout the session.
+- Make missing, uncertain, and confirmed information distinguishable.
+- Keep the interface intelligent without making it complicated.
+- Avoid decorative dashboards, unnecessary statistics, excessive explanations, and controls without a clear purpose.
+
+**Still to specify and approve:**
+- Exact workspace layout, hierarchy, navigation, and responsive behaviour.
+- Whether sections expand, collapse, or remain fully visible.
+- Exact input controls, ingredient-row/card design, quantity units, and add/edit/remove interactions.
+- Empty, populated, incomplete, editing, validation, error, and saved/progress states.
+- Backward navigation, changes to earlier answers, session recovery, and continuation behaviour.
+- Clarification presentation and the rules for returning to the workspace.
+- Transition and handover conditions to the guidance experience.
+- Accessibility, usability, and acceptance tests across realistic global cooking scenarios.
+
+This agreement settles the overall workspace architecture and information sequence only. It does not approve a final visual design, detailed interaction specification, implementation, or deployment. Google Stitch may be evaluated later as a visual exploration/reference tool after the functional requirements are sufficiently defined; it is not a substitute for product requirements or usability validation.
+
