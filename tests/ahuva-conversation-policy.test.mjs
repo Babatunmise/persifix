@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   buildAhuvaMealBrief,
   getApprovedSyntheticTestFixture,
+  getAhuvaContextClarification,
   getPrimaryIngredientQuantityClarification,
   getSeasoningFormulationClarification,
   isApprovedSyntheticTestBrief,
@@ -246,4 +247,66 @@ test("explicit synthetic test requests still require the deployment flag and app
     detailsMatch: true,
     conversationMatch: true,
   }), false);
+});
+
+
+test("first cooking response asks one batch about primary quantity and relevant cooking stages", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "Jollof rice",
+    ingredients: ["Rice", "Chicken", "Tomatoes", "Red pepper", "Onion", "Oil"],
+    seasonings: ["Curry", "Thyme"],
+    peopleEating: 1,
+    personalServings: 1,
+    requestedHelp: "cook",
+  });
+  const result = getAhuvaContextClarification(brief, [{ role: "user", content: brief }]);
+  assert.equal(result.status, "needs_clarification");
+  assert.equal(result.questions.length, 4);
+  assert.match(result.questions[0], /how much rice/i);
+  assert.match(result.questions[1], /chicken.*raw.*cooked/i);
+  assert.match(result.questions[2], /oil/i);
+  assert.match(result.questions[3], /tomato-and-pepper base/i);
+});
+
+test("does not ask cooking-stage questions when the user already supplied those details", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "Jollof rice. I am using 2 cups of rice, the chicken is already cooked, the oil is not added yet, and the tomato-pepper base has been cooked down.",
+    ingredients: ["Rice", "Chicken", "Tomatoes", "Red pepper", "Onion", "Oil"],
+    seasonings: ["Curry", "Thyme"],
+    peopleEating: 1,
+    personalServings: 1,
+    requestedHelp: "cook",
+  });
+  const result = getAhuvaContextClarification(brief, [{ role: "user", content: brief }]);
+  assert.equal(result, null);
+});
+
+test("does not ask ingredient-stage questions for a meal review", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "Jollof rice",
+    ingredients: ["Rice", "Chicken", "Tomatoes", "Red pepper", "Oil"],
+    seasonings: ["Curry"],
+    peopleEating: 1,
+    personalServings: 1,
+    requestedHelp: "review",
+  });
+  assert.equal(getAhuvaContextClarification(brief, [{ role: "user", content: brief }]), null);
+});
+
+test("does not repeat the deterministic clarification batch after the user answers", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "Jollof rice",
+    ingredients: ["Rice", "Chicken", "Tomatoes", "Red pepper", "Oil"],
+    seasonings: [],
+    peopleEating: 1,
+    personalServings: 1,
+    requestedHelp: "cook",
+  });
+  const first = getAhuvaContextClarification(brief, [{ role: "user", content: brief }]);
+  const turns = [
+    { role: "user", content: brief },
+    { role: "assistant", content: first.assistantMessage + "\n" + first.questions.join("\n") },
+    { role: "user", content: "About 2 cups rice. Chicken is already cooked. I haven't added oil. The base is cooked down." },
+  ];
+  assert.equal(getAhuvaContextClarification(brief, turns), null);
 });
