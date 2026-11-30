@@ -78,6 +78,14 @@ export function isApprovedSyntheticTestBrief(details) {
 }
 
 /**
+ * Synthetic fixtures are opt-in test requests only. Their deployment flag
+ * must never reject ordinary meal submissions.
+ */
+export function shouldRejectAhuvaSyntheticRequest({ syntheticTest, testMode, detailsMatch, conversationMatch }) {
+  return syntheticTest === true && !(testMode === true && detailsMatch === true && conversationMatch === true);
+}
+
+/**
  * Validate a bounded synthetic Preview conversation.
  *
  * The meal brief must be one of the approved fictional fixtures. After that,
