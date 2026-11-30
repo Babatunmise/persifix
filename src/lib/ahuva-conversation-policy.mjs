@@ -217,11 +217,13 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
   );
 
   if (cookingTask) {
-    const protein = /\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i.test(ingredientText);
-    const proteinStateKnown = /\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover|cooking separately|cooked separately)\b/i.test(fullText);
-    if (protein && !proteinStateKnown && !askedBefore(/\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?).{0,70}\b(?:raw|cooked|boiled|fried|grilled|separately)\b|\b(?:raw|cooked|boiled|fried|grilled|separately).{0,70}\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)) {
-      const name = ingredientText.match(/\b(chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)?.[1] ?? "protein";
-      questions.push("What stage is the " + name + " at: raw, already cooked, or being cooked separately?");
+    const proteinName = ingredientText.match(/\b(chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)?.[1] ?? "";
+    const proteinStatePattern = proteinName
+      ? new RegExp("(?:\\\\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover)\\\\b.{0,50}\\\\b" + escapeRegExp(proteinName) + "\\\\b|\\\\b" + escapeRegExp(proteinName) + "\\\\b.{0,50}\\\\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover|cooking separately|cooked separately)\\\\b)", "i")
+      : null;
+    const proteinStateKnown = Boolean(proteinStatePattern?.test(fullText));
+    if (proteinName && !proteinStateKnown && !askedBefore(/\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?).{0,70}\b(?:raw|cooked|boiled|fried|grilled|separately)\b|\b(?:raw|cooked|boiled|fried|grilled|separately).{0,70}\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)) {
+      questions.push("What stage is the " + proteinName + " at: raw, already cooked, or being cooked separately?");
     }
 
     const hasOil = /\b(?:oil|olive oil|vegetable oil|sunflower oil|canola oil|rapeseed oil)\b/i.test(ingredientText);
