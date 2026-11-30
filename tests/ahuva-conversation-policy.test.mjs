@@ -33,31 +33,30 @@ test("accepts a complete natural-language meal description without separately en
   assert.match(brief, /Total portions to prepare.*2/);
 });
 
-test("meal brief records only explicitly confirmed equipment and the user's requested help", () => {
+test("meal brief contains the meal, confirmed ingredients, servings and requested help without an equipment inventory", () => {
   const brief = buildAhuvaMealBrief({
     meal: "Roast vegetables",
     ingredients: ["Carrots", "Potatoes"],
     seasonings: ["Thyme"],
     peopleEating: 3,
     personalServings: 1,
-    availableEquipment: "Oven and stovetop",
     requestedHelp: "make-healthier",
   });
-  assert.match(brief, /Cooking equipment confirmed available: Oven and stovetop/);
+  assert.match(brief, /Carrots; Potatoes/);
+  assert.match(brief, /Thyme/);
   assert.match(brief, /User's requested help: make-healthier/);
+  assert.doesNotMatch(brief, /equipment|appliance|oven|stovetop|air fryer/i);
 });
 
-test("structured resource extraction includes ingredients, seasonings and confirmed equipment only", () => {
+test("structured resource extraction is not used to require cooking equipment", () => {
   const brief = [
     "Confirmed main ingredients: Carrots; Potatoes",
     "Separately confirmed seasonings, sauces, herbs and spices (if any): Thyme",
-    "Cooking equipment confirmed available: Oven and stovetop",
   ].join("\n");
   const resources = extractStructuredConfirmedResources(brief);
   assert.match(resources, /Carrots; Potatoes/);
   assert.match(resources, /Thyme/);
-  assert.match(resources, /Oven and stovetop/);
-  assert.equal(isIngredientConfirmed("Oven", resources, brief), true);
+  assert.equal(isIngredientConfirmed("Carrots", resources, brief), true);
   assert.equal(isIngredientConfirmed("Air fryer", resources, brief), false);
 });
 
