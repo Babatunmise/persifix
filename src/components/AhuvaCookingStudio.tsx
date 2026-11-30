@@ -120,7 +120,6 @@ export default function AhuvaCookingStudio() {
   const [seasoningDraft, setSeasoningDraft] = useState("");
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [seasonings, setSeasonings] = useState<string[]>([]);
-  const [availableEquipment, setAvailableEquipment] = useState("");
   const [requestedHelp, setRequestedHelp] = useState<"make-healthier" | "cook" | "review">("make-healthier");
   const [intentSelected, setIntentSelected] = useState(false);
   const [peopleEating, setPeopleEating] = useState(2);
@@ -257,7 +256,7 @@ export default function AhuvaCookingStudio() {
 
   async function cook() {
     if (!meal.trim() || !externalAiConsent || loading) return;
-    const brief = buildAhuvaMealBrief({ meal: meal.trim(), ingredients, seasonings, peopleEating, personalServings, availableEquipment, requestedHelp });
+    const brief = buildAhuvaMealBrief({ meal: meal.trim(), ingredients, seasonings, peopleEating, personalServings, requestedHelp });
     await requestAhuva([{ role: "user", content: brief }], brief);
   }
 
@@ -316,7 +315,6 @@ export default function AhuvaCookingStudio() {
     setSeasoningDraft("");
     setIngredients([]);
     setSeasonings([]);
-    setAvailableEquipment("");
     setPeopleEating(2);
     setPersonalServings(1);
     setExternalAiConsent(false);
@@ -351,7 +349,7 @@ export default function AhuvaCookingStudio() {
             <div className="mt-7 grid gap-3 sm:grid-cols-3">
               {([
                 ["make-healthier", "Make my meal healthier", "Keep the meal I want and find practical ways to make it more heart-friendly."],
-                ["cook", "Help me cook a meal", "Work with the ingredients and equipment I have to prepare the meal."],
+                ["cook", "Help me cook a meal", "Work with the meal I want to prepare and the ingredients I have."],
                 ["review", "Review a meal", "Understand a meal I am planning or have already eaten."],
               ] as const).map(([value, label, description]) => (
                 <button key={value} type="button" aria-pressed={requestedHelp === value} onClick={() => setRequestedHelp(value)} className={"rounded-2xl border p-4 text-left transition " + (requestedHelp === value ? "border-[#789780] bg-[#EAF1E8] ring-2 ring-[#789780]/15" : "border-[#DCE4DA] bg-[#FBFCF9] hover:border-[#A8BBA8]")}>
@@ -377,12 +375,6 @@ export default function AhuvaCookingStudio() {
             <div className="space-y-4">
               <EntrySection kind="ingredient" values={ingredients} draft={ingredientDraft} setDraft={setIngredientDraft} onAdd={(value) => addItem("ingredient", value)} onRemove={(index) => removeItem("ingredient", index)} suggestions={ingredientSuggestions} onSuggest={() => requestSuggestions("ingredients")} suggestionLoading={suggestionLoading === "ingredients"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
               <EntrySection kind="seasoning" values={seasonings} draft={seasoningDraft} setDraft={setSeasoningDraft} onAdd={(value) => addItem("seasoning", value)} onRemove={(index) => removeItem("seasoning", index)} suggestions={seasoningSuggestions} onSuggest={() => requestSuggestions("seasonings")} suggestionLoading={suggestionLoading === "seasonings"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
-              <section className={cardClass}>
-                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">03 · Your cooking setup</p>
-                <h3 className="mt-1 font-serif text-2xl text-[#183D30]">What equipment do you have?</h3>
-                <p className="mt-1 text-sm leading-6 text-[#718076]">Optional. Ahuva will only treat equipment listed here as confirmed available.</p>
-                <textarea value={availableEquipment} onChange={(event) => setAvailableEquipment(event.target.value)} maxLength={500} rows={2} placeholder="For example: stovetop, oven, grill, air fryer, microwave…" className={fieldClass + " mt-4"} aria-label="Cooking equipment available" />
-              </section>
             </div>
 
             <section className={cardClass + " mt-4"}>
