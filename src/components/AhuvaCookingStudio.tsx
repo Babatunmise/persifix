@@ -122,6 +122,7 @@ export default function AhuvaCookingStudio() {
   const [seasonings, setSeasonings] = useState<string[]>([]);
   const [availableEquipment, setAvailableEquipment] = useState("");
   const [requestedHelp, setRequestedHelp] = useState<"make-healthier" | "cook" | "review">("make-healthier");
+  const [intentSelected, setIntentSelected] = useState(false);
   const [peopleEating, setPeopleEating] = useState(2);
   const [personalServings, setPersonalServings] = useState(1);
   const [externalAiConsent, setExternalAiConsent] = useState(false);
@@ -308,6 +309,7 @@ export default function AhuvaCookingStudio() {
 
   function startAgain() {
     setResult(null);
+    setIntentSelected(false);
     setDetails("");
     setConversation([]);
     setClarificationAnswers({});
@@ -329,24 +331,42 @@ export default function AhuvaCookingStudio() {
       </header>
 
       <div className="mx-auto max-w-5xl px-5 pt-7 sm:pt-10 lg:px-8">
-        {!result ? (
+        {!result && !intentSelected ? (
+          <section className="mx-auto max-w-3xl rounded-[28px] border border-[#DDE5D9] bg-white p-6 shadow-[0_14px_40px_rgba(24,61,48,0.055)] sm:p-9">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Ahuva · Your kitchen companion</p>
+            <h2 className="mt-3 font-serif text-[2.5rem] leading-[1.05] tracking-tight text-[#183D30] sm:text-5xl">What would you like Ahuva to help you with today?</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-[#68796E] sm:text-base">Choose what you need. Ahuva will shape the meal experience around your intention.</p>
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              {([
+                ["make-healthier", "Make my meal healthier", "Keep the meal I want and find practical ways to make it more heart-friendly."],
+                ["cook", "Help me cook a meal", "Work with the ingredients and equipment I have to prepare the meal."],
+                ["review", "Review a meal", "Understand a meal I am planning or have already eaten."],
+              ] as const).map(([value, label, description]) => (
+                <button key={value} type="button" aria-pressed={requestedHelp === value} onClick={() => setRequestedHelp(value)} className={"rounded-2xl border p-4 text-left transition " + (requestedHelp === value ? "border-[#789780] bg-[#EAF1E8] ring-2 ring-[#789780]/15" : "border-[#DCE4DA] bg-[#FBFCF9] hover:border-[#A8BBA8]")}>
+                  <span className="block text-sm font-semibold text-[#183D30]">{label}</span>
+                  <span className="mt-2 block text-xs leading-5 text-[#718076]">{description}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-7 flex justify-end">
+              <button type="button" onClick={() => setIntentSelected(true)} className="min-h-12 rounded-2xl bg-[#183D30] px-7 py-3 text-sm font-semibold text-white">Continue →</button>
+            </div>
+          </section>
+        ) : !result ? (
           <>
-            <div className="mb-7">
+            <div className="mb-7 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your kitchen, your rhythm</p>
+                <h2 className="mt-2 font-serif text-[2.5rem] leading-[1.02] tracking-tight text-[#183D30] sm:text-5xl">What are we making?</h2>
+              </div>
+              <button type="button" onClick={() => setIntentSelected(false)} className="shrink-0 rounded-full border border-[#DCE4DA] bg-white px-3 py-2 text-xs font-semibold text-[#536A59]">Change goal</button>
+            </div>
+            <textarea value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={2000} rows={3} placeholder="Tell Ahuva what you want to make. Use your own words—describe the dish, ingredients, quantities, or anything else that matters…" className="mt-4 w-full resize-y rounded-2xl border border-[#DDE4DA] bg-white/70 px-4 py-4 text-base leading-7 text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" aria-label="Describe the meal you want to make" />
+            {/* Intention is selected before the meal workflow and remains attached to this request. */}
+            <div className="hidden">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your kitchen, your rhythm</p>
               <h2 className="mt-2 font-serif text-[2.5rem] leading-[1.02] tracking-tight text-[#183D30] sm:text-5xl">What are we making?</h2>
               <textarea value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={2000} rows={3} placeholder="Tell Ahuva what you want to make. Use your own words—describe the dish, ingredients, quantities, or anything else that matters…" className="mt-4 w-full resize-y rounded-2xl border border-[#DDE4DA] bg-white/70 px-4 py-4 text-base leading-7 text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" aria-label="Describe the meal you want to make" />
-              <div className="mt-5">
-                <p className="mb-2 text-xs font-semibold text-[#536A59]">What would you like Ahuva to do?</p>
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {([
-                    ["make-healthier", "Make this healthier"],
-                    ["cook", "Help me cook it"],
-                    ["review", "Just review it"],
-                  ] as const).map(([value, label]) => (
-                    <button key={value} type="button" aria-pressed={requestedHelp === value} onClick={() => setRequestedHelp(value)} className={"rounded-xl border px-3 py-3 text-sm font-semibold transition " + (requestedHelp === value ? "border-[#789780] bg-[#EAF1E8] text-[#183D30]" : "border-[#DCE4DA] bg-white text-[#718076]")}>{label}</button>
-                  ))}
-                </div>
-              </div>
             </div>
 
             <div className="space-y-4">
