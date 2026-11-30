@@ -310,6 +310,18 @@ export default function AhuvaCookingStudio() {
   function startAgain() {
     setResult(null);
     setIntentSelected(false);
+    setRequestedHelp("make-healthier");
+    setMeal("");
+    setIngredientDraft("");
+    setSeasoningDraft("");
+    setIngredients([]);
+    setSeasonings([]);
+    setAvailableEquipment("");
+    setPeopleEating(2);
+    setPersonalServings(1);
+    setExternalAiConsent(false);
+    setIngredientSuggestions([]);
+    setSeasoningSuggestions([]);
     setDetails("");
     setConversation([]);
     setClarificationAnswers({});
@@ -362,13 +374,6 @@ export default function AhuvaCookingStudio() {
               <button type="button" onClick={() => setIntentSelected(false)} className="shrink-0 rounded-full border border-[#DCE4DA] bg-white px-3 py-2 text-xs font-semibold text-[#536A59]">Change goal</button>
             </div>
             <textarea value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={2000} rows={3} placeholder="Tell Ahuva what you want to make. Use your own words—describe the dish, ingredients, quantities, or anything else that matters…" className="mt-4 w-full resize-y rounded-2xl border border-[#DDE4DA] bg-white/70 px-4 py-4 text-base leading-7 text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" aria-label="Describe the meal you want to make" />
-            {/* Intention is selected before the meal workflow and remains attached to this request. */}
-            <div className="hidden">
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your kitchen, your rhythm</p>
-              <h2 className="mt-2 font-serif text-[2.5rem] leading-[1.02] tracking-tight text-[#183D30] sm:text-5xl">What are we making?</h2>
-              <textarea value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={2000} rows={3} placeholder="Tell Ahuva what you want to make. Use your own words—describe the dish, ingredients, quantities, or anything else that matters…" className="mt-4 w-full resize-y rounded-2xl border border-[#DDE4DA] bg-white/70 px-4 py-4 text-base leading-7 text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" aria-label="Describe the meal you want to make" />
-            </div>
-
             <div className="space-y-4">
               <EntrySection kind="ingredient" values={ingredients} draft={ingredientDraft} setDraft={setIngredientDraft} onAdd={(value) => addItem("ingredient", value)} onRemove={(index) => removeItem("ingredient", index)} suggestions={ingredientSuggestions} onSuggest={() => requestSuggestions("ingredients")} suggestionLoading={suggestionLoading === "ingredients"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
               <EntrySection kind="seasoning" values={seasonings} draft={seasoningDraft} setDraft={setSeasoningDraft} onAdd={(value) => addItem("seasoning", value)} onRemove={(index) => removeItem("seasoning", index)} suggestions={seasoningSuggestions} onSuggest={() => requestSuggestions("seasonings")} suggestionLoading={suggestionLoading === "seasonings"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
