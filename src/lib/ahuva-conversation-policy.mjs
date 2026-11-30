@@ -122,7 +122,7 @@ export function isSyntheticAhuvaTestRequest(details, conversation) {
  */
 export function getSeasoningFormulationClarification(details, conversation = []) {
   if (typeof details !== "string" ||
-      !/^(?:Separately )?confirmed seasonings, sauces, herbs and spices:.*\bsoy sauce\b/im.test(details)) return null;
+      !/^(?:Separately )?confirmed seasonings, sauces, herbs and spices(?: \(if any\))?:.*\bsoy sauce\b/im.test(details)) return null;
 
   const turns = Array.isArray(conversation) ? conversation : [];
   const alreadyAsked = turns.some((turn) =>
