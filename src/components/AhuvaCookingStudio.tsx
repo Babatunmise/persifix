@@ -15,6 +15,7 @@ type AhuvaResult = {
   safetyNotes?: string[];
   reason?: string;
 };
+type ClarificationAnswer = { value: string; unknown: boolean };
 
 const fieldClass = "w-full rounded-2xl border border-[#E4E8DF] bg-white px-4 py-3.5 text-[15px] leading-6 text-[#20392F] outline-none transition placeholder:text-[#A1AAA0] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10";
 const cardClass = "rounded-[26px] border border-[#E5E8DF] bg-white p-5 shadow-[0_12px_36px_rgba(35,61,47,0.035)] sm:p-6";
