@@ -93,6 +93,30 @@ Ahuva's food and beverage experience must cover six distinct destinations:
 
 These are distinct user experiences with different contexts, levels of user control, and guidance needs. They should connect to a coherent Ahuva experience without being collapsed into one generic food-review workflow. Their detailed journeys and boundaries still need product design.
 
+### Ahuva entry experience, consumption history, and hydration
+
+**Status:** Product direction agreed by the founder; detailed interaction and clinical requirements remain to be designed.  
+**Implementation status:** Not authorised by this record.
+
+**Entry overview**
+- On entering Ahuva, users should see a short overview explaining what Ahuva is for, what support it offers, and how its six destinations help with different food and beverage situations.
+- Keep this orientation concise and welcoming. It should help users understand the experience without becoming a lengthy tutorial or blocking access to the destinations.
+
+**Meal and feeding history — book icon**
+- A book icon should be available in Ahuva's upper navigation as the entry point to the user's complete food and feeding history.
+- The history should provide a coherent overview of what the user has actually consumed across the relevant Ahuva destinations, rather than separate disconnected histories.
+- Include a calendar so users can select a date and review their consumption records for that day.
+- Users should be able to understand daily patterns and trends across time, with the ability to move between days and review their history.
+- Preserve the distinction between confirmed consumption and planned, prepared, assessed, or otherwise unconsumed food. Only user-confirmed consumption records belong in the consumption history.
+- Detailed calendar presentation, trend summaries, filters, and the exact upper-navigation placement remain to be designed.
+
+**Daily hydration bar**
+- A hydration bar should be visible on Ahuva's homepage, showing progress toward the user's recommended daily water intake.
+- When the user drinks water, they can tap the bar/control to add an amount and update their daily progress. This is intended to create a simple, repeatable daily ritual.
+- The recommendation must be evidence-based and appropriately contextualised; do not imply that one fixed water target is suitable for everyone. Relevant personal and clinical circumstances, environmental context, and other sources of fluid may affect guidance.
+- The interaction should make the amount added clear and allow correction if the user taps accidentally or records the wrong amount.
+- The recommendation method, default amount per tap, custom amount entry, daily reset/time-zone behaviour, and relationship to other hydration sources remain open design details.
+
 ### Shared Kitchen principles
 
 - Guidance and dietary logging are separate activities.
@@ -254,7 +278,7 @@ The same underlying logging capability should be available optionally wherever a
 - Food or dish identity.
 - Actual quantity/portion consumed, as confirmed or estimated by the user.
 - Date and time of consumption (including retrospective entry).
-- Source: Cooking, Snacking, or Eating Out.
+- Source destination: Kitchen Studio, Snacking, Eating Out, Food Given to Me, Fruits, or Alcohol.
 - Nutritional values, source/provenance, and uncertainty.
 - User corrections and confirmation state.
 
@@ -268,8 +292,11 @@ Do not create three disconnected dietary histories. My Sanctos should receive a 
 
 These are not settled requirements. Discuss and decide before implementation.
 
-### Kitchen Studio overall
-- What should the shared Kitchen Studio home and navigation look and feel like?
+### Ahuva overall
+- Finalise the concise entry overview and how it introduces the six destinations.
+- Design the book-icon history entry point, calendar, daily records, and longitudinal trend presentation.
+- Define the hydration recommendation method, tap increment/custom amount interaction, corrections, and daily reset behaviour.
+- What should the shared Ahuva home and navigation look and feel like?
 - How should users move between Cooking, Snacking, and Eating Out?
 - What shared elements should be consistent, and what should remain destination-specific?
 - How should the shared dietary history be surfaced without overwhelming the experience?
