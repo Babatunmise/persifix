@@ -188,3 +188,62 @@ export function getPrimaryIngredientQuantityClarification(details, conversation 
     question: `About how much ${ingredientLabel} will you use? A household measure, such as one cup, is fine.`,
   };
 }
+
+
+/**
+ * Deterministic first-turn context gate for cooking guidance.
+ * It asks only for facts that materially change ingredient quantities or
+ * cooking sequence, and returns one consolidated batch before model review.
+ */
+export function getAhuvaContextClarification(details, conversation = [], intent = "meal") {
+  if (intent !== "meal" || typeof details !== "string") return null;
+  const turns = Array.isArray(conversation) ? conversation : [];
+  const firstUserText = turns.find((turn) => turn?.role === "user")?.content ?? details;
+  const fullText = details + "\n" + firstUserText;
+  const questions = [];
+
+  const quantity = getPrimaryIngredientQuantityClarification(details, conversation);
+  if (quantity) questions.push(quantity.question);
+
+  const mainLine = details.split(/\r?\n/).find((line) => /^Confirmed main ingredients:/i.test(line.trim())) ?? "";
+  const seasoningLine = details.split(/\r?\n/).find((line) => /^Separately confirmed seasonings|^Confirmed seasonings/i.test(line.trim())) ?? "";
+  const ingredientText = (mainLine + " " + seasoningLine + " " + firstUserText).toLowerCase();
+  const cookingTask = /\b(?:cook|cooking|prepare|preparing|make my meal|help me cook)\b/i.test(details);
+
+  const askedBefore = (pattern) => turns.some((turn) =>
+    turn?.role === "assistant" && typeof turn.content === "string" && pattern.test(turn.content),
+  );
+
+  if (cookingTask) {
+    const protein = /\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i.test(ingredientText);
+    const proteinStateKnown = /\b(?:raw|already cooked|pre[- ]?cooked|boiled|fried|grilled|roasted|baked|leftover|cooking separately|cooked separately)\b/i.test(fullText);
+    if (protein && !proteinStateKnown && !askedBefore(/\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?).{0,70}\b(?:raw|cooked|boiled|fried|grilled|separately)\b|\b(?:raw|cooked|boiled|fried|grilled|separately).{0,70}\b(?:chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)) {
+      const name = ingredientText.match(/\b(chicken|turkey|beef|lamb|pork|fish|salmon|prawns?|shrimp|eggs?)\b/i)?.[1] ?? "protein";
+      questions.push("What stage is the " + name + " at: raw, already cooked, or being cooked separately?");
+    }
+
+    const hasOil = /\b(?:oil|olive oil|vegetable oil|sunflower oil|canola oil|rapeseed oil)\b/i.test(ingredientText);
+    const oilStageKnown = /\b(?:already added|added the oil|oil is in|haven't added|have not added|not added yet|about to add|still deciding|measured the oil)\b/i.test(fullText);
+    if (hasOil && !oilStageKnown && !askedBefore(/\b(?:already added|added the oil|not added yet|about to add|deciding how much oil)\b/i)) {
+      questions.push("Have you already added the oil, or are you deciding how much to use?");
+    }
+
+    const tomatoBase = /\b(?:jollof|tomato.{0,25}(?:pepper|onion)|(?:pepper|onion).{0,25}tomato|tomato[- ]pepper base)\b/i.test(ingredientText);
+    const baseStageKnown = /\b(?:cooked down|fried the base|simmered the base|reduced the base|still raw|raw blend|blended tomatoes|already cooked the base|base is cooked)\b/i.test(fullText);
+    if (tomatoBase && !baseStageKnown && !askedBefore(/\b(?:tomato|pepper).{0,80}\b(?:base|blend|cooked|raw)\b|\b(?:base|blend).{0,80}\b(?:tomato|pepper)\b/i)) {
+      questions.push("Is the tomato-and-pepper base still raw/blended, or have you already cooked it down?");
+    }
+  }
+
+  const seasoning = getSeasoningFormulationClarification(details, conversation);
+  if (seasoning) questions.push(seasoning.question);
+
+  const batch = [...new Set(questions)].slice(0, 5);
+  if (!batch.length) return null;
+  return {
+    status: "needs_clarification",
+    assistantMessage: "I have the meal and the ingredients you shared. A few specific details will help me recommend quantities and cooking adjustments that actually fit what you are preparing.",
+    interpretation: "Your meal and confirmed ingredients are noted. I’m checking the details that could change the ingredient choices, quantities or cooking sequence before giving the guidance.",
+    questions: batch,
+  };
+}
