@@ -1,6 +1,6 @@
 # Ahuva Conversational Intelligence — Validation Plan
 
-**Status:** Batch clarification flow implemented in the synthetic-only Preview branch; build verification passed; live interaction scoring remains pending.
+**Status:** One-pass batch clarification contract and interface implemented on the Preview feature branch; automated and live interaction verification remain pending.
 **Branch:** `feat/ahuva-home-experience`
 **Scope:** Evaluate conversation quality independently from provider connectivity and nutrient-calculation readiness. This document does not authorise broader external processing, provider activation, production changes, migrations, PR merge or release.
 
