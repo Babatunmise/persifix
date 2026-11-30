@@ -111,7 +111,7 @@ export function isSyntheticAhuvaTestRequest(details, conversation) {
     return turn?.role === expectedRole &&
       typeof turn.content === "string" &&
       turn.content.trim().length > 0 &&
-      turn.content.length <= 1_200;
+      turn.content.length <= 2_400;
   });
 }
 
