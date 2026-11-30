@@ -163,6 +163,27 @@ test("requires a guided plan when Ahuva's way is selected", () => {
   assert.deepEqual(result, { ok: false, reason: "guided_cooking_plan_missing" });
 });
 
+test("rejects an empty preparation list for guided cooking", () => {
+  const result = normalizeAhuvaResult({
+    ...base,
+    plan: { servings: "4", preparation: [], ingredients: [] },
+  }, { requirePlan: true });
+  assert.deepEqual(result, { ok: false, reason: "invalid_plan_preparation" });
+});
+
+test("accepts a recovered guided plan with ordered preparation steps", () => {
+  const result = normalizeAhuvaResult({
+    ...base,
+    plan: {
+      servings: "4",
+      preparation: ["Prepare the confirmed ingredients.", "Cook the meal using the user's stated method."],
+      ingredients: [{ name: "rice", amount: "as provided", availability: "available" }],
+    },
+  }, { requirePlan: true });
+  assert.equal(result.ok, true);
+  assert.equal(result.value.plan.preparation.length, 2);
+});
+
 test("allows clarification before requiring a guided plan", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
