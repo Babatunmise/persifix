@@ -1,12 +1,6 @@
-import BottomNav from "@/components/BottomNav";
-import AhuvaKitchen from "@/components/AhuvaKitchen";
-import KitchenRouteGuard from "@/components/KitchenRouteGuard";
+import { redirect } from "next/navigation";
 
 export default function KitchenCookingPage() {
-  return (
-    <KitchenRouteGuard>
-      <AhuvaKitchen />
-      <BottomNav />
-    </KitchenRouteGuard>
-  );
+  // Keep the legacy route pointed at the single, canonical Ahuva experience.
+  redirect("/ahuva-studio");
 }
