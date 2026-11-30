@@ -4,7 +4,7 @@ export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
 import { normalizeAhuvaResult, parseAhuvaResponseContent } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
-import { isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest } from "@/lib/ahuva-conversation-policy.mjs";
+import { isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest, shouldRejectAhuvaSyntheticRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
     syntheticDetailsMatch &&
     syntheticConversationMatch;
 
-  if (body.syntheticTest === true && !isSyntheticTestRequest) {
+  if (shouldRejectAhuvaSyntheticRequest({ syntheticTest: body.syntheticTest, testMode: syntheticTestMode, detailsMatch: syntheticDetailsMatch, conversationMatch: syntheticConversationMatch })) {
     return jsonError("The fictional test request is not valid for this deployment.", 403);
   }
 
