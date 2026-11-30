@@ -123,7 +123,7 @@ test("rejects synthetic conversations outside the bounded shape", () => {
   ]), false);
   assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
     ...valid,
-    { role: "assistant", content: "A".repeat(1_201) },
+    { role: "assistant", content: "A".repeat(2_401) },
     { role: "user", content: "A natural answer" },
   ]), false);
   assert.equal(isSyntheticAhuvaTestRequest(fixture.details, [
