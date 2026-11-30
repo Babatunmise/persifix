@@ -85,9 +85,15 @@ Return ONLY valid JSON with exactly these top-level keys:
       "reason": "Brief explanation of why it helps, or empty string"
     }
   ],
-  "plan": null,
+  "plan": null OR a structured cooking plan object,
   "safetyNotes": ["Specific relevant food-safety notes"]
 }
+PLAN REQUIREMENT — FOLLOW THE USER'S SELECTED MODE:
+- If the meal brief says the selected mode is "ahuvas-way", return a non-null plan object whenever status is "ready". The object must be {"servings":"the user's stated serving count","preparation":["short, ordered, executable cooking steps"],"ingredients":[{"name":"ingredient","amount":"supported amount or empty string","availability":"available"|"missing"|"optional"}]}. Include only ingredients relevant to the user's exact dish. Mark an ingredient available only if explicitly confirmed by the user. Do not leave preparation empty when giving guided cooking.
+- If the selected mode is "your-way" and the user has not explicitly requested a recipe, preparation or step-by-step instructions, return "plan": null. Give the meal understanding and up to three practical recommendations instead.
+- If the user explicitly asks for steps, a recipe, instructions or preparation, return the non-null plan object even in "your-way" mode.
+- If status is "needs_clarification", return "plan": null and ask one consolidated batch of essential questions.
+The selected mode and whether a plan is required will be stated in the meal brief. Follow that instruction exactly; never return null when a ready response requires a plan.
 Use no more than three recommendations. For a ready health-oriented review, provide a useful cooking directive or explicitly say no material adjustment is needed. Use empty arrays where appropriate. Do not return an unrelated recipe.`;
 
 export async function POST(req: NextRequest) {
@@ -196,6 +202,7 @@ export async function POST(req: NextRequest) {
       ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
       : "Task: understand the meal the user chose and provide practical, executable ingredient and cooking-process guidance aligned with the user's selected intention.",
     `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
+    `Selected cooking mode: ${body.mode}. Structured cooking plan required for a ready response: ${body.mode === "ahuvas-way" || /(?:show|give|provide|walk me through|guide me through).{0,80}\\b(?:steps|instructions|recipe|preparation)\\b/i.test(latestUserTurn.content) ? "YES — return a non-null plan with ordered preparation steps and ingredient availability." : "NO — return plan as null unless the user explicitly asks for step-by-step instructions."}`,
     isIngredientSuggestion
       ? "The user wants optional meal-specific ideas only; do not assess nutrition or make health claims."
       : "Follow the requested help level in the meal brief. Produce practical, executable ingredient and cooking-process recommendations, not just a nutritional critique.",
@@ -472,9 +479,8 @@ export async function POST(req: NextRequest) {
       });
       return jsonError("Ahuva couldn’t organise that reply. Please try sending your answer once more.", 502);
     }
-    const latestUserMessage = conversation.filter((turn) => turn.role === "user").at(-1)?.content ?? "";
     const explicitlyRequestedSteps =
-      /(?:show|give|provide|walk me through|guide me through).{0,80}\b(?:steps|instructions|recipe|preparation)\b/i.test(latestUserMessage);
+      /(?:show|give|provide|walk me through|guide me through).{0,80}\b(?:steps|instructions|recipe|preparation)\b/i.test(latestUserTurn.content);
     const contractInput = body.mode === "your-way" && !explicitlyRequestedSteps && isRecord(parsed)
       ? { ...parsed, plan: null }
       : parsed;
