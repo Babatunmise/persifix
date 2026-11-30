@@ -4,7 +4,7 @@ const isTextArray = (value, maxItems, maxLength) =>
   Array.isArray(value) && value.length <= maxItems && value.every((item) => isText(item, maxLength));
 
 /**
- * @typedef {{status: "ready" | "needs_clarification", assistantMessage: string, interpretation: string, questions: string[], recommendations: {title: string, detail: string}[], plan: null | {servings: string, preparation: string[], ingredients: {name: string, amount: string, availability: "available" | "missing" | "optional"}[]}, safetyNotes: string[]}} NormalizedAhuvaResult
+ * @typedef {{status: "ready" | "needs_clarification", assistantMessage: string, interpretation: string, questions: string[], recommendations: {kind: "ingredient" | "cooking_process" | "serving", title: string, detail: string, resources: string[], resourceStatus: "confirmed" | "conditional" | "optional", fallback: string, timing: string, quantity: string, reason: string}[], plan: null | {servings: string, preparation: string[], ingredients: {name: string, amount: string, availability: "available" | "missing" | "optional"}[]}, safetyNotes: string[]}} NormalizedAhuvaResult
  *
  * Converts a provider response into Ahuva's stable UI contract.
  * Essential fields fail closed. Malformed optional recommendations are discarded
@@ -43,7 +43,35 @@ export function normalizeAhuvaResult(value, options = {}) {
       isRecord(item) && isText(item.title, 120) && isText(item.detail, 400)
     );
   const recommendations = recommendationsAreValid
-    ? rawRecommendations.map((item) => ({ title: item.title.trim(), detail: item.detail.trim() }))
+    ? rawRecommendations.map((item) => {
+        const kind = ["ingredient", "cooking_process", "serving"].includes(item.kind)
+          ? item.kind
+          : "ingredient";
+        const rawResources = item.resources === undefined ? [] : item.resources;
+        const resources = isTextArray(rawResources, 5, 100)
+          ? rawResources.map((resource) => resource.trim())
+          : [];
+        const resourceStatus = ["confirmed", "conditional", "optional"].includes(item.resourceStatus)
+          ? item.resourceStatus
+          : "conditional";
+        const optionalText = (key, max) =>
+          item[key] === undefined || item[key] === null
+            ? ""
+            : typeof item[key] === "string" && item[key].length <= max
+              ? item[key].trim()
+              : "";
+        return {
+          kind,
+          title: item.title.trim(),
+          detail: item.detail.trim(),
+          resources,
+          resourceStatus,
+          fallback: optionalText("fallback", 400),
+          timing: optionalText("timing", 160),
+          quantity: optionalText("quantity", 120),
+          reason: optionalText("reason", 300),
+        };
+      })
     : [];
 
   const safetyNotes = value.safetyNotes === undefined ? [] : value.safetyNotes;

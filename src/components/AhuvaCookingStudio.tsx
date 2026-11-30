@@ -6,12 +6,23 @@ import { buildAhuvaMealBrief, SYNTHETIC_TEST_FIXTURES } from "@/lib/ahuva-conver
 
 type Turn = { role: "user" | "assistant"; content: string };
 type Suggestion = { name: string; kind: "ingredient" | "seasoning"; reason: string };
+type AhuvaRecommendation = {
+  kind?: "ingredient" | "cooking_process" | "serving";
+  title: string;
+  detail: string;
+  resources?: string[];
+  resourceStatus?: "confirmed" | "conditional" | "optional";
+  fallback?: string;
+  timing?: string;
+  quantity?: string;
+  reason?: string;
+};
 type AhuvaResult = {
   status: "ready" | "needs_clarification" | "unavailable";
   assistantMessage: string;
   interpretation?: string;
   questions?: string[];
-  recommendations?: { title: string; detail: string }[];
+  recommendations?: AhuvaRecommendation[];
   safetyNotes?: string[];
   reason?: string;
 };
@@ -56,7 +67,7 @@ function EntrySection({ kind, values, draft, setDraft, onAdd, onRemove, suggesti
   const isIngredient = kind === "ingredient";
   const title = isIngredient ? "Ingredients" : "Seasonings & flavour";
   const description = isIngredient
-    ? "Add the ingredients you have or intend to use, one at a time."
+    ? "Add the ingredients you have available for this meal, one at a time."
     : "Add sauces, herbs, spices, stock and other flavourings separately.";
   return (
     <section className={cardClass}>
@@ -109,6 +120,8 @@ export default function AhuvaCookingStudio() {
   const [seasoningDraft, setSeasoningDraft] = useState("");
   const [ingredients, setIngredients] = useState<string[]>([]);
   const [seasonings, setSeasonings] = useState<string[]>([]);
+  const [availableEquipment, setAvailableEquipment] = useState("");
+  const [requestedHelp, setRequestedHelp] = useState<"make-healthier" | "cook" | "review">("make-healthier");
   const [peopleEating, setPeopleEating] = useState(2);
   const [personalServings, setPersonalServings] = useState(1);
   const [externalAiConsent, setExternalAiConsent] = useState(false);
@@ -243,7 +256,7 @@ export default function AhuvaCookingStudio() {
 
   async function cook() {
     if (!meal.trim() || !externalAiConsent || loading) return;
-    const brief = buildAhuvaMealBrief({ meal: meal.trim(), ingredients, seasonings, peopleEating, personalServings });
+    const brief = buildAhuvaMealBrief({ meal: meal.trim(), ingredients, seasonings, peopleEating, personalServings, availableEquipment, requestedHelp });
     await requestAhuva([{ role: "user", content: brief }], brief);
   }
 
@@ -270,7 +283,7 @@ export default function AhuvaCookingStudio() {
 
     const answers = questions.map((question, index) => {
       const answer = clarificationAnswers[index];
-      return `${index + 1}. ${question}\nAnswer: ${answer.unknown ? "I don&apos;t know" : answer.value.trim()}`;
+      return `${index + 1}. ${question}\nAnswer: ${answer.unknown ? "I don't know" : answer.value.trim()}`;
     }).join("\n\n");
     const turns = [
       ...conversation,
@@ -297,6 +310,7 @@ export default function AhuvaCookingStudio() {
     setResult(null);
     setDetails("");
     setConversation([]);
+    setClarificationAnswers({});
     setFollowUp("");
     setError("");
   }
@@ -321,11 +335,29 @@ export default function AhuvaCookingStudio() {
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your kitchen, your rhythm</p>
               <h2 className="mt-2 font-serif text-[2.5rem] leading-[1.02] tracking-tight text-[#183D30] sm:text-5xl">What are we making?</h2>
               <textarea value={meal} onChange={(event) => setMeal(event.target.value)} maxLength={2000} rows={3} placeholder="Tell Ahuva what you want to make. Use your own words—describe the dish, ingredients, quantities, or anything else that matters…" className="mt-4 w-full resize-y rounded-2xl border border-[#DDE4DA] bg-white/70 px-4 py-4 text-base leading-7 text-[#20392F] outline-none placeholder:text-[#AEB8AC] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" aria-label="Describe the meal you want to make" />
+              <div className="mt-5">
+                <p className="mb-2 text-xs font-semibold text-[#536A59]">What would you like Ahuva to do?</p>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  {([
+                    ["make-healthier", "Make this healthier"],
+                    ["cook", "Help me cook it"],
+                    ["review", "Just review it"],
+                  ] as const).map(([value, label]) => (
+                    <button key={value} type="button" aria-pressed={requestedHelp === value} onClick={() => setRequestedHelp(value)} className={"rounded-xl border px-3 py-3 text-sm font-semibold transition " + (requestedHelp === value ? "border-[#789780] bg-[#EAF1E8] text-[#183D30]" : "border-[#DCE4DA] bg-white text-[#718076]")}>{label}</button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="space-y-4">
               <EntrySection kind="ingredient" values={ingredients} draft={ingredientDraft} setDraft={setIngredientDraft} onAdd={(value) => addItem("ingredient", value)} onRemove={(index) => removeItem("ingredient", index)} suggestions={ingredientSuggestions} onSuggest={() => requestSuggestions("ingredients")} suggestionLoading={suggestionLoading === "ingredients"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
               <EntrySection kind="seasoning" values={seasonings} draft={seasoningDraft} setDraft={setSeasoningDraft} onAdd={(value) => addItem("seasoning", value)} onRemove={(index) => removeItem("seasoning", index)} suggestions={seasoningSuggestions} onSuggest={() => requestSuggestions("seasonings")} suggestionLoading={suggestionLoading === "seasonings"} consent={externalAiConsent} disabled={suggestionLoading !== null || !meal.trim()} />
+              <section className={cardClass}>
+                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">03 · Your cooking setup</p>
+                <h3 className="mt-1 font-serif text-2xl text-[#183D30]">What equipment do you have?</h3>
+                <p className="mt-1 text-sm leading-6 text-[#718076]">Optional. Ahuva will only treat equipment listed here as confirmed available.</p>
+                <textarea value={availableEquipment} onChange={(event) => setAvailableEquipment(event.target.value)} maxLength={500} rows={2} placeholder="For example: stovetop, oven, grill, air fryer, microwave…" className={fieldClass + " mt-4"} aria-label="Cooking equipment available" />
+              </section>
             </div>
 
             <section className={cardClass + " mt-4"}>
@@ -354,7 +386,6 @@ export default function AhuvaCookingStudio() {
               {testMode && <p className="mt-3 text-xs leading-5 text-[#718076]">The fictional test remains available for engineering checks. It does not limit the meals you can enter here.</p>}
             </section>
 
-            {result.status === "ready" && <p className="mt-4 rounded-2xl border border-[#DCE7D9] bg-[#F4F8F1] px-4 py-3 text-sm font-medium text-[#365444]">Ahuva&apos;s review is complete. Your meal is ready for your next cooking decision.</p>}
             {error && <p role="alert" className="mt-4 rounded-xl border border-[#EBD9CF] bg-[#FFF7F1] px-4 py-3 text-sm leading-6 text-[#8B4229]">{error}</p>}
 
             <div className="mt-5 flex flex-col gap-3 rounded-[24px] bg-[#183D30] p-5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -423,7 +454,17 @@ export default function AhuvaCookingStudio() {
                 </form>
               </section>
             ) : null}
-            {result.recommendations?.length ? <section className={cardClass + " mt-4"}><p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Your cooking directive</p><div className="mt-3 space-y-3">{result.recommendations.map((item, index) => <div key={index} className="rounded-2xl bg-[#F7F8F4] p-4"><p className="text-sm font-semibold text-[#365444]">{item.title}</p><p className="mt-1 text-sm leading-6 text-[#718076]">{item.detail}</p></div>)}</div></section> : null}
+            {result.status === "ready" && <p className="mb-4 rounded-2xl border border-[#DCE7D9] bg-[#F4F8F1] px-4 py-3 text-sm font-medium text-[#365444]">Ahuva&apos;s review is complete. Your meal is ready for your next cooking decision.</p>}
+            {result.recommendations?.length ? <section className={cardClass + " mt-4"}><p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Your cooking directive</p><div className="mt-3 space-y-3">{result.recommendations.map((item, index) => <article key={index} className="rounded-2xl bg-[#F7F8F4] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm font-semibold text-[#365444]">{item.title}</p><span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#718076]">{item.kind === "cooking_process" ? "Cooking process" : item.kind === "serving" ? "Serving" : "Ingredient"}</span></div>
+              <p className="mt-2 text-sm leading-6 text-[#405C4D]">{item.detail}</p>
+              {item.resourceStatus && <p className="mt-2 text-[11px] font-semibold text-[#657C69]">{item.resourceStatus === "confirmed" ? "Uses resources you confirmed" : item.resourceStatus === "optional" ? "Optional idea" : "Conditional · only if available"}</p>}
+              {item.resources?.length ? <p className="mt-1 text-xs leading-5 text-[#718076]">Resources: {item.resources.join(", ")}</p> : null}
+              {item.quantity ? <p className="mt-2 text-xs leading-5 text-[#536A59]"><strong>Amount:</strong> {item.quantity}</p> : null}
+              {item.timing ? <p className="mt-1 text-xs leading-5 text-[#536A59]"><strong>When:</strong> {item.timing}</p> : null}
+              {item.fallback ? <p className="mt-3 rounded-xl bg-white p-3 text-xs leading-5 text-[#536A59]"><strong>If unavailable:</strong> {item.fallback}</p> : null}
+              {item.reason ? <p className="mt-2 text-xs leading-5 text-[#718076]"><strong>Why:</strong> {item.reason}</p> : null}
+            </article>)}</div></section> : null}
             {result.safetyNotes?.length ? <section className="mt-4 rounded-2xl border border-[#E8E1D5] bg-[#FBF8F1] p-4 text-xs leading-6 text-[#6F604B]">{result.safetyNotes.map((note, index) => <p key={index}>{note}</p>)}</section> : null}
             {result.status !== "unavailable" && !result.questions?.length && result.status !== "ready" && <form onSubmit={submitFollowUp} className={cardClass + " mt-4"}><label htmlFor="studio-followup" className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#849084]">Continue the conversation</label><div className="mt-3 flex flex-col gap-2 sm:flex-row"><input id="studio-followup" value={followUp} onChange={(event) => setFollowUp(event.target.value)} maxLength={1200} placeholder="Tell Ahuva…" className={fieldClass + " min-w-0 flex-1"} /><button type="submit" disabled={!followUp.trim() || loading} className="rounded-2xl bg-[#183D30] px-6 py-3 text-xs font-semibold text-white disabled:opacity-40">{loading ? "Working…" : "Send →"}</button></div></form>}
             {error && <p role="alert" className="mt-4 rounded-xl border border-[#EBD9CF] bg-[#FFF7F1] px-4 py-3 text-sm leading-6 text-[#8B4229]">{error}</p>}

@@ -54,6 +54,28 @@ test("normalizes an Ahuva's way plan and defaults unknown ingredient availabilit
   assert.equal(result.value.plan.ingredients[2].amount, "");
 });
 
+test("normalizes actionable recommendations with resource status, fallback and cooking timing", () => {
+  const result = normalizeAhuvaResult({
+    ...base,
+    recommendations: [{
+      kind: "cooking_process",
+      title: "Pan-cook with less oil",
+      detail: "Use a thin coating of the oil already listed and turn the chicken as it cooks.",
+      resources: ["vegetable oil", "stovetop"],
+      resourceStatus: "confirmed",
+      fallback: "If the pan is unavailable, use another confirmed cooking method.",
+      timing: "During cooking",
+      quantity: "Use only enough to coat the pan lightly.",
+      reason: "This can reduce added fat while retaining browning.",
+    }],
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.value.recommendations[0].kind, "cooking_process");
+  assert.equal(result.value.recommendations[0].resourceStatus, "confirmed");
+  assert.deepEqual(result.value.recommendations[0].resources, ["vegetable oil", "stovetop"]);
+  assert.match(result.value.recommendations[0].fallback, /If the pan/);
+});
+
 test("accepts a consolidated batch of meal-specific clarification questions", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
