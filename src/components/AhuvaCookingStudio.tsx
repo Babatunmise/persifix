@@ -118,6 +118,7 @@ export default function AhuvaCookingStudio() {
   const [details, setDetails] = useState("");
   const [conversation, setConversation] = useState<Turn[]>([]);
   const [followUp, setFollowUp] = useState("");
+  const [clarificationAnswers, setClarificationAnswers] = useState<Record<number, ClarificationAnswer>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -256,12 +257,35 @@ export default function AhuvaCookingStudio() {
     await requestAhuva([{ role: "user", content: fixture.details }], fixture.details, true);
   }
 
+  async function submitClarificationBatch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const questions = result?.questions ?? [];
+    if (!questions.length || !details || !result || loading) return;
+    const unanswered = questions.some((_, index) => {
+      const answer = clarificationAnswers[index];
+      return !answer?.unknown && !answer?.value.trim();
+    });
+    if (unanswered) return;
+
+    const answers = questions.map((question, index) => {
+      const answer = clarificationAnswers[index];
+      return `${index + 1}. ${question}\nAnswer: ${answer.unknown ? "I don't know" : answer.value.trim()}`;
+    }).join("\n\n");
+    const turns = [
+      ...conversation,
+      { role: "assistant" as const, content: result.assistantMessage + "\n" + questions.map((question, index) => `${index + 1}. ${question}`).join("\n") },
+      { role: "user" as const, content: "My answers to the complete clarification batch:\n" + answers + "\n\nPlease complete the meal review now. Do not ask another clarification round." },
+    ];
+    await requestAhuva(turns, details, details === SYNTHETIC_TEST_FIXTURES[0].details);
+    setClarificationAnswers({});
+  }
+
   async function submitFollowUp(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!followUp.trim() || !details || !result || loading) return;
     const turns = [
       ...conversation,
-      { role: "assistant" as const, content: result.assistantMessage + (result.questions?.[0] ? "\n" + result.questions[0] : "") },
+      { role: "assistant" as const, content: result.assistantMessage },
       { role: "user" as const, content: followUp.trim() },
     ];
     await requestAhuva(turns, details, details === SYNTHETIC_TEST_FIXTURES[0].details);
@@ -344,7 +368,7 @@ export default function AhuvaCookingStudio() {
             <div className="mb-6">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#718477]">Your cooking studio · Ahuva&apos;s review</p>
               <h2 className="mt-2 font-serif text-4xl tracking-tight text-[#183D30] sm:text-5xl">{meal}</h2>
-              <p className="mt-2 text-sm text-[#718076]">{totalPortions} portions · {ingredients.length} ingredients · {seasonings.length} seasonings</p>
+              <p className="mt-2 text-sm text-[#718076]">{totalPortions} {totalPortions === 1 ? "portion" : "portions"} · {ingredients.length} {ingredients.length === 1 ? "ingredient" : "ingredients"} · {seasonings.length} {seasonings.length === 1 ? "seasoning" : "seasonings"}</p>
             </div>
             <section className={cardClass}>
               <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Ahuva&apos;s understanding</p>
@@ -352,16 +376,54 @@ export default function AhuvaCookingStudio() {
               <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#405C4D]">{result.assistantMessage}</p>
               {result.interpretation && <div className="mt-4 rounded-2xl bg-[#F6F8F3] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#849084]">The meal we understand</p><p className="mt-2 text-sm leading-6 text-[#365444]">{result.interpretation}</p></div>}
             </section>
-            {result.questions?.[0] && (
+            {result.questions?.length ? (
               <section className="mt-4 rounded-[26px] border border-[#DCE7D9] bg-[#F4F8F1] p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#718477]">One detail at a time</p>
-                <h3 className="mt-2 font-serif text-xl text-[#183D30]">Ahuva would like to know…</h3>
-                <p className="mt-3 text-sm leading-7 text-[#405C4D]">{result.questions[0]}</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#718477]">One review · all the details that matter</p>
+                <h3 className="mt-2 font-serif text-xl text-[#183D30]">A few things will help me get this right.</h3>
+                <p className="mt-2 text-sm leading-6 text-[#718076]">Answer what you can. If you are unsure, choose “I don't know”. You can submit everything together.</p>
+                <form onSubmit={submitClarificationBatch} className="mt-4 space-y-4">
+                  {result.questions.map((question, index) => {
+                    const answer = clarificationAnswers[index] ?? { value: "", unknown: false };
+                    return (
+                      <div key={index} className="rounded-2xl border border-[#E0E8DC] bg-white p-4">
+                        <label htmlFor={`ahuva-clarification-${index}`} className="block text-sm font-semibold leading-6 text-[#365444]">{question}</label>
+                        <input
+                          id={`ahuva-clarification-${index}`}
+                          value={answer.value}
+                          onChange={(event) => setClarificationAnswers((current) => ({ ...current, [index]: { value: event.target.value, unknown: false } }))}
+                          disabled={answer.unknown}
+                          maxLength={500}
+                          placeholder="Your answer…"
+                          className={fieldClass + " mt-3"}
+                        />
+                        <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs text-[#718076]">
+                          <input
+                            type="checkbox"
+                            checked={answer.unknown}
+                            onChange={(event) => setClarificationAnswers((current) => ({ ...current, [index]: { value: "", unknown: event.target.checked } }))}
+                            className="h-4 w-4 accent-[#365D45]"
+                          />
+                          I don't know
+                        </label>
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="submit"
+                    disabled={loading || result.questions.some((_, index) => {
+                      const answer = clarificationAnswers[index];
+                      return !answer?.unknown && !answer?.value.trim();
+                    })}
+                    className="w-full rounded-2xl bg-[#183D30] px-6 py-3.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {loading ? "Ahuva is reviewing…" : "Submit all answers →"}
+                  </button>
+                </form>
               </section>
-            )}
+            ) : null}
             {result.recommendations?.length ? <section className={cardClass + " mt-4"}><p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#849084]">Practical ways to make it yours</p><div className="mt-3 space-y-3">{result.recommendations.map((item, index) => <div key={index} className="rounded-2xl bg-[#F7F8F4] p-4"><p className="text-sm font-semibold text-[#365444]">{item.title}</p><p className="mt-1 text-sm leading-6 text-[#718076]">{item.detail}</p></div>)}</div></section> : null}
             {result.safetyNotes?.length ? <section className="mt-4 rounded-2xl border border-[#E8E1D5] bg-[#FBF8F1] p-4 text-xs leading-6 text-[#6F604B]">{result.safetyNotes.map((note, index) => <p key={index}>{note}</p>)}</section> : null}
-            {result.status !== "unavailable" && <form onSubmit={submitFollowUp} className={cardClass + " mt-4"}><label htmlFor="studio-followup" className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#849084]">{result.questions?.[0] ? "Your answer" : "Continue the conversation"}</label><div className="mt-3 flex flex-col gap-2 sm:flex-row"><input id="studio-followup" value={followUp} onChange={(event) => setFollowUp(event.target.value)} maxLength={1200} placeholder="Tell Ahuva…" className={fieldClass + " min-w-0 flex-1"} /><button type="submit" disabled={!followUp.trim() || loading} className="rounded-2xl bg-[#183D30] px-6 py-3 text-xs font-semibold text-white disabled:opacity-40">{loading ? "Working…" : "Send answer →"}</button></div></form>}
+            {result.status !== "unavailable" && !result.questions?.length && <form onSubmit={submitFollowUp} className={cardClass + " mt-4"}><label htmlFor="studio-followup" className="block text-[10px] font-bold uppercase tracking-[0.16em] text-[#849084]">Continue the conversation</label><div className="mt-3 flex flex-col gap-2 sm:flex-row"><input id="studio-followup" value={followUp} onChange={(event) => setFollowUp(event.target.value)} maxLength={1200} placeholder="Tell Ahuva…" className={fieldClass + " min-w-0 flex-1"} /><button type="submit" disabled={!followUp.trim() || loading} className="rounded-2xl bg-[#183D30] px-6 py-3 text-xs font-semibold text-white disabled:opacity-40">{loading ? "Working…" : "Send →"}</button></div></form>}
             {error && <p role="alert" className="mt-4 rounded-xl border border-[#EBD9CF] bg-[#FFF7F1] px-4 py-3 text-sm leading-6 text-[#8B4229]">{error}</p>}
             <button type="button" onClick={startAgain} className="mt-5 rounded-full border border-[#DCE4DA] bg-white px-4 py-2.5 text-xs font-semibold text-[#536A59]">← Back to my meal</button>
           </section>
