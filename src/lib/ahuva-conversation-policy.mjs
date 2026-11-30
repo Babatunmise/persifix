@@ -167,9 +167,10 @@ export function getPrimaryIngredientQuantityClarification(details, conversation 
   const primaryIngredient = rawPrimaryIngredient?.replace(leadingQuantity, "").trim();
   if (!primaryIngredient || /^(?:none|not specified)$/i.test(primaryIngredient)) return null;
 
-  if (hasIngredientMeasure(ingredientLine, primaryIngredient)) return null;
-
   const turns = Array.isArray(conversation) ? conversation : [];
+  const mealDescription = details.split(/\r?\n/).find((line) => /^User's own description of the meal/i.test(line.trim())) ?? "";
+  const firstUserText = turns.find((turn) => turn?.role === "user" && typeof turn.content === "string")?.content ?? "";
+  if (hasIngredientMeasure(ingredientLine, primaryIngredient) || hasIngredientMeasure(mealDescription, primaryIngredient) || hasIngredientMeasure(firstUserText, primaryIngredient)) return null;
   const priorAssistantAsked = turns.some((turn) =>
     turn?.role === "assistant" &&
     typeof turn.content === "string" &&
@@ -202,13 +203,14 @@ export function getAhuvaContextClarification(details, conversation = [], intent 
   const fullText = details + "\n" + firstUserText;
   const questions = [];
 
-  const quantity = getPrimaryIngredientQuantityClarification(details, conversation);
-  if (quantity) questions.push(quantity.question);
-
   const mainLine = details.split(/\r?\n/).find((line) => /^Confirmed main ingredients:/i.test(line.trim())) ?? "";
   const seasoningLine = details.split(/\r?\n/).find((line) => /^Separately confirmed seasonings|^Confirmed seasonings/i.test(line.trim())) ?? "";
   const ingredientText = (mainLine + " " + seasoningLine + " " + firstUserText).toLowerCase();
   const cookingTask = /\b(?:cook|cooking|prepare|preparing|make my meal|help me cook)\b/i.test(details);
+  const reviewOnly = /User's requested help:\s*review\b/i.test(details) && !cookingTask;
+
+  const quantity = reviewOnly ? null : getPrimaryIngredientQuantityClarification(details, conversation);
+  if (quantity) questions.push(quantity.question);
 
   const askedBefore = (pattern) => turns.some((turn) =>
     turn?.role === "assistant" && typeof turn.content === "string" && pattern.test(turn.content),
