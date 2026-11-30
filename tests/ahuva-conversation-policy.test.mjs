@@ -7,6 +7,7 @@ import {
   getSeasoningFormulationClarification,
   isApprovedSyntheticTestBrief,
   isSyntheticAhuvaTestRequest,
+  shouldRejectAhuvaSyntheticRequest,
   SYNTHETIC_TEST_BRIEF,
   SYNTHETIC_TEST_FIXTURES,
 } from "../src/lib/ahuva-conversation-policy.mjs";
@@ -175,4 +176,46 @@ test("rejects unknown briefs, altered details, conversation tampering and unappr
   assert.equal(isSyntheticAhuvaTestRequest("Real meal: personal lunch", [
     { role: "user", content: "Real meal: personal lunch" },
   ]), false);
+});
+
+test("ordinary real-meal requests are never rejected by synthetic fixture mode", () => {
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: false,
+    testMode: true,
+    detailsMatch: false,
+    conversationMatch: false,
+  }), false);
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: undefined,
+    testMode: true,
+    detailsMatch: false,
+    conversationMatch: false,
+  }), false);
+});
+
+test("explicit synthetic test requests still require the deployment flag and approved fixture", () => {
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: true,
+    testMode: false,
+    detailsMatch: true,
+    conversationMatch: true,
+  }), true);
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: true,
+    testMode: true,
+    detailsMatch: false,
+    conversationMatch: true,
+  }), true);
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: true,
+    testMode: true,
+    detailsMatch: true,
+    conversationMatch: false,
+  }), true);
+  assert.equal(shouldRejectAhuvaSyntheticRequest({
+    syntheticTest: true,
+    testMode: true,
+    detailsMatch: true,
+    conversationMatch: true,
+  }), false);
 });
