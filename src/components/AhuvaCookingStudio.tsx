@@ -269,7 +269,7 @@ export default function AhuvaCookingStudio() {
 
     const answers = questions.map((question, index) => {
       const answer = clarificationAnswers[index];
-      return `${index + 1}. ${question}\nAnswer: ${answer.unknown ? "I don't know" : answer.value.trim()}`;
+      return `${index + 1}. ${question}\nAnswer: ${answer.unknown ? "I don&apos;t know" : answer.value.trim()}`;
     }).join("\n\n");
     const turns = [
       ...conversation,
@@ -380,7 +380,7 @@ export default function AhuvaCookingStudio() {
               <section className="mt-4 rounded-[26px] border border-[#DCE7D9] bg-[#F4F8F1] p-5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#718477]">One review · all the details that matter</p>
                 <h3 className="mt-2 font-serif text-xl text-[#183D30]">A few things will help me get this right.</h3>
-                <p className="mt-2 text-sm leading-6 text-[#718076]">Answer what you can. If you are unsure, choose “I don't know”. You can submit everything together.</p>
+                <p className="mt-2 text-sm leading-6 text-[#718076]">Answer what you can. If you are unsure, choose “I don&apos;t know”. You can submit everything together.</p>
                 <form onSubmit={submitClarificationBatch} className="mt-4 space-y-4">
                   {result.questions.map((question, index) => {
                     const answer = clarificationAnswers[index] ?? { value: "", unknown: false };
@@ -403,7 +403,7 @@ export default function AhuvaCookingStudio() {
                             onChange={(event) => setClarificationAnswers((current) => ({ ...current, [index]: { value: "", unknown: event.target.checked } }))}
                             className="h-4 w-4 accent-[#365D45]"
                           />
-                          I don't know
+                          I don&apos;t know
                         </label>
                       </div>
                     );
