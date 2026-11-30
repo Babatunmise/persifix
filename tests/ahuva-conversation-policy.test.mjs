@@ -1,3 +1,4 @@
+import { extractStructuredConfirmedResources, isIngredientConfirmed } from "../src/lib/ingredient-confirmation.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -30,6 +31,34 @@ test("accepts a complete natural-language meal description without separately en
   assert.match(brief, /grandmother's lentil stew/i);
   assert.match(brief, /None entered separately; interpret the user's own description/);
   assert.match(brief, /Total portions to prepare.*2/);
+});
+
+test("meal brief records only explicitly confirmed equipment and the user's requested help", () => {
+  const brief = buildAhuvaMealBrief({
+    meal: "Roast vegetables",
+    ingredients: ["Carrots", "Potatoes"],
+    seasonings: ["Thyme"],
+    peopleEating: 3,
+    personalServings: 1,
+    availableEquipment: "Oven and stovetop",
+    requestedHelp: "make-healthier",
+  });
+  assert.match(brief, /Cooking equipment confirmed available: Oven and stovetop/);
+  assert.match(brief, /User's requested help: make-healthier/);
+});
+
+test("structured resource extraction includes ingredients, seasonings and confirmed equipment only", () => {
+  const brief = [
+    "Confirmed main ingredients: Carrots; Potatoes",
+    "Separately confirmed seasonings, sauces, herbs and spices (if any): Thyme",
+    "Cooking equipment confirmed available: Oven and stovetop",
+  ].join("\n");
+  const resources = extractStructuredConfirmedResources(brief);
+  assert.match(resources, /Carrots; Potatoes/);
+  assert.match(resources, /Thyme/);
+  assert.match(resources, /Oven and stovetop/);
+  assert.equal(isIngredientConfirmed("Oven", resources, brief), true);
+  assert.equal(isIngredientConfirmed("Air fryer", resources, brief), false);
 });
 
 test("asks for the primary ingredient amount when none is supplied", () => {
