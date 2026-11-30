@@ -4,7 +4,7 @@ export const maxDuration = 60;
 import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, extractStructuredConfirmedResources, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
 import { normalizeAhuvaResult, parseAhuvaResponseContent } from "@/lib/ahuva-response-contract.mjs";
 import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
-import { isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest, shouldRejectAhuvaSyntheticRequest } from "@/lib/ahuva-conversation-policy.mjs";
+import { getAhuvaContextClarification, isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest, shouldRejectAhuvaSyntheticRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -197,6 +197,19 @@ export async function POST(req: NextRequest) {
     extractConfirmedIngredientText(body.intent, safeDetails, conversation),
   ].filter(Boolean).join("; ");
   const isIngredientSuggestion = body.intent === "ingredients";
+
+  // Deterministic clarification gate: do not let a model mark the meal review
+  // complete while material ingredient quantities or cooking states are unknown.
+  const clarification = getAhuvaContextClarification(safeDetails, conversation, body.intent);
+  if (clarification) {
+    return Response.json({
+      ...clarification,
+      recommendations: [],
+      plan: null,
+      safetyNotes: [],
+    });
+  }
+
   const context = [
     isIngredientSuggestion
       ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
