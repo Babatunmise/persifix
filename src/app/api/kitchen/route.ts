@@ -106,48 +106,24 @@ export async function POST(req: NextRequest) {
     return jsonError("Explicit consent is required before meal details can be sent to an external AI provider.", 403);
   }
 
-  // Preview test mode accepts only approved fictional meal briefs and a
-  // bounded, naturally phrased conversation. The client flag cannot authorise
-  // real meal data or bypass the deployment-level Preview gate.
+  // Synthetic fixtures are an optional test path, never a restriction on
+  // ordinary meal input. A real request must pass the independent provider
+  // approval gate below, even when Preview test mode is enabled.
   const syntheticTestMode = process.env.SANCTOS_EXTERNAL_AI_TEST_MODE === "true";
   const syntheticDetailsMatch = isApprovedSyntheticTestBrief(safeDetails);
   const syntheticConversationMatch = isSyntheticAhuvaTestRequest(safeDetails, conversation);
   const isSyntheticTestRequest =
     body.syntheticTest === true &&
+    syntheticTestMode &&
     syntheticDetailsMatch &&
     syntheticConversationMatch;
 
-  if (syntheticTestMode && !isSyntheticTestRequest) {
-    const diagnostic = !syntheticDetailsMatch
-      ? "approved_meal_brief_mismatch"
-      : !syntheticConversationMatch
-        ? "synthetic_conversation_out_of_bounds"
-        : "synthetic_test_flag_missing";
-    console.warn("[ahuva] synthetic Preview request rejected", {
-      category: "synthetic_test_validation_failed",
-      diagnostic,
-      detailsMatch: syntheticDetailsMatch,
-      conversationLength: conversation.length,
-      firstTurnRole: conversation[0]?.role ?? "missing",
-      firstTurnMatchesBrief: conversation[0]?.content === safeDetails,
-      syntheticFlag: body.syntheticTest === true,
-    });
-    return Response.json({
-      error: "The synthetic test was rejected by the Preview safety gate.",
-      diagnostic,
-      checks: {
-        approvedMealBriefMatched: syntheticDetailsMatch,
-        conversationLength: conversation.length,
-        firstTurnMatchedApprovedBrief: conversation[0]?.content === safeDetails,
-        syntheticTestFlagPresent: body.syntheticTest === true,
-      },
-    }, { status: 403 });
-  }
-  if (!syntheticTestMode && body.syntheticTest === true) {
-    return jsonError("Synthetic test mode is not enabled for this deployment.", 403);
+  if (body.syntheticTest === true && !isSyntheticTestRequest) {
+    return jsonError("The fictional test request is not valid for this deployment.", 403);
   }
 
-  // Real meal data still requires the separate provider approval gate.
+  // This is the sole gate for sending real meal details to DeepSeek.
+  // Enabling test fixtures never enables or disables real-user processing.
   if (!isSyntheticTestRequest && process.env.SANCTOS_EXTERNAL_AI_APPROVED !== "true") {
     return Response.json({
       status: "unavailable",
