@@ -54,32 +54,37 @@ test("normalizes an Ahuva's way plan and defaults unknown ingredient availabilit
   assert.equal(result.value.plan.ingredients[2].amount, "");
 });
 
-test("accepts one focused clarification question without a preparation plan", () => {
+test("accepts a consolidated batch of meal-specific clarification questions", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
-    assistantMessage: "I can work with the ingredients you listed.",
-    questions: ["How much fish will you use?"],
+    assistantMessage: "A few details will help me assess this meal.",
+    questions: [
+      "What exactly is the seasoning blend?",
+      "Which Maggi product are you using?",
+      "About how much oil goes into the pot?",
+      "Is the chicken skin-on or skinless?",
+    ],
   });
   assert.equal(result.ok, true);
-  assert.equal(result.value.questions.length, 1);
+  assert.equal(result.value.questions.length, 4);
   assert.equal(result.value.plan, null);
 });
 
 test("rejects clarification without any questions", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
-    assistantMessage: "I need one detail before proceeding.",
+    assistantMessage: "I need a few details before proceeding.",
   });
-  assert.deepEqual(result, { ok: false, reason: "single_clarification_required" });
+  assert.deepEqual(result, { ok: false, reason: "clarification_batch_required" });
 });
 
-test("rejects multiple clarification questions in one response", () => {
+test("rejects clarification batches containing more than five questions", () => {
   const result = normalizeAhuvaResult({
     status: "needs_clarification",
-    assistantMessage: "One detail will help.",
-    questions: ["How much rice will you use?", "Which oil will you use?"],
+    assistantMessage: "I need a few details.",
+    questions: ["One?", "Two?", "Three?", "Four?", "Five?", "Six?"],
   });
-  assert.deepEqual(result, { ok: false, reason: "single_clarification_required" });
+  assert.deepEqual(result, { ok: false, reason: "invalid_questions" });
 });
 test("rejects ready responses that contain clarification questions", () => {
   const result = normalizeAhuvaResult({
