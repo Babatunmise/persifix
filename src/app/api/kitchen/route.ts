@@ -489,10 +489,12 @@ export async function POST(req: NextRequest) {
     // DeepSeek sometimes returns the complete meal review but omits the guided
     // plan. Recover only that missing component with one focused provider call;
     // never discard the useful first response or weaken the response contract.
+    let recoveryDiagnostic = "not_needed";
     if (requirePlan && isRecord(contractInput) && contractInput.status === "ready" &&
         (contractInput.plan === null || contractInput.plan === undefined)) {
+      recoveryDiagnostic = "guided_plan_recovery_started";
       console.warn("[ahuva] guided plan missing; requesting focused recovery", {
-        category: "guided_plan_recovery_started",
+        category: recoveryDiagnostic,
       });
       try {
         const recoveryResponse = await fetch("https://api.deepseek.com/chat/completions", {
@@ -532,25 +534,31 @@ export async function POST(req: NextRequest) {
           const recoveryPayload = parseAhuvaResponseContent(recoveryContent);
           if (isRecord(recoveryPayload) && isRecord(recoveryPayload.plan)) {
             contractInput = { ...contractInput, plan: recoveryPayload.plan };
+            recoveryDiagnostic = "guided_plan_recovery_succeeded";
             console.info("[ahuva] guided plan recovery returned a plan", {
-              category: "guided_plan_recovery_succeeded",
+              category: recoveryDiagnostic,
             });
           } else {
+            recoveryDiagnostic = recoveryPayload === null
+              ? "guided_plan_recovery_invalid_json"
+              : "guided_plan_recovery_plan_missing";
             console.error("[ahuva] guided plan recovery returned no valid plan", {
-              category: "guided_plan_recovery_invalid",
+              category: recoveryDiagnostic,
             });
           }
         } else {
+          recoveryDiagnostic = "guided_plan_recovery_http_error";
           console.error("[ahuva] guided plan recovery provider request failed", {
-            category: "guided_plan_recovery_http_error",
+            category: recoveryDiagnostic,
             status: recoveryResponse.status,
           });
         }
       } catch (recoveryError) {
+        recoveryDiagnostic = recoveryError instanceof Error && recoveryError.name === "TimeoutError"
+          ? "guided_plan_recovery_timeout"
+          : "guided_plan_recovery_transport_error";
         console.error("[ahuva] guided plan recovery failed", {
-          category: recoveryError instanceof Error && recoveryError.name === "TimeoutError"
-            ? "guided_plan_recovery_timeout"
-            : "guided_plan_recovery_transport_error",
+          category: recoveryDiagnostic,
         });
       }
     }
@@ -559,11 +567,22 @@ export async function POST(req: NextRequest) {
     if (!normalized.ok) {
       // Diagnostic reason is a fixed enum from the normalizer. Never log model
       // output, user meal details, or health-related content.
+      const requestId = req.headers.get("x-vercel-id") ?? req.headers.get("x-request-id") ?? "unavailable";
+      const diagnostic = {
+        code: "AHUVA_RESPONSE_CONTRACT_REJECTED",
+        stage: "response_validation",
+        reason: normalized.reason,
+        recovery: recoveryDiagnostic,
+        requestId,
+      };
       console.error("[ahuva] response contract rejected", {
         category: "response_contract_rejected",
-        reason: normalized.reason,
+        ...diagnostic,
       });
-      return jsonError("Ahuva could not organise its cooking response. Please try again.", 502);
+      return Response.json({
+        error: `Ahuva could not organise its cooking response. Code: ${diagnostic.code}; stage: ${diagnostic.stage}; reason: ${diagnostic.reason}; recovery: ${diagnostic.recovery}; request: ${diagnostic.requestId}`,
+        ...diagnostic,
+      }, { status: 502 });
     }
     const result = normalized.value;
 
