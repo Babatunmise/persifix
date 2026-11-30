@@ -261,7 +261,7 @@ test("first cooking response asks one batch about primary quantity and relevant 
   });
   const result = getAhuvaContextClarification(brief, [{ role: "user", content: brief }]);
   assert.equal(result.status, "needs_clarification");
-  assert.equal(result.questions.length, 4);
+  assert.equal(result.questions.length, 4, JSON.stringify(result.questions));
   assert.match(result.questions[0], /how much rice/i);
   assert.match(result.questions[1], /chicken.*raw.*cooked/i);
   assert.match(result.questions[2], /oil/i);
