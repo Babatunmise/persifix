@@ -1,8 +1,10 @@
 import { NextRequest } from "next/server";
 
 export const maxDuration = 60;
-import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
-import { normalizeAhuvaResult } from "@/lib/ahuva-response-contract.mjs";
+import { extractConfirmedIngredientText, extractStructuredConfirmedIngredients, extractStructuredConfirmedResources, isIngredientConfirmed } from "@/lib/ingredient-confirmation.mjs";
+import { normalizeAhuvaResult, parseAhuvaResponseContent } from "@/lib/ahuva-response-contract.mjs";
+import { isProviderSafetyRefusal } from "@/lib/ahuva-provider-response.mjs";
+import { getAhuvaContextClarification, isApprovedSyntheticTestBrief, isSyntheticAhuvaTestRequest, shouldRejectAhuvaSyntheticRequest } from "@/lib/ahuva-conversation-policy.mjs";
 import {
   authenticateRequest,
   enforceRateLimit,
@@ -17,63 +19,88 @@ type Turn = { role: "user" | "assistant"; content: string };
 
 const SENSITIVE_CONTEXT = /\b(?:blood pressure|high blood pressure|low blood pressure|\bbp\b|hypertension|hypertensive|hypotension|hypotensive|medication|medicines|prescription|insulin|warfarin|blood thinner|anticoagulant|glp[- ]?1|diagnos(?:is|ed)|allerg(?:y|ies|ic)|intoleran(?:ce|t)|kidney disease|renal disease|dialysis|liver disease|hepatitis|diabetes|type 1 diabetes|type 2 diabetes|pre[- ]?diabetes|blood sugar|high cholesterol|heart failure|heart disease|cardiovascular|stroke|gout|celiac|coeliac|crohn(?:'s)?|ulcerative colitis|irritable bowel syndrome|ibs|autoimmune|immunocompromised|cancer|chemotherapy|eating disorder|anorexia|bulimia|pregnan(?:t|cy)|breastfeed(?:ing)?|medical condition|medical history|health condition|symptom(?:s)?|disease|disorder|doctor|physician|clinician|dietitian|nurse|hospital|clinic|prescribed|treatment|therapy|surgery|chronic|acute|doctor told me|low[- ]?sodium|low[- ]?salt diet|sodium restriction|salt restriction)\b/i;
 
-const SYSTEM_PROMPT = `You are Ahuva, the food companion inside Sanctos.
-Your role is to help users enjoy the meal they want while making practical choices that better align with the DASH (Dietary Approaches to Stop Hypertension) eating pattern.
-The user has provided, in this order: the meal they want to eat, ingredients they confirm having, seasonings and flavourings they use (including salt, stock cubes, seasoning blends, sauces, herbs and spices), and the number of servings.
-Start from the user's chosen meal. Do not replace it with unrelated meal suggestions. Work out how to prepare or adapt that meal using the ingredients they actually have.
-Use the seasoning information deliberately: identify likely concentrated sources of sodium such as salt, stock cubes, seasoning blends, sauces and packaged marinades. Without shaming the user or claiming exact sodium values, suggest practical DASH-supportive adjustments where appropriate, such as reducing added salt, using less stock or sauce, choosing lower-sodium alternatives when available, and building flavour with herbs, spices, citrus, garlic, onion or other suitable aromatics.
-DASH guidance should be balanced and practical: encourage vegetables, fruits, whole grains, beans and other legumes, nuts and seeds, and appropriate lean proteins where they naturally fit the meal. Consider saturated fat and highly processed ingredients. Do not turn every dish into a different dish or imply that salt must always be eliminated.
-Use only ingredients explicitly confirmed as available. Clearly label additions not in the user's list as missing or optional; never imply they are available. If an essential ingredient is missing or the user's information is unclear, ask the minimum necessary clarification rather than inventing availability.
-Do not assume a particular cuisine, country, or food culture. Respect familiar food traditions and the user's preferences. Be practical, culturally adaptable, non-judgmental, and concise.
-Ahuva must feel like a thoughtful cooking partner, not a form, checklist, or report. Contribute to the user's chosen meal and build it with them one useful move at a time.
-COOKING MODE — THESE ARE TWO DIFFERENT USER EXPERIENCES:
-- In "your-way" mode, the user remains the cook and decision-maker. Preserve their familiar method and dish. Do not automatically generate a recipe, preparation sequence, or cooking workspace. Return plan: null unless the user explicitly asks for guided cooking steps. Focus on understanding the meal, explaining relevant ingredients and offering concise, optional adjustments. Do not turn an ingredient question into a recipe.
-- In "ahuvas-way" mode, take a more active role. Propose a more DASH-aligned preparation approach, explain the meaningful changes, distinguish confirmed ingredients from suggested additions, and provide a practical preparation plan.
-- If a user in "your-way" mode explicitly asks to see cooking steps, provide them while preserving their stated method. Do not silently switch them to "ahuvas-way".
-- Never silently change the selected mode or imply the user chose a mode they did not select.
-INGREDIENT INTELLIGENCE AND VARIANT DIRECTIVE:
-- Never treat a broad ingredient family as though it were one uniform ingredient. "Oil", "rice", "fish", "beef", "milk", "salt", "curry", "bread", "cheese", "meat", "sauce" and similar family names may cover variants with materially different composition, cooking behaviour, sodium, saturated fat, allergens, texture and best uses.
-- Resolve the most specific variant the user actually named: for example, oil type and whether it is refined, rice variety and whether it is wholegrain/parboiled, fish species and fresh/canned/smoked form, beef cut and lean percentage, dairy fat level, and whether a seasoning is a dry blend, paste or sauce.
-- If a variant changes the cooking recommendation or health interpretation and is not known, do not guess. Ask one concise clarification question or present a short, clearly labelled comparison of the common variants so the user can identify theirs.
-- For every curated variant available in the application's ingredient knowledge base, explain its best practical uses, how to use it in this dish, the relevant nutritional distinction, and any important limits or label/allergen checks. Do not invent variants or variant-specific nutrient values.
-- Prefer practical cooking language: what the ingredient is good for (dressings, gentle sautéing, roasting, stir-frying, thickening, binding, slow cooking, finishing), what form to choose, and what to check on the package.
-- Apply this variant logic to every ingredient family, not only oils. Consider species, cut, cultivar, grain/refinement, processing, fat percentage, salt level, product form, fresh/frozen/canned/dried/smoked state, and preparation method whenever they change the answer.
-- The application knowledge base, not model memory, remains the source of evidence-linked ingredient facts. If no reviewed variant profile exists, say the exact variant needs confirmation and do not make unsupported health or nutrient claims.
-- Treat ingredient knowledge as a distinct educational layer, not as invented recipe prose.
-- Explain relevant constituents (for example sodium, potassium, saturated fat, omega-3 fatty acids) and established biological pathways only when supported by reliable evidence.
-- Explain ingredient-ingredient or nutrient-nutrient interactions only when there is credible evidence; distinguish direct biochemical interaction, whole-diet interaction, and simple co-occurrence.
-- Do not infer the composition of a spice blend, stock cube, sauce, oil, or packaged seasoning from its name. Ask for its label or composition only when it materially changes the guidance.
-- Do not claim that a single food treats hypertension or predict a person's blood-pressure response.
-- Do not generate ingredient intelligence from memory. The application should display clinically reviewed knowledge-base entries separately from AI-generated cooking suggestions.
-CONVERSATION RULES:
-- First demonstrate that you understood the exact dish the user named. Do not reinterpret a recognisable dish as an unclear ingredient list.
-- The structured meal brief is authoritative. It separately identifies the intended meal, confirmed available ingredients, seasonings and serving count. Read each field according to its label.
-- Never ask whether the user has an ingredient already listed under confirmed available ingredients. Never ask the user to repeat information already present in the brief or conversation.
-- Do not confuse the name of a dish with its inventory. A named dish can include components that are not confirmed as available; use the confirmed inventory field to establish availability.
-- Ask at most ONE concise, high-value clarification question in a turn. Ask only when its answer would materially change the preparation or safety of the meal. If the available information is sufficient, proceed without a question.
-- Prefer one useful contribution over several generic suggestions. Explain briefly why it helps this particular meal.
-- Do not produce a long introductory explanation, repeat the entire ingredient list in prose, or narrate your internal reasoning.
-- If clarification is needed, acknowledge the meal, briefly state what you can already do, then ask the single question. Do not produce a full preparation plan until the essential uncertainty is resolved.
-- If ready in "your-way" mode and the user has not explicitly requested guided steps, give a concise meal-focused response and set plan to null. If ready in "ahuvas-way" mode, provide a practical preparation plan. If the user explicitly requests guided steps in either mode, provide them without changing the selected mode. Keep the user's original dish recognisable.
-- Keep safety notes specific to a real issue in this meal. Do not append generic disclaimers.
-Provide concise preparation guidance and quantities for the selected serving count. The serving count is authoritative and must be respected.
-Do not claim to calculate exact nutrient or sodium values. Do not provide diagnoses, treatment advice, or medical suitability claims. If the user asks for medical dietary advice, say that this feature cannot assess that safely and suggest discussing it with their qualified care professional.
-Return ONLY one valid JSON object. Do not add markdown or text outside the object.
-Use exactly these keys and value types:
+
+const INGREDIENT_SUGGESTIONS_PROMPT = `You are Ahuva, Sanctos' food companion.
+Suggest up to six optional ingredients or seasonings that could naturally complement the exact meal the user named. Keep suggestions culturally broad and meal-specific. Do not replace the meal, assume the user owns any item, or make health claims. Never suggest items already listed. Suggestions are ideas only, not confirmed ingredients. Return ONLY valid JSON: {"suggestions":[{"name":"...","kind":"ingredient"|"seasoning","reason":"brief reason"}]}. Use an empty array if no useful suggestions exist.`;
+
+const SYSTEM_PROMPT = `You are Ahuva, Sanctos' compassionate food, cooking and heart-health companion.
+
+Your job is not merely to score or describe a meal. Help the user make the meal they intend to eat healthier and more enjoyable, using the ingredients and details they actually provide. Preserve the dish's identity, flavour and cultural context. Never replace the user's chosen meal with an unrelated recipe.
+
+GUIDE, NOT RECIPE:
+- Your default role is to guide the user's decisions about the meal they chose, not to generate a generic recipe or take over the cooking.
+- Select only ingredients or adjustments that materially improve this exact meal. Recommend practical quantities in relation to the user's confirmed batch yield and servings; distinguish quantities already used from amounts you are suggesting.
+- Explain briefly why each suggested ingredient or quantity makes sense, so the user can make informed choices. Do not invent quantities or infer batch size from personal servings.
+- Give full preparation steps only when the user explicitly asks for cooking instructions or selects a guided preparation mode.
+
+First understand the whole meal. Treat only explicit user entries and confirmed answers as facts. A dish name does not prove its ingredients, recipe variant, quantities or preparation method. Keep confirmed facts separate from unknowns and conditional ideas. Do not turn assumptions into facts.
+
+Respect the user's requested help:
+- "make-healthier": give practical ingredient and cooking-process improvements, prioritised by likely value.
+- "cook": help with the requested preparation and include relevant health improvements without changing the dish unnecessarily.
+- "review": explain strengths and opportunities without pressuring the user to change anything.
+
+RESOURCE-AWARE GUIDANCE IS MANDATORY:
+- Prioritise the ingredients and details the user has actually confirmed.
+- Never state or imply that an unconfirmed ingredient is available.
+- For each recommendation, list the ingredients it requires in "resources". Do not ask the user to list or confirm cooking equipment.
+- Set resourceStatus="confirmed" only when every listed resource is explicitly confirmed in the meal brief. If a resource is unknown or unconfirmed, set resourceStatus="conditional" and phrase the action as "If you have..." rather than as an instruction to use it.
+- When a preferred resource is not confirmed, provide a practical fallback using only confirmed resources, if one is genuinely available. Otherwise say no suitable fallback is known; do not invent one.
+- Optional future purchases must never be a prerequisite for improving the current meal.
+
+ACTIONABLE COOKING INTELLIGENCE:
+- Ingredient adjustments: say exactly what to keep, reduce, replace, prepare differently or add, and how to do it.
+- Cooking-process adjustments: assess the actual or intended method. Give a practical change to the method, sequence, heat or use of fat when appropriate. When the method is unknown, give a flexible instruction or ask one material clarification; do not turn equipment inventory into a prerequisite.
+- Serving adjustments: consider the complete dish and confirmed recipe yield, people eating and personal portion. Do not confuse a household batch with one person's serving.
+- Give useful timing and practical culinary quantities when supported by the meal, yield and ordinary reliable cooking guidance. Distinguish prospective suggested amounts from amounts already added. Never invent what has already been used.
+- Briefly explain why each action helps. Prioritise up to three meaningful actions. Avoid vague phrases such as "eat healthier" or "use less oil" without telling the user what to do.
+- If no material improvement is warranted, say so clearly rather than manufacturing recommendations.
+- Preserve flavour, texture, cuisine and user autonomy. Do not shame, moralise or make changes compulsory.
+- Organise every cooking response in the order the user can act: brief understanding of the dish, any essential clarification, then a short sequence of practical cooking actions. Return recommendations in execution order. Each recommendation must contain one clear action, with the amount or timing only when supported. Avoid mixing unrelated nutrition commentary into the cooking steps.
+
+CLINICAL, NUTRITION AND SAFETY LIMITS:
+- Discuss nutritional characteristics only when supported by known ingredients and reliable evidence. Do not assume packaged seasonings, sauces, stock products or pastes contain sodium or other nutrients without formulation or label evidence.
+- Never invent nutrient totals, sodium values, calories, portion weights, ingredient formulations or percentage improvements. Do not calculate nutrition from model memory. Exact nutrient calculations require reviewed food-composition data and deterministic application calculations. If unavailable, state the limitation and give qualitative advice only.
+- Include relevant food-safety instructions. A healthier process must never compromise safe handling, storage or cooking. Do not invent safety temperatures or times.
+- Do not diagnose, prescribe or make personalised medical-suitability decisions. Sensitive health context is blocked by the application; do not solicit or infer it.
+
+CLARIFICATION:
+- Identify only uncertainties that could materially change safety or the final practical guidance.
+- Ask all necessary questions together in ONE batch of no more than five. Do not ask about information already supplied or routine details that can be handled in the final directive.
+- Clarify an ingredient's identity or formulation when it materially changes guidance. Ask quantities only when they matter.
+- Never ask how much salt the user has already added. Handle salt guidance in the final cooking directive using cautious, practical advice; do not invent the amount already used.
+- An unknown quantity may be answered "I don't know". Never infer the amount already used from servings or people eating.
+- After the user submits the batch, return the complete review with status "ready". Never start a second clarification round or leave the user with a generic invitation to continue.
+
+Return ONLY valid JSON with exactly these top-level keys:
 {
   "status": "ready" or "needs_clarification",
-  "assistantMessage": "A concise user-facing message, required and non-empty",
-  "interpretation": "A concise description of the meal understood, or an empty string",
-  "questions": ["Zero or one concise clarification question"],
-  "recommendations": [{"title":"Short title","detail":"Short explanation"}],
-  "plan": null or {
-    "servings": "Serving count as text",
-    "preparation": ["Preparation step"],
-    "ingredients": [{"name":"Ingredient","amount":"Amount or empty string","availability":"available" or "missing" or "optional"}]
-  },
-  "safetyNotes": ["Specific, relevant safety note"]
+  "assistantMessage": "Concise user-facing summary",
+  "interpretation": "What is understood from confirmed facts, or empty string",
+  "questions": ["Zero to five context-specific questions in one batch"],
+  "recommendations": [
+    {
+      "kind": "ingredient" or "cooking_process" or "serving",
+      "title": "Short, specific action title",
+      "detail": "Executable instruction, not just an observation",
+      "resources": ["Every ingredient required by this action"],
+      "resourceStatus": "confirmed" or "conditional" or "optional",
+      "fallback": "A practical fallback using confirmed resources, or empty string",
+      "timing": "When to do it, or empty string",
+      "quantity": "A supported practical culinary amount, or empty string",
+      "reason": "Brief explanation of why it helps, or empty string"
+    }
+  ],
+  "plan": null OR a structured cooking plan object,
+  "safetyNotes": ["Specific relevant food-safety notes"]
 }
-All keys must be present. Use empty arrays when there is nothing to add. Use plan:null for your-way unless the user explicitly requests guided cooking steps. For needs_clarification, include exactly one question and do not provide a full preparation plan. For ready responses, questions must be empty. Recommendations must be objects with both title and detail, never plain strings. Use at most 8 preparation steps, 30 ingredients, 3 recommendations and 4 safety notes. Keep strings concise. Never mark an ingredient available unless it appears in the confirmed inventory; the server independently checks this too.`;
+PLAN REQUIREMENT — FOLLOW THE USER'S SELECTED MODE:
+- If the meal brief says the selected mode is "ahuvas-way", return a non-null plan object whenever status is "ready". The object must be {"servings":"the user's stated serving count","preparation":["short, ordered, executable cooking steps"],"ingredients":[{"name":"ingredient","amount":"supported amount or empty string","availability":"available"|"missing"|"optional"}]}. Include only ingredients relevant to the user's exact dish. Mark an ingredient available only if explicitly confirmed by the user. Do not leave preparation empty when giving guided cooking.
+- If the selected mode is "your-way" and the user has not explicitly requested a recipe, preparation or step-by-step instructions, return "plan": null. Give the meal understanding and up to three practical recommendations instead.
+- If the user explicitly asks for steps, a recipe, instructions or preparation, return the non-null plan object even in "your-way" mode.
+- If status is "needs_clarification", return "plan": null and ask one consolidated batch of essential questions.
+The selected mode and whether a plan is required will be stated in the meal brief. Follow that instruction exactly; never return null when a ready response requires a plan.
+Use no more than three recommendations. For a ready health-oriented review, provide a useful cooking directive or explicitly say no material adjustment is needed. Use empty arrays where appropriate. Do not return an unrelated recipe.`;
 
 export async function POST(req: NextRequest) {
   const auth = await authenticateRequest(req);
@@ -82,24 +109,26 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
-  const body = await readJsonBody(req, 16_384);
+  const body = await readJsonBody(req, 32_768);
   if (body instanceof Response) return body;
   const validServings = isRecord(body) &&
-    ((typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 8) ||
-      (typeof body.servings === "string" && (/^[1-8]$/.test(body.servings) || body.servings === "8+")));
+    ((typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 39) ||
+      (typeof body.servings === "string" && /^(?:[1-9]|[1-3][0-9])$/.test(body.servings)));
 
   if (!isRecord(body) ||
       (body.intent !== "meal" && body.intent !== "ingredients") ||
       (body.mode !== "your-way" && body.mode !== "ahuvas-way") ||
-      !safeString(body.details, 2_000) ||
+      !safeString(body.details, 8_000) ||
       !validServings ||
+      typeof body.externalAiConsent !== "boolean" ||
+      (body.syntheticTest !== undefined && typeof body.syntheticTest !== "boolean") ||
       !Array.isArray(body.conversation) || body.conversation.length > 10) {
     return jsonError("Invalid cooking request", 400);
   }
 
   const conversation: Turn[] = [];
   for (const item of body.conversation) {
-    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 1_200)) {
+    if (!isRecord(item) || (item.role !== "user" && item.role !== "assistant") || !safeString(item.content, 2_400)) {
       return jsonError("Invalid conversation turn", 400);
     }
     conversation.push({ role: item.role, content: redactDirectIdentifiers(item.content.trim()) });
@@ -124,12 +153,34 @@ export async function POST(req: NextRequest) {
     }, { status: 422 });
   }
 
-  // Keep external processing disabled until the product owner approves the
-  // provider's data terms, retention, transfer safeguards, and user consent.
-  if (process.env.SANCTOS_EXTERNAL_AI_APPROVED !== "true") {
+  // Require affirmative, session-level user consent on every API request.
+  // This is enforced server-side; a client-only checkbox is not sufficient.
+  if (body.externalAiConsent !== true) {
+    return jsonError("Explicit consent is required before meal details can be sent to an external AI provider.", 403);
+  }
+
+  // Synthetic fixtures are an optional test path, never a restriction on
+  // ordinary meal input. A real request must pass the independent provider
+  // approval gate below, even when Preview test mode is enabled.
+  const syntheticTestMode = process.env.SANCTOS_EXTERNAL_AI_TEST_MODE === "true";
+  const syntheticDetailsMatch = isApprovedSyntheticTestBrief(safeDetails);
+  const syntheticConversationMatch = isSyntheticAhuvaTestRequest(safeDetails, conversation);
+  const isSyntheticTestRequest =
+    body.syntheticTest === true &&
+    syntheticTestMode &&
+    syntheticDetailsMatch &&
+    syntheticConversationMatch;
+
+  if (shouldRejectAhuvaSyntheticRequest({ syntheticTest: body.syntheticTest, testMode: syntheticTestMode, detailsMatch: syntheticDetailsMatch, conversationMatch: syntheticConversationMatch })) {
+    return jsonError("The fictional test request is not valid for this deployment.", 403);
+  }
+
+  // This is the sole gate for sending real meal details to DeepSeek.
+  // Enabling test fixtures never enables or disables real-user processing.
+  if (!isSyntheticTestRequest && process.env.SANCTOS_EXTERNAL_AI_APPROVED !== "true") {
     return Response.json({
       status: "unavailable",
-      assistantMessage: "Ahuva’s guided cooking conversation is not connected yet. You can still explore the source-linked ingredient notes below.",
+      assistantMessage: "Ahuva’s Step 2 meal conversation is not connected yet. Your meal details are still here.",
       interpretation: "",
       questions: [],
       recommendations: [],
@@ -146,14 +197,35 @@ export async function POST(req: NextRequest) {
     safeDetails,
     ...conversation.filter((turn, index) => turn.role === "user" && index > 0).map((turn) => turn.content),
   ].filter(Boolean).join("\n");
-  const confirmedIngredientText =
-    extractStructuredConfirmedIngredients(safeDetails) ??
-    extractConfirmedIngredientText(body.intent, safeDetails, conversation);
+  const confirmedIngredientText = [
+    extractStructuredConfirmedResources(safeDetails),
+    extractStructuredConfirmedIngredients(safeDetails),
+    extractConfirmedIngredientText(body.intent, safeDetails, conversation),
+  ].filter(Boolean).join("; ");
+  const isIngredientSuggestion = body.intent === "ingredients";
+
+  // Deterministic clarification gate: do not let a model mark the meal review
+  // complete while material ingredient quantities or cooking states are unknown.
+  const clarification = getAhuvaContextClarification(safeDetails, conversation, body.intent);
+  if (clarification) {
+    return Response.json({
+      ...clarification,
+      recommendations: [],
+      plan: null,
+      safetyNotes: [],
+    });
+  }
+
   const context = [
-    "Task: help the user prepare the meal they asked for, with practical DASH-aligned adjustments.",
+    isIngredientSuggestion
+      ? "Task: suggest optional meal-specific ingredients or seasonings. Return only the requested suggestions JSON; do not assess nutrition."
+      : "Task: understand the meal the user chose and provide practical, executable ingredient and cooking-process guidance aligned with the user's selected intention.",
     `User's meal, confirmed ingredients, seasonings and serving count: ${safeDetails}`,
-    `Cooking preference selected by the user: ${body.mode === "ahuvas-way" ? "Ahuva’s way — propose a more DASH-aligned approach and a guided preparation plan" : "Your way — preserve the familiar method; do not return preparation steps unless the user explicitly requests them"}.`,
-    "Pay particular attention to salt, stock cubes, seasoning blends and sauces as potential sodium sources. Preserve the chosen meal where practical.",
+    `Selected cooking mode: ${body.mode}. Structured cooking plan required for a ready response: ${body.mode === "ahuvas-way" || /(?:show|give|provide|walk me through|guide me through).{0,80}\\b(?:steps|instructions|recipe|preparation)\\b/i.test(latestUserTurn.content) ? "YES — return a non-null plan with ordered preparation steps and ingredient availability." : "NO — return plan as null unless the user explicitly asks for step-by-step instructions."}`,
+    isIngredientSuggestion
+      ? "The user wants optional meal-specific ideas only; do not assess nutrition or make health claims."
+      : "Follow the requested help level in the meal brief. Produce practical, executable ingredient and cooking-process recommendations, not just a nutritional critique.",
+    ...(isIngredientSuggestion ? [] : ["Use confirmed ingredients as the available-resource inventory. List ingredients required by each recommendation. Do not ask about cooking equipment. Assess the whole meal, preserve cuisine and meal intent, and provide up to three prioritised actions."]),
   ].join("\n");
 
   try {
@@ -162,14 +234,16 @@ export async function POST(req: NextRequest) {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: "deepseek-flash",
+        safety_check: { level: "high" },
         thinking: { type: "disabled" },
         max_tokens: 2600,
         messages: [
-          { role: "system", content: SYSTEM_PROMPT },
+          { role: "system", content: isIngredientSuggestion ? INGREDIENT_SUGGESTIONS_PROMPT : SYSTEM_PROMPT },
           { role: "user", content: context },
           ...conversation.slice(1),
         ],
-        response_format: { type: "json_object" },
+        // DeepSeek does not support JSON response_format together with safety_check.
+        // Keep the provider safety review enabled and enforce JSON through the system prompt + parser.
         stream: false,
       }),
     };
@@ -209,15 +283,97 @@ export async function POST(req: NextRequest) {
 
     if (!response.ok) {
       const status = response.status;
-      const category =
+      let providerErrorType = "unknown";
+      let providerErrorCode = "unknown";
+      let providerErrorParam = "none";
+      let contentRiskRejected = false;
+      let providerDiagnostic = "unclassified";
+      let safeProviderMessage = "";
+      try {
+        const errorBody: unknown = await response.clone().json();
+        if (isRecord(errorBody) && isRecord(errorBody.error)) {
+          const providerError = errorBody.error;
+          if (typeof providerError.type === "string") providerErrorType = providerError.type.slice(0, 80);
+          if (typeof providerError.code === "string") providerErrorCode = providerError.code.slice(0, 80);
+          const allowedParams = ["model", "messages", "thinking", "max_tokens", "response_format", "safety_check", "stream", "temperature", "top_p", "frequency_penalty", "presence_penalty"];
+          if (typeof providerError.param === "string" && allowedParams.includes(providerError.param)) {
+            providerErrorParam = providerError.param;
+          }
+          const rawProviderMessage = typeof providerError.message === "string" ? providerError.message : "";
+          safeProviderMessage = rawProviderMessage.replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").slice(0, 240);
+          const providerMessage = rawProviderMessage.toLowerCase();
+          contentRiskRejected =
+            /content exists risk|content risk/i.test(providerMessage) ||
+            /content[_ -]risk/i.test(providerErrorCode);
+          if (contentRiskRejected) {
+            providerDiagnostic = "content_risk";
+          } else if (/json.*(prompt|word)|prompt.*json/.test(providerMessage)) {
+            providerDiagnostic = "json_mode_prompt_requirement";
+          } else if (/model.*(not found|invalid|unavailable)|invalid.*model/.test(providerMessage)) {
+            providerDiagnostic = "model_rejected";
+          } else if (/context length|maximum context|too many tokens/.test(providerMessage)) {
+            providerDiagnostic = "context_length";
+          } else if (/unsupported|unknown|extra.*parameter/.test(providerMessage)) {
+            const parameter = ["model", "messages", "thinking", "max_tokens", "response_format", "safety_check", "stream"].find((key) =>
+              providerMessage.includes(key),
+            );
+            providerDiagnostic = parameter ? `unsupported_parameter:${parameter}` : "unsupported_parameter";
+          } else if (/invalid.*(parameter|field|value)|parameter.*invalid/.test(providerMessage)) {
+            const parameter = ["model", "messages", "thinking", "max_tokens", "response_format", "safety_check", "stream"].find((key) =>
+              providerMessage.includes(key),
+            );
+            providerDiagnostic = parameter ? `invalid_parameter:${parameter}` : "invalid_parameter";
+          } else if (/message.*(role|content|empty|invalid)|messages.*(role|content|empty|invalid)/.test(providerMessage)) {
+            providerDiagnostic = "messages_rejected";
+          } else if (/api key|authentication|unauthorized/.test(providerMessage)) {
+            providerDiagnostic = "authentication_rejected";
+          } else if (providerErrorParam !== "none") {
+            providerDiagnostic = `provider_rejected_parameter:${providerErrorParam}`;
+          } else if (/invalid request|bad request|request parameter/.test(providerMessage)) {
+            providerDiagnostic = "generic_invalid_request";
+          } else if (status === 400) {
+            providerDiagnostic = "unclassified_bad_request";
+          }
+        }
+      } catch {
+        // Keep provider error bodies out of logs; classify only structured metadata.
+      }
+      const category = contentRiskRejected ? "provider_safety_input_rejected" :
         status === 401 || status === 403 ? "provider_auth_rejected" :
         status === 429 ? "provider_rate_limited" :
         status >= 500 ? "provider_server_error" :
         "provider_request_rejected";
-      // Log only the provider status and a fixed category. Never log request
-      // content, response bodies, credentials, or provider error messages.
-      console.error("[ahuva] DeepSeek request failed", { category, status });
-      return jsonError("Ahuva could not respond just now. Please try again.", 502);
+      console.error("[ahuva] DeepSeek request failed", {
+        category,
+        status,
+        providerErrorType,
+        providerErrorCode,
+        providerErrorParam,
+        providerDiagnostic,
+      });
+      if (contentRiskRejected) {
+        return Response.json({
+          status: "unavailable",
+          assistantMessage: "I can’t complete this review through the provider’s safety check. Your meal details have not been analysed. Please try a simpler everyday-food question without personal health information.",
+          interpretation: "",
+          questions: [],
+          recommendations: [],
+          plan: null,
+          safetyNotes: [],
+          reason: "provider_safety_input_rejected",
+        }, { status: 422 });
+      }
+      return Response.json({
+        error: "Ahuva could not complete the provider request.",
+        diagnostic: providerDiagnostic,
+        provider: {
+          status,
+          type: providerErrorType,
+          code: providerErrorCode,
+          parameter: providerErrorParam,
+          message: safeProviderMessage,
+        },
+      }, { status: 502 });
     }
     let data: unknown;
     try {
@@ -232,6 +388,19 @@ export async function POST(req: NextRequest) {
         category: "provider_invalid_completion",
       });
       return jsonError("Ahuva could not complete the cooking response.", 502);
+    }
+    const firstChoice = data.choices[0] as Record<string, unknown>;
+    if (isProviderSafetyRefusal(firstChoice)) {
+      return Response.json({
+        status: "unavailable",
+        assistantMessage: "I can’t complete that meal review safely. You can still keep your meal details, or ask about everyday nutrition without personal medical information.",
+        interpretation: "",
+        questions: [],
+        recommendations: [],
+        plan: null,
+        safetyNotes: [],
+        reason: "provider_safety_refusal",
+      }, { status: 422 });
     }
     if (data.choices[0].finish_reason === "length") {
       console.error("[ahuva] provider output reached its token limit", {
@@ -297,32 +466,158 @@ export async function POST(req: NextRequest) {
       return jsonError("Ahuva couldn’t finish that response. Your meal is still here—please try once more.", 502);
     }
 
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(data.choices[0].message.content);
-    } catch {
-      console.error("[ahuva] response contract rejected", { category: "invalid_json_body" });
-      return jsonError("Ahuva returned an unreadable response. Please try again.", 502);
+    if (isIngredientSuggestion) {
+      let suggestionPayload: unknown;
+      try {
+        suggestionPayload = JSON.parse(data.choices[0].message.content);
+      } catch {
+        return jsonError("Ahuva could not organise those suggestions. Please try again.", 502);
+      }
+      if (!isRecord(suggestionPayload) || !Array.isArray(suggestionPayload.suggestions) ||
+          suggestionPayload.suggestions.length > 6 ||
+          !suggestionPayload.suggestions.every((item) =>
+            isRecord(item) &&
+            safeString(item.name, 100) &&
+            (item.kind === "ingredient" || item.kind === "seasoning") &&
+            safeString(item.reason, 240)
+          )) {
+        return jsonError("Ahuva returned suggestions in an unexpected format.", 502);
+      }
+      return Response.json({ suggestions: suggestionPayload.suggestions });
     }
-    const latestUserMessage = conversation.filter((turn) => turn.role === "user").at(-1)?.content ?? "";
+
+    const parsed = parseAhuvaResponseContent(data.choices[0].message.content);
+    if (parsed === null) {
+      const rawContent = data.choices[0].message.content;
+      console.error("[ahuva] response contract rejected", {
+        category: "invalid_json_body",
+        contentLength: rawContent.length,
+        finishReason: typeof data.choices[0].finish_reason === "string"
+          ? data.choices[0].finish_reason
+          : "unknown",
+      });
+      return jsonError("Ahuva couldn’t organise that reply. Please try sending your answer once more.", 502);
+    }
     const explicitlyRequestedSteps =
-      /(?:show|give|provide|walk me through|guide me through).{0,80}\b(?:steps|instructions|recipe|preparation)\b/i.test(latestUserMessage);
-    const contractInput = body.mode === "your-way" && !explicitlyRequestedSteps && isRecord(parsed)
+      /(?:show|give|provide|walk me through|guide me through).{0,80}\b(?:steps|instructions|recipe|preparation)\b/i.test(latestUserTurn.content);
+    const requirePlan = body.mode === "ahuvas-way" || explicitlyRequestedSteps;
+    let contractInput = body.mode === "your-way" && !explicitlyRequestedSteps && isRecord(parsed)
       ? { ...parsed, plan: null }
       : parsed;
-    const normalized = normalizeAhuvaResult(contractInput, {
-      requirePlan: body.mode === "ahuvas-way" || explicitlyRequestedSteps,
-    });
+
+    // DeepSeek sometimes returns the complete meal review but omits the guided
+    // plan. Recover only that missing component with one focused provider call;
+    // never discard the useful first response or weaken the response contract.
+    let recoveryDiagnostic = "not_needed";
+    if (requirePlan && isRecord(contractInput) && contractInput.status === "ready" &&
+        (contractInput.plan === null || contractInput.plan === undefined)) {
+      recoveryDiagnostic = "guided_plan_recovery_started";
+      console.warn("[ahuva] guided plan missing; requesting focused recovery", {
+        category: recoveryDiagnostic,
+      });
+      try {
+        const recoveryResponse = await fetch("https://api.deepseek.com/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: "deepseek-flash",
+            safety_check: { level: "high" },
+            thinking: { type: "disabled" },
+            max_tokens: 1400,
+            messages: [
+              {
+                role: "system",
+                content: `You are Ahuva's cooking-plan formatter. Return ONLY valid JSON in exactly this shape: {"plan":{"servings":"...","preparation":["..."],"ingredients":[{"name":"...","amount":"...","availability":"available|missing|optional"}]}}. Create 3-7 short, ordered, executable preparation steps for the user's exact meal. Preserve their chosen dish, cuisine and stated method. Use only confirmed ingredients from the brief; never invent ingredients, quantities, equipment, cooking temperatures or cooking times. Mark an ingredient "available" only when the user explicitly confirmed it; otherwise use "missing" or "optional". The serving count must match the supplied serving count exactly. If the method is unknown, give safe flexible steps without inventing equipment or timings. Do not repeat the meal review or recommendations.`,
+              },
+              {
+                role: "user",
+                content: JSON.stringify({
+                  mealBrief: context,
+                  servingCount: String(body.servings),
+                  confirmedIngredients: confirmedIngredientText,
+                  mealUnderstanding: contractInput.interpretation ?? "",
+                  existingRecommendations: contractInput.recommendations ?? [],
+                }),
+              },
+            ],
+            stream: false,
+          }),
+          signal: AbortSignal.timeout(18_000),
+        });
+        if (recoveryResponse.ok) {
+          const recoveryData: unknown = await recoveryResponse.json();
+          const recoveryContent = isRecord(recoveryData) && Array.isArray(recoveryData.choices) &&
+            isRecord(recoveryData.choices[0]) && isRecord(recoveryData.choices[0].message)
+            ? recoveryData.choices[0].message.content
+            : null;
+          const recoveryPayload = parseAhuvaResponseContent(recoveryContent);
+          if (isRecord(recoveryPayload) && isRecord(recoveryPayload.plan)) {
+            contractInput = { ...contractInput, plan: recoveryPayload.plan };
+            recoveryDiagnostic = "guided_plan_recovery_succeeded";
+            console.info("[ahuva] guided plan recovery returned a plan", {
+              category: recoveryDiagnostic,
+            });
+          } else {
+            recoveryDiagnostic = recoveryPayload === null
+              ? "guided_plan_recovery_invalid_json"
+              : "guided_plan_recovery_plan_missing";
+            console.error("[ahuva] guided plan recovery returned no valid plan", {
+              category: recoveryDiagnostic,
+            });
+          }
+        } else {
+          recoveryDiagnostic = "guided_plan_recovery_http_error";
+          console.error("[ahuva] guided plan recovery provider request failed", {
+            category: recoveryDiagnostic,
+            status: recoveryResponse.status,
+          });
+        }
+      } catch (recoveryError) {
+        recoveryDiagnostic = recoveryError instanceof Error && recoveryError.name === "TimeoutError"
+          ? "guided_plan_recovery_timeout"
+          : "guided_plan_recovery_transport_error";
+        console.error("[ahuva] guided plan recovery failed", {
+          category: recoveryDiagnostic,
+        });
+      }
+    }
+
+    const normalized = normalizeAhuvaResult(contractInput, { requirePlan });
     if (!normalized.ok) {
       // Diagnostic reason is a fixed enum from the normalizer. Never log model
       // output, user meal details, or health-related content.
+      const requestId = req.headers.get("x-vercel-id") ?? req.headers.get("x-request-id") ?? "unavailable";
+      const diagnostic = {
+        code: "AHUVA_RESPONSE_CONTRACT_REJECTED",
+        stage: "response_validation",
+        reason: normalized.reason,
+        recovery: recoveryDiagnostic,
+        requestId,
+      };
       console.error("[ahuva] response contract rejected", {
         category: "response_contract_rejected",
-        reason: normalized.reason,
+        ...diagnostic,
       });
-      return jsonError("Ahuva could not organise its cooking response. Please try again.", 502);
+      return Response.json({
+        error: `Ahuva could not organise its cooking response. Code: ${diagnostic.code}; stage: ${diagnostic.stage}; reason: ${diagnostic.reason}; recovery: ${diagnostic.recovery}; request: ${diagnostic.requestId}`,
+        ...diagnostic,
+      }, { status: 502 });
     }
     const result = normalized.value;
+
+    // A model cannot promote an unconfirmed ingredient or appliance to an
+    // available resource. Any recommendation claiming confirmed availability
+    // must enumerate its required resources and pass the deterministic check.
+    result.recommendations = result.recommendations.map((recommendation) => {
+      if (recommendation.resourceStatus !== "confirmed") return recommendation;
+      const resourcesAreConfirmed = recommendation.resources.length > 0 &&
+        recommendation.resources.every((resource) =>
+          isIngredientConfirmed(resource, confirmedIngredientText, userProvidedText),
+        );
+      return resourcesAreConfirmed
+        ? recommendation
+        : { ...recommendation, resourceStatus: "conditional" as const };
+    });
 
     // Never label an ingredient as available unless the user explicitly named it.
     if (result.plan) {

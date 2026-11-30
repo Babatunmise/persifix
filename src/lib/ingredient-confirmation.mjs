@@ -16,6 +16,22 @@ export function extractStructuredConfirmedIngredients(details) {
   return ingredients || null;
 }
 
+export function extractStructuredConfirmedResources(details) {
+  if (typeof details !== "string") return "";
+  const lines = details.replace(/\\n/g, "\n").split(/\r?\n/);
+  const prefixes = [
+    /^Confirmed main ingredients:/i,
+    /^Separately confirmed seasonings, sauces, herbs and spices(?: \(if any\))?:/i,
+    /^Cooking equipment confirmed available:/i,
+  ];
+  return lines
+    .map((line) => line.trim())
+    .filter((line) => prefixes.some((prefix) => prefix.test(line)))
+    .map((line) => line.replace(/^[^:]+:\s*/, ""))
+    .filter((line) => line && !/^(?:none entered separately|not specified)/i.test(line))
+    .join("; ");
+}
+
 export function extractConfirmedIngredientText(intent, details, conversation) {
   if (intent === "ingredients") return details;
   const confirmations = conversation
