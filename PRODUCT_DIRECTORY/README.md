@@ -82,13 +82,16 @@ Do not create a separate guardian for every biological mechanism.
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
 **Implementation status:** Not authorised by this record.
 
-Kitchen Studio has three destinations:
+Ahuva's food and beverage experience must cover six distinct destinations:
 
-1. **Cooking — Ahuva**
-2. **Snacking**
-3. **Eating Out**
+1. **Kitchen Studio** — review and receive guidance on meals the user prepares or cooks.
+2. **Snacking** — understand snack choices, portions, and possible improvements.
+3. **Eating Out** — navigate food choices in restaurants and other out-of-home settings.
+4. **Food Given to Me** — understand food prepared, offered, or provided by someone else, where the user may have limited control over ingredients or preparation.
+5. **Fruits** — dedicated guidance for fruit choices, portions, and consumption.
+6. **Alcohol** — understand alcohol intake, quantities, cardiovascular implications, and relevant safety considerations.
 
-They should feel like connected parts of one food experience, not three unrelated applications.
+These are distinct user experiences with different contexts, levels of user control, and guidance needs. They should connect to a coherent Ahuva experience without being collapsed into one generic food-review workflow. Their detailed journeys and boundaries still need product design.
 
 ### Shared Kitchen principles
 
@@ -99,8 +102,8 @@ They should feel like connected parts of one food experience, not three unrelate
 - Users must be able to record food eaten earlier or later, and correct a record.
 - Record what the individual actually consumed, not simply the recipe batch, package serving, restaurant dish, or recommended portion.
 - Preserve uncertainty. Distinguish confirmed, estimated, incomplete, and unknown information.
-- Cooking, Snacking, and Eating Out should contribute to one coherent dietary history in My Sanctos.
-- The shared history should preserve food identity, actual consumed quantity, date/time, source destination, nutritional values and provenance, confidence, and relevant user corrections.
+- Kitchen Studio, Snacking, Eating Out, Food Given to Me, Fruits, and Alcohol should connect to coherent consumption history in My Sanctos, while preserving the distinct source and context of each record.
+- The shared history should preserve food or beverage identity, actual consumed quantity, date/time, source destination, nutritional values and provenance where applicable, confidence, and relevant user corrections. Alcohol-related records may also require beverage strength and standard-drink context; the exact model remains to be designed.
 - Do not invent nutrient values or imply precision unsupported by the available food data and confirmed portion.
 - Keep interactions proportionate to the task. Snacking should generally be quicker and lighter than Cooking.
 
@@ -169,7 +172,7 @@ Portion guidance must distinguish package serving size from the amount the perso
 
 ### 3.3 Eating Out
 
-**Status:** Shared Kitchen direction agreed; detailed experience remains to be designed.
+**Status:** Shared Ahuva direction agreed; detailed experience remains to be designed.
 
 Eating Out should help users navigate food choices in restaurants and other out-of-home settings, recognising that the user has less control over ingredients and preparation than when cooking.
 
@@ -182,14 +185,56 @@ It should:
 
 A menu review or planned order must not automatically become a dietary record.
 
+
+
+### 3.4 Food Given to Me
+
+**Status:** Section identified by founder; detailed experience and acceptance criteria remain to be designed.
+
+This destination addresses food the user did not prepare themselves, such as food made by another person or otherwise provided to them. The user may not know the full ingredient list, preparation method, quantities, or nutritional composition.
+
+The experience should help the user understand what they have been given and make practical choices with the information available. It must acknowledge limited control and incomplete information rather than demand details the user cannot reasonably provide.
+
+Open design questions:
+- What situations belong here, and how should this destination differ from Eating Out?
+- How should the user describe or photograph the food?
+- How should Ahuva handle unknown ingredients, preparation methods, and portions?
+- How can the user record the amount actually consumed without pretending the recipe is known?
+
+### 3.5 Fruits
+
+**Status:** Dedicated section identified by founder; detailed experience remains to be designed.
+
+Fruits must have a recognisable destination of their own rather than being treated only as snacks or generic ingredients. The experience should help users understand fruit choices, practical portions, preparation or serving forms, and relevant nutritional context.
+
+Open design questions:
+- How should whole fruit, cut fruit, dried fruit, and fruit juice be handled distinctly?
+- What guidance should be offered for portion and frequency without rigid or universal rules?
+- How should fruit guidance connect with the user's broader dietary context?
+- Should fruit discovery and seasonal availability be included, and how can this remain globally adaptable?
+
+### 3.6 Alcohol
+
+**Status:** Dedicated section identified by founder; detailed experience and clinical safety requirements remain to be designed.
+
+Alcohol should be addressed explicitly and responsibly, not hidden inside a generic snack or meal workflow. The experience should help users understand what they drink, how much alcohol a serving contains, relevant health considerations, and potential medication or condition-related safety concerns.
+
+Design must be evidence-based, non-judgmental, and careful not to imply that alcohol is necessary or beneficial for cardiovascular health, or that a universally safe amount exists. Where a user's circumstances raise medication or clinical safety concerns, the experience should direct them to appropriate guidance and the Medication & Substance guardian as relevant.
+
+Open design questions:
+- How should beverage type, serving volume, and alcohol strength be captured?
+- How should standard-drink estimates be explained across different countries and measurement conventions?
+- What is the boundary between Ahuva's Alcohol section and Medication & Substance?
+- How should optional alcohol-consumption logging connect to My Sanctos while preserving privacy and context?
+
 ---
 
 ## 4. Unified dietary logging — shared requirement
 
-**Status:** Agreed product requirement across Cooking, Snacking, and Eating Out.  
+**Status:** Agreed product requirement for optional, user-confirmed consumption logging across Ahuva's relevant destinations, with detailed application to each destination still to be specified.  
 **Implementation status:** Outstanding; not yet implemented or verified.
 
-The same underlying logging capability should be available optionally from all three destinations.
+The same underlying logging capability should be available optionally wherever a destination concerns something the user actually consumes. This includes meals, snacks, food given to the user, fruit, and alcohol. Each destination may need different contextual fields, but the records should contribute to a coherent My Sanctos history.
 
 ### Required distinctions
 
@@ -244,6 +289,18 @@ These are not settled requirements. Discuss and decide before implementation.
 - Entry points and food/menu identification.
 - How to communicate uncertainty in restaurant nutrition information.
 - How to capture actual consumption and modifications without excessive effort.
+
+### Food Given to Me
+- Define its scope and boundary with Eating Out.
+- Design for unknown ingredients, preparation methods, and portion sizes.
+
+### Fruits
+- Define how fruit types and forms are handled.
+- Determine portion guidance and the role of discovery.
+
+### Alcohol
+- Define beverage and serving capture, standard-drink communication, and safety escalation.
+- Establish the boundary with Medication & Substance and the shared consumption history.
 
 ---
 
