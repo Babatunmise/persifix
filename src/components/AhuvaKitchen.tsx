@@ -5,6 +5,10 @@ import {
   identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
+import {
+  hasGenericCookingFat,
+  hasUnquantifiedSodiumSource,
+} from "@/lib/ahuva/clinical-clarification.mjs";
 
 type Ingredient = {
   id: string;
@@ -36,7 +40,7 @@ function makePreparation(name: string, id: string): Preparation {
   };
 }
 
-function needsSodiumClarification(preparation: Preparation): boolean {
+function hasUnquantifiedSodiumSource(preparation: Preparation): boolean {
   const sourceNeedsDetail = preparation.ingredients.some(
     (ingredient) =>
       /\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\b/i.test(
@@ -46,7 +50,7 @@ function needsSodiumClarification(preparation: Preparation): boolean {
   return sourceNeedsDetail;
 }
 
-function needsFatClarification(preparation: Preparation): boolean {
+function hasGenericCookingFat(preparation: Preparation): boolean {
   const genericFat = preparation.ingredients.some((ingredient) =>
     /^(oil|cooking oil|vegetable oil|frying oil|cooking fat)$/i.test(
       ingredient.name.trim(),
@@ -83,8 +87,8 @@ export default function AhuvaKitchen() {
 
   const preparationsNeedingClarification = preparations.filter(
     (preparation) =>
-      needsSodiumClarification(preparation) ||
-      needsFatClarification(preparation),
+      hasUnquantifiedSodiumSource(preparation) ||
+      hasGenericCookingFat(preparation),
   );
 
   function beginMeal(event: FormEvent<HTMLFormElement>) {
@@ -552,7 +556,7 @@ export default function AhuvaKitchen() {
                     className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4"
                   >
                     <h4 className="font-semibold">{preparation.name}</h4>
-                    {needsSodiumClarification(preparation) && (
+                    {hasUnquantifiedSodiumSource(preparation) && (
                       <label className="mt-4 block">
                         <span className="text-sm font-medium">
                           Roughly how much salt, stock or salty seasoning goes
@@ -572,7 +576,7 @@ export default function AhuvaKitchen() {
                         />
                       </label>
                     )}
-                    {needsFatClarification(preparation) && (
+                    {hasGenericCookingFat(preparation) && (
                       <label className="mt-4 block">
                         <span className="text-sm font-medium">
                           Which oil or cooking fat do you use?
