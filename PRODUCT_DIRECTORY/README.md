@@ -1,7 +1,7 @@
 # Sanctos Product Directory
 
 **Status:** Initial working register  
-**Last updated:** 30 November 2026  
+**Last updated:** 1 December 2026  
 **Repository:** `Babatunmise/persifix`  
 **Purpose:** The durable reference for Sanctos product strategy, requirements, decisions, open questions, and verification status.
 
@@ -436,3 +436,158 @@ For each section, specify functional requirements, input/control behaviour, empt
 
 **Unapproved suggestions must remain proposals:** A progress indicator, a specific header design, progress-step count, section expansion/collapse behaviour, and any particular visual treatment have been suggested during discussion but have not been approved by the founder. Do not present them as settled requirements.
 
+
+
+---
+
+## 7. Kitchen Studio — founder-approved revised experience and clarification directive (1 December 2026)
+
+**Status:** Page-by-page meal-entry direction agreed. Cardiovascular-led clarification principles agreed. Clarification presentation remains open.  
+**Implementation status:** Not authorised by this record.
+
+This section records the founder's latest decisions and supersedes conflicting earlier Kitchen Studio architecture and sequence notes in this register. In particular, the earlier decision for one continuous Meal Understanding workspace is no longer the current direction. Kitchen Studio should now be defined as a sequence of purposeful pages.
+
+### 7.1 Overall experience and order
+
+The user is treated as someone who **has not prepared the meal yet**. Kitchen Studio helps shape the intended meal before cooking begins. It must not speak as though ingredients have already been used or ask retrospective questions such as "How much oil did you use?"
+
+The agreed journey is:
+
+1. **Meal entry**
+2. **Ingredients and seasonings**
+3. **Servings and proportions**
+4. **Cardiovascular-relevant clarification**
+5. **Guidance**
+
+Each stage has a distinct purpose. The user proceeds page by page through the initial meal-entry stages. The detailed guidance experience remains a separate product-definition task and must not be designed prematurely.
+
+### 7.2 Page 1 — Meal entry
+
+- Invite the user to type what they have in mind to make or eat.
+- The user may describe a complete meal, combination, or dish — not just one individual dish. For example, "Jollof rice with grilled chicken and fried plantain."
+- The user submits the description (for example, by pressing Enter).
+- Before the next page is presented, Ahuva uses the description to form a basic understanding of the meal and its likely components.
+- The system must handle vague, unfamiliar, regional, culturally specific, or ambiguous meal descriptions without pretending to recognise something it does not understand.
+- The meal description is the starting context for the next page, not permission to assume which ingredients the user has or intends to use.
+
+### 7.3 Page 2 — Ingredients and seasonings
+
+Ahuva uses its initial understanding of the meal to present relevant ingredient and seasoning suggestions.
+
+- Show likely ingredients associated with the described meal so the user can select the ingredients they intend to use.
+- The user must also be able to type an ingredient that is not shown. Suggestions must never restrict the user's meal or cuisine.
+- Include seasonings on this same page, with relevant suggestions and the ability to add unlisted seasonings.
+- Clearly distinguish ingredients the user has selected or entered from suggestions Ahuva has offered. A suggestion is not a confirmed ingredient.
+- Do not assume that an ingredient is available, selected, or intended merely because it is common in that dish.
+- Preserve the user's intended meal, flavour, and cuisine. Do not turn this into a generic recipe generator or unsolicited meal replacement flow.
+- The ingredient and seasoning suggestions should be relevant to the user's described meal, not an exhaustive generic catalogue.
+
+### 7.4 Page 3 — Servings and proportions
+
+After the user has entered the ingredients and seasonings, establish the amount of food they intend to prepare and the number of servings.
+
+- Ask for the intended quantity of relevant ingredients and the overall batch amount/yield where needed.
+- Ask how many servings the user intends the batch to provide.
+- Keep batch quantity and number of servings separate. Never infer one from the other.
+- Use understandable everyday units and examples. Do not force users to calculate in unfamiliar scientific or technical units.
+- Allow the user to say they do not know where appropriate. Do not invent a quantity to fill a gap.
+- The information must be sufficient to make later recommendations proportionate to the intended batch and servings.
+
+### 7.5 Clarification — purpose and strict cardiovascular scope
+
+Clarification exists to obtain only the missing information that can affect the meal's cardiovascular-health assessment or the practical cardiovascular guidance Ahuva may give.
+
+Ahuva is a cardiovascular companion. It is not conducting a recipe interview, checking culinary technique for its own sake, or collecting every possible detail about how a dish is traditionally made.
+
+**Every clarification must have a clear cardiovascular-health reason.** It should address a component or preparation detail that could meaningfully change the cardiovascular assessment, the recommended ingredient choice, the suggested amount, or another relevant practical adjustment.
+
+Potential areas include sodium sources, cooking fats, fat quality, processed meat, other ingredients with relevant cardiovascular implications, preparation methods that materially change nutritional characteristics, and portion size. This is not a mandatory checklist. Ahuva must ask only what is relevant to the actual meal and the information already supplied.
+
+Before asking, Ahuva must determine:
+- What cardiovascular-health factor is this question intended to understand?
+- Could the answer change the assessment or guidance?
+- Has the user already supplied the information?
+- Is asking necessary, given the meal and its intended quantity?
+
+If a question has no clear cardiovascular-health purpose, or the answer would not change the assessment or guidance, do not ask it. Do not ask basic recipe questions out of curiosity.
+
+### 7.6 Two different ingredient behaviours
+
+Ahuva must distinguish between ingredients that contribute materially to the meal's bulk/yield and ingredients whose primary relevance is their cardiovascular impact rather than the amount of food they produce. These are functional behaviours, not rigid ingredient categories: an ingredient such as meat can contribute to the meal's bulk and also have cardiovascular relevance.
+
+**A. Bulk- and yield-contributing ingredients**
+
+Examples may include rice, pasta, potatoes, beans, and meat.
+
+For these ingredients, Ahuva may need to clarify the type and intended quantity because those details help establish what the meal contains, its composition, and how much food will be prepared.
+
+For example, when the user enters rice, Ahuva may ask:
+- "What type of rice are you planning to use?"
+- "How much rice do you intend to cook?"
+
+The questions must be relevant to understanding the meal and supporting proportionate cardiovascular guidance. Use familiar options, plain language, and an "I don't know" answer where appropriate.
+
+**B. Cardiovascular-impact ingredients that do not materially add to meal bulk**
+
+Examples may include cooking oil, salt, and certain seasonings or sauces.
+
+For these, Ahuva should generally identify the intended type and then provide an appropriate recommendation, rather than unnecessarily interrogating the user for a quantity before offering help.
+
+For example:
+- Ask which oil or fat the user intends to use, using familiar names and examples.
+- Assess the choice internally.
+- Recommend an appropriate amount for the meal's confirmed batch quantity and servings.
+- Explain the recommendation simply and practically.
+
+The same approach applies to relevant salt, seasoning, and sauce choices: understand the intended product or type where necessary, then guide the user on an appropriate choice or amount. Do not ask "How much did you use?" because the meal has not yet been prepared. Do not make the user do the nutritional calculations Ahuva is meant to handle.
+
+**Overlap must be handled intelligently.** Some ingredients serve both roles. For example, meat contributes to meal bulk, while its type may also affect cardiovascular guidance. Ahuva should ask the necessary questions for both purposes without duplicating questions or burdening the user.
+
+### 7.7 Language and answer design
+
+Ahuva's scientific and nutritional reasoning happens behind the scenes. The user-facing questions must use familiar, everyday language.
+
+- Never ask users to classify ingredients using scientific terms such as "saturated" or "unsaturated".
+- Ask about recognisable foods, products, types, and choices. For example: "Which oil or fat are you planning to use?" followed by familiar options where useful.
+- Questions must be direct, specific, and understandable to someone with little or no nutrition knowledge.
+- Ask about one clearly identifiable component or detail at a time when clarification is required.
+- Provide clear answer choices where they make the response easier, while allowing a direct answer or an "I don't know" option.
+- "I don't know" must be a legitimate answer, not a failure state. Ahuva must not pressure or shame the user.
+- Avoid vague prompts such as "Tell me more about your cooking" when a precise question about the relevant component can obtain the information.
+- Use plain language without sacrificing clinical accuracy. Do not imply that the user needs scientific knowledge to use Ahuva.
+
+### 7.8 Clarification presentation — deliberately unresolved
+
+The founder has agreed that clarification logic should be driven by individual meal components and their cardiovascular relevance. An example is a rice-specific clarification about rice type and intended quantity.
+
+However, the founder has explicitly **not yet decided** whether the clarification experience itself should present all relevant questions together or take the user through them one page at a time.
+
+Do not treat either presentation as approved. Keep this as an open product-design decision until the founder returns to it. The underlying logic in sections 7.5–7.7 is agreed independently of that presentation choice.
+
+### 7.9 Required safeguards
+
+- The experience is prospective: ask what the user intends to use and prepare, not what they already used.
+- Do not assume that suggestions are confirmed ingredients.
+- Do not ask questions unrelated to cardiovascular health or the practical guidance being developed.
+- Do not ask users to provide scientific classifications or perform nutritional calculations.
+- Do not invent ingredient quantities, batch yield, nutrient values, sodium values, or precision unsupported by the information available.
+- Recommendations must account for the actual meal, relevant ingredient choices, intended batch quantity, and servings. If essential information is missing, ask or communicate uncertainty rather than fabricate a precise amount.
+- Keep guidance non-judgmental. Do not imply that one ingredient or one meal alone determines a person's cardiovascular health.
+- Preserve the user's intended dish and cuisine. Offer practical improvements without guilt, fear, or unnecessary replacement suggestions.
+
+### 7.10 Acceptance standard for the clarification logic
+
+The functional specification should not be considered complete until representative scenarios demonstrate that:
+
+1. Ahuva understands a complete meal description and prepares relevant ingredient and seasoning suggestions without assuming what the user has.
+2. Users can select suggested ingredients and add missing ones themselves.
+3. Bulk-contributing ingredients receive relevant type and quantity questions where those details are needed.
+4. Cardiovascular-impact ingredients such as oil are handled through familiar type identification and practical recommendations, rather than unnecessary retrospective or quantity-interrogation questions.
+5. Ingredients with both functions are handled for both purposes without duplicate or irrelevant questions.
+6. Every clarification can be traced to a cardiovascular-health reason and could affect the assessment or guidance.
+7. Questions are direct, component-specific, and understandable without nutrition knowledge, with an "I don't know" path.
+8. The system does not ask recipe-basics questions, repeat known information, assume the meal has already been cooked, or invent missing facts.
+9. Recommendations use the intended batch quantity and servings where those are relevant, and uncertainty is made clear.
+10. The user's intended meal, flavour, and cuisine are preserved.
+
+**Next product-definition work:** Continue Kitchen Studio step by step, with the founder deciding the next function. The clarification presentation remains open and must not be decided by assumption. No visual design, mock-up, Google Stitch work, engineering, or deployment is authorised by this directive.
