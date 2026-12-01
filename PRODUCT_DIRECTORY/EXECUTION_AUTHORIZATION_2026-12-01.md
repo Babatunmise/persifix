@@ -75,12 +75,18 @@ The authorised entry and navigation increment has been added on the isolated bra
 - `src/components/AhuvaDestination.tsx`
 - `src/components/KitchenHub.tsx`
 - `src/components/KitchenStudioSection.tsx`
+- `src/components/CookingHub.tsx`
+- `src/components/LongTermCooking.tsx`
 - `src/app/ahuva/page.tsx`
 - `src/app/ahuva/[destination]/page.tsx`
 - `src/app/kitchen/pantry/page.tsx`
 - `src/app/kitchen/grocery-intelligence/page.tsx`
 - `src/app/kitchen/saved-preparations/page.tsx`
+- `src/app/kitchen/cooking/page.tsx`
+- `src/app/kitchen/cooking/short-term/page.tsx`
+- `src/app/kitchen/cooking/long-term/page.tsx`
+- `src/components/AhuvaKitchen.tsx`
 - `src/components/BottomNav.tsx`
 - `src/app/layout.tsx`
 
-The destination screens are intentionally orientation-only. Persistent shared records and the full destination workflows remain outside this increment. The current pull request must pass CI at its latest head before this increment is reported as tested.
+The Cooking destination now opens a separate journey chooser. Short-term Cooking has its own route and an optional servings/proportions step; Long-term Cooking has a separate in-design route within Cooking. The destination screens are intentionally orientation-only. Persistent shared records and the full destination workflows remain outside this increment. The current pull request must pass CI at its latest head before this increment is reported as tested.
