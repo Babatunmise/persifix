@@ -932,3 +932,11 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - npm audit reported 0 vulnerabilities after compatible dependency updates.
 - `package-lock.json` was regenerated using npm 11.11.0 and verified to retain Linux `libc` metadata, including glibc/musl selectors.
 - The Vercel Preview check for the latest branch commit was rate-limited by Vercel. This did not affect the GitHub build or tests; the new foundation modules are not yet wired into user-facing journeys.
+
+
+## Founder delivery pacing decision — 1 December 2026
+
+- **Direction:** Continue building the agreed foundational product capabilities step by step. Do not spend current execution time on nonessential visual or interaction refinement where the experience is acceptable for now.
+- **Review timing:** Defer the broad refinement pass until the important product foundations are in place; then review the experience end to end and make the necessary adjustments together.
+- **Execution implication:** Prioritise working domain models, reliable data/provenance, deterministic calculations, clinical safeguards, and core user outcomes. Keep refinement observations recorded without repeatedly reopening stable surfaces.
+- **Approval boundaries remain:** This direction does not approve a food dataset, data ingestion, database changes, external AI activation, merge, or Production release.
