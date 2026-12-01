@@ -980,3 +980,11 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 ### Ingredient-to-food-record matching validation
 - GitHub Actions run [46727117945](https://github.com/Babatunmise/persifix/actions/runs/46727117945) passed: 68 tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
 - The new ingredient matching contract is implemented and build-verified; UI capture and catalogue matching remain intentionally unconnected pending source approval and later product acceptance.
+
+
+### Ingredient-level preparation state capture
+- Short-term Cooking now supports an explicit optional state per ingredient use: raw, cooked, processed, or prepared.
+- The default remains “not specified”; no state is inferred, and users can still complete ordinary meal-detail review without providing one.
+- State is attached to the ingredient use, not the shared ingredient identity, allowing the same shared ingredient to have different states across dishes.
+- Unsupported values are rejected and changes invalidate review. Food-record matching and nutrient calculations remain blocked without an explicit valid state and approved source record.
+- See [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
