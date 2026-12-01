@@ -2,52 +2,110 @@
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 
+type Ingredient = {
+  id: string;
+  name: string;
+  amount: string;
+};
+
 type Preparation = {
   id: string;
   name: string;
-  ingredients: string[];
+  ingredients: Ingredient[];
   ingredientDraft: string;
+  amountDraft: string;
+  sodiumUse: string;
+  cookingFat: string;
 };
 
+type Stage = "entry" | "review" | "ingredients" | "clarification";
+
+const CLEAR_PREPARATION_METHODS =
+  /^(.*?)(?:\\s+and\\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\\s+).+)$/i;
+
 function identifyPreparations(description: string): string[] {
-  const commaSeparated = description
-    .split(/[;,\n]+/)
+  const sections = description
+    .split(/[;,\\n]+/)
     .map((part) => part.trim())
     .filter(Boolean);
 
-  // Only split a conjunction when the second phrase clearly names a separate
-  // cooking preparation. This avoids routinely splitting compound dishes
-  // such as "rice and beans" or "macaroni and cheese".
-  return commaSeparated.flatMap((part) => {
-    const match = part.match(
-      /^(.*?)(?:\s+and\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\s+).+)$/i,
-    );
+  return sections.flatMap((section) => {
+    const match = section.match(CLEAR_PREPARATION_METHODS);
     return match
       ? [match[1].trim(), match[2].trim()].filter(Boolean)
-      : [part];
+      : [section];
   });
 }
 
 function makePreparation(name: string, id: string): Preparation {
-  return { id, name, ingredients: [], ingredientDraft: "" };
+  return {
+    id,
+    name,
+    ingredients: [],
+    ingredientDraft: "",
+    amountDraft: "",
+    sodiumUse: "",
+    cookingFat: "",
+  };
+}
+
+function hasSodiumSource(preparation: Preparation): boolean {
+  return preparation.ingredients.some((ingredient) =>
+    /\\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\\b/i.test(
+      ingredient.name,
+    ),
+  );
+}
+
+function needsSodiumClarification(preparation: Preparation): boolean {
+  const sourceNeedsDetail = preparation.ingredients.some(
+    (ingredient) =>
+      /\\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\\b/i.test(
+        ingredient.name,
+      ) && !ingredient.amount.trim(),
+  );
+  return sourceNeedsDetail && !preparation.sodiumUse.trim();
+}
+
+function needsFatClarification(preparation: Preparation): boolean {
+  const genericFat = preparation.ingredients.some((ingredient) =>
+    /^(oil|cooking oil|vegetable oil|frying oil|cooking fat)$/i.test(
+      ingredient.name.trim(),
+    ),
+  );
+  return genericFat && !preparation.cookingFat.trim();
 }
 
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
   const [preparations, setPreparations] = useState<Preparation[]>([]);
-  const [stage, setStage] = useState<"entry" | "review" | "ingredients">("entry");
-  const [savedInSession, setSavedInSession] = useState(false);
+  const [stage, setStage] = useState<Stage>("entry");
+  const [reviewedInSession, setReviewedInSession] = useState(false);
   const idCounter = useRef(0);
 
   const newId = () => {
     idCounter.current += 1;
-    return `preparation-${idCounter.current}`;
+    return `ahuva-item-${idCounter.current}`;
   };
 
   const canContinue = mealDescription.trim().length > 0;
   const ingredientCount = useMemo(
-    () => preparations.reduce((total, preparation) => total + preparation.ingredients.length, 0),
+    () =>
+      preparations.reduce(
+        (total, preparation) => total + preparation.ingredients.length,
+        0,
+      ),
     [preparations],
+  );
+
+  const allPreparationsNamed =
+    preparations.length > 0 &&
+    preparations.every((preparation) => preparation.name.trim().length > 0);
+
+  const preparationsNeedingClarification = preparations.filter(
+    (preparation) =>
+      needsSodiumClarification(preparation) ||
+      needsFatClarification(preparation),
   );
 
   function beginMeal(event: FormEvent<HTMLFormElement>) {
@@ -55,6 +113,7 @@ export default function AhuvaKitchen() {
     if (!canContinue) return;
     const identified = identifyPreparations(mealDescription);
     setPreparations(identified.map((name) => makePreparation(name, newId())));
+    setReviewedInSession(false);
     setStage("review");
   }
 
@@ -64,91 +123,180 @@ export default function AhuvaKitchen() {
         preparation.id === id ? { ...preparation, name } : preparation,
       ),
     );
+    setReviewedInSession(false);
   }
 
   function addPreparation() {
-    setPreparations((current) => [...current, makePreparation("", newId())]);
+    setPreparations((current) => [
+      ...current,
+      makePreparation("", newId()),
+    ]);
+    setReviewedInSession(false);
   }
 
   function removePreparation(id: string) {
-    setPreparations((current) => current.filter((preparation) => preparation.id !== id));
+    setPreparations((current) =>
+      current.filter((preparation) => preparation.id !== id),
+    );
+    setReviewedInSession(false);
+  }
+
+  function splitPreparation(id: string) {
+    setPreparations((current) => {
+      const index = current.findIndex((preparation) => preparation.id === id);
+      if (index < 0) return current;
+      const preparation = current[index];
+      const separatorIndex = preparation.name.toLocaleLowerCase().lastIndexOf(" and ");
+      if (separatorIndex < 1) return current;
+
+      const firstName = preparation.name.slice(0, separatorIndex).trim();
+      const secondName = preparation.name.slice(separatorIndex + 5).trim();
+      if (!firstName || !secondName) return current;
+
+      const first = { ...preparation, name: firstName };
+      const second = makePreparation(secondName, newId());
+      const next = [...current];
+      next.splice(index, 1, first, second);
+      return next;
+    });
+    setReviewedInSession(false);
   }
 
   function addIngredient(preparationId: string) {
     setPreparations((current) =>
       current.map((preparation) => {
         if (preparation.id !== preparationId) return preparation;
-        const ingredient = preparation.ingredientDraft.trim();
-        if (!ingredient) return preparation;
-        const duplicate = preparation.ingredients.some(
-          (item) => item.toLocaleLowerCase() === ingredient.toLocaleLowerCase(),
+        const name = preparation.ingredientDraft.trim();
+        const amount = preparation.amountDraft.trim();
+        if (!name) return preparation;
+
+        const existingIndex = preparation.ingredients.findIndex(
+          (ingredient) =>
+            ingredient.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
         );
+
+        let ingredients = preparation.ingredients;
+        if (existingIndex >= 0) {
+          ingredients = ingredients.map((ingredient, index) =>
+            index === existingIndex && !ingredient.amount && amount
+              ? { ...ingredient, amount }
+              : ingredient,
+          );
+        } else {
+          ingredients = [...ingredients, { id: newId(), name, amount }];
+        }
+
         return {
           ...preparation,
-          ingredients: duplicate ? preparation.ingredients : [...preparation.ingredients, ingredient],
+          ingredients,
           ingredientDraft: "",
+          amountDraft: "",
         };
       }),
     );
+    setReviewedInSession(false);
   }
 
-  function removeIngredient(preparationId: string, ingredient: string) {
+  function removeIngredient(preparationId: string, ingredientId: string) {
     setPreparations((current) =>
       current.map((preparation) =>
         preparation.id === preparationId
-          ? { ...preparation, ingredients: preparation.ingredients.filter((item) => item !== ingredient) }
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.filter(
+                (ingredient) => ingredient.id !== ingredientId,
+              ),
+            }
           : preparation,
       ),
     );
+    setReviewedInSession(false);
+  }
+
+  function updateClarification(
+    preparationId: string,
+    field: "sodiumUse" | "cookingFat",
+    value: string,
+  ) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? { ...preparation, [field]: value }
+          : preparation,
+      ),
+    );
+    setReviewedInSession(false);
   }
 
   function reset() {
     setMealDescription("");
     setPreparations([]);
     setStage("entry");
-    setSavedInSession(false);
+    setReviewedInSession(false);
     idCounter.current = 0;
   }
-
-  const allPreparationsNamed = preparations.length > 0 &&
-    preparations.every((preparation) => preparation.name.trim().length > 0);
 
   return (
     <main className="min-h-screen bg-[#F8F7F1] px-5 pb-20 text-[#183D30] sm:px-8">
       <header className="mx-auto flex max-w-4xl items-center justify-between border-b border-[#183D30]/10 py-5">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#718477]">Sanctos · Kitchen Studio</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#718477]">
+            Sanctos · Kitchen Studio
+          </p>
           <h1 className="mt-1 font-serif text-3xl leading-none">Ahuva</h1>
         </div>
-        <span className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">Heart Health Guardian</span>
+        <span className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">
+          Heart Health Guardian
+        </span>
       </header>
 
       <div className="mx-auto max-w-3xl pt-10 sm:pt-14">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#718477]">Your meal, made better.</p>
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#718477]">
+          Your meal, made better.
+        </p>
         <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
           Let’s start with what you want to prepare.
         </h2>
         <p className="mt-4 max-w-2xl text-base leading-7 text-[#68796E]">
-          Tell Ahuva about the whole meal. If it includes several dishes, you can review each one separately. You stay in control.
+          Tell Ahuva about the whole meal. If it includes several dishes, you can
+          review each one separately. You stay in control.
         </p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Cooking duration">
           <div className="rounded-2xl border border-[#315B49] bg-[#EEF4EB] p-4">
             <p className="text-sm font-semibold">Short-term Cooking</p>
-            <p className="mt-1 text-sm leading-6 text-[#68796E]">For a meal you’re preparing now or soon.</p>
-            <span className="mt-3 inline-flex rounded-full bg-[#DCE9D8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#315B49]">Available now</span>
+            <p className="mt-1 text-sm leading-6 text-[#68796E]">
+              For a meal you’re preparing now or soon.
+            </p>
+            <span className="mt-3 inline-flex rounded-full bg-[#DCE9D8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#315B49]">
+              Available now
+            </span>
           </div>
           <div className="rounded-2xl border border-[#E1E7DE] bg-white/65 p-4">
-            <p className="text-sm font-semibold text-[#64796C]">Long-term Cooking</p>
-            <p className="mt-1 text-sm leading-6 text-[#87958A]">For larger batches prepared across several meals or days.</p>
-            <span className="mt-3 inline-flex rounded-full bg-[#F1F0E9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#7B857D]">Not available yet</span>
+            <p className="text-sm font-semibold text-[#64796C]">
+              Long-term Cooking
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[#87958A]">
+              For larger batches prepared across several meals or days.
+            </p>
+            <span className="mt-3 inline-flex rounded-full bg-[#F1F0E9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#7B857D]">
+              Not available yet
+            </span>
           </div>
         </div>
 
         {stage === "entry" && (
-          <form onSubmit={beginMeal} className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
-            <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to prepare?</label>
-            <p className="mt-1 text-sm leading-6 text-[#718477]">Describe the complete meal in your own words. You don’t need to list every ingredient yet.</p>
+          <form
+            onSubmit={beginMeal}
+            className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7"
+          >
+            <label htmlFor="ahuva-meal" className="block text-sm font-semibold">
+              What would you like to prepare?
+            </label>
+            <p className="mt-1 text-sm leading-6 text-[#718477]">
+              Describe the complete meal in your own words. You don’t need to
+              list every ingredient yet.
+            </p>
             <textarea
               id="ahuva-meal"
               autoFocus
@@ -159,7 +307,11 @@ export default function AhuvaKitchen() {
               className="mt-4 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none transition placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10"
             />
             <div className="mt-5 flex justify-end">
-              <button type="submit" disabled={!canContinue} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">
+              <button
+                type="submit"
+                disabled={!canContinue}
+                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
+              >
                 Review my meal <span aria-hidden="true">→</span>
               </button>
             </div>
@@ -167,89 +319,347 @@ export default function AhuvaKitchen() {
         )}
 
         {stage === "review" && (
-          <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="preparation-review-title">
+          <section
+            className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7"
+            aria-labelledby="preparation-review-title"
+          >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Step 1 · Check the meal</p>
-                <h3 id="preparation-review-title" className="mt-2 font-serif text-2xl">Does this look right?</h3>
-                <p className="mt-2 text-sm leading-6 text-[#718477]">These are suggested preparations based on how your description was separated. Rename, remove or add one if needed.</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">
+                  Step 1 · Check the meal
+                </p>
+                <h3
+                  id="preparation-review-title"
+                  className="mt-2 font-serif text-2xl"
+                >
+                  Does this look right?
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-[#718477]">
+                  Clear dish boundaries are separated automatically. If two
+                  dishes were kept together, you can separate them here.
+                </p>
               </div>
-              <button type="button" onClick={() => setStage("entry")} className="text-sm font-semibold text-[#315B49] underline underline-offset-4">Edit meal description</button>
+              <button
+                type="button"
+                onClick={() => setStage("entry")}
+                className="text-sm font-semibold text-[#315B49] underline underline-offset-4"
+              >
+                Edit meal description
+              </button>
             </div>
             <div className="mt-5 space-y-3">
               {preparations.map((preparation, index) => (
-                <div key={preparation.id} className="flex items-center gap-3 rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-xs font-semibold text-[#315B49]">{index + 1}</span>
-                  <input
-                    aria-label={`Preparation ${index + 1} name`}
-                    value={preparation.name}
-                    onChange={(event) => updatePreparation(preparation.id, event.target.value)}
-                    placeholder="Name this preparation"
-                    className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm font-medium outline-none placeholder:text-[#A0AAA1]"
-                  />
-                  <button type="button" onClick={() => removePreparation(preparation.id)} aria-label={`Remove preparation ${index + 1}`} className="rounded-full px-2 py-1 text-lg text-[#87958A] hover:bg-[#F0F3ED] hover:text-[#8A4B3B]">×</button>
+                <div
+                  key={preparation.id}
+                  className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-xs font-semibold text-[#315B49]">
+                      {index + 1}
+                    </span>
+                    <input
+                      aria-label={`Preparation ${index + 1} name`}
+                      value={preparation.name}
+                      onChange={(event) =>
+                        updatePreparation(preparation.id, event.target.value)
+                      }
+                      placeholder="Name this preparation"
+                      className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm font-medium outline-none placeholder:text-[#A0AAA1]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePreparation(preparation.id)}
+                      aria-label={`Remove preparation ${index + 1}`}
+                      className="rounded-full px-2 py-1 text-lg text-[#87958A] hover:bg-[#F0F3ED] hover:text-[#8A4B3B]"
+                    >
+                      ×
+                    </button>
+                  </div>
+                  {preparation.name.toLocaleLowerCase().includes(" and ") && (
+                    <button
+                      type="button"
+                      onClick={() => splitPreparation(preparation.id)}
+                      className="ml-11 mt-1 text-xs font-semibold text-[#315B49] underline underline-offset-4"
+                    >
+                      These may be separate dishes — separate them
+                    </button>
+                  )}
                 </div>
               ))}
             </div>
-            <button type="button" onClick={addPreparation} className="mt-4 rounded-full border border-dashed border-[#AABBAA] px-4 py-2.5 text-sm font-semibold text-[#315B49] hover:bg-[#F5F8F2]">+ Add another preparation</button>
+            <button
+              type="button"
+              onClick={addPreparation}
+              className="mt-4 rounded-full border border-dashed border-[#AABBAA] px-4 py-2.5 text-sm font-semibold text-[#315B49] hover:bg-[#F5F8F2]"
+            >
+              + Add another preparation
+            </button>
             <div className="mt-7 flex flex-wrap justify-between gap-3 border-t border-[#E8ECE5] pt-5">
-              <button type="button" onClick={reset} className="text-sm font-semibold text-[#718477]">Start over</button>
-              <button type="button" disabled={!allPreparationsNamed} onClick={() => setStage("ingredients")} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Continue to ingredients →</button>
+              <button
+                type="button"
+                onClick={reset}
+                className="text-sm font-semibold text-[#718477]"
+              >
+                Start over
+              </button>
+              <button
+                type="button"
+                disabled={!allPreparationsNamed}
+                onClick={() => setStage("ingredients")}
+                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Continue to ingredients →
+              </button>
             </div>
           </section>
         )}
 
         {stage === "ingredients" && (
-          <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="ingredients-title">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Step 2 · Ingredients and seasonings</p>
-            <h3 id="ingredients-title" className="mt-2 font-serif text-2xl">What goes into each preparation?</h3>
-            <p className="mt-2 text-sm leading-6 text-[#718477]">Add what you intend to use under the dish it belongs to. The same ingredient can be added separately to more than one dish. Quantities are optional.</p>
+          <section
+            className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7"
+            aria-labelledby="ingredients-title"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">
+              Step 2 · Ingredients and seasonings
+            </p>
+            <h3 id="ingredients-title" className="mt-2 font-serif text-2xl">
+              What goes into each preparation?
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#718477]">
+              Add what you intend to use under the dish it belongs to. The same
+              ingredient can be added separately to more than one dish. Amounts
+              are optional.
+            </p>
             <div className="mt-5 space-y-5">
               {preparations.map((preparation) => (
-                <div key={preparation.id} className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
+                <div
+                  key={preparation.id}
+                  className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4"
+                >
                   <h4 className="font-semibold">{preparation.name}</h4>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(8rem,0.65fr)_auto]">
                     <input
                       aria-label={`Ingredient for ${preparation.name}`}
                       value={preparation.ingredientDraft}
-                      onChange={(event) => setPreparations((current) => current.map((item) => item.id === preparation.id ? { ...item, ingredientDraft: event.target.value } : item))}
-                      onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addIngredient(preparation.id); } }}
-                      placeholder="Add an ingredient or seasoning"
-                      className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                      onChange={(event) =>
+                        setPreparations((current) =>
+                          current.map((item) =>
+                            item.id === preparation.id
+                              ? { ...item, ingredientDraft: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          addIngredient(preparation.id);
+                        }
+                      }}
+                      placeholder="Ingredient or seasoning"
+                      className="min-w-0 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
                     />
-                    <button type="button" onClick={() => addIngredient(preparation.id)} className="rounded-xl bg-[#E8EFE5] px-4 text-sm font-semibold text-[#315B49] hover:bg-[#DCE9D8]">Add</button>
+                    <input
+                      aria-label={`Optional amount for ${preparation.name}`}
+                      value={preparation.amountDraft}
+                      onChange={(event) =>
+                        setPreparations((current) =>
+                          current.map((item) =>
+                            item.id === preparation.id
+                              ? { ...item, amountDraft: event.target.value }
+                              : item,
+                          ),
+                        )
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          addIngredient(preparation.id);
+                        }
+                      }}
+                      placeholder="Amount (optional)"
+                      className="min-w-0 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addIngredient(preparation.id)}
+                      className="rounded-xl bg-[#E8EFE5] px-4 py-3 text-sm font-semibold text-[#315B49] hover:bg-[#DCE9D8]"
+                    >
+                      Add
+                    </button>
                   </div>
                   {preparation.ingredients.length > 0 ? (
-                    <ul className="mt-3 flex flex-wrap gap-2">
+                    <ul className="mt-3 space-y-2">
                       {preparation.ingredients.map((ingredient) => (
-                        <li key={ingredient} className="inline-flex items-center gap-2 rounded-full bg-[#E8EFE5] px-3 py-1.5 text-xs text-[#315B49]">
-                          {ingredient}
-                          <button type="button" onClick={() => removeIngredient(preparation.id, ingredient)} aria-label={`Remove ${ingredient} from ${preparation.name}`} className="font-bold">×</button>
+                        <li
+                          key={ingredient.id}
+                          className="flex items-center justify-between gap-3 rounded-xl bg-[#E8EFE5] px-3 py-2 text-xs text-[#315B49]"
+                        >
+                          <span>
+                            <span className="font-medium">{ingredient.name}</span>
+                            {ingredient.amount && (
+                              <span className="ml-2 text-[#64796C]">
+                                · {ingredient.amount}
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              removeIngredient(preparation.id, ingredient.id)
+                            }
+                            aria-label={`Remove ${ingredient.name} from ${preparation.name}`}
+                            className="shrink-0 px-1 font-bold"
+                          >
+                            ×
+                          </button>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-3 text-xs text-[#87958A]">No ingredients added yet.</p>
+                    <p className="mt-3 text-xs text-[#87958A]">
+                      No ingredients added yet.
+                    </p>
                   )}
                 </div>
               ))}
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
-              <button type="button" onClick={() => setStage("review")} className="text-sm font-semibold text-[#315B49]">← Back to preparations</button>
-              <button type="button" onClick={() => setSavedInSession(true)} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]">Review what I entered</button>
+              <button
+                type="button"
+                onClick={() => setStage("review")}
+                className="text-sm font-semibold text-[#315B49]"
+              >
+                ← Back to preparations
+              </button>
+              <button
+                type="button"
+                onClick={() => setStage("clarification")}
+                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+              >
+                Continue →
+              </button>
             </div>
-            {savedInSession && (
-              <div className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4" aria-live="polite">
-                <p className="text-sm font-semibold">Your meal details are ready for the next step.</p>
-                <p className="mt-1 text-sm leading-6 text-[#68796E]">{preparations.length} preparations and {ingredientCount} ingredients have been entered in this session. These are intended ingredients, not confirmation that they were used.</p>
-                <p className="mt-2 text-xs leading-5 text-[#87958A]">Nutrition assessment and heart-health guidance are not connected in this first slice. No nutrient estimates have been generated.</p>
+          </section>
+        )}
+
+        {stage === "clarification" && (
+          <section
+            className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7"
+            aria-labelledby="clarification-title"
+          >
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">
+              Step 3 · Relevant heart-health details
+            </p>
+            <h3 id="clarification-title" className="mt-2 font-serif text-2xl">
+              Just a little more context, if you know it.
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#718477]">
+              Ahuva only asks about details that may change the meal’s
+              cardiovascular assessment. You can leave these blank or say you
+              do not know.
+            </p>
+
+            {preparationsNeedingClarification.length === 0 ? (
+              <p className="mt-5 rounded-2xl bg-[#F5F8F2] p-4 text-sm leading-6 text-[#68796E]">
+                No additional cardiovascular detail is needed from the
+                ingredients entered so far.
+              </p>
+            ) : (
+              <div className="mt-5 space-y-4">
+                {preparationsNeedingClarification.map((preparation) => (
+                  <div
+                    key={preparation.id}
+                    className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4"
+                  >
+                    <h4 className="font-semibold">{preparation.name}</h4>
+                    {needsSodiumClarification(preparation) && (
+                      <label className="mt-4 block">
+                        <span className="text-sm font-medium">
+                          Roughly how much salt, stock or salty seasoning goes
+                          into this preparation?
+                        </span>
+                        <input
+                          value={preparation.sodiumUse}
+                          onChange={(event) =>
+                            updateClarification(
+                              preparation.id,
+                              "sodiumUse",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="A rough amount, or “I don’t know”"
+                          className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                        />
+                      </label>
+                    )}
+                    {needsFatClarification(preparation) && (
+                      <label className="mt-4 block">
+                        <span className="text-sm font-medium">
+                          Which oil or cooking fat do you use?
+                        </span>
+                        <input
+                          value={preparation.cookingFat}
+                          onChange={(event) =>
+                            updateClarification(
+                              preparation.id,
+                              "cookingFat",
+                              event.target.value,
+                            )
+                          }
+                          placeholder="Name it, or “I don’t know”"
+                          className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                        />
+                      </label>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
+              <button
+                type="button"
+                onClick={() => setStage("ingredients")}
+                className="text-sm font-semibold text-[#315B49]"
+              >
+                ← Back to ingredients
+              </button>
+              <button
+                type="button"
+                onClick={() => setReviewedInSession(true)}
+                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+              >
+                Review meal details
+              </button>
+            </div>
+
+            {reviewedInSession && (
+              <div
+                className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4"
+                aria-live="polite"
+              >
+                <p className="text-sm font-semibold">
+                  Your meal details are ready for the next step.
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[#68796E]">
+                  {preparations.length} preparations and {ingredientCount} intended
+                  ingredients have been entered in this session. These are not
+                  confirmation that the ingredients were actually used.
+                </p>
+                <p className="mt-2 text-xs leading-5 text-[#87958A]">
+                  Nutrition assessment and Ahuva’s two Guidance areas are not
+                  connected yet. No nutrient estimates or health conclusions
+                  have been generated.
+                </p>
               </div>
             )}
           </section>
         )}
 
         <p className="mt-8 border-l-2 border-[#C8D3C7] pl-4 text-xs leading-6 text-[#87958A]">
-          You decide what to cook. Ahuva helps you understand the heart-health choices around it.
+          You decide what to cook. Ahuva helps you understand the heart-health
+          choices around it.
         </p>
       </div>
     </main>
