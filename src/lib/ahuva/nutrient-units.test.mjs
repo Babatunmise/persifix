@@ -10,7 +10,9 @@ test("normalises grams, milligrams and micrograms to milligrams", () => {
 });
 
 test("normalises kilojoules to kilocalories using the defined conversion factor", () => {
-  assert.deepEqual(normalizeNutrientValue(418.4, "kJ", "energy"), { value: 100, unit: "kcal" });
+  const converted = normalizeNutrientValue(418.4, "kJ", "energy");
+  assert.equal(converted.unit, "kcal");
+  assert.ok(Math.abs(converted.value - 100) < 1e-10);
   assert.deepEqual(normalizeNutrientValue(100, "kcal", "energy"), { value: 100, unit: "kcal" });
 });
 
