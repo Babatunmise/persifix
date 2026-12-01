@@ -67,7 +67,7 @@ The automated tests cover:
 - Estimated-value provenance.
 - Duplicate nutrient and invalid input rejection.
 
-The validation workflow includes the food-composition, Pot Math and nutrient-unit modules in ESLint, alongside the Ahuva test suite, TypeScript check and application build. GitHub Actions run `46717968418` passed all 46 tests, ESLint, TypeScript and the full application build. npm audit reported zero vulnerabilities after compatible dependency updates.
+The validation workflow includes the food-composition, Pot Math and nutrient-unit modules in ESLint, alongside the Ahuva test suite, TypeScript check and application build. GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and the full application build. npm audit reported zero vulnerabilities after compatible dependency updates.
 
 ## 7. Remaining dependencies
 
