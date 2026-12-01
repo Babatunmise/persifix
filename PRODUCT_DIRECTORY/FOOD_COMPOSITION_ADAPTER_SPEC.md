@@ -1,6 +1,6 @@
 # Ahuva — Food Composition Adapter Contract
 
-**Status:** Source-agnostic adapter and tests implemented on the isolated feature branch; validation pending.  
+**Status:** Source-agnostic adapter implemented, tested and build-verified on the isolated feature branch (1 December 2026).  
 **Scope:** Convert an explicitly mapped, licensed source record into the canonical food-composition contract.  
 **Not included:** Provider-specific API clients, bulk ingestion, database persistence, source approval, or clinical interpretation.
 
