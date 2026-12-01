@@ -22,6 +22,26 @@ export function identifyPreparations(description) {
 }
 
 /**
+ * Creates separate ingredient-use assignments for one ingredient shared
+ * across multiple preparations. Each use remains independent so its amount
+ * can be confirmed separately; this helper does not infer quantities.
+ * @param {string} name
+ * @param {string[]} preparationIds
+ * @returns {Array<{preparationId: string, name: string, amount: string}>}
+ */
+export function createSharedIngredientAssignments(name, preparationIds) {
+  const ingredientName = name.trim();
+  const uniquePreparationIds = [...new Set(preparationIds.filter(Boolean))];
+  if (!ingredientName || uniquePreparationIds.length < 2) return [];
+
+  return uniquePreparationIds.map((preparationId) => ({
+    preparationId,
+    name: ingredientName,
+    amount: "",
+  }));
+}
+
+/**
  * Splits a preparation only when the user explicitly requests it.
  * @param {string} name
  * @returns {[string, string] | null}
