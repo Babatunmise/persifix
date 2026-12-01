@@ -975,3 +975,8 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Important modelling decision:** preparation state for nutrition matching belongs to each ingredient use; a dish-level state must not be copied across ingredients because one dish can contain ingredients in different states.
 - **Not yet connected:** the Short-term Cooking UI does not yet capture ingredient-level preparation state or offer catalogue matching. These remain gated until an approved source is available.
 - **Specification:** [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
+
+
+### Ingredient-to-food-record matching validation
+- GitHub Actions run [46727117945](https://github.com/Babatunmise/persifix/actions/runs/46727117945) passed: 68 tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
+- The new ingredient matching contract is implemented and build-verified; UI capture and catalogue matching remain intentionally unconnected pending source approval and later product acceptance.
