@@ -277,3 +277,13 @@ A passing build or completed code task is not product acceptance.
 - **Not yet connected:** no ingredient-level state control or catalogue matching UI is implemented. The source remains unapproved and no food data has been imported.
 - **Specification:** `FOOD_RECORD_MATCHING_SPEC.md`.
 - **Validation:** GitHub Actions run `46727117945` passed 68 tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
+
+
+## Ingredient-level preparation state capture — 1 December 2026
+
+- **Implemented:** Short-term Cooking now records optional, explicit preparation state per ingredient use (`raw`, `cooked`, `processed`, or `prepared`).
+- The neutral default is “not specified”; users are not forced to answer before ordinary meal review, and Ahuva never infers a state.
+- The state belongs to each ingredient use, not the shared ingredient identity. Shared ingredients can have different states in different preparations.
+- Unsupported values are rejected; changing the state invalidates the current review.
+- Source-backed food-record matching and nutrient calculation remain blocked until an explicit supported state and an approved source-backed record are available.
+- Tests cover mixed states within one dish, unsupported states, and the ability to review a meal without inventing a state.
