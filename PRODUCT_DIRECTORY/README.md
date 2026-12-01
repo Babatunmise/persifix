@@ -180,6 +180,8 @@ Not yet implemented or accepted:
 
 **Recommended architecture (proposal, not approval):** Keep food identity, food-composition records, branded products, portions, preparation states and clinical rules as separate domains. Use source-specific adapters and provenance, and combine approved datasets without treating one country's table as the global default. Apply the FAO/INFOODS evaluation framework to assess documentation, food coverage and identification, nutrient/component coverage, data quality, access, and update frequency. No dataset is selected or authorised for ingestion yet.
 
+**Expanded source assessment — 1 December 2026:** See [FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md](./FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md) for the comparative licensing, coverage and quality assessment of USDA FoodData Central, FAO/INFOODS, ANSES-CIQUAL, EuroFIR and Open Food Facts. The current recommendation is a limited USDA CC0 pilot alongside written commercial-rights checks for FAO/INFOODS and a separate CIQUAL licence review. This remains a proposal; no dataset is selected or approved for ingestion.
+
 
 **Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Long-term Cooking, database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
 
