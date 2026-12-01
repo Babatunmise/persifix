@@ -217,7 +217,7 @@ A passing build or completed code task is not product acceptance.
 - Compatible dependency updates are now recorded in `package-lock.json`: `cross-spawn` 7.1.2, affected `minimatch` 11.0.10, and updated TypeScript-ESLint dependencies.
 - The lockfile was regenerated with npm 11.11.0 to preserve Linux platform-specific `libc` selectors for glibc/musl optional dependencies.
 - Latest `npm audit` result: **0 vulnerabilities**. Verified again in run `46718612986`.
-- GitHub Actions run `46718612986` passed 54 tests, ESLint, TypeScript and full application build.
+- GitHub Actions run `46719717969` passed 62 tests, ESLint, TypeScript and full application build.
 - Vercel Preview for the latest commit is rate-limited by the platform. This is not a code-build failure. No Production dependency update or deployment occurred.
 
 
@@ -256,3 +256,13 @@ A passing build or completed code task is not product acceptance.
 - Status: **adapter foundation implemented, tested and build-verified**.
 - The adapter-to-Pot-Math test confirms source food identity and provenance survive through deterministic calculation.
 - No dataset has been selected or imported; source approval, provider-specific adapters, API integration and database persistence remain gated.
+
+
+## Cooking session identity integration — implementation and validation
+
+- **Integrated:** `src/lib/ahuva/cooking-session.mjs` now validates the Short-term Cooking session before the user can mark meal details reviewed.
+- **Stable identities:** ingredients added to multiple preparations through the shared-ingredient flow share one ingredient identity ID while retaining distinct ingredient-use IDs and preparation-specific amount context.
+- **Correct semantics:** intended ingredients are `selected`, not `used` or `consumed`. Amount strings are preserved as user context and are not converted into gram weights.
+- **Preparation-state boundary:** the current UI does not capture explicit raw/cooked/processed/prepared state. The validator does not infer it; composition-backed calculations must wait until this state is captured and validated.
+- **Validation:** GitHub Actions run `46719717969` passed all 62 Ahuva tests, ESLint, TypeScript and full application build; npm audit reported zero vulnerabilities.
+- **Preview limitation:** Vercel build-rate limit prevents a new browser Preview for this increment. It is build-verified but not yet browser-accepted.
