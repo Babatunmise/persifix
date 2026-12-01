@@ -145,7 +145,7 @@ The current Cooking specification defines:
 - Multiple distinct preparations within one meal or cooking session.
 - Preparation recognition with a simple opportunity to correct misunderstandings.
 - Ingredient suggestions and selections kept separately associated with each preparation, including shared ingredients used in more than one preparation.
-- A five-stage functional sequence: Meal Entry; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
+- A six-stage functional sequence: Meal Entry; Preparation Understanding; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
 - No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire. Ahuva asks only for information that could materially change cardiovascular assessment, safety, or useful guidance.
 - Concise Guidance organised around **Understand my meal** and **How can I make it better?**, with transparent nutrition estimates and timely heart-health directives where supported.
 - Distinct planned, prepared, saved, and consumed states, with long-term batch and food-safety safeguards.
