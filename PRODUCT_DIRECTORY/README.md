@@ -93,7 +93,7 @@ This register distinguishes implementation from verification and release.
 | Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
 | Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent foundation-only deployments; GitHub Actions build remains green |
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
-| Automated code checks | Passed on the latest code-bearing commit | 54 tests, lint, TypeScript and production build passed on code commit `666fbe4`; dependency audit clean |
+| Automated code checks | Passed on the latest code-bearing commit | 54 tests, lint, TypeScript and production build passed on validation commit `666fbe4`; dependency audit clean |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
 | Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
