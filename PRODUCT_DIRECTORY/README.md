@@ -590,4 +590,77 @@ The functional specification should not be considered complete until representat
 9. Recommendations use the intended batch quantity and servings where those are relevant, and uncertainty is made clear.
 10. The user's intended meal, flavour, and cuisine are preserved.
 
+### 7.11 Meal understanding and structure
+
+**Status:** Founder-approved product direction; detailed knowledge sources, confidence thresholds, and test coverage remain to be specified.
+
+Ahuva must understand the meal before suggesting ingredients. Its job is not simply to match a meal name to a fixed recipe. It must interpret what the user intends to prepare while staying within defined responsibilities.
+
+**Understand, break down, and confirm**
+- Interpret the user's description and identify the meal and its likely components.
+- A meal may be one dish or a combination of several dishes.
+- Recognise whether components are prepared separately, prepared together as one combined dish, or prepared in a mixture of both ways.
+- Group likely ingredients under the preparation they belong to. Do not split ingredients that are part of one combined preparation, and do not merge separately prepared dishes into one ingredient group.
+- For example, rice cooked with beans should be understood as one combined preparation; rice served with separately grilled fish should be understood as two preparations within one meal.
+- Where the meal structure is genuinely unclear and affects ingredient suggestions, ask the user for a brief explanation rather than guessing.
+
+**Ingredient suggestions**
+- After understanding the meal and its structure, show relevant ingredient suggestions for the user to review.
+- Present suggestions in two groups:
+  1. **Common ingredients** — ingredients frequently used in that dish or preparation.
+  2. **Other options** — recognised alternatives used in some versions.
+- Where a meal has separate or combined components, organise the suggestions to match that structure.
+- Suggestions are not facts about the user's intended recipe. The user chooses which ingredients they plan to use, rejects unwanted suggestions, and can add ingredients that are missing.
+- Ahuva may suggest ingredients commonly used in a dish even when the user has not mentioned them, but every suggestion must be relevant and must remain clearly unconfirmed until the user selects it.
+- Do not present one household, regional, or cultural version as the only correct version. Preserve the user's intended meal and allow different cuisines and preparation styles.
+- If Ahuva cannot identify an unfamiliar or ambiguous dish with enough confidence to make useful suggestions, it must say so plainly and ask the user to describe it. It must not invent a dish identity or ingredient list to appear capable.
+
+**Boundaries**
+- Ahuva may interpret the user's description and suggest likely ingredients. It must not silently add ingredients to the user's confirmed selection.
+- It must not use this stage to generate a different meal, offer unrelated recipes, provide unsolicited cooking instructions, or make unsupported nutritional claims.
+- Its understanding must be based on the user's description and reliable food knowledge. The system must distinguish what the user stated, what Ahuva inferred as a likely possibility, and what the user later confirmed.
+- Ahuva must prefer an honest clarification or statement of uncertainty over a confident but unsupported answer.
+
+### 7.12 Intelligent ingredient assessment and low-friction clarification
+
+**Status:** Founder-approved product principles; ingredient-by-ingredient rules and measurable test thresholds remain to be specified.
+
+Ahuva must understand the role of each selected ingredient internally so it can decide what information matters. It should not expose technical ingredient classifications to the user or make the user do nutritional reasoning.
+
+**Assess before asking**
+- For each selected or user-entered ingredient, identify its role in the meal and whether its type, amount, or preparation could affect cardiovascular assessment or practical guidance.
+- Recognise ingredients that contribute to the meal's bulk or yield, ingredients whose main relevance is cardiovascular, and ingredients that serve both roles. These are internal functional distinctions, not fixed labels that must be shown to users.
+- Check what the user has already told Ahuva and what can be reliably understood from the available information.
+- Identify only information that is genuinely missing and could change the assessment, ingredient recommendation, suggested amount, or practical guidance.
+- If Ahuva already has enough information to proceed accurately, it must proceed without asking another question.
+
+**Ask only when necessary**
+- Every question must have a clear purpose connected to cardiovascular assessment or practical cardiovascular guidance.
+- Ask only when the answer could meaningfully change that assessment or guidance.
+- Do not ask merely because an ingredient was selected, because a field is available, or because Ahuva is following a fixed questionnaire.
+- Do not repeat information the user has already supplied or ask the same thing in different words.
+- Do not ask questions out of curiosity, to complete a generic recipe interview, or to make the interaction appear more thorough.
+- Use familiar, direct language. The user should not need to know nutrition science or calculate quantities.
+- If an answer is unknown, allow the user to say so. Do not pressure them or invent the missing information.
+
+**Product standard: minimise effort without losing accuracy**
+- Ahuva should do the reasoning in the background and ask the user only for information that is necessary.
+- Unnecessary questions are a product failure, not a harmless extra step.
+- Do not turn ingredient selection and clarification into a long nutrition or medical questionnaire.
+- The existing five-question maximum in the Cooking direction is a ceiling, not a target or a reason to ask five questions. Ahuva should ask fewer questions whenever fewer are sufficient.
+- The same principle applies throughout Kitchen Studio: understand first, use what is already known, ask only when necessary, and proceed when enough information is available.
+
+**Acceptance checks**
+Representative tests must show that Ahuva:
+1. Correctly separates a meal into components while recognising combined, separate, and mixed preparation structures.
+2. Groups ingredient suggestions under the correct component or combined preparation.
+3. Presents common ingredients separately from other recognised options.
+4. Keeps all suggestions unconfirmed until the user selects or enters them.
+5. Handles unfamiliar or ambiguous dishes by asking for an explanation instead of inventing an answer.
+6. Internally recognises ingredient roles, including ingredients that serve more than one role, without asking users to classify them.
+7. Uses information already supplied and does not repeat questions.
+8. Asks only questions whose answers could change cardiovascular assessment or practical guidance.
+9. Proceeds without further questions when the available information is sufficient.
+10. Keeps the interaction short and useful, without becoming a frustrating interview.
+
 **Next product-definition work:** Continue Kitchen Studio step by step, with the founder deciding the next function. The clarification presentation remains open and must not be decided by assumption. No visual design, mock-up, Google Stitch work, engineering, or deployment is authorised by this directive.
