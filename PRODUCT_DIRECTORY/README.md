@@ -95,7 +95,7 @@ This register distinguishes implementation from verification and release.
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
 | Automated code checks | Passed on the latest code-bearing commit | Tests, lint, TypeScript and production build passed on code commit `ab708bd`; later commits are documentation-only |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
-| Pot Math arithmetic foundation | Implemented in isolated branch; tests, lint and TypeScript passed; build pending | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |\n| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
+| Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |\n| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
 | Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
 
 The Preview environment configuration is not a production configuration. Do not copy these Preview values into Production. A successful Vercel build proves deployment configuration was included at build time; it does not by itself prove successful authentication, database permissions, or the end-to-end user experience.
@@ -884,7 +884,9 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 - **Implemented in the isolated feature branch:** `src/lib/ahuva/food-composition.mjs` defines validation for source-attributed food-composition records; `src/lib/ahuva/pot-math.mjs` provides deterministic arithmetic for explicitly known edible gram weights.
 - **Safeguards implemented:** source commercial-use approval gate; explicit preparation-state matching; per-100 g edible basis; no volume-to-mass inference; missing nutrients remain unknown; mixed units cannot be added; partial subtotals are never labelled meal totals; contribution-level provenance is retained.
-- **Automated evidence:** 30 Ahuva tests passed, ESLint passed for the Ahuva experience and new modules, and TypeScript passed on commit `bd9af5650b7616796e7a49483998823a4f100324`. Full application build was still running at the time of this entry.
+- **Automated evidence:** 30 Ahuva tests passed, ESLint passed for the Ahuva experience and new modules, TypeScript passed, and the full application build passed on commit `bd9af5650b7616796e7a49483998823a4f100324`. The corresponding Vercel Preview deployment reached READY.
 - **Specification:** see [POT_MATH_FOUNDATION_SPEC.md](./POT_MATH_FOUNDATION_SPEC.md).
 - **Not implemented/authorised:** no food dataset imported, no provider selected, no Supabase schema or data changes, no clinical rules, no user-facing nutrition Guidance, and no Production changes.
 - **Next:** complete the build check; then continue source-agnostic ingredient identity/provenance foundations while the founder's food-data pilot decision remains outstanding.
+
+- **Final validation confirmation:** GitHub Actions run `46714681433` completed successfully: all 30 tests, ESLint, TypeScript and production build passed. Vercel Preview for the same code commit reached READY at `https://persifix-fbh4tu790-babatunmises-projects.vercel.app`. The modules remain foundational only and are not connected to user-facing Guidance.
