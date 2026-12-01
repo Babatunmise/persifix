@@ -134,6 +134,7 @@ export default function AhuvaKitchen() {
   }
 
   function splitPreparation(id: string) {
+    const secondPreparationId = newId();
     setPreparations((current) => {
       const index = current.findIndex((preparation) => preparation.id === id);
       if (index < 0) return current;
@@ -146,7 +147,7 @@ export default function AhuvaKitchen() {
       if (!firstName || !secondName) return current;
 
       const first = { ...preparation, name: firstName };
-      const second = makePreparation(secondName, newId());
+      const second = makePreparation(secondName, secondPreparationId);
       const next = [...current];
       next.splice(index, 1, first, second);
       return next;
@@ -175,7 +176,7 @@ export default function AhuvaKitchen() {
               : ingredient,
           );
         } else {
-          ingredients = [...ingredients, { id: newId(), name, amount }];
+          ingredients = [...ingredients, { id: newIngredientId, name, amount }];
         }
 
         return {
