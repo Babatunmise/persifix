@@ -205,7 +205,7 @@ export default function AhuvaKitchen() {
             <h3 id="ingredients-title" className="mt-2 font-serif text-2xl">What goes into each preparation?</h3>
             <p className="mt-2 text-sm leading-6 text-[#718477]">Add what you intend to use under the dish it belongs to. The same ingredient can be added separately to more than one dish. Quantities are optional.</p>
             <div className="mt-5 space-y-5">
-              {preparations.map((preparation, index) => (
+              {preparations.map((preparation) => (
                 <div key={preparation.id} className="rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
                   <h4 className="font-semibold">{preparation.name}</h4>
                   <div className="mt-3 flex gap-2">
