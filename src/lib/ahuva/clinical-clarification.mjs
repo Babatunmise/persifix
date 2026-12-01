@@ -5,6 +5,8 @@
  * @param {{ingredients: Array<{name: string, amount: string}>}} preparation
  */
 export function hasUnquantifiedSodiumSource(preparation) {
+  if (preparation.sodiumUse?.trim()) return false;
+
   return preparation.ingredients.some(
     (ingredient) =>
       /\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\b/i.test(
@@ -19,6 +21,8 @@ export function hasUnquantifiedSodiumSource(preparation) {
  * @param {{ingredients: Array<{name: string, amount: string}>}} preparation
  */
 export function hasGenericCookingFat(preparation) {
+  if (preparation.cookingFat?.trim()) return false;
+
   return preparation.ingredients.some((ingredient) =>
     /^(oil|cooking oil|vegetable oil|frying oil|cooking fat)$/i.test(
       ingredient.name.trim(),
