@@ -725,3 +725,95 @@ Saved Preparations should reduce repeated effort and give Ahuva useful continuit
 - Define how saved preparations appear when the user starts a new meal.
 - Define how actual consumption logging connects to batch availability without conflating the two.
 
+### 7.14 Kitchen Studio homepage, kitchen status, and Grocery Intelligence
+
+**Status:** Founder-approved product direction; detailed interaction rules and acceptance tests remain to be specified.
+**Implementation status:** Not authorised by this record.
+
+This section extends and clarifies section 7.13. Where earlier Kitchen Studio homepage descriptions conflict with this section, this section records the later founder-approved direction.
+
+#### Kitchen Studio homepage structure
+
+The homepage should feel like the entrance to a useful, intelligent working kitchen. It should immediately help the user understand their current kitchen and provide clear access to the main activities.
+
+The agreed homepage structure is:
+
+1. **Kitchen Status overview** — a short AI-generated interpretation of what the user's kitchen currently contains.
+2. **Three primary destinations displayed in a grid**, in this order:
+   - **Cooking** — the primary cooking experience with Ahuva.
+   - **Pantry** — manage available ingredients and understand their functions.
+   - **Grocery Intelligence** — work with Ahuva to identify and agree on useful groceries.
+3. **Available Food / Saved Preparations** — a simple, scannable section showing preparations the user has confirmed are still available.
+
+The first three destinations must be presented as a grid. Cooking has the first position and highest navigation priority, followed by Pantry and Grocery Intelligence. The exact grid dimensions, visual treatment, and responsive behaviour remain design details.
+
+#### Kitchen Status overview — interpret, do not prescribe
+
+**Purpose:** Give the user a concise, genuinely useful interpretation of the contents of their current kitchen.
+
+- Use confirmed Pantry ingredients and confirmed Available Saved Preparations as the basis for the overview.
+- Explain, in plain language, what the kitchen currently contains and what the combination of available foods contributes nutritionally.
+- Where supported by the recorded information, it may describe the variety of food groups or nutritional contributions represented in the kitchen and practical possibilities arising from the current combination.
+- This overview is interpretive only. It must not recommend ingredients to buy, identify shopping needs, or turn the summary into a grocery prompt. Grocery suggestions belong in Grocery Intelligence.
+- Do not infer a nutritional deficiency, poor diet, or inadequate intake merely because an ingredient is absent from an incomplete Pantry record. Inventory is not proof of what the user eats.
+- Make uncertainty and incomplete inventory clear. Do not claim to know quantities, freshness, or availability unless those facts are recorded and current.
+- Keep the overview short, relevant, non-judgmental, and useful. Avoid repeating generic observations or manufacturing advice when there is nothing meaningful to add.
+- Refresh or reconsider the interpretation when the confirmed kitchen contents materially change.
+
+#### Available Food / Saved Preparations display
+
+- Display preparations the user has confirmed are currently **Available**.
+- Show each preparation in a simple, long, clickable bar or row.
+- Each item must show its name and **how many days ago it was prepared** (or an equivalent clear date such as “Prepared today” or “Prepared yesterday”).
+- This is preparation age, not a countdown of days remaining and not a claim about remaining shelf life.
+- Selecting an item opens its details, where the user can review and edit relevant information and update its status, including marking it Finished or Discarded.
+- Preserve the status and food-safety requirements in section 7.13. Do not infer that food is safe or unsafe from preparation age alone; storage conditions, food type, and handling may matter.
+- Do not require the user to track exact remaining quantities if they cannot or do not wish to. Preserve simple, user-controlled availability updates.
+
+#### Grocery Intelligence — collaborative, regionally grounded shopping support
+
+**Purpose:** Help the user and Ahuva reach common ground on practical groceries that support the user's cardiovascular and wider health needs, preferences, and real circumstances. It must feel like Ahuva understands the person, not like a generic recommendation engine issuing a shopping list.
+
+**Understand the user and shopping context**
+- Establish where the user intends to shop or obtain groceries. This may be a named supermarket, grocery store, local market, shop, supplier, or online grocery service.
+- Understand what products or ingredients are actually available from that source. Do not pretend to know a store's stock. Use reliable, current source information where available; otherwise ask the user, invite them to share available products, or clearly state uncertainty.
+- Build regional understanding around the user's actual location and shopping context, without assuming that everyone in a country or region has the same food culture, access, or preferences.
+- Consider practical affordability, preferred foods, familiar cuisines, accessibility, and seasonal availability where relevant. Ask when important information is missing instead of making assumptions.
+- The user should not be burdened with repeated questions if relevant information is already known and current.
+
+**Cross-reference relevant health needs**
+- Assess potential grocery choices against the user's relevant, available health information and requirements, including cardiovascular conditions and risk factors, blood pressure and cholesterol considerations, relevant dietary restrictions, and clinically meaningful medication–food or condition–food safety considerations.
+- Use only health information that is available, relevant, and appropriately consented for this purpose. Do not assume a diagnosis, medication, restriction, or health goal.
+- Apply reliable clinical and nutrition evidence. Distinguish general nutritional value from a claim that a food is specifically suitable for an individual's clinical circumstances.
+- Where a material safety concern or uncertainty cannot be resolved, explain the limitation and direct the user to appropriate professional advice rather than making an unsafe recommendation.
+
+**Explore, recommend, explain, and reach agreement**
+- Do not simply issue a list of foods the user should buy.
+- Explore practical opportunities with the user, taking account of their existing Pantry and Available Saved Preparations so that recommendations are relevant and unnecessary duplication is avoided.
+- Recommend ingredients or products that are realistically obtainable from the user's intended shopping source and appropriate to the user's circumstances.
+- Explain in plain language why each item may be useful, what nutritional contribution it offers, and why it is relevant to the user's stated health needs. Explain important limitations or precautions as well.
+- Consider practical alternatives when a suggested item is unavailable, unaffordable, unfamiliar, or unsuitable.
+- Discuss the suggestions with the user and adapt them in response to their preferences and constraints. The goal is a mutually acceptable, practical shopping plan—not forced compliance.
+- Recommendations must remain recommendations until the user agrees to include them in the intended shopping list. Do not silently add items or imply that the user has accepted them.
+
+**Shopping list and purchase confirmation**
+- Once the user and Ahuva have reached agreement, present the agreed recommendations as a clear, itemised shopping list.
+- After shopping, show the agreed list so the user can select or tick the items they actually obtained.
+- The user's selection of obtained items is the confirmation that those items were purchased. Add only the items the user selects as obtained to Pantry.
+- Items not selected as obtained must not be added to Pantry. Keep unpurchased items separate from confirmed Pantry inventory; they may remain on the shopping list if the user wishes.
+- Allow the user to correct the selection if they accidentally mark an item or later clarify what was purchased.
+- Preserve the distinction between an agreed shopping plan, an item intended for purchase, and an item the user confirms they actually obtained.
+
+**Product standard**
+Grocery Intelligence must find the best achievable common ground between cardiovascular and relevant wider health needs, the user's preferences, regional availability, affordability, and practical access. It must understand before recommending, explain recommendations, adapt through discussion, and obtain clear user agreement. It must never recommend inaccessible products as though they were practical options or add unpurchased items to Pantry.
+
+**Open design work**
+- Define how the user identifies a shopping destination and how its available products are verified.
+- Define how regional context is established and updated without stereotyping or unnecessary data collection.
+- Define the concise health-context review and consent boundaries for grocery recommendations.
+- Define the conversation pattern for exploring options and reaching agreement without excessive back-and-forth.
+- Define how agreed recommendations are presented as a shopping list and how the user confirms items actually obtained.
+- Define how substitutions, unavailable products, prices, and partial purchases are handled.
+- Define acceptance tests for clinical relevance, regional realism, truthful stock information, user agency, and accurate Pantry updates.
+
+No visual design, mock-up, engineering, production change, or deployment is authorised by this product directive.
