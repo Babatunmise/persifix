@@ -1,5 +1,6 @@
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const VALUE_TYPES = new Set(["analytical", "calculated", "estimated"]);
+const NUTRIENT_DIMENSIONS = new Set(["mass", "energy"]);
 
 /**
  * Validate a source-attributed food-composition record.
@@ -52,6 +53,7 @@ export function validateFoodCompositionRecord(record) {
         issues.push("nutrient_value_must_be_non_negative_finite_number");
       }
       if (typeof nutrient.unit !== "string" || !nutrient.unit.trim()) issues.push("nutrient_unit_required");
+      if (!NUTRIENT_DIMENSIONS.has(nutrient.dimension)) issues.push("nutrient_dimension_invalid");
       if (nutrient.basis !== "per_100g_edible") issues.push("nutrient_basis_must_be_per_100g_edible");
       if (!VALUE_TYPES.has(nutrient.valueType)) issues.push("nutrient_value_type_invalid");
     }
