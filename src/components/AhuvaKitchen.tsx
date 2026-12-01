@@ -686,12 +686,6 @@ export default function AhuvaKitchen() {
               </p>
             </section>
 
-            {reviewError && (
-              <p role="alert" className="mt-4 text-sm text-red-700">
-                {reviewError}
-              </p>
-            )}
-
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
               <button
                 type="button"
@@ -811,6 +805,12 @@ export default function AhuvaKitchen() {
                   </div>
                 ))}
               </div>
+            )}
+
+            {reviewError && (
+              <p role="alert" className="mb-4 text-sm text-red-700">
+                {reviewError}
+              </p>
             )}
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
