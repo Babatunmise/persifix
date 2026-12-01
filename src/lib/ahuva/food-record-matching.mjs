@@ -31,7 +31,7 @@ export function validateFoodRecordMatch({
   if (!foodRecord || typeof foodRecord !== "object") {
     issues.push("food_record_required");
   } else {
-    for (const field of ["foodId", "foodName"]) {
+    for (const field of ["foodId", "foodName", "sourceFoodId"]) {
       if (typeof foodRecord[field] !== "string" || !foodRecord[field].trim()) {
         issues.push(`food_record_${field}_required`);
       }
@@ -65,7 +65,7 @@ export function validateFoodRecordMatch({
     if (foodIdentity.sourceRef?.sourceId !== foodRecord.source.id) {
       issues.push("catalog_identity_source_mismatch");
     }
-    if (foodIdentity.sourceRef?.recordId !== foodRecord.foodId) {
+    if (foodIdentity.sourceRef?.recordId !== foodRecord.sourceFoodId) {
       issues.push("catalog_identity_record_mismatch");
     }
     if (foodIdentity.sourceRef?.version !== foodRecord.source.version) {
@@ -82,6 +82,7 @@ export function validateFoodRecordMatch({
     match: {
       ingredientIdentityId: foodIdentity.id,
       foodId: foodRecord.foodId,
+      sourceFoodId: foodRecord.sourceFoodId,
       foodName: foodRecord.foodName,
       preparationState,
       sourceId: foodRecord.source.id,
