@@ -1,0 +1,143 @@
+# Ahuva Delivery Roadmap
+
+**Status:** Execution plan established 1 December 2026  
+**Authority:** Sanctos Product Directory and the founder-approved Ahuva direction  
+**Current implementation batch:** Batch 1 — Short-term Cooking  
+**Execution boundary:** Continue isolated-branch implementation and validation. This roadmap does not authorise database changes, external AI activation, production changes, merge, or deployment.
+
+## Delivery model
+
+Ahuva will be delivered in independently useful batches. Each batch must provide a complete user outcome, reuse shared foundations, and pass functional, clinical/data, usability, technical, and product-acceptance gates before release.
+
+The batches are not equal-sized estimates. Completion percentages are planning estimates against the scope recorded in the Product Directory, not code-line coverage or a claim of product readiness.
+
+## Current baseline
+
+**Overall Ahuva completion estimate: 10–15%.** This reflects the amount of the full six-destination and connected Ahuva experience that is specified or implemented. It is not a verified delivery metric.
+
+**Batch 1 — Short-term Cooking: approximately 25% implemented.** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, and associated automated tests exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed for the previously recorded code head. Authenticated end-to-end usability, clinical validation, and product acceptance remain outstanding.
+
+## Batch plan
+
+### Batch 1 — Short-term Cooking (active)
+
+**User outcome:** A person describes a meal they intend to prepare, corrects its preparations, identifies ingredients and relevant quantities, answers only necessary cardiovascular clarifications, and receives trustworthy, practical guidance.
+
+Scope:
+- Meal entry and accurate preparation understanding/correction.
+- Ingredient and seasoning selection, including shared ingredients with independent per-preparation uses.
+- Minimal servings/proportions and cardiovascular clarification.
+- Understand my meal guidance.
+- How can I make it better? guidance.
+- Nutrition estimates only where confirmed data and quantities support them; clear uncertainty otherwise.
+- Preparation-specific and combined-meal assessment where supported.
+
+Exit criteria:
+- All applicable Short-term Cooking acceptance criteria in COOKING_EXPERIENCE_SPEC.md pass.
+- Ingredient and nutrient sources, provenance, preparation state, and data rights are reviewed.
+- Deterministic calculations and clinical rules have documented tests and appropriate clinical/nutrition review.
+- Representative global-cuisine journeys pass authenticated end-to-end usability testing.
+- No fabricated ingredients, quantities, nutrient values, or unsupported clinical conclusions.
+- Founder product acceptance recorded before release.
+
+### Batch 2 — Long-term Cooking
+
+**User outcome:** A person can prepare multiple dishes for future meals, preserve separate batch/yield details, coordinate preparation, and receive appropriately cautious storage and food-safety guidance.
+
+Scope:
+- Long-term intent and multi-preparation session.
+- Separate ingredients, quantities, batch yield, and assessments.
+- Preparation coordination where useful.
+- User-confirmed prepared and saved states.
+- Food handling, cooling, storage, reuse, and discard safeguards.
+
+Exit criteria:
+- Long-term Cooking requirements and food-safety rules are reviewed.
+- Batch and serving quantities remain distinct.
+- Prepared, saved, available, finished, discarded, and consumed states remain distinct.
+- Representative food types and storage scenarios pass expert review and end-to-end tests.
+
+### Batch 3 — Snacking
+
+**User outcome:** A person can identify a snack, understand its cardiovascular relevance, assess the intended portion, consider practical improvements, and optionally record what they actually ate.
+
+Exit criteria:
+- Snack identification and variant uncertainty are handled honestly.
+- Package serving, intended portion, and actual consumed amount are distinct.
+- Nutritional and cardiovascular guidance is source-backed.
+- Assessment never implies consumption; logging is optional and user-confirmed.
+
+### Batch 4 — Eating Out
+
+**User outcome:** A person can make more informed choices in restaurants and other out-of-home food settings despite limited control over ingredients and preparation.
+
+Exit criteria:
+- Menu and dish assessment communicates unknowns.
+- Ordering and modification guidance is practical and non-judgemental.
+- Unverified restaurant nutrition is never presented as fact.
+- Planned orders and menu reviews are distinct from confirmed consumption.
+
+### Batch 5 — Food Given to Me and Fruits
+
+**User outcome:** A person receives appropriate support for food prepared or provided by someone else, and a dedicated experience for fruit choices and portions.
+
+Exit criteria:
+- Food Given to Me handles incomplete ingredient and preparation information without demanding unknowable details.
+- Fruits has a distinct, useful experience and appropriate portion context.
+- Both preserve uncertainty, user choice, source provenance, and optional confirmed consumption.
+
+### Batch 6 — Alcohol
+
+**User outcome:** A person can understand beverage strength, amount, standard-drink context, cardiovascular considerations, and relevant safety concerns without judgement.
+
+Exit criteria:
+- Beverage identity, volume, alcohol strength, and standard-drink calculations are explicit and validated.
+- Medication, condition, pregnancy, impairment, and other material safety concerns are handled with appropriate escalation.
+- No misleading claims that alcohol is required or beneficial for heart health.
+- Consumption logging is optional and user-confirmed.
+
+### Batch 7 — Connected Ahuva: History, Hydration, and Shared Records
+
+**User outcome:** A person can review confirmed food and beverage consumption over time, record hydration, correct entries, and understand relevant patterns across Ahuva.
+
+Exit criteria:
+- Calendar and history show confirmed consumption, not plans, assessments, or unconsumed preparations.
+- Retrospective entries preserve actual consumption date/time.
+- Hydration recommendations are contextual, evidence-based, and correctable; no universal fixed target is assumed.
+- Shared records preserve source, state, amount, time, confidence, provenance, and corrections.
+- Cross-destination data flows pass privacy, consistency, and duplicate-event tests.
+
+## Shared foundations — build once, reuse across batches
+
+1. **Food identity and preparation model:** distinguish ingredients, variants, dishes, preparations, and preparation states.
+2. **Food-composition data:** source-specific adapters, licensing review, coverage evaluation, nutrient identifiers/units, preparation state, provenance, and confidence. No dataset is approved for ingestion yet.
+3. **Deterministic nutrition engine (Pot Math):** reproducible calculations, explicit units, portion/batch distinctions, missing-data handling, and tests.
+4. **Clinical Guard:** evidence-backed cardiovascular rules, safety checks, contraindication handling, uncertainty, and professional escalation.
+5. **Shared event and record model:** preserve suggested, selected, intended, prepared, saved, available, consumed, finished, and discarded states without conflating them.
+6. **Privacy and consent:** use only relevant, available, consented personal context; preserve correction and deletion requirements.
+7. **Global food and language support:** region-aware names and variants without assuming one country's cuisine or database is the default.
+
+These foundations should be designed and validated early, but production database work remains subject to separate authorisation.
+
+## Standard batch delivery gates
+
+Every batch follows the same sequence:
+
+1. Requirements and user journey are complete and conflict-checked against the Product Directory.
+2. Data sources, licensing, evidence, clinical and safety dependencies are resolved or explicitly block affected functionality.
+3. Interaction design is reviewed before implementation; the user journey must remain low-friction.
+4. Implementation is isolated, tested, reviewed, and documented.
+5. Representative end-to-end usability, accessibility, privacy, security, and recovery tests pass.
+6. Product and clinical acceptance are recorded.
+7. Founder authorises merge/release/deployment separately.
+
+A passing build or completed code task is not product acceptance.
+
+## Execution order and governance
+
+- Work on one active batch at a time, beginning with Batch 1.
+- Prepare the next batch's requirements while the active batch is being validated, without prematurely implementing it.
+- Track work as Active, Next, Backlog, Blocked, or Completed and Verified.
+- Keep the Ideas Vault separate from approved delivery batches.
+- Do not merge, deploy, migrate databases, or activate external AI without the relevant explicit approval.
+- Reassess percentage only when acceptance evidence changes; do not increase it merely because documentation or code volume grows.
