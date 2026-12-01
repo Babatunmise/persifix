@@ -153,6 +153,26 @@ The detailed requirements and 28 functional acceptance criteria are in `COOKING_
 
 **Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 Short-term Cooking implementation is now authorised on the isolated feature branch. No database change, external AI activation, merge, production change, or deployment is authorised.
 
+**Phase 1 implementation record — 1 December 2026**
+
+Implemented on `ahuva/phase-1-short-term-cooking`:
+- Shared ingredient entry across multiple preparations, with each preparation retaining its own independent ingredient use and amount.
+- Direct editing of each ingredient amount after entry.
+- Shared-ingredient targets are cleared when a preparation is removed.
+- Cardiovascular clarification no longer repeats after the user supplies an answer or explicitly says they do not know.
+- Unit tests added for shared-ingredient assignment and clarification completion.
+
+Not yet implemented or accepted:
+- Source-backed, preparation-specific ingredient suggestions.
+- The two Guidance areas: Understand my meal and How can I make it better?
+- Nutrition estimates, deterministic Pot Math and clinical validation.
+- Full global-cuisine recognition and authenticated end-to-end usability testing.
+
+**Data dependency:** The approved food-reference layer currently has no populated, reviewed catalogue or food-composition dataset. FoodOn is an identity/classification candidate, not a recipe or nutrient database. Do not invent ingredient suggestions or nutrition values, seed unreviewed food records, or activate external AI to fill this gap. Evaluate and approve suitable globally inclusive food-composition sources before enabling source-backed suggestions or nutrient calculations.
+
+**Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Long-term Cooking, database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
+
+
 ### 3.2 Snacking
 
 **Opening experience:** Dashboard.  
