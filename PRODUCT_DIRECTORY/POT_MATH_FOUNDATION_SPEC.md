@@ -77,3 +77,13 @@ The validation workflow now includes both new modules in ESLint, alongside the e
 4. Nutrition/clinical review of nutrient interpretation, data quality and display.
 5. Integration with Short-term Cooking and a separately approved Guidance layer.
 6. Representative global-food test fixtures sourced only from appropriately licensed, reviewed data.
+
+## 8. Explicit unit normalisation
+
+The calculation layer now normalises only when a nutrient's dimension is explicit:
+- Mass units `g`, `mg`, `µg`, and `mcg` are converted to canonical `mg`.
+- Energy units `kJ` and `kcal` are converted to canonical `kcal` using 1 kcal = 4.184 kJ.
+- Volume units (for example mL or cups), unknown units, and unknown dimensions are rejected. No volume-to-mass conversion is attempted.
+- The source value and source unit are retained alongside the normalised value and canonical unit for auditability.
+
+This unit helper does not resolve nutrient identity or decide whether two source nutrient identifiers represent the same nutrient. Those mappings remain a reviewed adapter responsibility.
