@@ -16,6 +16,7 @@ export function validateCookingSession(preparations) {
 
   const ingredientIdentities = new Map();
   const seenPreparationIds = new Set();
+  const seenIngredientUseIds = new Set();
 
   for (const preparation of preparations) {
     if (!preparation || typeof preparation.id !== "string" || !preparation.id.trim() || seenPreparationIds.has(preparation.id)) {
@@ -39,7 +40,7 @@ export function validateCookingSession(preparations) {
 
     for (const ingredient of preparation.ingredients) {
       const path = `preparations.${preparation.id}.ingredients.${ingredient?.id ?? "unknown"}`;
-      const identityId = ingredient?.identityId ?? ingredient?.id;
+      const identityId = ingredient?.identityId;
       const identityValidation = validateFoodIdentity({
         id: identityId,
         type: "ingredient",
@@ -48,13 +49,20 @@ export function validateCookingSession(preparations) {
       });
       issues.push(...identityValidation.issues.map((issue) => ({ path, issue })));
 
-      if (typeof identityId === "string" && identityId.trim()) {
+      if (typeof identityId === "string" && identityId.trim() && typeof ingredient?.name === "string" && ingredient.name.trim()) {
         const existingName = ingredientIdentities.get(identityId);
         if (existingName && existingName.toLocaleLowerCase() !== ingredient.name.trim().toLocaleLowerCase()) {
           issues.push({ path, issue: "shared_ingredient_identity_name_mismatch" });
         } else {
           ingredientIdentities.set(identityId, ingredient.name.trim());
         }
+      }
+
+      if (typeof ingredient?.id === "string" && ingredient.id.trim()) {
+        if (seenIngredientUseIds.has(ingredient.id)) {
+          issues.push({ path, issue: "duplicate_ingredient_use_id" });
+        }
+        seenIngredientUseIds.add(ingredient.id);
       }
 
       const useValidation = validateIngredientUse({
