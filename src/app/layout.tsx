@@ -3,8 +3,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.getsanctos.com"),
-  title: "Getsanctos",
-  description: "Your calm companion for managing blood pressure.",
+  title: "Sanctos",
+  description: "Your compassionate companion for everyday heart health.",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
