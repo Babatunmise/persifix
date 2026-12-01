@@ -10,6 +10,8 @@ function foodRecord(foodId, {
   commercialUseApproved = true,
   valueType = "analytical",
   nutrients = null,
+  nutrientId = "sodium",
+  dimension = "mass",
 } = {}) {
   return {
     foodId,
@@ -24,9 +26,10 @@ function foodRecord(foodId, {
       commercialUseApproved,
     },
     nutrients: nutrients ?? [{
-      nutrientId: "sodium",
+      nutrientId,
       value: sodium,
       unit: sodiumUnit,
+      dimension,
       basis: "per_100g_edible",
       valueType,
     }],
@@ -67,6 +70,7 @@ test("does not treat a missing nutrient as zero or present a partial subtotal as
       nutrientId: "fibre",
       value: 1.2,
       unit: "g",
+      dimension: "mass",
       basis: "per_100g_edible",
       valueType: "analytical",
     }],
@@ -87,7 +91,7 @@ test("does not treat a missing nutrient as zero or present a partial subtotal as
   assert.deepEqual(result.nutrients[0].missingIngredientUseIds, ["rice"]);
 });
 
-test("refuses to add values expressed in different units", () => {
+test("normalises compatible mass units before adding values", () => {
   const result = calculateMealNutrients({
     ingredientUses: [
       use("one", foodRecord("one", { sodium: 10, sodiumUnit: "mg" })),
@@ -96,9 +100,11 @@ test("refuses to add values expressed in different units", () => {
     nutrientIds: ["sodium"],
   });
 
-  assert.equal(result.status, "incomplete");
-  assert.equal(result.nutrients[0].total, null);
-  assert.equal(result.nutrients[0].issue, "mixed_units_require_source_adapter_normalisation");
+  assert.equal(result.status, "complete");
+  assert.equal(result.nutrients[0].total, 1010);
+  assert.equal(result.nutrients[0].unit, "mg");
+  assert.equal(result.nutrients[0].contributions[1].sourceUnit, "g");
+  assert.equal(result.nutrients[0].contributions[1].amount, 1000);
 });
 
 test("blocks records whose commercial-use approval is not confirmed", () => {
@@ -149,8 +155,8 @@ test("preserves estimated provenance in the result rather than hiding it", () =>
 test("rejects invalid or duplicate nutrient records", () => {
   const record = foodRecord("rice", {
     nutrients: [
-      { nutrientId: "sodium", value: 1, unit: "mg", basis: "per_100g_edible", valueType: "analytical" },
-      { nutrientId: "sodium", value: 2, unit: "mg", basis: "per_100g_edible", valueType: "analytical" },
+      { nutrientId: "sodium", value: 1, unit: "mg", dimension: "mass", basis: "per_100g_edible", valueType: "analytical" },
+      { nutrientId: "sodium", value: 2, unit: "mg", dimension: "mass", basis: "per_100g_edible", valueType: "analytical" },
     ],
   });
   const validation = validateFoodCompositionRecord(record);
@@ -167,10 +173,10 @@ test("does not imply a zero nutrient value when every ingredient value is missin
   const result = calculateMealNutrients({
     ingredientUses: [
       use("rice", foodRecord("rice", { nutrients: [{
-        nutrientId: "fibre", value: 1, unit: "g", basis: "per_100g_edible", valueType: "analytical",
+        nutrientId: "fibre", value: 1, unit: "g", dimension: "mass", basis: "per_100g_edible", valueType: "analytical",
       }] })),
       use("fish", foodRecord("fish", { nutrients: [{
-        nutrientId: "protein", value: 20, unit: "g", basis: "per_100g_edible", valueType: "analytical",
+        nutrientId: "protein", value: 20, unit: "g", dimension: "mass", basis: "per_100g_edible", valueType: "analytical",
       }] })),
     ],
     nutrientIds: ["sodium"],
@@ -181,4 +187,35 @@ test("does not imply a zero nutrient value when every ingredient value is missin
   assert.equal(result.nutrients[0].knownSubtotal, null);
   assert.equal(result.nutrients[0].knownSubtotalIsPartial, true);
   assert.equal(result.nutrients[0].missingIngredientUseIds.length, 2);
+});
+
+test("normalises energy values from kilojoules to kilocalories", () => {
+  const result = calculateMealNutrients({
+    ingredientUses: [
+      use("rice", foodRecord("rice", {
+        sodium: 418.4,
+        sodiumUnit: "kJ",
+        nutrientId: "energy",
+        dimension: "energy",
+      }), 100),
+    ],
+    nutrientIds: ["energy"],
+  });
+
+  assert.equal(result.status, "complete");
+  assert.equal(result.nutrients[0].unit, "kcal");
+  assert.ok(Math.abs(result.nutrients[0].total - 100) < 1e-10);
+});
+
+test("does not convert volume units into nutrient mass", () => {
+  const result = calculateMealNutrients({
+    ingredientUses: [
+      use("rice", foodRecord("rice", { sodium: 10, sodiumUnit: "ml" })),
+    ],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.deepEqual(result.nutrients[0].unsupportedUnitIngredientUseIds, ["rice"]);
 });
