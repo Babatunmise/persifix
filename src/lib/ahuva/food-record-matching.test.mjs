@@ -18,7 +18,7 @@ const foodIdentity = {
 };
 
 const foodRecord = {
-  foodId: "ingredient-tomato",
+  foodId: "food-record-tomato-cooked",
   sourceFoodId: "source-tomato-cooked",
   foodName: "Tomato, cooked",
   preparationState: "cooked",
@@ -34,7 +34,7 @@ test("accepts an explicit user-confirmed ingredient record match with exact prep
   });
   assert.equal(result.status, "matched");
   assert.equal(result.match.ingredientIdentityId, "ingredient-tomato");
-  assert.equal(result.match.foodId, "food-tomato-cooked");
+  assert.equal(result.match.foodId, "food-record-tomato-cooked");
   assert.equal(result.match.sourceVersion, "2026.1");
 });
 
