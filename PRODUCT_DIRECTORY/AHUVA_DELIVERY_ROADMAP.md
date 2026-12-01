@@ -216,8 +216,8 @@ A passing build or completed code task is not product acceptance.
 - The original audit identified 8 transitive development-dependency vulnerabilities (7 moderate, 1 critical).
 - Compatible dependency updates are now recorded in `package-lock.json`: `cross-spawn` 7.1.2, affected `minimatch` 11.0.10, and updated TypeScript-ESLint dependencies.
 - The lockfile was regenerated with npm 11.11.0 to preserve Linux platform-specific `libc` selectors for glibc/musl optional dependencies.
-- Latest `npm audit` result: **0 vulnerabilities**.
-- GitHub Actions run `46717968418` passed 46 tests, ESLint, TypeScript and full application build.
+- Latest `npm audit` result: **0 vulnerabilities**. Verified again in run `46718612986`.
+- GitHub Actions run `46718612986` passed 54 tests, ESLint, TypeScript and full application build.
 - Vercel Preview for the latest commit is rate-limited by the platform. This is not a code-build failure. No Production dependency update or deployment occurred.
 
 
@@ -248,3 +248,11 @@ A passing build or completed code task is not product acceptance.
 - **Validation:** adapter tests include a source-to-Pot-Math path. Latest validation run is queued; update status only after evidence is available.
 - **Specification:** `FOOD_COMPOSITION_ADAPTER_SPEC.md`.
 - **Not authorised:** dataset choice, API integration, bulk ingestion, database persistence, clinical Guidance, or Production changes.
+
+
+### Food-composition adapter validation result — 1 December 2026
+
+- GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and the full application build; npm audit reported zero vulnerabilities.
+- Status: **adapter foundation implemented, tested and build-verified**.
+- The adapter-to-Pot-Math test confirms source food identity and provenance survive through deterministic calculation.
+- No dataset has been selected or imported; source approval, provider-specific adapters, API integration and database persistence remain gated.
