@@ -66,3 +66,21 @@ The Pantry, Grocery Intelligence, and Saved Preparations screens may explain the
 Complete the detailed Pantry and Grocery Intelligence requirements, define the shared data and event model, complete Saved Preparation interactions and food-safety rules, and validate the connected Kitchen Studio journey before authorising those functional implementations.
 
 Short-term Cooking remains the active Ahuva delivery batch. The new homepage work is an integration and navigation layer, not a declaration that the full Ahuva or Kitchen Studio experience is complete.
+
+## 6. Implementation record — 1 December 2026
+
+The authorised entry and navigation increment has been added on the isolated branch:
+
+- `src/components/AhuvaHome.tsx`
+- `src/components/AhuvaDestination.tsx`
+- `src/components/KitchenHub.tsx`
+- `src/components/KitchenStudioSection.tsx`
+- `src/app/ahuva/page.tsx`
+- `src/app/ahuva/[destination]/page.tsx`
+- `src/app/kitchen/pantry/page.tsx`
+- `src/app/kitchen/grocery-intelligence/page.tsx`
+- `src/app/kitchen/saved-preparations/page.tsx`
+- `src/components/BottomNav.tsx`
+- `src/app/layout.tsx`
+
+The destination screens are intentionally orientation-only. Persistent shared records and the full destination workflows remain outside this increment. The current pull request must pass CI at its latest head before this increment is reported as tested.
