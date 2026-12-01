@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  createSharedIngredientAssignments,
   identifyPreparations,
   splitPreparationName,
 } from "./meal-understanding.mjs";
@@ -48,4 +49,31 @@ test("preserves ambiguous conjunctions for user review", () => {
 test("does not invent preparations from empty input", () => {
   assert.deepEqual(identifyPreparations("  ;, \n "), []);
   assert.equal(splitPreparationName("Rice"), null);
+});
+
+
+test("creates independent uses when one ingredient is shared across preparations", () => {
+  assert.deepEqual(
+    createSharedIngredientAssignments("  olive oil  ", ["rice", "soup"]),
+    [
+      { preparationId: "rice", name: "olive oil", amount: "" },
+      { preparationId: "soup", name: "olive oil", amount: "" },
+    ],
+  );
+});
+
+test("deduplicates preparation targets without merging their ingredient uses", () => {
+  assert.deepEqual(
+    createSharedIngredientAssignments("salt", ["rice", "rice", "soup"]),
+    [
+      { preparationId: "rice", name: "salt", amount: "" },
+      { preparationId: "soup", name: "salt", amount: "" },
+    ],
+  );
+});
+
+test("does not create a shared assignment for fewer than two preparations", () => {
+  assert.deepEqual(createSharedIngredientAssignments("salt", ["rice"]), []);
+  assert.deepEqual(createSharedIngredientAssignments("salt", []), []);
+  assert.deepEqual(createSharedIngredientAssignments("   ", ["rice", "soup"]), []);
 });
