@@ -156,6 +156,7 @@ export default function AhuvaKitchen() {
   }
 
   function addIngredient(preparationId: string) {
+    const newIngredientId = newId();
     setPreparations((current) =>
       current.map((preparation) => {
         if (preparation.id !== preparationId) return preparation;
