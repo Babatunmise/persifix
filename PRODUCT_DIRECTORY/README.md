@@ -93,13 +93,14 @@ This register distinguishes implementation from verification and release.
 | Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
 | Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent foundation-only deployments; GitHub Actions build remains green |
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
-| Automated code checks | Passed on the latest code-bearing commit | 54 tests, lint, TypeScript and production build passed on validation commit `666fbe4`; dependency audit clean |
+| Automated code checks | Passed on the latest code-bearing commit | 62 tests, lint, TypeScript and production build passed on validation commit `bd7822a`; dependency audit clean |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
 | Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
 | Nutrient unit normalisation | Implemented, tested and build-verified on isolated branch | Explicit mass/energy dimensions only; volume conversion rejected; source units retained |
-| Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Source-agnostic validation only; no persistence, catalogue ingestion, or UI integration |
+| Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Identity model integrated into Short-term Cooking review; no persistence or catalogue ingestion |
 | Food-composition adapter foundation | Implemented, tested and build-verified on isolated branch | Generic source-gated adapter only; no provider API or dataset ingestion |
+| Cooking session identity validation | Integrated into Short-term Cooking; tested and build-verified | Validates dish/ingredient identity and shared assignments; selected is not used/consumed |
 | Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
 | Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
 
@@ -930,7 +931,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 ## Latest consolidated validation — 1 December 2026
 
-- GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build.
+- GitHub Actions run `46719717969` passed all 62 Ahuva tests, ESLint, TypeScript and full application build.
 - npm audit reported 0 vulnerabilities after compatible dependency updates.
 - `package-lock.json` was regenerated using npm 11.11.0 and verified to retain Linux `libc` metadata, including glibc/musl selectors.
 - The Vercel Preview check for the latest branch commit was rate-limited by Vercel. This did not affect the GitHub build or tests; the new foundation modules are not yet wired into user-facing journeys.
@@ -954,3 +955,13 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Boundary:** no provider selected, no dataset imported, no API client, no Supabase persistence, and no clinical Guidance.
 
 - **Adapter validation confirmation:** GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build. The adapter is now **implemented, tested and build-verified** on the isolated branch.
+
+
+## Cooking session identity integration — 1 December 2026
+
+- **Integrated into Short-term Cooking:** the final “Review meal details” action now validates the current session against the food identity and ingredient-use contracts.
+- **Shared ingredients:** one stable ingredient identity is reused across the preparations the user explicitly selects; each preparation still has its own ingredient-use record and amount context.
+- **State integrity:** ingredient assignments are recorded as `selected` for the intended meal. They are not treated as confirmed use or consumption. Free-text amounts are not parsed into weights or used for Pot Math.
+- **Preparation state:** the current screen does not yet capture raw/cooked/processed/prepared state. The validator does not invent it; explicit preparation-state capture remains required before composition-backed calculations can be connected.
+- **Validation:** GitHub Actions run `46719717969` passed 62 tests, ESLint, TypeScript and full application build; npm audit reported zero vulnerabilities.
+- **Preview:** Vercel continues to rate-limit new Preview deployments. This UI logic is build-verified but still needs browser acceptance when Preview capacity is available.
