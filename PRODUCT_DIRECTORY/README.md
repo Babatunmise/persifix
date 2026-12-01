@@ -97,7 +97,7 @@ These are distinct user experiences with different contexts, levels of user cont
 ### Ahuva entry experience, consumption history, and hydration
 
 **Status:** Product direction agreed by the founder; detailed interaction and clinical requirements remain to be designed.  
-**Implementation status:** Not authorised by this record.
+**Implementation status:** The Ahuva overview and six-destination navigation are authorised for isolated-branch implementation under [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md). Food history and hydration functionality remain unauthorised pending detailed design.
 
 **Entry overview**
 - On entering Ahuva, users should see a short overview explaining what Ahuva is for, what support it offers, and how its six destinations help with different food and beverage situations.
@@ -136,7 +136,7 @@ These are distinct user experiences with different contexts, levels of user cont
 
 **Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
 **Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
-**Implementation status:** Not authorised.
+**Implementation status:** Phase 1 Short-term Cooking is authorised for isolated-branch implementation and validation only. The separate execution authorisation addendum governs scope; database changes, external AI activation, merge, production changes, and deployment remain unauthorised.
 
 Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
 
