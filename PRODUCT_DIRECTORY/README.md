@@ -95,6 +95,7 @@ This register distinguishes implementation from verification and release.
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
 | Automated code checks | Passed on the latest code-bearing commit | Tests, lint, TypeScript and production build passed on code commit `ab708bd`; later commits are documentation-only |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
+| Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
 | Nutrient unit normalisation | Implemented, tested and build-verified on isolated branch | Explicit mass/energy dimensions only; volume conversion rejected; source units retained |
 | Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Source-agnostic validation only; no persistence, catalogue ingestion, or UI integration |\n| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
@@ -912,11 +913,22 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Validation:** GitHub Actions run `46716113287` passed 46 Ahuva tests, ESLint, TypeScript and the full application build. The subsequent workflow run `46716473154` also passed with the dependency-audit reporting step included.
 - **No dataset or clinical activation:** nutrient identity mapping remains a reviewed source-adapter responsibility. No food dataset was imported and no user-facing Guidance is enabled.
 
-## Security follow-up — dependency audit
+## Dependency security remediation — 1 December 2026
 
-The validation install reported **8 dependency vulnerabilities: 7 moderate and 1 critical**. The audit identifies transitive development dependencies, including:
-- `cross-spawn` — critical Windows command-injection advisory (GHSA-ghv9-86vm-4v8m).
-- `minimatch` — moderate denial-of-service advisory (GHSA-g3hv-75wg-m249).
-- Several related `@typescript-eslint` transitive packages.
+<badge>Resolved on isolated branch</badge>
 
-The audit reports compatible fixes are available. No automatic dependency upgrade has been applied yet; dependency changes must be isolated and retested. **Do not merge or release while the critical finding remains unresolved.**
+- The original audit found 8 transitive development-dependency vulnerabilities: 7 moderate and 1 critical.
+- Applied compatible lockfile updates: `cross-spawn` is now 7.1.2 and the affected `minimatch` dependency is now 11.0.10; related TypeScript-ESLint dependencies were updated.
+- Regenerated the lockfile using npm 11.11.0 so Linux platform-specific `libc` selectors are retained for glibc/musl optional dependencies.
+- Latest audit result: **0 vulnerabilities**.
+- Latest validation run `46717968418`: 46 tests passed; ESLint, TypeScript and full application build passed.
+- The current Vercel Preview check is blocked by Vercel's build-rate limit, not an application build failure. The new shared foundation has no user-facing integration; no additional Preview deployment is required at this stage.
+- No Production dependency update or deployment has occurred.
+
+
+## Latest consolidated validation — 1 December 2026
+
+- GitHub Actions run `46717968418` passed all 46 Ahuva tests, ESLint, TypeScript and full application build.
+- npm audit reported 0 vulnerabilities after compatible dependency updates.
+- `package-lock.json` was regenerated using npm 11.11.0 and verified to retain Linux `libc` metadata, including glibc/musl selectors.
+- The Vercel Preview check for the latest branch commit was rate-limited by Vercel. This did not affect the GitHub build or tests; the new foundation modules are not yet wired into user-facing journeys.
