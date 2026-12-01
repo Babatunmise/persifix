@@ -32,6 +32,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const audit = require("/tmp/npm-audit.json"); const vulnerabilities = audit.vulnerabilities || {}; console.log(JSON.stringify({summary: audit.metadata?.vulnerabilities, packages: Object.entries(vulnerabilities).map(([name, item]) => ({name, severity: item.severity, range: item.range, direct: item.isDirect, via: item.via.map((entry) => typeof entry === "string" ? entry : {name: entry.name, title: entry.title, range: entry.range, url: entry.url}), fixAvailable: item.fixAvailable}))}, null, 2));'
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
