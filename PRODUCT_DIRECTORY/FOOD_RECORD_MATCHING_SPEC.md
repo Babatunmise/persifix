@@ -32,3 +32,13 @@ Preparation state for nutrient matching belongs to the ingredient use, not merel
 ## Validation
 
 Automated tests cover explicit confirmation, exact preparation-state matching, commercial-use approval, catalogue source/record/version identity, and rejection of dish identities. This is a domain contract only; it does not enable user-facing nutrition calculations or Guidance.
+
+
+## Ingredient-level preparation state capture — 1 December 2026
+
+- Each ingredient use may now carry its own explicit preparation state: `raw`, `cooked`, `processed`, or `prepared`.
+- The Short-term Cooking UI offers a neutral “Preparation state (not specified)” default. Ahuva does not select a state on the user's behalf.
+- State is stored on the ingredient use, not on the shared ingredient identity. The same ingredient can be raw in one dish and cooked in another.
+- Leaving the state unspecified does not block ordinary meal-detail review. It does block source-backed food-record matching and nutrient calculation.
+- Unsupported states are rejected. Changing a state invalidates the current review.
+- No state is inferred from the dish name, recipe description, or another ingredient.
