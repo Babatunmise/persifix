@@ -102,6 +102,21 @@ test("preserves suggested, selected and used ingredient states as distinct", () 
   }
 });
 
+test("accepts an explicit preparation state on an ingredient use", () => {
+  assert.equal(validateIngredientUse({
+    id: "use-1", ingredientId: "ingredient-1", preparationId: "prep-1",
+    state: "selected", preparationState: "cooked",
+  }).valid, true);
+});
+
+test("rejects unsupported ingredient preparation states without requiring one", () => {
+  const missing = validateIngredientUse({ id: "use-1", ingredientId: "ingredient-1", preparationId: "prep-1", state: "selected" });
+  const invalid = validateIngredientUse({ id: "use-2", ingredientId: "ingredient-1", preparationId: "prep-1", state: "selected", preparationState: "unknown" });
+  assert.equal(missing.valid, true);
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.issues.includes("ingredient_use_preparation_state_invalid"));
+});
+
 test("does not require or invent an ingredient amount", () => {
   const result = validateIngredientUse({
     id: "use-1",
