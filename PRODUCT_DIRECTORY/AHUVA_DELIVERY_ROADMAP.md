@@ -238,3 +238,13 @@ A passing build or completed code task is not product acceptance.
 - Do not repeatedly reopen acceptable surfaces for nonessential polish. Record refinement observations for the later end-to-end review.
 - Current execution emphasis: Short-term Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
 - This pacing decision does not waive approval gates for food datasets, ingestion, database changes, external AI, merge, or Production release.
+
+
+## Food-composition adapter foundation — implementation
+
+- **Implemented:** source-agnostic adapter contract in `src/lib/ahuva/food-composition-adapter.mjs`; no provider-specific client or ingestion code.
+- **Source gate:** commercial-use approval must be explicit. Catalogue identity source ID, record ID and version must match. Original source food name, source language/region, licence and attribution are preserved.
+- **Pot Math provenance:** per-ingredient contribution now carries source food ID/name, source language/region, source version/licence, source value/unit and normalised value/unit.
+- **Validation:** adapter tests include a source-to-Pot-Math path. Latest validation run is queued; update status only after evidence is available.
+- **Specification:** `FOOD_COMPOSITION_ADAPTER_SPEC.md`.
+- **Not authorised:** dataset choice, API integration, bulk ingestion, database persistence, clinical Guidance, or Production changes.
