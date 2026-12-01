@@ -1,0 +1,45 @@
+name: Ahuva Phase 1 validation
+
+on:
+  push:
+    branches: [ahuva/phase-1-short-term-cooking]
+    paths:
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/lib/ahuva/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ahuva-phase-1-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/lib/ahuva/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ahuva-phase-1-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  short-term-cooking:
+    name: Ahuva short-term cooking checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Test meal and preparation recognition
+        run: npm run test:ahuva
+      - name: Lint Ahuva experience and recognition helpers
+        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs
+      - name: Type-check the application
+        run: npx tsc --noEmit
+      - name: Build the application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key-not-a-secret
