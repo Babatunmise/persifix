@@ -11,7 +11,7 @@ type Preparation = {
 
 function identifyPreparations(description: string): string[] {
   const commaSeparated = description
-    .split(/[;,\\n]+/)
+    .split(/[;,\n]+/)
     .map((part) => part.trim())
     .filter(Boolean);
 
@@ -20,7 +20,7 @@ function identifyPreparations(description: string): string[] {
   // such as "rice and beans" or "macaroni and cheese".
   return commaSeparated.flatMap((part) => {
     const match = part.match(
-      /^(.*?)(?:\\s+and\\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\\s+).+)$/i,
+      /^(.*?)(?:\s+and\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\s+).+)$/i,
     );
     return match
       ? [match[1].trim(), match[2].trim()].filter(Boolean)
