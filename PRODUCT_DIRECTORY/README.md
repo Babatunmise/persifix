@@ -664,3 +664,64 @@ Representative tests must show that Ahuva:
 10. Keeps the interaction short and useful, without becoming a frustrating interview.
 
 **Next product-definition work:** Continue Kitchen Studio step by step, with the founder deciding the next function. The clarification presentation remains open and must not be decided by assumption. No visual design, mock-up, Google Stitch work, engineering, or deployment is authorised by this directive.
+
+### 7.13 Kitchen Studio as a working kitchen — entry dashboard and saved preparations
+
+**Status:** Founder-approved product direction; detailed interaction, storage rules, and safety requirements remain to be specified.
+**Implementation status:** Not authorised by this record.
+
+Kitchen Studio must feel and function like a real, useful cooking workspace, not merely a chat prompt that asks what the user wants to cook. Its entry page should provide useful information and clear access to ongoing and previous preparations.
+
+**Kitchen Studio entry page**
+- Replace a bare "What do you want to cook?" prompt with a purposeful Studio entry/dashboard.
+- Include a clear primary action such as **"I want to prepare something"**. Selecting it begins the agreed page-by-page meal-entry experience in sections 7.1–7.4.
+- Provide a visible entry point (bar, icon, or equivalent) to preparations that are still available for use.
+- Provide access to cooking history or previous preparations where useful.
+- The exact layout, labels, visual treatment, and supporting information remain to be designed. This directive does not authorise visual design or implementation.
+
+**One-meal and multi-meal preparation**
+- At the appropriate point in the preparation journey, establish whether the user is preparing food for one eating occasion or preparing a batch intended to be used across multiple occasions or days.
+- Keep this choice simple and avoid adding unnecessary steps.
+- For a multi-meal preparation, retain the user-confirmed preparation details, including the food identity, confirmed ingredients and seasonings, relevant quantities/proportions, batch amount or yield where known, preparation date, and intended storage/use period where provided.
+- Preserve the distinction between an intention to prepare food and food that the user confirms has actually been prepared. Do not treat planned ingredients as ingredients actually used until confirmed.
+- Do not infer that food is still available or safe merely because the user originally planned to keep it for several days.
+
+**Saved preparations and availability**
+- Make confirmed multi-meal preparations retrievable from the Studio entry page.
+- Prioritise preparations the user indicates are still available, rather than presenting the area as an undifferentiated archive.
+- Each preparation should support clear user-controlled status updates, including:
+  - **Available** — some of the preparation remains.
+  - **Finished** — the user confirms none remains.
+  - **Discarded** — the user confirms the remaining food was discarded.
+  - **Needs attention** — storage duration or conditions indicate that the user should check food safety before eating.
+- Support partial use over several occasions. Do not assume the whole batch is consumed when the user selects it for a meal.
+- Let the user confirm when a preparation is finished or discarded. Do not automatically mark it finished based only on elapsed time or an estimated number of servings.
+- Food safety guidance must be evidence-based and appropriately cautious. Ahuva must not guarantee safety from a date alone; storage conditions, food type, and handling may matter. Where safety cannot be established, advise caution rather than encouraging consumption.
+
+**Reusing a saved preparation in a new meal**
+- When the user selects an available saved preparation as part of a new meal, Ahuva should reuse its confirmed preparation context.
+- Do not ask the user to re-enter ingredients or preparation details already stored and still relevant.
+- Focus clarification on the new components, the amount of the saved preparation being used or eaten when needed, and any genuinely missing information that could change cardiovascular guidance.
+- Distinguish the original batch from the new meal combination and from the portion the user actually consumes.
+- Update availability only through user confirmation or a clear, user-approved interaction. Selecting or combining a saved preparation is not proof that it was eaten.
+
+**Keep preparation, consumption, and completion distinct**
+- **Prepared:** The user confirms the food has been made.
+- **Consumed:** The user confirms they ate some of it; optional consumption logging records the actual portion and date/time.
+- **Finished:** The user confirms no food remains.
+- **Discarded:** The user confirms remaining food was thrown away.
+- These states must not be treated as interchangeable. Preparing food does not prove consumption; selecting a saved preparation does not prove consumption; and consuming part of a batch does not mean the batch is finished.
+- Preserve the shared dietary-history rules in sections 3 and 4. Only user-confirmed consumption belongs in consumption history.
+
+**Product standard**
+Saved Preparations should reduce repeated effort and give Ahuva useful continuity across cooking occasions. The Studio should remember what the user has prepared, reuse that context intelligently, and guide the user on the new meal without making them repeat the original work. It must remain simple, reliable, user-controlled, globally adaptable, and clinically and food-safety responsible.
+
+**Open design work**
+- Define the entry dashboard's essential information and navigation.
+- Define the simplest point at which the user chooses one-meal versus multi-meal preparation.
+- Define how preparation details are confirmed and saved.
+- Define how remaining quantity or availability is updated without forcing precise tracking.
+- Define storage-period and food-safety prompts by food type and relevant conditions.
+- Define how saved preparations appear when the user starts a new meal.
+- Define how actual consumption logging connects to batch availability without conflating the two.
+
