@@ -429,6 +429,8 @@ For each section, specify functional requirements, input/control behaviour, empt
 
 ---
 
+> **Current Cooking authority:** [COOKING_EXPERIENCE_SPEC.md](./COOKING_EXPERIENCE_SPEC.md) is the authoritative functional specification for Short-term and Long-term Cooking. It supersedes earlier Cooking sequence, serving/quantity, clarification, and preparation-workflow details in the historical notes below wherever they conflict. Historical notes remain for decision traceability; they must not be used to reintroduce superseded requirements. Implementation remains unauthorised.
+
 ## 7. Kitchen Studio — founder-approved revised experience and clarification directive (1 December 2026)
 
 **Status:** Page-by-page meal-entry direction agreed. Cardiovascular-led clarification principles agreed. Clarification presentation remains open.  
