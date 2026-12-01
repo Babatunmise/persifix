@@ -157,3 +157,23 @@ test("blocks empty meal input and invalid nutrient requests", () => {
   assert.equal(calculateMealNutrients({ ingredientUses: [], nutrientIds: ["sodium"] }).status, "blocked");
   assert.equal(calculateMealNutrients({ ingredientUses: [use("rice", foodRecord("rice"))], nutrientIds: [] }).status, "blocked");
 });
+
+test("does not imply a zero nutrient value when every ingredient value is missing", () => {
+  const result = calculateMealNutrients({
+    ingredientUses: [
+      use("rice", foodRecord("rice", { nutrients: [{
+        nutrientId: "fibre", value: 1, unit: "g", basis: "per_100g_edible", valueType: "analytical",
+      }] })),
+      use("fish", foodRecord("fish", { nutrients: [{
+        nutrientId: "protein", value: 20, unit: "g", basis: "per_100g_edible", valueType: "analytical",
+      }] })),
+    ],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.equal(result.nutrients[0].knownSubtotal, null);
+  assert.equal(result.nutrients[0].knownSubtotalIsPartial, true);
+  assert.equal(result.nutrients[0].missingIngredientUseIds.length, 2);
+});
