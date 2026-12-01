@@ -77,3 +77,30 @@ test("rejects duplicate preparation IDs", () => {
   assert.equal(result.valid, false);
   assert.ok(result.issues.some((item) => item.issue === "invalid_or_duplicate_preparation_id"));
 });
+
+test("requires stable ingredient identity IDs separate from ingredient-use IDs", () => {
+  const result = validateCookingSession([{
+    id: "dish-1",
+    name: "Rice",
+    ingredients: [{ id: "use-1", name: "Rice", amount: "" }],
+  }]);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((item) => item.issue === "food_identity_id_required"));
+});
+
+test("rejects duplicate ingredient-use IDs across preparations", () => {
+  const result = validateCookingSession([
+    {
+      id: "dish-one",
+      name: "Dish one",
+      ingredients: [{ id: "same-use", identityId: "ingredient-one", name: "Tomato" }],
+    },
+    {
+      id: "dish-two",
+      name: "Dish two",
+      ingredients: [{ id: "same-use", identityId: "ingredient-one", name: "Tomato" }],
+    },
+  ]);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((item) => item.issue === "duplicate_ingredient_use_id"));
+});
