@@ -32,3 +32,44 @@ test("does not ask for the type when a named fat is already supplied", () => {
   assert.equal(hasGenericCookingFat(preparation({ name: "olive oil", amount: "" })), false);
   assert.equal(hasGenericCookingFat(preparation({ name: "butter", amount: "" })), false);
 });
+
+
+test("does not repeat sodium clarification after the user supplies context", () => {
+  assert.equal(
+    hasUnquantifiedSodiumSource({
+      ingredients: [{ name: "stock cube", amount: "" }],
+      sodiumUse: "one cube",
+    }),
+    false,
+  );
+});
+
+test("does not repeat sodium clarification when the user does not know", () => {
+  assert.equal(
+    hasUnquantifiedSodiumSource({
+      ingredients: [{ name: "salt", amount: "" }],
+      sodiumUse: "I don't know",
+    }),
+    false,
+  );
+});
+
+test("does not repeat cooking-fat clarification after the user names the fat", () => {
+  assert.equal(
+    hasGenericCookingFat({
+      ingredients: [{ name: "oil", amount: "" }],
+      cookingFat: "olive oil",
+    }),
+    false,
+  );
+});
+
+test("still asks about generic cooking fat when no answer is supplied", () => {
+  assert.equal(
+    hasGenericCookingFat({
+      ingredients: [{ name: "oil", amount: "" }],
+      cookingFat: "",
+    }),
+    true,
+  );
+});
