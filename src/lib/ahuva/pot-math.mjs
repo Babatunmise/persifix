@@ -94,6 +94,10 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       contributions.push({
         ingredientUseId: use.id,
         foodId: use.foodRecord.foodId,
+        sourceFoodId: use.foodRecord.sourceFoodId ?? null,
+        sourceFoodName: use.foodRecord.sourceFoodName ?? null,
+        sourceLanguage: use.foodRecord.sourceLanguage ?? null,
+        sourceRegion: use.foodRecord.sourceRegion ?? null,
         sourceId: use.foodRecord.source.id,
         sourceVersion: use.foodRecord.source.version,
         sourceLicense: use.foodRecord.source.license,
