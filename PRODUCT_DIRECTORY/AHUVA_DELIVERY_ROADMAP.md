@@ -186,3 +186,12 @@ A passing build or completed code task is not product acceptance.
 - GitHub Actions run `46714681433` completed successfully: all 30 Ahuva tests, ESLint, TypeScript and full application build passed.
 - Vercel Preview for the tested code commit `bd9af5650b7616796e7a49483998823a4f100324` reached READY at `https://persifix-fbh4tu790-babatunmises-projects.vercel.app`.
 - Status: **foundation implemented, tested and build-verified**. It is not yet integrated into the meal experience, connected to an approved dataset, or validated for clinical use.
+
+
+## Food identity foundation progress — 1 December 2026
+
+- **Implemented:** Source-agnostic food identity validation in `src/lib/ahuva/food-identity.mjs` separates ingredient and dish identity, catalogue versus user-entered origin, multilingual/regional names, variants, preparations, preparation state, and ingredient-use relationships.
+- **State integrity:** suggested, selected, and used-in-preparation remain distinct; used-in-preparation is not consumed. Amounts are optional and never inferred.
+- **Validation:** tests, lint and TypeScript passed on the latest code-bearing commit's validation run; full build was still running at the time of this entry.
+- **Specification:** `FOOD_IDENTITY_FOUNDATION_SPEC.md`.
+- **Boundary:** no database persistence, dataset ingestion, UI integration, clinical logic or Production changes.
