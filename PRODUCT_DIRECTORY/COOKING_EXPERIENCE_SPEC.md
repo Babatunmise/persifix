@@ -2,7 +2,7 @@
 
 **Status:** Founder-agreed functional direction consolidated on 1 December 2026.  
 **Scope:** Short-term Cooking, Long-term Cooking, multi-preparation handling, heart-health assessment, Guidance, and shared preparation records.  
-**Implementation status:** Phase 1 Short-term Cooking implementation authorised by the founder on 1 December 2026. This authorisation covers isolated-branch implementation and validation only; it does not authorise database changes, external AI activation, merge, production changes, or deployment. This specification records product requirements; it does not authorise code changes, visual design, database changes, production changes, or deployment.  
+**Implementation status:** Phase 1 Short-term Cooking implementation is authorised by the founder for isolated-branch implementation and validation only. This specification defines product requirements; the current scope of engineering authority is recorded in `EXECUTION_AUTHORIZATION_2026-12-01.md`. Database changes, external AI activation, merge, production changes, and deployment remain unauthorised.  
 **Authority:** This is the current authoritative Cooking experience specification. Where earlier Cooking descriptions in the Product Directory conflict with this document, this document takes precedence. The broader Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules in `KITCHEN_STUDIO_INTEGRATION_SPEC.md` remain applicable unless explicitly superseded here.
 
 ---
