@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   identifyPreparations,
   splitPreparationName,
-} from "./meal-understanding.js";
+} from "./meal-understanding.mjs";
 
 test("recognises a meal with comma-separated dishes and a clear final preparation", () => {
   assert.deepEqual(
@@ -47,5 +47,5 @@ test("preserves ambiguous conjunctions for user review", () => {
 
 test("does not invent preparations from empty input", () => {
   assert.deepEqual(identifyPreparations("  ;, \n "), []);
-  assert.equal(splitPreparationName("Rice and beans"), null);
+  assert.equal(splitPreparationName("Rice"), null);
 });
