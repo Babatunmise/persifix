@@ -114,7 +114,12 @@ test("blocks records whose commercial-use approval is not confirmed", () => {
 test("blocks unknown, zero or invalid edible mass instead of inferring quantity", () => {
   for (const mass of [undefined, 0, -5, Number.NaN]) {
     const result = calculateMealNutrients({
-      ingredientUses: [use("rice", foodRecord("rice"), mass)],
+      ingredientUses: [{
+        id: "rice",
+        foodRecord: foodRecord("rice"),
+        edibleMassGrams: mass,
+        preparationState: "cooked",
+      }],
       nutrientIds: ["sodium"],
     });
     assert.equal(result.status, "blocked");
