@@ -1,6 +1,6 @@
 # Ahuva — Pot Math Foundation Contract
 
-**Status:** Core deterministic arithmetic and source-validation modules implemented on the isolated feature branch; automated validation pending.  
+**Status:** Implemented, tested and build-verified on the isolated feature branch (1 December 2026).  
 **Scope:** Source-agnostic data contract and nutrient arithmetic only.  
 **Authority:** Ahuva delivery roadmap, Batch 1 and shared foundations.  
 **Not authorised by this document:** Dataset ingestion, database changes, clinical rules, user-facing nutrition Guidance, production writes, or release.
@@ -67,7 +67,7 @@ The automated tests cover:
 - Estimated-value provenance.
 - Duplicate nutrient and invalid input rejection.
 
-The validation workflow now includes both new modules in ESLint, alongside the existing Ahuva test suite, TypeScript check, and application build. Test results must pass before this foundation is marked Tested.
+The validation workflow includes the food-composition, Pot Math and nutrient-unit modules in ESLint, alongside the Ahuva test suite, TypeScript check and application build. GitHub Actions run `46717968418` passed all 46 tests, ESLint, TypeScript and the full application build. npm audit reported zero vulnerabilities after compatible dependency updates.
 
 ## 7. Remaining dependencies
 
