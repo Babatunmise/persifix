@@ -1,6 +1,10 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  identifyPreparations,
+  splitPreparationName,
+} from "@/lib/ahuva/meal-understanding.mjs";
 
 type Ingredient = {
   id: string;
@@ -20,23 +24,6 @@ type Preparation = {
 
 type Stage = "entry" | "review" | "ingredients" | "clarification";
 
-const CLEAR_PREPARATION_METHODS =
-  /^(.*?)(?:\\s+and\\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\\s+).+)$/i;
-
-function identifyPreparations(description: string): string[] {
-  const sections = description
-    .split(/[;,\\n]+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  return sections.flatMap((section) => {
-    const match = section.match(CLEAR_PREPARATION_METHODS);
-    return match
-      ? [match[1].trim(), match[2].trim()].filter(Boolean)
-      : [section];
-  });
-}
-
 function makePreparation(name: string, id: string): Preparation {
   return {
     id,
@@ -52,7 +39,7 @@ function makePreparation(name: string, id: string): Preparation {
 function needsSodiumClarification(preparation: Preparation): boolean {
   const sourceNeedsDetail = preparation.ingredients.some(
     (ingredient) =>
-      /\\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\\b/i.test(
+      /\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\b/i.test(
         ingredient.name,
       ) && !ingredient.amount.trim(),
   );
@@ -140,12 +127,9 @@ export default function AhuvaKitchen() {
       const index = current.findIndex((preparation) => preparation.id === id);
       if (index < 0) return current;
       const preparation = current[index];
-      const separatorIndex = preparation.name.toLocaleLowerCase().lastIndexOf(" and ");
-      if (separatorIndex < 1) return current;
-
-      const firstName = preparation.name.slice(0, separatorIndex).trim();
-      const secondName = preparation.name.slice(separatorIndex + 5).trim();
-      if (!firstName || !secondName) return current;
+      const splitNames = splitPreparationName(preparation.name);
+      if (!splitNames) return current;
+      const [firstName, secondName] = splitNames;
 
       const first = { ...preparation, name: firstName };
       const second = makePreparation(secondName, secondPreparationId);
