@@ -168,3 +168,14 @@ A passing build or completed code task is not product acceptance.
 - **Clarification presentation remains unresolved:** The current Short-term Cooking screen displays all applicable clarification questions together when more than one is triggered. The Cooking specification explicitly leaves sequential versus all-at-once presentation undecided. The current implementation is therefore provisional, not founder-approved product design; resolve this before product acceptance.
 - **Authentication boundary:** Ahuva/Kitchen pages currently use a client-side session guard. This is adequate only as a navigation/UI gate for the present no-persistence experience; it is not a server-side security boundary. Any future protected data access or writes must enforce authorisation server-side/RLS and pass security tests before use.
 - **Preparation recognition:** The current deterministic parser handles clear separators and a narrow set of explicit cooking-method patterns. Ambiguous or combined dishes remain subject to user correction; broader recognition accuracy across global cuisines is not established.
+
+
+## Shared foundation progress — Pot Math — 1 December 2026
+
+- **Implemented:** Source-attributed food-composition record validation and deterministic Pot Math arithmetic are now present in `src/lib/ahuva/food-composition.mjs` and `src/lib/ahuva/pot-math.mjs` on the isolated feature branch.
+- **Calculation contract:** nutrient amount = (value per 100 g edible portion × known edible mass in grams) / 100. Ingredient uses remain independent and source provenance is retained per contribution.
+- **Safeguards:** calculation requires an explicitly approved commercial-use source, known positive edible grams, matching preparation states, and compatible units. Missing nutrient values remain unknown; partial subtotals are not totals. No volume-to-mass conversion or imputation is performed.
+- **Automated validation:** 30 Ahuva tests passed, ESLint passed for the Ahuva experience and new modules, and TypeScript passed on commit `bd9af5650b7616796e7a49483998823a4f100324`. Full application build was pending at the time of this update.
+- **Specification:** `POT_MATH_FOUNDATION_SPEC.md` records the contract, safeguards, non-goals and dependencies.
+- **Still blocked:** dataset approval/ingestion, source adapters and canonical nutrient-unit mapping, nutrition/clinical review, Clinical Guard rules, and user-facing meal Guidance.
+- **Governance:** no database changes, production writes, external AI activation, PR merge, or Production deployment.
