@@ -3,11 +3,11 @@
 **Status:** Founder-approved direction for functional specification; detailed acceptance tests remain to be completed.
 **Date:** 1 December 2026
 **Scope:** Kitchen Studio homepage, Pantry, Grocery Intelligence, Cooking, Saved Preparations, and their connection to shared Ahuva food history.
-**Implementation status:** Not authorised. This document defines product behaviour; it does not authorise database changes, code, visual design, production changes, or deployment.
+**Implementation status:** The Ahuva entry and Kitchen Studio homepage/navigation increment is authorised under `EXECUTION_AUTHORIZATION_2026-12-01.md`. Full Pantry, Grocery Intelligence, Saved Preparation, shared-record, database, production, and deployment implementation remains unauthorised until their requirements and approval gates are complete.
 
 
 
-> **Cooking authority update (1 December 2026):** The founder's current Cooking requirements are maintained in [COOKING_EXPERIENCE_SPEC.md](./COOKING_EXPERIENCE_SPEC.md). That document supersedes earlier Cooking workflow, clarification, and preparation-sequence descriptions in this integration specification wherever they conflict. The integration rules for Pantry, Grocery Intelligence, Saved Preparations, shared records, and Food History continue to apply. The current Cooking specification does not authorise implementation.
+> **Cooking authority update (1 December 2026):** The founder's current Cooking requirements are maintained in [COOKING_EXPERIENCE_SPEC.md](./COOKING_EXPERIENCE_SPEC.md). That document supersedes earlier Cooking workflow, clarification, and preparation-sequence descriptions in this integration specification wherever they conflict. The integration rules for Pantry, Grocery Intelligence, Saved Preparations, shared records, and Food History continue to apply. The current Cooking specification defines requirements; the separate execution authorisation addendum defines the limited implementation scope.
 
 ## 1. Purpose and governing model
 
