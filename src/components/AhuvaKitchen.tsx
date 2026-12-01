@@ -18,6 +18,7 @@ type Ingredient = {
   identityId: string;
   name: string;
   amount: string;
+  preparationState?: "raw" | "cooked" | "processed" | "prepared";
 };
 
 type Preparation = {
@@ -263,6 +264,28 @@ export default function AhuvaKitchen() {
               ...preparation,
               ingredients: preparation.ingredients.map((ingredient) =>
                 ingredient.id === ingredientId ? { ...ingredient, amount } : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    invalidateReview();
+  }
+
+  function updateIngredientPreparationState(
+    preparationId: string,
+    ingredientId: string,
+    preparationState: Ingredient["preparationState"],
+  ) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId
+                  ? { ...ingredient, preparationState }
+                  : ingredient,
               ),
             }
           : preparation,
@@ -595,7 +618,8 @@ export default function AhuvaKitchen() {
                         >
                           <span>
                             <span className="font-medium">{ingredient.name}</span>
-                            <input
+                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                              <input
                               aria-label={`Amount of ${ingredient.name} in ${preparation.name}`}
                               value={ingredient.amount}
                               onChange={(event) =>
@@ -606,8 +630,25 @@ export default function AhuvaKitchen() {
                                 )
                               }
                               placeholder="Amount (optional)"
-                              className="ml-2 w-36 rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
-                            />
+                              className="w-36 rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                              />
+                              <select
+                                aria-label={`Preparation state of ${ingredient.name} in ${preparation.name}`}
+                                value={ingredient.preparationState ?? ""}
+                                onChange={(event) => updateIngredientPreparationState(
+                                  preparation.id,
+                                  ingredient.id,
+                                  event.target.value === "" ? undefined : event.target.value as Ingredient["preparationState"],
+                                )}
+                                className="max-w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                              >
+                                <option value="">Preparation state (not specified)</option>
+                                <option value="raw">Raw</option>
+                                <option value="cooked">Cooked</option>
+                                <option value="processed">Processed</option>
+                                <option value="prepared">Prepared</option>
+                              </select>
+                            </div>
                           </span>
                           <button
                             type="button"
