@@ -26,3 +26,7 @@
 ## Governance
 
 This foundation does not approve FoodOn or any composition dataset for ingestion or commercial use. Existing source licensing, global coverage, clinical review, external-AI, privacy, database, merge and production gates remain unchanged.
+
+## Validation
+
+The Ahuva validation workflow includes `food-alias-resolution.mjs` in the ESLint target list. The test suite discovers this module's tests through the existing `src/lib/ahuva/*.test.mjs` pattern. The initial validation run passed all 79 Ahuva tests, TypeScript, application build and dependency audit (zero vulnerabilities); lint coverage for this new module is being run on the updated workflow revision.
