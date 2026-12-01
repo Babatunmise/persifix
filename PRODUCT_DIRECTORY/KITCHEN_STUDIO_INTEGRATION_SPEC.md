@@ -50,13 +50,19 @@ A shared fact should not be copied into multiple independent records that can dr
 - The user confirms that the ingredient is currently available before it enters Pantry.
 - Where useful, retain how the ingredient was added (for example, confirmed grocery purchase or direct addition) without making the user manage unnecessary metadata.
 
-**Organise by ingredient type**
+**Organise by ingredient type — fixed category system**
+
 - Pantry should group ingredients into clear, recognisable ingredient-type categories rather than display one long, scattered list or group items by the order they were added.
-- A working category structure may include vegetables; fruits; grains and cereals; beans and other legumes; nuts and seeds; meat and poultry; fish and seafood; eggs; dairy and alternatives; oils and fats; herbs and spices; and sauces and condiments.
-- This is a practical starting taxonomy, not a rigid or exhaustive global food classification. It must accommodate unfamiliar ingredients, regional foods, product variants, and new entries without forcing them into an inaccurate category.
-- Each ingredient should have one clear primary category for browsing. Where an ingredient has more than one relevant use or identity, preserve that nuance through secondary descriptors or tags rather than scattering duplicate copies across the Pantry.
+- The category set is fixed and controlled by the product. AI must never create, rename, merge, split, or spontaneously introduce categories.
+- When an ingredient is added, AI classifies it into the most appropriate existing category.
+- Every ingredient has one primary category. Do not create duplicate ingredient records merely because an ingredient has more than one use or identity.
+- If classification is uncertain, AI must not guess or create a category. It should ask the user a simple clarification when necessary. Until resolved, the ingredient may remain in a predefined unclassified/review state outside the category set; this is not a new category.
+- The same ingredient in the same form should be classified consistently, regardless of whether it came from Grocery Intelligence or direct addition.
+- The category structure must accommodate global food cultures, unfamiliar ingredients, and product variants within the approved categories. If a genuine gap is found, record it for product review; only an explicit product decision can change the category set.
 - Classification is based on ingredient type. It is separate from the ingredient's cooking role and nutrition role; both roles must remain available in the ingredient details.
-- AI may suggest a category, but the user must be able to correct it. Uncertain classification must be shown honestly rather than silently treated as fact.
+- Users should not have to organise their Pantry or create categories. The system does the organising automatically. Any correction flow should be simple and should not transfer the organisational burden to the user.
+- Category definitions and classification rules should be maintained as a controlled taxonomy so the AI cannot drift over time.
+
 
 ## 3. Shared food and ingredient record principles
 
