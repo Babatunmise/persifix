@@ -70,6 +70,7 @@ export function validateCookingSession(preparations) {
         ingredientId: identityId,
         preparationId: preparation.id,
         state: "selected",
+        preparationState: ingredient?.preparationState,
       });
       issues.push(...useValidation.issues.map((issue) => ({ path, issue })));
     }
