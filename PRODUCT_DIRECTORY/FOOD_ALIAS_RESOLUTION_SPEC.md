@@ -30,3 +30,8 @@ This foundation does not approve FoodOn or any composition dataset for ingestion
 ## Validation
 
 The Ahuva validation workflow includes `food-alias-resolution.mjs` in the ESLint target list. The test suite discovers this module's tests through the existing `src/lib/ahuva/*.test.mjs` pattern. The initial validation run passed all 79 Ahuva tests, TypeScript, application build and dependency audit (zero vulnerabilities); lint coverage for this new module is being run on the updated workflow revision.
+
+
+## Validation update — 1 December 2026
+
+The updated Ahuva validation workflow passed GitHub Actions run [46733344804](https://github.com/Babatunmise/persifix/actions/runs/46733344804): 79 Ahuva tests, ESLint (including this resolver), TypeScript, full application build, and npm audit with zero vulnerabilities. This confirms code-level validation only; the resolver is not connected to the user-facing Cooking journey, a catalogue, or persistence.
