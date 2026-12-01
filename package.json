@@ -7,7 +7,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "test:ahuva": "node --test src/lib/ahuva/meal-understanding.test.mjs"
+    "test:ahuva": "node --test src/lib/ahuva/*.test.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
