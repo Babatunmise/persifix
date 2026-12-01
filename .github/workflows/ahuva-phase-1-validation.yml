@@ -35,10 +35,12 @@ jobs:
         run: |
           npm install --global npm@11.11.0
           npm --version
-      - name: Regenerate lockfile with compatible security fixes
+      - name: Rebuild lockfile with npm 11 platform metadata
+        run: |
+          rm package-lock.json
+          npm install --package-lock-only --ignore-scripts
+      - name: Apply compatible dependency security fixes
         run: npm audit fix --package-lock-only
-      - name: Restore platform-specific optional dependency metadata
-        run: npm install --package-lock-only --ignore-scripts
       - name: Install updated lockfile
         run: npm ci
       - name: Report dependency audit findings
