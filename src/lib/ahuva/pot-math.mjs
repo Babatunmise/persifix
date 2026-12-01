@@ -117,7 +117,7 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         status: "incomplete",
         total: null,
         unit,
-        knownSubtotal,
+        knownSubtotal: contributions.length > 0 ? knownSubtotal : null,
         knownSubtotalIsPartial: true,
         missingIngredientUseIds,
         issue: "nutrient_missing_for_one_or_more_ingredients",
