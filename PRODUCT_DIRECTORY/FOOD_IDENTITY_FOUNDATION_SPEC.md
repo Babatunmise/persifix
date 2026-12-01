@@ -1,6 +1,6 @@
 # Ahuva — Food Identity and Preparation Foundation
 
-**Status:** Source-agnostic validation module implemented on the isolated feature branch; automated validation pending.  
+**Status:** Implemented, tested and build-verified on the isolated feature branch (1 December 2026).  
 **Scope:** Identity separation and ingredient-to-preparation relationships.  
 **No dataset ingestion or database persistence is included.**
 
@@ -39,6 +39,7 @@ The same ingredient can be associated with multiple preparations through indepen
 - `src/lib/ahuva/food-identity.mjs` validates food identities, preparations, and ingredient-use relationships.
 - `src/lib/ahuva/food-identity.test.mjs` tests user-entered and catalogue-backed identities, multilingual labels, variants, preparation states, ingredient-use states, and optional quantities.
 - The module is a pure validation foundation. It does not write to Supabase, retrieve catalogue data, or change the existing UI.
+- GitHub Actions run `46717968418` passed the full 46-test Ahuva suite, ESLint, TypeScript and full application build.
 
 ## 6. Remaining work
 
