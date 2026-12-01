@@ -15,7 +15,7 @@ The batches are not equal-sized estimates. Completion percentages are planning e
 
 **Overall Ahuva completion estimate: 10–15%.** This reflects the amount of the full six-destination and connected Ahuva experience that is specified or implemented. It is not a verified delivery metric.
 
-**Batch 1 — Short-term Cooking: approximately 25% implemented.** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, and associated automated tests exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed for the previously recorded code head. Authenticated end-to-end usability, clinical validation, and product acceptance remain outstanding.
+**Batch 1 — Short-term Cooking: approximately 25% implemented (planning estimate, unchanged).** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, meal/preparation review, ingredient entry and proportions context exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed on the latest code-bearing commit. The preview-only Supabase variables are now configured and the latest feature-branch Preview deployment reached READY. Authenticated sign-in, end-to-end usability, clinical validation, and product acceptance remain outstanding.
 
 ## Batch plan
 
@@ -141,3 +141,13 @@ A passing build or completed code task is not product acceptance.
 - Keep the Ideas Vault separate from approved delivery batches.
 - Do not merge, deploy, migrate databases, or activate external AI without the relevant explicit approval.
 - Reassess percentage only when acceptance evidence changes; do not increase it merely because documentation or code volume grows.
+
+
+## Latest execution update — 1 December 2026
+
+- **Implemented:** Preview-only Supabase URL and anon key configuration for `ahuva/phase-1-short-term-cooking`; isolated Gate B project only.
+- **Deployed:** Fresh Vercel Preview from `5e237f475f7821b56f05412ea16bc5b3b0e67553` reached READY.
+- **Not yet verified:** Actual sign-in, Supabase auth/session behaviour, protected Ahuva route access, and authenticated Short-term Cooking journey.
+- **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining Short-term Cooking interaction and Guidance dependencies.
+- **Blocked:** Source-backed ingredient suggestions and nutrition Guidance remain blocked pending founder decision on a food-composition source and clinical/data controls.
+- **Unchanged governance:** No production credentials, schema changes, migrations, production data writes, external AI activation, merge, or production deployment.
