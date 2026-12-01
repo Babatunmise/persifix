@@ -988,3 +988,6 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - State is attached to the ingredient use, not the shared ingredient identity, allowing the same shared ingredient to have different states across dishes.
 - Unsupported values are rejected and changes invalidate review. Food-record matching and nutrient calculations remain blocked without an explicit valid state and approved source record.
 - See [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
+
+
+- **Verification:** GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed with 72 tests, ESLint, TypeScript, full application build, and 0 npm audit vulnerabilities. This run covers the ingredient-level preparation-state code.
