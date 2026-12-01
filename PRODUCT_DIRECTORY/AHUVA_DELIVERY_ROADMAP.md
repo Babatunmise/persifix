@@ -230,3 +230,11 @@ A passing build or completed code task is not product acceptance.
 - **Not yet delivered:** no approved food-composition dataset, no data ingestion or source adapters, no nutrient identity mapping, no clinical rule engine, no user-facing meal Guidance, and no database persistence.
 - **Preview limitation:** Vercel reports a build-rate-limit for the latest branch commit. The new foundation is not user-facing, so continue isolated code validation without repeatedly attempting Preview deployments.
 - **Governance:** PR #12 remains draft/unmerged; no Production changes, external AI activation, or database migrations.
+
+
+## Founder delivery pacing decision — 1 December 2026
+
+- Continue implementing the agreed foundational capabilities in sequence; defer broad UI/interaction refinement until the important foundations are in place.
+- Do not repeatedly reopen acceptable surfaces for nonessential polish. Record refinement observations for the later end-to-end review.
+- Current execution emphasis: Short-term Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
+- This pacing decision does not waive approval gates for food datasets, ingestion, database changes, external AI, merge, or Production release.
