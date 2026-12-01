@@ -133,36 +133,25 @@ These are distinct user experiences with different contexts, levels of user cont
 
 ### 3.1 Cooking — Ahuva
 
-**Agreed product identity:** Ahuva is a cooking guide, not a recipe generator.
+**Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
+**Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
+**Implementation status:** Not authorised.
 
-Ahuva should help users make informed decisions about the meal they already intend to prepare.
+Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
 
-Required behaviour:
-- Understand the intended meal, confirmed ingredients, preparation stage, batch yield, servings, and material missing context.
-- Ask relevant clarifying questions before recommending ingredients, quantities, or cooking-stage adjustments when those facts materially affect the guidance.
-- Consolidate essential questions into one batch, with a maximum of five; allow “I don't know”.
-- Do not repeat information already supplied or ask irrelevant questions.
-- Preserve the user's intended meal, flavour, and cuisine.
-- Recommend relevant ingredients or adjustments and practical quantities based on confirmed batch yield and servings.
-- Distinguish quantities already used from quantities being suggested.
-- Explain briefly why an ingredient or quantity is recommended so the user learns.
-- Do not infer batch quantity from the number of people or servings.
-- Do not invent quantities, nutrient totals, sodium values, or food-safety temperatures/times.
-- Give full cooking instructions only when explicitly requested.
-- Apply practical, DASH-guided nutrition support without rigid rules, guilt, or unsolicited meal replacement.
-- Do not turn Cooking into a recipe feed, calorie tracker, or restrictive diet tool.
+The current Cooking specification defines:
+- Two distinct entry journeys: **Short-term Cooking** and **Long-term Cooking**.
+- Multiple distinct preparations within one meal or cooking session.
+- Preparation recognition with a simple opportunity to correct misunderstandings.
+- Ingredient suggestions and selections kept separately associated with each preparation, including shared ingredients used in more than one preparation.
+- A five-stage functional sequence: Meal Entry; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
+- No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire. Ahuva asks only for information that could materially change cardiovascular assessment, safety, or useful guidance.
+- Concise Guidance organised around **Understand my meal** and **How can I make it better?**, with transparent nutrition estimates and timely heart-health directives where supported.
+- Distinct planned, prepared, saved, and consumed states, with long-term batch and food-safety safeguards.
 
-**Current refinement order:**
-1. Fix and verify context understanding.
-2. Refine the results page.
-3. Add optional contextual meal logging.
-4. Validate the complete Cooking experience before moving on.
+The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
 
-**Context understanding is the current technical/product blocker.** A previous automated run had one failing clarification test (67 passed, 1 failed); the latest changes have not been successfully verified in a live Preview session. Do not describe the fix as complete.
-
-**Results page:** Needs a deliberate product-design pass. It should explain the user's meal, ingredient guidance and quantities, why the guidance matters, practical adjustments, and reliable nutritional insight where supported. It must not become a medical nutrition report.
-
-**Optional meal logging:** The user may prepare food for others, prepare it for later, review a planned meal, or not eat it at all. Therefore, the Cooking result must not imply consumption. The user can optionally log the meal when eaten, including at a later time, and confirm the actual portion consumed.
+**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. No implementation, visual design, production change, or deployment is authorised by this record.
 
 ### 3.2 Snacking
 
