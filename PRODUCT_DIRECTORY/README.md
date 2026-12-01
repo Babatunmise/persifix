@@ -940,3 +940,13 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Review timing:** Defer the broad refinement pass until the important product foundations are in place; then review the experience end to end and make the necessary adjustments together.
 - **Execution implication:** Prioritise working domain models, reliable data/provenance, deterministic calculations, clinical safeguards, and core user outcomes. Keep refinement observations recorded without repeatedly reopening stable surfaces.
 - **Approval boundaries remain:** This direction does not approve a food dataset, data ingestion, database changes, external AI activation, merge, or Production release.
+
+
+## Food-composition adapter foundation — 1 December 2026
+
+- **Implemented on isolated branch:** `src/lib/ahuva/food-composition-adapter.mjs` validates source manifests and adapts explicitly mapped source records into the canonical food-composition contract.
+- **Safeguards:** requires explicit commercial-use approval; matches catalogue source ID, record ID and version; rejects dish identities; preserves original source name, language, region, licence and attribution; does not infer nutrient identity.
+- **Integration:** Pot Math now retains source food identity and provenance on each contribution.
+- **Tests:** adapter tests cover source approval, version/record matching, user-entered identity mapping and an adapter-to-Pot-Math calculation. Validation is queued; do not mark Tested until the run completes.
+- **Specification:** [FOOD_COMPOSITION_ADAPTER_SPEC.md](./FOOD_COMPOSITION_ADAPTER_SPEC.md).
+- **Boundary:** no provider selected, no dataset imported, no API client, no Supabase persistence, and no clinical Guidance.
