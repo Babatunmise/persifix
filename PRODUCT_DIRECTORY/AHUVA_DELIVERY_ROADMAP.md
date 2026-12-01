@@ -151,3 +151,13 @@ A passing build or completed code task is not product acceptance.
 - **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining Short-term Cooking interaction and Guidance dependencies.
 - **Blocked:** Source-backed ingredient suggestions and nutrition Guidance remain blocked pending founder decision on a food-composition source and clinical/data controls.
 - **Unchanged governance:** No production credentials, schema changes, migrations, production data writes, external AI activation, merge, or production deployment.
+
+
+## Implementation audit update — 1 December 2026
+
+- **Implemented:** Ambiguous preparation splitting now requires an explicit user review. The proposed first and second preparation names are editable, and no split is applied until the user confirms. This protects combined dishes from being silently separated by a simple “and” heuristic.
+- **Deployed to Preview:** Commit `57534d7bcbb510693ebee09fa6c98809bb3d06ad` is deployed at `https://persifix-okdzmmteq-babatunmises-projects.vercel.app`; Vercel reports `READY`.
+- **Build evidence:** Next.js compilation, TypeScript completion, and static-page generation are present in the deployment build log. This does not establish interaction correctness or acceptance.
+- **Not yet verified:** Automated interaction coverage for the new split-review control and authenticated browser testing remain outstanding. Do not mark the feature Verified until both code-level and user-journey evidence are recorded.
+- **Next active work:** Continue the Short-term Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
+- **Approval boundary unchanged:** No schema changes, migrations, production writes, external AI activation, PR merge, or Production deployment.
