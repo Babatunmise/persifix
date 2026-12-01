@@ -202,3 +202,16 @@ A passing build or completed code task is not product acceptance.
 - GitHub Actions run `46715225919` completed successfully: all Ahuva tests, ESLint, TypeScript and full application build passed.
 - Status: **foundation implemented, tested and build-verified** on the isolated branch.
 - Vercel Preview attempts for the newer commits were canceled as subsequent commits superseded them. This is not an application build failure; the new module has no user-facing integration, so no additional Preview deployment is required for this foundation step.
+
+
+## Nutrient unit normalisation — implementation and validation
+
+- **Implemented:** `src/lib/ahuva/nutrient-units.mjs` normalises mass units (g, mg, µg/mcg) to mg and energy units (kJ/kcal) to kcal when an explicit nutrient dimension is supplied.
+- **Integrated into Pot Math:** nutrient aggregation uses canonical units while retaining original source values and units for provenance. Volume units and unknown dimensions are rejected.
+- **Validation:** GitHub Actions run `46716113287` passed 46 tests, ESLint, TypeScript and full application build. Run `46716473154`, which includes the dependency audit reporting step, also passed.
+- **Remaining:** source nutrient identity mapping and dataset adapters still require review; no data ingestion or clinical Guidance is enabled.
+
+## Security blocker identified — dependency audit
+
+- The validation install reports 8 transitive dependency vulnerabilities (7 moderate, 1 critical). Critical: `cross-spawn` Windows command injection, GHSA-ghv9-86vm-4v8m. Moderate: `minimatch` denial-of-service, GHSA-g3hv-75wg-m249, plus related TypeScript-ESLint dependency findings.
+- The audit reports compatible fixes are available. Dependency remediation is now an outstanding security task; do not merge or release until the critical finding is resolved and the full validation suite passes after the update.
