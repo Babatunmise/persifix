@@ -869,3 +869,12 @@ No visual design, mock-up, engineering, production change, or deployment is auth
 ## Ahuva delivery roadmap
 
 The phased delivery sequence, shared foundations, batch exit criteria, current completion estimates, and release gates are maintained in [`AHUVA_DELIVERY_ROADMAP.md`](./AHUVA_DELIVERY_ROADMAP.md). Batch 1 — Short-term Cooking remains the active implementation batch. The roadmap does not expand implementation authority beyond the existing isolated-branch approval.
+
+
+## Latest implementation audit — 1 December 2026
+
+- **Implemented on the isolated feature branch:** Preparation splitting now opens an editable two-part review. Ahuva does not split a preparation merely because its name contains “and”; the user must review both names and confirm the split.
+- **Build evidence:** Vercel Preview deployment for commit `57534d7bcbb510693ebee09fa6c98809bb3d06ad` reached `READY`. Its build log confirms successful Next.js compilation, TypeScript completion, and static-page generation.
+- **Not yet verified:** The new interaction has not yet received a separate automated interaction test or authenticated browser acceptance. The latest deployment's successful build is not product acceptance.
+- **Still outstanding:** Authenticated preview sign-in and Ahuva journey testing; review of preparation recognition across combined and separate global dishes; confirmation of the clarification presentation; source approval and deterministic clinical/nutrition Guidance.
+- **Governance:** PR #12 remains draft and unmerged. No database schema, migrations, production data, production configuration, external AI, or production release was changed.
