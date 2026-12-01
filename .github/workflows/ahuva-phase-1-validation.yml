@@ -10,7 +10,7 @@ on:
       - "package-lock.json"
       - ".github/workflows/ahuva-phase-1-validation.yml"
   pull_request:
-    branches: [main]
+    branches: [main, product-directory]
     paths:
       - "src/components/AhuvaKitchen.tsx"
       - "src/lib/ahuva/**"
