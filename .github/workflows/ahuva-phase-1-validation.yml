@@ -19,7 +19,7 @@ on:
       - ".github/workflows/ahuva-phase-1-validation.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   short-term-cooking:
@@ -32,32 +32,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Apply compatible dependency security updates
-        run: npm audit fix --package-lock-only
-      - name: Install updated lockfile
-        run: npm ci
       - name: Report dependency audit findings
         run: |
           npm audit --json > /tmp/npm-audit.json || true
-          node -e 'const audit = require("/tmp/npm-audit.json"); const vulnerabilities = audit.vulnerabilities || {}; console.log(JSON.stringify({summary: audit.metadata?.vulnerabilities, packages: Object.entries(vulnerabilities).map(([name, item]) => ({name, severity: item.severity, range: item.range, direct: item.isDirect, via: item.via.map((entry) => typeof entry === "string" ? entry : {name: entry.name, title: entry.title, range: entry.range, url: entry.url}), fixAvailable: item.fixAvailable}))}, null, 2));'
+          node -e 'const audit = require("/tmp/npm-audit.json"); const vulnerabilities = audit.vulnerabilities || {}; const packages = Object.entries(vulnerabilities).map(([name, item]) => ({name, severity: item.severity, range: item.range, direct: item.isDirect, via: item.via.map((entry) => typeof entry === "string" ? entry : {name: entry.name, title: entry.title, range: entry.range, url: entry.url}), fixAvailable: item.fixAvailable})); console.log(JSON.stringify({summary: audit.metadata?.vulnerabilities, packages}, null, 2)); if (packages.some((item) => ["high", "critical"].includes(item.severity))) process.exit(1);'
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
         run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs
       - name: Type-check the application
         run: npx tsc --noEmit
-      - name: Commit compatible dependency security updates
-        if: success() && github.event_name == 'push'
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "No lockfile changes were required."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Fix compatible dependency audit vulnerabilities"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Build the application
         run: npm run build
         env:
