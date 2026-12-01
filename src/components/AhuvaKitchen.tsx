@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  createSharedIngredientAssignments,
   identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
@@ -45,6 +46,8 @@ export default function AhuvaKitchen() {
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
+  const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
+  const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const idCounter = useRef(0);
 
   const newId = () => {
@@ -77,6 +80,8 @@ export default function AhuvaKitchen() {
     if (!canContinue) return;
     const identified = identifyPreparations(mealDescription);
     setPreparations(identified.map((name) => makePreparation(name, newId())));
+    setSharedIngredientDraft("");
+    setSharedPreparationIds([]);
     setReviewedInSession(false);
     setStage("review");
   }
@@ -161,6 +166,66 @@ export default function AhuvaKitchen() {
     setReviewedInSession(false);
   }
 
+  function addSharedIngredient() {
+    const assignments = createSharedIngredientAssignments(
+      sharedIngredientDraft,
+      sharedPreparationIds,
+    );
+    if (assignments.length === 0) return;
+
+    const assignmentsWithIds = assignments.map((assignment) => ({
+      ...assignment,
+      id: newId(),
+    }));
+
+    setPreparations((current) =>
+      current.map((preparation) => {
+        const assignment = assignmentsWithIds.find(
+          (item) => item.preparationId === preparation.id,
+        );
+        if (!assignment) return preparation;
+
+        const alreadyPresent = preparation.ingredients.some(
+          (ingredient) =>
+            ingredient.name.trim().toLocaleLowerCase() ===
+            assignment.name.toLocaleLowerCase(),
+        );
+        if (alreadyPresent) return preparation;
+
+        return {
+          ...preparation,
+          ingredients: [
+            ...preparation.ingredients,
+            { id: assignment.id, name: assignment.name, amount: "" },
+          ],
+        };
+      }),
+    );
+    setSharedIngredientDraft("");
+    setSharedPreparationIds([]);
+    setReviewedInSession(false);
+  }
+
+  function updateIngredientAmount(
+    preparationId: string,
+    ingredientId: string,
+    amount: string,
+  ) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId ? { ...ingredient, amount } : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    setReviewedInSession(false);
+  }
+
   function removeIngredient(preparationId: string, ingredientId: string) {
     setPreparations((current) =>
       current.map((preparation) =>
@@ -197,6 +262,8 @@ export default function AhuvaKitchen() {
     setPreparations([]);
     setStage("entry");
     setReviewedInSession(false);
+    setSharedIngredientDraft("");
+    setSharedPreparationIds([]);
     idCounter.current = 0;
   }
 
@@ -461,11 +528,19 @@ export default function AhuvaKitchen() {
                         >
                           <span>
                             <span className="font-medium">{ingredient.name}</span>
-                            {ingredient.amount && (
-                              <span className="ml-2 text-[#64796C]">
-                                · {ingredient.amount}
-                              </span>
-                            )}
+                            <input
+                              aria-label={`Amount of ${ingredient.name} in ${preparation.name}`}
+                              value={ingredient.amount}
+                              onChange={(event) =>
+                                updateIngredientAmount(
+                                  preparation.id,
+                                  ingredient.id,
+                                  event.target.value,
+                                )
+                              }
+                              placeholder="Amount (optional)"
+                              className="ml-2 w-36 rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                            />
                           </span>
                           <button
                             type="button"
@@ -488,6 +563,62 @@ export default function AhuvaKitchen() {
                 </div>
               ))}
             </div>
+
+            <section
+              className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4"
+              aria-labelledby="shared-ingredient-title"
+            >
+              <h4 id="shared-ingredient-title" className="text-sm font-semibold">
+                Using one ingredient in several dishes?
+              </h4>
+              <p className="mt-1 text-xs leading-5 text-[#68796E]">
+                Add it once, then choose where it belongs. Each dish keeps its
+                own amount, so nothing is combined or assumed.
+              </p>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  value={sharedIngredientDraft}
+                  onChange={(event) => setSharedIngredientDraft(event.target.value)}
+                  aria-label="Shared ingredient name"
+                  placeholder="Ingredient or seasoning"
+                  className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                />
+                <button
+                  type="button"
+                  onClick={addSharedIngredient}
+                  disabled={!sharedIngredientDraft.trim() || sharedPreparationIds.length < 2}
+                  className="rounded-xl bg-[#183D30] px-4 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Add to selected dishes
+                </button>
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {preparations.map((preparation) => (
+                  <label
+                    key={preparation.id}
+                    className="flex items-center gap-2 rounded-xl border border-[#E1E7DE] bg-white px-3 py-2 text-xs"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={sharedPreparationIds.includes(preparation.id)}
+                      onChange={(event) =>
+                        setSharedPreparationIds((current) =>
+                          event.target.checked
+                            ? [...current, preparation.id]
+                            : current.filter((id) => id !== preparation.id),
+                        )
+                      }
+                    />
+                    <span>{preparation.name}</span>
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] leading-5 text-[#87958A]">
+                Choose at least two dishes. Set or correct each amount separately
+                in its dish above.
+              </p>
+            </section>
+
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
               <button
                 type="button"
