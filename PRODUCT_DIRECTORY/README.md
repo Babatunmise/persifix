@@ -838,3 +838,8 @@ Grocery Intelligence must find the best achievable common ground between cardiov
 - Define acceptance tests for clinical relevance, regional realism, truthful stock information, user agency, and accurate Pantry updates.
 
 No visual design, mock-up, engineering, production change, or deployment is authorised by this product directive.
+
+
+## Ahuva delivery roadmap
+
+The phased delivery sequence, shared foundations, batch exit criteria, current completion estimates, and release gates are maintained in [`AHUVA_DELIVERY_ROADMAP.md`](./AHUVA_DELIVERY_ROADMAP.md). Batch 1 — Short-term Cooking remains the active implementation batch. The roadmap does not expand implementation authority beyond the existing isolated-branch approval.
