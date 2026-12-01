@@ -170,6 +170,16 @@ Not yet implemented or accepted:
 
 **Data dependency:** The approved food-reference layer currently has no populated, reviewed catalogue or food-composition dataset. FoodOn is an identity/classification candidate, not a recipe or nutrient database. Do not invent ingredient suggestions or nutrition values, seed unreviewed food records, or activate external AI to fill this gap. Evaluate and approve suitable globally inclusive food-composition sources before enabling source-backed suggestions or nutrient calculations.
 
+**Food-composition source landscape — preliminary research, not source approval (1 December 2026)**
+
+- **USDA FoodData Central:** Its official API guide states that FDC data are public domain under CC0 1.0 and asks users to provide attribution. It is a viable candidate for a source-specific adapter, but its coverage must not be treated as a global food catalogue. Source: https://fdc.nal.usda.gov/api-guide/
+- **FAO/INFOODS:** The directory identifies national, regional and international food-composition tables and databases; inclusion is not endorsement. Its listed resources include the global analytical AnFooD2.0 and food-biodiversity BioFoodComp4.0 datasets, as well as regional tables. Dataset-specific rights must be checked. FAO's general website terms restrict ordinary reuse to non-commercial products/services unless commercial rights are requested; third-party content may have separate rights. No commercial reuse is approved on this evidence. Sources: https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/ and https://www.fao.org/contact-us/terms/en/
+- **EuroFIR FoodEXplorer:** EuroFIR describes access to around 40 national food-composition databases through membership. This is a discovery/access route, not blanket permission to commercially reuse every underlying database. Check each provider's rights and terms. Source: https://www.eurofir.org/food-information/how-to-access-fcdbs/
+- **Open Food Facts:** Its database uses ODbL 1.0, with share-alike obligations; product images have separate CC BY-SA licensing. It may help with branded packaged-food identification, but is not automatically suitable as the core composition source. Complete a licence and derivative-database assessment before adoption. Source: https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/
+
+**Recommended architecture (proposal, not approval):** Keep food identity, food-composition records, branded products, portions, preparation states and clinical rules as separate domains. Use source-specific adapters and provenance, and combine approved datasets without treating one country's table as the global default. Apply the FAO/INFOODS evaluation framework to assess documentation, food coverage and identification, nutrient/component coverage, data quality, access, and update frequency. No dataset is selected or authorised for ingestion yet.
+
+
 **Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Long-term Cooking, database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
 
 
