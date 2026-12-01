@@ -18,7 +18,8 @@ const foodIdentity = {
 };
 
 const foodRecord = {
-  foodId: "food-tomato-cooked",
+  foodId: "ingredient-tomato",
+  sourceFoodId: "source-tomato-cooked",
   foodName: "Tomato, cooked",
   preparationState: "cooked",
   source,
