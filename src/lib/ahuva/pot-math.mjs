@@ -1,4 +1,5 @@
 import { validateFoodCompositionRecord } from "./food-composition.mjs";
+import { normalizeNutrientValue } from "./nutrient-units.mjs";
 
 const VALID_PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 
@@ -69,6 +70,8 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
   const nutrients = nutrientIds.map((nutrientId) => {
     const contributions = [];
     const missingIngredientUseIds = [];
+    const unsupportedUnitIngredientUseIds = [];
+    const dimensions = new Set();
     const units = new Set();
     const valueTypes = new Set();
 
@@ -79,7 +82,14 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         continue;
       }
 
-      units.add(nutrient.unit);
+      const normalized = normalizeNutrientValue(nutrient.value, nutrient.unit, nutrient.dimension);
+      if (!normalized) {
+        unsupportedUnitIngredientUseIds.push(use.id);
+        continue;
+      }
+
+      dimensions.add(nutrient.dimension);
+      units.add(normalized.unit);
       valueTypes.add(nutrient.valueType);
       contributions.push({
         ingredientUseId: use.id,
@@ -87,15 +97,18 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         sourceId: use.foodRecord.source.id,
         sourceVersion: use.foodRecord.source.version,
         sourceLicense: use.foodRecord.source.license,
-        valuePer100gEdible: nutrient.value,
+        sourceValuePer100gEdible: nutrient.value,
+        sourceUnit: nutrient.unit,
+        valuePer100gEdible: normalized.value,
         edibleMassGrams: use.edibleMassGrams,
-        amount: (nutrient.value * use.edibleMassGrams) / 100,
-        unit: nutrient.unit,
+        amount: (normalized.value * use.edibleMassGrams) / 100,
+        dimension: nutrient.dimension,
+        unit: normalized.unit,
         valueType: nutrient.valueType,
       });
     }
 
-    if (units.size > 1) {
+    if (unsupportedUnitIngredientUseIds.length > 0 || dimensions.size > 1 || units.size > 1) {
       return {
         nutrientId,
         status: "incomplete",
@@ -103,7 +116,8 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         unit: null,
         knownSubtotal: null,
         missingIngredientUseIds,
-        issue: "mixed_units_require_source_adapter_normalisation",
+        unsupportedUnitIngredientUseIds,
+        issue: "unsupported_or_incompatible_nutrient_unit",
         contributions,
       };
     }
