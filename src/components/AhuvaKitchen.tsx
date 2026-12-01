@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   createSharedIngredientAssignments,
   identifyPreparations,
@@ -25,9 +26,10 @@ type Preparation = {
   amountDraft: string;
   sodiumUse: string;
   cookingFat: string;
+  portionContext: string;
 };
 
-type Stage = "entry" | "review" | "ingredients" | "clarification";
+type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
 
 function makePreparation(name: string, id: string): Preparation {
   return {
@@ -38,6 +40,7 @@ function makePreparation(name: string, id: string): Preparation {
     amountDraft: "",
     sodiumUse: "",
     cookingFat: "",
+    portionContext: "",
   };
 }
 
@@ -258,6 +261,10 @@ export default function AhuvaKitchen() {
     setReviewedInSession(false);
   }
 
+  function updatePortionContext(preparationId: string, value: string) {
+    setPreparations((current) => current.map((preparation) => preparation.id === preparationId ? { ...preparation, portionContext: value } : preparation));
+  }
+
   function reset() {
     setMealDescription("");
     setPreparations([]);
@@ -273,13 +280,11 @@ export default function AhuvaKitchen() {
       <header className="mx-auto flex max-w-4xl items-center justify-between border-b border-[#183D30]/10 py-5">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#718477]">
-            Sanctos · Kitchen Studio
+            Kitchen Studio · Cooking
           </p>
-          <h1 className="mt-1 font-serif text-3xl leading-none">Ahuva</h1>
+          <h1 className="mt-1 font-serif text-3xl leading-none">Short-term Cooking</h1>
         </div>
-        <span className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">
-          Heart Health Guardian
-        </span>
+        <Link href="/kitchen/cooking" className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">Cooking home</Link>
       </header>
 
       <div className="mx-auto max-w-3xl pt-10 sm:pt-14">
@@ -294,27 +299,12 @@ export default function AhuvaKitchen() {
           review each one separately. You stay in control.
         </p>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Cooking duration">
-          <div className="rounded-2xl border border-[#315B49] bg-[#EEF4EB] p-4">
-            <p className="text-sm font-semibold">Short-term Cooking</p>
-            <p className="mt-1 text-sm leading-6 text-[#68796E]">
-              For a meal you’re preparing now or soon.
-            </p>
-            <span className="mt-3 inline-flex rounded-full bg-[#DCE9D8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#315B49]">
-              Available now
-            </span>
+        <div className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-[#183D30]/10 bg-white/70 px-4 py-3">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Cooking journey</p>
+            <p className="mt-1 text-sm font-semibold text-[#315B49]">Short-term Cooking</p>
           </div>
-          <div className="rounded-2xl border border-[#E1E7DE] bg-white/65 p-4">
-            <p className="text-sm font-semibold text-[#64796C]">
-              Long-term Cooking
-            </p>
-            <p className="mt-1 text-sm leading-6 text-[#87958A]">
-              For larger batches prepared across several meals or days.
-            </p>
-            <span className="mt-3 inline-flex rounded-full bg-[#F1F0E9] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#7B857D]">
-              Not available yet
-            </span>
-          </div>
+          <Link href="/kitchen/cooking" className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Change journey</Link>
         </div>
 
         {stage === "entry" && (
@@ -630,11 +620,39 @@ export default function AhuvaKitchen() {
               </button>
               <button
                 type="button"
-                onClick={() => setStage("clarification")}
+                onClick={() => setStage("proportions")}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
               >
                 Continue →
               </button>
+            </div>
+          </section>
+        )}
+
+        {stage === "proportions" && (
+          <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="proportions-title">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Step 3 · Servings and proportions</p>
+            <h3 id="proportions-title" className="mt-2 font-serif text-2xl">Anything about the amounts that matters?</h3>
+            <p className="mt-2 text-sm leading-6 text-[#718477]">
+              You do not need to count servings or measure everything. Add a detail only if it helps explain the meal; otherwise, continue.
+            </p>
+            <div className="mt-5 space-y-4">
+              {preparations.map((preparation) => (
+                <label key={preparation.id} className="block rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
+                  <span className="text-sm font-semibold">{preparation.name}</span>
+                  <textarea
+                    rows={2}
+                    value={preparation.portionContext}
+                    onChange={(event) => updatePortionContext(preparation.id, event.target.value)}
+                    placeholder="Optional: a useful amount, serving or proportion detail"
+                    className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[#789780]"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
+              <button type="button" onClick={() => setStage("ingredients")} className="text-sm font-semibold text-[#315B49]">← Back to ingredients</button>
+              <button type="button" onClick={() => setStage("clarification")} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]">Continue →</button>
             </div>
           </section>
         )}
@@ -645,7 +663,7 @@ export default function AhuvaKitchen() {
             aria-labelledby="clarification-title"
           >
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">
-              Step 3 · Relevant heart-health details
+              Step 4 · Relevant heart-health details
             </p>
             <h3 id="clarification-title" className="mt-2 font-serif text-2xl">
               Just a little more context, if you know it.
@@ -726,7 +744,7 @@ export default function AhuvaKitchen() {
                 onClick={() => setReviewedInSession(true)}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
               >
-                Review meal details
+                Continue to Guidance
               </button>
             </div>
 
