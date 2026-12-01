@@ -50,7 +50,7 @@ jobs:
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
-        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs
+        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs
       - name: Type-check the application
         run: npx tsc --noEmit
       - name: Build the application
