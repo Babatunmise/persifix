@@ -211,7 +211,22 @@ A passing build or completed code task is not product acceptance.
 - **Validation:** GitHub Actions run `46716113287` passed 46 tests, ESLint, TypeScript and full application build. Run `46716473154`, which includes the dependency audit reporting step, also passed.
 - **Remaining:** source nutrient identity mapping and dataset adapters still require review; no data ingestion or clinical Guidance is enabled.
 
-## Security blocker identified — dependency audit
+## Dependency security remediation — resolved on isolated branch
 
-- The validation install reports 8 transitive dependency vulnerabilities (7 moderate, 1 critical). Critical: `cross-spawn` Windows command injection, GHSA-ghv9-86vm-4v8m. Moderate: `minimatch` denial-of-service, GHSA-g3hv-75wg-m249, plus related TypeScript-ESLint dependency findings.
-- The audit reports compatible fixes are available. Dependency remediation is now an outstanding security task; do not merge or release until the critical finding is resolved and the full validation suite passes after the update.
+- The original audit identified 8 transitive development-dependency vulnerabilities (7 moderate, 1 critical).
+- Compatible dependency updates are now recorded in `package-lock.json`: `cross-spawn` 7.1.2, affected `minimatch` 11.0.10, and updated TypeScript-ESLint dependencies.
+- The lockfile was regenerated with npm 11.11.0 to preserve Linux platform-specific `libc` selectors for glibc/musl optional dependencies.
+- Latest `npm audit` result: **0 vulnerabilities**.
+- GitHub Actions run `46717968418` passed 46 tests, ESLint, TypeScript and full application build.
+- Vercel Preview for the latest commit is rate-limited by the platform. This is not a code-build failure. No Production dependency update or deployment occurred.
+
+
+## Consolidated foundation validation — 1 December 2026
+
+- **Food identity/preparation foundation:** implemented, tested and build-verified.
+- **Pot Math arithmetic and nutrient unit normalisation:** implemented, tested and build-verified. Source provenance, missing-value, measurement, preparation-state and unit safeguards are active in the pure calculation layer.
+- **Dependency security:** compatible updates applied; npm audit is clean; Linux `libc` selectors retained in the lockfile.
+- **Evidence:** GitHub Actions run `46717968418` — 46 tests passed, ESLint passed, TypeScript passed, full application build passed, and npm audit reported zero vulnerabilities.
+- **Not yet delivered:** no approved food-composition dataset, no data ingestion or source adapters, no nutrient identity mapping, no clinical rule engine, no user-facing meal Guidance, and no database persistence.
+- **Preview limitation:** Vercel reports a build-rate-limit for the latest branch commit. The new foundation is not user-facing, so continue isolated code validation without repeatedly attempting Preview deployments.
+- **Governance:** PR #12 remains draft/unmerged; no Production changes, external AI activation, or database migrations.
