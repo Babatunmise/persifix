@@ -80,7 +80,7 @@ Do not create a separate guardian for every biological mechanism.
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** Not authorised by this record.
+**Implementation status:** Phase 1 Short-term Cooking implementation authorised by the founder on 1 December 2026; isolated-branch implementation and validation only. No database changes, external AI activation, merge, production changes, or deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
@@ -151,7 +151,7 @@ The current Cooking specification defines:
 
 The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
 
-**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. No implementation, visual design, production change, or deployment is authorised by this record.
+**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 Short-term Cooking implementation is now authorised on the isolated feature branch. No database change, external AI activation, merge, production change, or deployment is authorised.
 
 ### 3.2 Snacking
 
