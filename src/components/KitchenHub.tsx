@@ -56,7 +56,7 @@ export default function KitchenHub() {
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Kitchen overview</p>
               <h3 id="kitchen-status" className="mt-1 font-serif text-2xl">Kitchen Status</h3>
             </div>
-            <span className="rounded-full bg-[#F2F1EC] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#7D887F]">Not yet populated</span>
+            <span className="rounded-full bg-[#F2F1EC] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#7D887F]">Awaiting connection</span>
           </div>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#718477]">
             Your kitchen overview will reflect ingredients and saved preparations you have confirmed. Nothing is assumed to be available, used or running low.
@@ -64,11 +64,11 @@ export default function KitchenHub() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl bg-[#F7F8F4] p-4">
               <p className="text-xs font-semibold text-[#526B5A]">Pantry</p>
-              <p className="mt-1 font-serif text-2xl">No confirmed ingredients</p>
+              <p className="mt-1 font-serif text-xl">Pantry connection pending</p>
             </div>
             <div className="rounded-2xl bg-[#F7F8F4] p-4">
               <p className="text-xs font-semibold text-[#526B5A]">Available preparations</p>
-              <p className="mt-1 font-serif text-2xl">No saved preparations</p>
+              <p className="mt-1 font-serif text-xl">Saved preparations connection pending</p>
             </div>
           </div>
         </section>
