@@ -49,14 +49,6 @@ function makePreparation(name: string, id: string): Preparation {
   };
 }
 
-function hasSodiumSource(preparation: Preparation): boolean {
-  return preparation.ingredients.some((ingredient) =>
-    /\\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\\b/i.test(
-      ingredient.name,
-    ),
-  );
-}
-
 function needsSodiumClarification(preparation: Preparation): boolean {
   const sourceNeedsDetail = preparation.ingredients.some(
     (ingredient) =>
@@ -64,7 +56,7 @@ function needsSodiumClarification(preparation: Preparation): boolean {
         ingredient.name,
       ) && !ingredient.amount.trim(),
   );
-  return sourceNeedsDetail && !preparation.sodiumUse.trim();
+  return sourceNeedsDetail;
 }
 
 function needsFatClarification(preparation: Preparation): boolean {
@@ -73,7 +65,7 @@ function needsFatClarification(preparation: Preparation): boolean {
       ingredient.name.trim(),
     ),
   );
-  return genericFat && !preparation.cookingFat.trim();
+  return genericFat;
 }
 
 export default function AhuvaKitchen() {
