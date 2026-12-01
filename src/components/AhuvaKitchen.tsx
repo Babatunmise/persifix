@@ -119,9 +119,10 @@ export default function AhuvaKitchen() {
   }
 
   function addPreparation() {
+    const preparationId = newId();
     setPreparations((current) => [
       ...current,
-      makePreparation("", newId()),
+      makePreparation("", preparationId),
     ]);
     setReviewedInSession(false);
   }
