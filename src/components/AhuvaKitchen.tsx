@@ -262,7 +262,14 @@ export default function AhuvaKitchen() {
   }
 
   function updatePortionContext(preparationId: string, value: string) {
-    setPreparations((current) => current.map((preparation) => preparation.id === preparationId ? { ...preparation, portionContext: value } : preparation));
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? { ...preparation, portionContext: value }
+          : preparation,
+      ),
+    );
+    setReviewedInSession(false);
   }
 
   function reset() {
@@ -744,7 +751,7 @@ export default function AhuvaKitchen() {
                 onClick={() => setReviewedInSession(true)}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
               >
-                Continue to Guidance
+                Review meal details
               </button>
             </div>
 
@@ -754,7 +761,7 @@ export default function AhuvaKitchen() {
                 aria-live="polite"
               >
                 <p className="text-sm font-semibold">
-                  Your meal details are ready for the next step.
+                  Your meal details are captured for this session.
                 </p>
                 <p className="mt-1 text-sm leading-6 text-[#68796E]">
                   {preparations.length} preparations and {ingredientCount} intended
@@ -762,9 +769,9 @@ export default function AhuvaKitchen() {
                   confirmation that the ingredients were actually used.
                 </p>
                 <p className="mt-2 text-xs leading-5 text-[#87958A]">
-                  Nutrition assessment and Ahuva’s two Guidance areas are not
-                  connected yet. No nutrient estimates or health conclusions
-                  have been generated.
+                  Verified nutrition assessment and Ahuva’s two Guidance areas
+                  are not connected yet. No nutrient estimates or cardiovascular
+                  conclusions have been generated.
                 </p>
               </div>
             )}
