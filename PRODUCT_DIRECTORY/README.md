@@ -965,3 +965,13 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Preparation state:** the current screen does not yet capture raw/cooked/processed/prepared state. The validator does not invent it; explicit preparation-state capture remains required before composition-backed calculations can be connected.
 - **Validation:** GitHub Actions run `46719717969` passed 62 tests, ESLint, TypeScript and full application build; npm audit reported zero vulnerabilities.
 - **Preview:** Vercel continues to rate-limit new Preview deployments. This UI logic is build-verified but still needs browser acceptance when Preview capacity is available.
+
+
+## Explicit ingredient-to-food-record matching — 1 December 2026
+
+- **Implemented:** `src/lib/ahuva/food-record-matching.mjs` validates a proposed ingredient identity against one exact source-backed food record.
+- **Safeguards:** explicit user confirmation, exact ingredient identity, explicit ingredient-level preparation state, exact source/record/version for catalogue identities, complete source provenance, and explicit commercial-use approval are required.
+- **No fuzzy matching:** the contract cannot rank, silently substitute, infer preparation state, or approve a dataset.
+- **Important modelling decision:** preparation state for nutrition matching belongs to each ingredient use; a dish-level state must not be copied across ingredients because one dish can contain ingredients in different states.
+- **Not yet connected:** the Short-term Cooking UI does not yet capture ingredient-level preparation state or offer catalogue matching. These remain gated until an approved source is available.
+- **Specification:** [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
