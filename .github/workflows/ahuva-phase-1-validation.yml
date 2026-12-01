@@ -1,0 +1,72 @@
+name: Ahuva Phase 1 validation
+
+on:
+  push:
+    branches: [ahuva/phase-1-short-term-cooking]
+    paths:
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/lib/ahuva/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ahuva-phase-1-validation.yml"
+  pull_request:
+    branches: [main, product-directory]
+    paths:
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/lib/ahuva/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ahuva-phase-1-validation.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  short-term-cooking:
+    name: Ahuva short-term cooking checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Use npm with cross-platform lockfile metadata support
+        run: |
+          npm install --global npm@11.11.0
+          npm --version
+      - name: Rebuild lockfile with npm 11 platform metadata
+        run: |
+          rm package-lock.json
+          npm install --package-lock-only --ignore-scripts
+      - name: Apply compatible dependency security fixes
+        run: npm audit fix --package-lock-only
+      - name: Install updated lockfile
+        run: npm ci
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const audit = require("/tmp/npm-audit.json"); const vulnerabilities = audit.vulnerabilities || {}; const packages = Object.entries(vulnerabilities).map(([name, item]) => ({name, severity: item.severity, range: item.range, direct: item.isDirect, via: item.via.map((entry) => typeof entry === "string" ? entry : {name: entry.name, title: entry.title, range: entry.range, url: entry.url}), fixAvailable: item.fixAvailable})); console.log(JSON.stringify({summary: audit.metadata?.vulnerabilities, packages}, null, 2)); if (packages.some((item) => ["high", "critical"].includes(item.severity))) process.exit(1);'
+      - name: Test meal and preparation recognition
+        run: npm run test:ahuva
+      - name: Lint Ahuva experience and recognition helpers
+        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs
+      - name: Type-check the application
+        run: npx tsc --noEmit
+      - name: Build the application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key-not-a-secret
+      - name: Commit verified lockfile security updates
+        if: success() && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes were required."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Preserve platform metadata in secured dependency lockfile"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

@@ -67,20 +67,50 @@ Do not create a separate guardian for every biological mechanism.
 
 ## 2. Current operating focus
 
-**Current phase (30 November 2026):** Marketing and product design decisions.
+**Current phase (1 December 2026):** Ahuva entry and Kitchen Studio homepage integration, alongside isolated Short-term Cooking implementation and validation.
 
 - Mercury continues as the public marketing and market-discovery engine.
 - Argus / Executive Office maintains product requirements, decisions, dependencies, and governance.
-- Substantial engineering work is paused while product experiences are clarified.
+- Founder authorisation for the Ahuva entry overview, six-destination navigation, Kitchen Studio homepage, and destination entry screens is recorded in [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md).
+- Pantry, Grocery Intelligence, and Saved Preparation destination screens are navigational/product-orientation surfaces only until their detailed data models, functional acceptance criteria, and implementation approvals are complete.
 - Vercel deployment limits and bootstrapped resource constraints require disciplined, consolidated testing and deployment.
-- No production merge, deployment, or database change is authorised by this product-design register.
+- No production merge, deployment, database change, or external AI activation is authorised.
 
 ---
+
+
+## 2A. Delivery register — 1 December 2026
+
+This register distinguishes implementation from verification and release.
+
+| Work item | Status | Evidence / boundary |
+|---|---|---|
+| Ahuva overview and six-destination navigation | Implemented in feature branch | Preview code; full end-to-end acceptance still pending |
+| Kitchen Studio homepage and three primary destinations | Implemented in feature branch | Orientation surfaces only; Pantry/Grocery/Saved Preparation are not functional record-management workflows |
+| Cooking journey chooser; separate Short-term and Long-term routes | Implemented in feature branch | Long-term remains in-design, not a functional cooking workflow |
+| Short-term Cooking entry, preparation review, ingredients, proportions context and cardiovascular clarification | Partially implemented | Core interaction foundation exists; source-backed suggestions and Guidance remain incomplete |
+| Sign-in / account-creation entry restoration | Implemented | Authenticated entry page restored; auth-protected routes remain protected |
+| Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
+| Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent cooking-session identity integration and foundation deployments; GitHub Actions build remains green |
+| Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
+| Automated code checks | Passed on the latest code-bearing commit | 62 tests, lint, TypeScript and production build passed on validation commit `bd7822a`; dependency audit clean |
+| Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
+| Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
+| Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
+| Nutrient unit normalisation | Implemented, tested and build-verified on isolated branch | Explicit mass/energy dimensions only; volume conversion rejected; source units retained |
+| Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Identity model integrated into Short-term Cooking review; no persistence or catalogue ingestion |
+| Food-composition adapter foundation | Implemented, tested and build-verified on isolated branch | Generic source-gated adapter only; no provider API or dataset ingestion |
+| Cooking session identity validation | Integrated into Short-term Cooking; tested and build-verified | Validates dish/ingredient identity and shared assignments; selected is not used/consumed |
+| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
+| Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
+
+The Preview environment configuration is not a production configuration. Do not copy these Preview values into Production. A successful Vercel build proves deployment configuration was included at build time; it does not by itself prove successful authentication, database permissions, or the end-to-end user experience.
+
 
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** Not authorised by this record.
+**Implementation status:** The Ahuva entry / Kitchen Studio navigation increment and the current Short-term Cooking foundation are implemented on the isolated feature branch and deployed to a READY Preview. Preview-only Supabase environment variables are configured. Authenticated runtime verification, complete Short-term Cooking acceptance, and product/clinical validation remain outstanding. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
@@ -96,7 +126,7 @@ These are distinct user experiences with different contexts, levels of user cont
 ### Ahuva entry experience, consumption history, and hydration
 
 **Status:** Product direction agreed by the founder; detailed interaction and clinical requirements remain to be designed.  
-**Implementation status:** Not authorised by this record.
+**Implementation status:** The Ahuva overview and six-destination navigation are authorised for isolated-branch implementation under [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md). Food history and hydration functionality remain unauthorised pending detailed design.
 
 **Entry overview**
 - On entering Ahuva, users should see a short overview explaining what Ahuva is for, what support it offers, and how its six destinations help with different food and beverage situations.
@@ -135,7 +165,7 @@ These are distinct user experiences with different contexts, levels of user cont
 
 **Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
 **Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
-**Implementation status:** Not authorised.
+**Implementation status:** Phase 1 Short-term Cooking is partially implemented on the isolated feature branch and available in a READY Preview. The separate execution authorisation addendum governs scope; database changes, external AI activation, merge, production changes, and production deployment remain unauthorised.
 
 Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
 
@@ -144,14 +174,46 @@ The current Cooking specification defines:
 - Multiple distinct preparations within one meal or cooking session.
 - Preparation recognition with a simple opportunity to correct misunderstandings.
 - Ingredient suggestions and selections kept separately associated with each preparation, including shared ingredients used in more than one preparation.
-- A five-stage functional sequence: Meal Entry; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
+- A six-stage functional sequence: Meal Entry; Preparation Understanding; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
 - No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire. Ahuva asks only for information that could materially change cardiovascular assessment, safety, or useful guidance.
 - Concise Guidance organised around **Understand my meal** and **How can I make it better?**, with transparent nutrition estimates and timely heart-health directives where supported.
 - Distinct planned, prepared, saved, and consumed states, with long-term batch and food-safety safeguards.
 
 The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
 
-**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. No implementation, visual design, production change, or deployment is authorised by this record.
+**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 implementation is underway on the isolated feature branch. The preview deployment is READY, but authenticated runtime and full product acceptance are not yet verified. No database change, external AI activation, merge, production change, or production deployment is authorised.
+
+**Phase 1 implementation record — 1 December 2026**
+
+Implemented on `ahuva/phase-1-short-term-cooking`:
+- Shared ingredient entry across multiple preparations, with each preparation retaining its own independent ingredient use and amount.
+- Direct editing of each ingredient amount after entry.
+- Shared-ingredient targets are cleared when a preparation is removed.
+- Cardiovascular clarification no longer repeats after the user supplies an answer or explicitly says they do not know.
+- Unit tests added for shared-ingredient assignment and clarification completion.
+
+Not yet implemented or accepted:
+- Source-backed, preparation-specific ingredient suggestions.
+- The two Guidance areas: Understand my meal and How can I make it better?
+- Nutrition estimates, deterministic Pot Math and clinical validation.
+- Full global-cuisine recognition and authenticated end-to-end usability testing.
+
+**Data dependency:** The approved food-reference layer currently has no populated, reviewed catalogue or food-composition dataset. FoodOn is an identity/classification candidate, not a recipe or nutrient database. Do not invent ingredient suggestions or nutrition values, seed unreviewed food records, or activate external AI to fill this gap. Evaluate and approve suitable globally inclusive food-composition sources before enabling source-backed suggestions or nutrient calculations.
+
+**Food-composition source landscape — preliminary research, not source approval (1 December 2026)**
+
+- **USDA FoodData Central:** Its official API guide states that FDC data are public domain under CC0 1.0 and asks users to provide attribution. It is a viable candidate for a source-specific adapter, but its coverage must not be treated as a global food catalogue. Source: https://fdc.nal.usda.gov/api-guide/
+- **FAO/INFOODS:** The directory identifies national, regional and international food-composition tables and databases; inclusion is not endorsement. Its listed resources include the global analytical AnFooD2.0 and food-biodiversity BioFoodComp4.0 datasets, as well as regional tables. Dataset-specific rights must be checked. FAO's general website terms restrict ordinary reuse to non-commercial products/services unless commercial rights are requested; third-party content may have separate rights. No commercial reuse is approved on this evidence. Sources: https://www.fao.org/infoods/infoods/tables-and-databases/faoinfoods-databases/en/ and https://www.fao.org/contact-us/terms/en/
+- **EuroFIR FoodEXplorer:** EuroFIR describes access to around 40 national food-composition databases through membership. This is a discovery/access route, not blanket permission to commercially reuse every underlying database. Check each provider's rights and terms. Source: https://www.eurofir.org/food-information/how-to-access-fcdbs/
+- **Open Food Facts:** Its database uses ODbL 1.0, with share-alike obligations; product images have separate CC BY-SA licensing. It may help with branded packaged-food identification, but is not automatically suitable as the core composition source. Complete a licence and derivative-database assessment before adoption. Source: https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/
+
+**Recommended architecture (proposal, not approval):** Keep food identity, food-composition records, branded products, portions, preparation states and clinical rules as separate domains. Use source-specific adapters and provenance, and combine approved datasets without treating one country's table as the global default. Apply the FAO/INFOODS evaluation framework to assess documentation, food coverage and identification, nutrient/component coverage, data quality, access, and update frequency. No dataset is selected or authorised for ingestion yet.
+
+**Expanded source assessment — 1 December 2026:** See [FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md](./FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md) for the comparative licensing, coverage and quality assessment of USDA FoodData Central, FAO/INFOODS, ANSES-CIQUAL, EuroFIR and Open Food Facts. The current recommendation is a limited USDA CC0 pilot alongside written commercial-rights checks for FAO/INFOODS and a separate CIQUAL licence review. This remains a proposal; no dataset is selected or approved for ingestion.
+
+
+**Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Long-term Cooking, database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
+
 
 ### 3.2 Snacking
 
@@ -808,3 +870,124 @@ Grocery Intelligence must find the best achievable common ground between cardiov
 - Define acceptance tests for clinical relevance, regional realism, truthful stock information, user agency, and accurate Pantry updates.
 
 No visual design, mock-up, engineering, production change, or deployment is authorised by this product directive.
+
+
+## Ahuva delivery roadmap
+
+The phased delivery sequence, shared foundations, batch exit criteria, current completion estimates, and release gates are maintained in [`AHUVA_DELIVERY_ROADMAP.md`](./AHUVA_DELIVERY_ROADMAP.md). Batch 1 — Short-term Cooking remains the active implementation batch. The roadmap does not expand implementation authority beyond the existing isolated-branch approval.
+
+
+## Latest implementation audit — 1 December 2026
+
+- **Implemented on the isolated feature branch:** Preparation splitting now opens an editable two-part review. Ahuva does not split a preparation merely because its name contains “and”; the user must review both names and confirm the split.
+- **Build evidence:** Vercel Preview deployment for commit `57534d7bcbb510693ebee09fa6c98809bb3d06ad` reached `READY`. Its build log confirms successful Next.js compilation, TypeScript completion, and static-page generation.
+- **Not yet verified:** The new interaction has not yet received a separate automated interaction test or authenticated browser acceptance. The latest deployment's successful build is not product acceptance.
+- **Still outstanding:** Authenticated preview sign-in and Ahuva journey testing; review of preparation recognition across combined and separate global dishes; confirmation of the clarification presentation; source approval and deterministic clinical/nutrition Guidance.
+- **Governance:** PR #12 remains draft and unmerged. No database schema, migrations, production data, production configuration, external AI, or production release was changed.
+
+
+## Shared foundation progress — Pot Math — 1 December 2026
+
+- **Implemented in the isolated feature branch:** `src/lib/ahuva/food-composition.mjs` defines validation for source-attributed food-composition records; `src/lib/ahuva/pot-math.mjs` provides deterministic arithmetic for explicitly known edible gram weights.
+- **Safeguards implemented:** source commercial-use approval gate; explicit preparation-state matching; per-100 g edible basis; no volume-to-mass inference; missing nutrients remain unknown; mixed units cannot be added; partial subtotals are never labelled meal totals; contribution-level provenance is retained.
+- **Automated evidence:** 30 Ahuva tests passed, ESLint passed for the Ahuva experience and new modules, TypeScript passed, and the full application build passed on commit `bd9af5650b7616796e7a49483998823a4f100324`. The corresponding Vercel Preview deployment reached READY.
+- **Specification:** see [POT_MATH_FOUNDATION_SPEC.md](./POT_MATH_FOUNDATION_SPEC.md).
+- **Not implemented/authorised:** no food dataset imported, no provider selected, no Supabase schema or data changes, no clinical rules, no user-facing nutrition Guidance, and no Production changes.
+- **Next:** complete the build check; then continue source-agnostic ingredient identity/provenance foundations while the founder's food-data pilot decision remains outstanding.
+
+- **Final validation confirmation:** GitHub Actions run `46714681433` completed successfully: all 30 tests, ESLint, TypeScript and production build passed. Vercel Preview for the same code commit reached READY at `https://persifix-fbh4tu790-babatunmises-projects.vercel.app`. The modules remain foundational only and are not connected to user-facing Guidance.
+
+
+## Food identity foundation progress — 1 December 2026
+
+- **Implemented on isolated branch:** `src/lib/ahuva/food-identity.mjs` validates distinct ingredient and dish identities, user-entered versus catalogue-backed origin, multilingual/regional names, explicit variants, dish preparations and preparation states, and ingredient-use links.
+- **State safeguards:** suggested, selected, and used-in-preparation are distinct. “Used” does not mean consumed. Amounts remain optional; when supplied they require a positive value and explicit unit.
+- **Tests:** new tests cover user-entered identities, catalogue provenance, multilingual labels, variants, preparation states, ingredient-use states and optional quantities. GitHub Actions run `46715225919` passed all Ahuva tests, ESLint, TypeScript and the full application build. The latest Vercel Preview attempts were canceled as newer commits superseded them; no new Preview deployment is required for this non-UI foundation.
+- **Specification:** [FOOD_IDENTITY_FOUNDATION_SPEC.md](./FOOD_IDENTITY_FOUNDATION_SPEC.md).
+- **No persistence or dataset ingestion:** this is a pure validation contract; no Supabase schema, production data or third-party dataset was changed.
+
+- **Final validation confirmation:** GitHub Actions run `46715225919` completed successfully for the food identity module: all Ahuva tests, ESLint, TypeScript and full application build passed. Vercel canceled the Preview attempts for these commits when newer branch commits superseded them; this is not a code-build failure. The previously READY Preview from the Pot Math code commit remains the latest confirmed deployment, and the food identity module has no user-facing integration yet.
+
+
+## Nutrient unit normalisation progress — 1 December 2026
+
+- **Implemented:** `src/lib/ahuva/nutrient-units.mjs` normalises explicit mass units (g, mg, µg/mcg) to mg and energy units (kJ/kcal) to kcal. Pot Math now uses the canonical values for aggregation while preserving original source values and units.
+- **Safeguards:** dimensions must be explicit; volume units and unknown dimensions are rejected; no volume-to-mass conversion is attempted.
+- **Validation:** GitHub Actions run `46716113287` passed 46 Ahuva tests, ESLint, TypeScript and the full application build. The subsequent workflow run `46716473154` also passed with the dependency-audit reporting step included.
+- **No dataset or clinical activation:** nutrient identity mapping remains a reviewed source-adapter responsibility. No food dataset was imported and no user-facing Guidance is enabled.
+
+## Dependency security remediation — 1 December 2026
+
+**Status: Resolved on isolated branch**
+
+- The original audit found 8 transitive development-dependency vulnerabilities: 7 moderate and 1 critical.
+- Applied compatible lockfile updates: `cross-spawn` is now 7.1.2 and the affected `minimatch` dependency is now 11.0.10; related TypeScript-ESLint dependencies were updated.
+- Regenerated the lockfile using npm 11.11.0 so Linux platform-specific `libc` selectors are retained for glibc/musl optional dependencies.
+- Latest audit result: **0 vulnerabilities**.
+- Latest validation run `46717968418`: 46 tests passed; ESLint, TypeScript and full application build passed.
+- The current Vercel Preview check is blocked by Vercel's build-rate limit, not an application build failure. The new shared foundation has no user-facing integration; no additional Preview deployment is required at this stage.
+- No Production dependency update or deployment has occurred.
+
+
+## Latest consolidated validation — 1 December 2026
+
+- GitHub Actions run `46719717969` passed all 62 Ahuva tests, ESLint, TypeScript and full application build.
+- npm audit reported 0 vulnerabilities after compatible dependency updates.
+- `package-lock.json` was regenerated using npm 11.11.0 and verified to retain Linux `libc` metadata, including glibc/musl selectors.
+- The Vercel Preview check for the latest branch commit was rate-limited by Vercel. This did not affect the GitHub build or tests; the new foundation modules are not yet wired into user-facing journeys.
+
+
+## Founder delivery pacing decision — 1 December 2026
+
+- **Direction:** Continue building the agreed foundational product capabilities step by step. Do not spend current execution time on nonessential visual or interaction refinement where the experience is acceptable for now.
+- **Review timing:** Defer the broad refinement pass until the important product foundations are in place; then review the experience end to end and make the necessary adjustments together.
+- **Execution implication:** Prioritise working domain models, reliable data/provenance, deterministic calculations, clinical safeguards, and core user outcomes. Keep refinement observations recorded without repeatedly reopening stable surfaces.
+- **Approval boundaries remain:** This direction does not approve a food dataset, data ingestion, database changes, external AI activation, merge, or Production release.
+
+
+## Food-composition adapter foundation — 1 December 2026
+
+- **Implemented on isolated branch:** `src/lib/ahuva/food-composition-adapter.mjs` validates source manifests and adapts explicitly mapped source records into the canonical food-composition contract.
+- **Safeguards:** requires explicit commercial-use approval; matches catalogue source ID, record ID and version; rejects dish identities; preserves original source name, language, region, licence and attribution; does not infer nutrient identity.
+- **Integration:** Pot Math now retains source food identity and provenance on each contribution.
+- **Tests:** adapter tests cover source approval, version/record matching, user-entered identity mapping and an adapter-to-Pot-Math calculation. GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build.
+- **Specification:** [FOOD_COMPOSITION_ADAPTER_SPEC.md](./FOOD_COMPOSITION_ADAPTER_SPEC.md).
+- **Boundary:** no provider selected, no dataset imported, no API client, no Supabase persistence, and no clinical Guidance.
+
+- **Adapter validation confirmation:** GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build. The adapter is now **implemented, tested and build-verified** on the isolated branch.
+
+
+## Cooking session identity integration — 1 December 2026
+
+- **Integrated into Short-term Cooking:** the final “Review meal details” action now validates the current session against the food identity and ingredient-use contracts.
+- **Shared ingredients:** one stable ingredient identity is reused across the preparations the user explicitly selects; each preparation still has its own ingredient-use record and amount context.
+- **State integrity:** ingredient assignments are recorded as `selected` for the intended meal. They are not treated as confirmed use or consumption. Free-text amounts are not parsed into weights or used for Pot Math.
+- **Preparation state:** the current screen does not yet capture raw/cooked/processed/prepared state. The validator does not invent it; explicit preparation-state capture remains required before composition-backed calculations can be connected.
+- **Validation:** GitHub Actions run `46719717969` passed 62 tests, ESLint, TypeScript and full application build; npm audit reported zero vulnerabilities.
+- **Preview:** Vercel continues to rate-limit new Preview deployments. This UI logic is build-verified but still needs browser acceptance when Preview capacity is available.
+
+
+## Explicit ingredient-to-food-record matching — 1 December 2026
+
+- **Implemented:** `src/lib/ahuva/food-record-matching.mjs` validates a proposed ingredient identity against one exact source-backed food record.
+- **Safeguards:** explicit user confirmation, exact ingredient identity, explicit ingredient-level preparation state, exact source/record/version for catalogue identities, complete source provenance, and explicit commercial-use approval are required.
+- **No fuzzy matching:** the contract cannot rank, silently substitute, infer preparation state, or approve a dataset.
+- **Important modelling decision:** preparation state for nutrition matching belongs to each ingredient use; a dish-level state must not be copied across ingredients because one dish can contain ingredients in different states.
+- **Not yet connected:** the Short-term Cooking UI does not yet capture ingredient-level preparation state or offer catalogue matching. These remain gated until an approved source is available.
+- **Specification:** [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
+
+
+### Ingredient-to-food-record matching validation
+- GitHub Actions run [46727117945](https://github.com/Babatunmise/persifix/actions/runs/46727117945) passed: 68 tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
+- The new ingredient matching contract is implemented and build-verified; UI capture and catalogue matching remain intentionally unconnected pending source approval and later product acceptance.
+
+
+### Ingredient-level preparation state capture
+- Short-term Cooking now supports an explicit optional state per ingredient use: raw, cooked, processed, or prepared.
+- The default remains “not specified”; no state is inferred, and users can still complete ordinary meal-detail review without providing one.
+- State is attached to the ingredient use, not the shared ingredient identity, allowing the same shared ingredient to have different states across dishes.
+- Unsupported values are rejected and changes invalidate review. Food-record matching and nutrient calculations remain blocked without an explicit valid state and approved source record.
+- See [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
+
+
+- **Verification:** GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed with 72 tests, ESLint, TypeScript, full application build, and 0 npm audit vulnerabilities. This run covers the ingredient-level preparation-state code.

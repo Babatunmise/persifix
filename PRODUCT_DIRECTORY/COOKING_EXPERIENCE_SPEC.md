@@ -2,7 +2,7 @@
 
 **Status:** Founder-agreed functional direction consolidated on 1 December 2026.  
 **Scope:** Short-term Cooking, Long-term Cooking, multi-preparation handling, heart-health assessment, Guidance, and shared preparation records.  
-**Implementation status:** Not authorised. This specification records product requirements; it does not authorise code changes, visual design, database changes, production changes, or deployment.  
+**Implementation status:** Phase 1 Short-term Cooking implementation is authorised by the founder for isolated-branch implementation and validation only. This specification defines product requirements; the current scope of engineering authority is recorded in `EXECUTION_AUTHORIZATION_2026-12-01.md`. Database changes, external AI activation, merge, production changes, and deployment remain unauthorised.  
 **Authority:** This is the current authoritative Cooking experience specification. Where earlier Cooking descriptions in the Product Directory conflict with this document, this document takes precedence. The broader Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules in `KITCHEN_STUDIO_INTEGRATION_SPEC.md` remain applicable unless explicitly superseded here.
 
 ---
@@ -257,7 +257,7 @@ In particular:
 
 ## 11. Functional acceptance criteria
 
-The Cooking experience is not ready for implementation approval until representative tests demonstrate that:
+The Cooking experience is not ready for product acceptance or release until representative tests demonstrate that:
 
 1. Ahuva is experienced and behaves as a Heart Health Guardian, not a recipe assistant or general kitchen manager.
 2. The user can choose Short-term or Long-term Cooking through clear, distinct entry journeys.
@@ -292,7 +292,7 @@ The Cooking experience is not ready for implementation approval until representa
 
 This specification consolidates the founder-agreed functional direction. It does not claim that every detailed interaction or acceptance threshold has been validated.
 
-Before implementation authorisation:
+Before product acceptance or release:
 - Complete representative end-to-end tests for both journeys.
 - Validate ingredient/preparation recognition across combined, separate, and mixed meal structures and diverse global cuisines.
 - Validate nutritional calculation methods and data provenance with appropriate clinical/nutrition review.
@@ -300,4 +300,4 @@ Before implementation authorisation:
 - Test task completion time, unnecessary questions, correction effort, accessibility, and recovery from incomplete input.
 - Resolve any material gap found in testing and obtain founder acceptance of the functional specification.
 
-**Next action after this product-definition update:** Build only after the founder explicitly authorises implementation against this specification. Engineering remains paused until that approval. Testing must evaluate the actual user experience, not merely code completion or passing unit tests.
+**Implementation authorisation:** The founder explicitly authorised Phase 1 Short-term Cooking implementation on 1 December 2026. Engineering may proceed on the isolated feature branch against this specification. This does not authorise database changes, external AI activation, merge, production changes, or deployment. Testing must evaluate the actual user experience, not merely code completion or passing unit tests.
