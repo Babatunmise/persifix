@@ -51,6 +51,7 @@ export default function AhuvaKitchen() {
   const [reviewedInSession, setReviewedInSession] = useState(false);
   const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
+  const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
   const idCounter = useRef(0);
 
   const newId = () => {
@@ -115,22 +116,32 @@ export default function AhuvaKitchen() {
     setReviewedInSession(false);
   }
 
-  function splitPreparation(id: string) {
+  function beginSplitPreparation(id: string) {
+    const preparation = preparations.find((item) => item.id === id);
+    if (!preparation) return;
+    const splitNames = splitPreparationName(preparation.name);
+    if (!splitNames) return;
+    setSplitDraft({
+      preparationId: id,
+      first: splitNames[0],
+      second: splitNames[1],
+    });
+  }
+
+  function confirmSplitPreparation() {
+    if (!splitDraft || !splitDraft.first.trim() || !splitDraft.second.trim()) return;
     const secondPreparationId = newId();
     setPreparations((current) => {
-      const index = current.findIndex((preparation) => preparation.id === id);
+      const index = current.findIndex((item) => item.id === splitDraft.preparationId);
       if (index < 0) return current;
       const preparation = current[index];
-      const splitNames = splitPreparationName(preparation.name);
-      if (!splitNames) return current;
-      const [firstName, secondName] = splitNames;
-
-      const first = { ...preparation, name: firstName };
-      const second = makePreparation(secondName, secondPreparationId);
+      const first = { ...preparation, name: splitDraft.first.trim() };
+      const second = makePreparation(splitDraft.second.trim(), secondPreparationId);
       const next = [...current];
       next.splice(index, 1, first, second);
       return next;
     });
+    setSplitDraft(null);
     setReviewedInSession(false);
   }
 
@@ -404,15 +415,43 @@ export default function AhuvaKitchen() {
                       ×
                     </button>
                   </div>
-                  {preparation.name.toLocaleLowerCase().includes(" and ") && (
+                  {splitDraft?.preparationId === preparation.id ? (
+                    <div className="ml-11 mt-3 rounded-xl border border-[#DCE4DA] bg-white p-3">
+                      <p className="text-xs leading-5 text-[#718477]">
+                        Check where the dish boundary belongs. Nothing will be separated until you confirm.
+                      </p>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                        <label className="text-xs font-medium text-[#526B5A]">
+                          First preparation
+                          <input
+                            value={splitDraft.first}
+                            onChange={(event) => setSplitDraft((current) => current ? { ...current, first: event.target.value } : current)}
+                            className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2 text-sm text-[#183D30]"
+                          />
+                        </label>
+                        <label className="text-xs font-medium text-[#526B5A]">
+                          Second preparation
+                          <input
+                            value={splitDraft.second}
+                            onChange={(event) => setSplitDraft((current) => current ? { ...current, second: event.target.value } : current)}
+                            className="mt-1 w-full rounded-lg border border-[#DCE4DA] px-3 py-2 text-sm text-[#183D30]"
+                          />
+                        </label>
+                      </div>
+                      <div className="mt-3 flex gap-3">
+                        <button type="button" onClick={confirmSplitPreparation} disabled={!splitDraft.first.trim() || !splitDraft.second.trim()} className="rounded-full bg-[#183D30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Confirm split</button>
+                        <button type="button" onClick={() => setSplitDraft(null)} className="px-2 py-2 text-xs font-semibold text-[#718477]">Cancel</button>
+                      </div>
+                    </div>
+                  ) : preparation.name.toLocaleLowerCase().includes(" and ") ? (
                     <button
                       type="button"
-                      onClick={() => splitPreparation(preparation.id)}
+                      onClick={() => beginSplitPreparation(preparation.id)}
                       className="ml-11 mt-1 text-xs font-semibold text-[#315B49] underline underline-offset-4"
                     >
-                      These may be separate dishes — separate them
+                      Review a possible dish split
                     </button>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
