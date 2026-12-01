@@ -15,6 +15,26 @@ test("validates a simple intended meal without inventing quantities or preparati
   assert.deepEqual(result.issues, []);
 });
 
+test("validates preparation state per ingredient use without inheriting it across the dish", () => {
+  const result = validateCookingSession([{
+    id: "dish-1", name: "Vegetable stew", ingredients: [
+      { id: "use-tomato", identityId: "ingredient-tomato", name: "Tomato", preparationState: "cooked" },
+      { id: "use-herbs", identityId: "ingredient-herbs", name: "Fresh herbs", preparationState: "raw" },
+    ],
+  }]);
+  assert.equal(result.valid, true);
+});
+
+test("blocks unsupported ingredient preparation states", () => {
+  const result = validateCookingSession([{
+    id: "dish-1", name: "Vegetable stew", ingredients: [
+      { id: "use-tomato", identityId: "ingredient-tomato", name: "Tomato", preparationState: "unknown" },
+    ],
+  }]);
+  assert.equal(result.valid, false);
+  assert.ok(result.issues.some((item) => item.issue === "ingredient_use_preparation_state_invalid"));
+});
+
 test("preserves one shared ingredient identity across separate preparations", () => {
   const result = validateCookingSession([
     {
