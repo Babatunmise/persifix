@@ -7,7 +7,7 @@
 export function hasUnquantifiedSodiumSource(preparation) {
   return preparation.ingredients.some(
     (ingredient) =>
-      /\\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\\b/i.test(
+      /\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\b/i.test(
         ingredient.name,
       ) && !ingredient.amount.trim(),
   );
