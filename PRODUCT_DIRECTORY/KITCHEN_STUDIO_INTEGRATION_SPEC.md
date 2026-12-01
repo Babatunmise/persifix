@@ -64,6 +64,156 @@ A shared fact should not be copied into multiple independent records that can dr
 - Category definitions and classification rules should be maintained as a controlled taxonomy so the AI cannot drift over time.
 
 
+
+## 2B. Grocery Intelligence — functional specification
+
+**Purpose:** Grocery Intelligence helps users identify and obtain foods and ingredients that support heart health in their everyday lives. It is a focused health-support tool, not a general-purpose grocery planner, household shopping manager, or service that attempts to manage everything a user buys.
+
+Its practical message is: **help the user know which heart-supportive foods and ingredients to include in their regular groceries, and make those choices achievable in their real food environment.**
+
+### 2B.1 Scope and boundaries
+
+Grocery Intelligence should:
+- Identify useful foods and ingredients that support a generally heart-healthy eating pattern.
+- Personalise recommendations using relevant information already provided during My Sanctos onboarding and other current, consented health context.
+- Account for the user's region, familiar food environment, preferences, and practical access when identifying suitable foods.
+- Consider relevant cardiovascular conditions, risk factors, dietary restrictions, and clinically meaningful food–medication or food–condition concerns where known and appropriate.
+- Consider affordability when choosing realistic recommendations or alternatives, without managing the user's overall grocery budget.
+- Use household size only where it materially helps make a recommendation or suggested quantity practical; do not become a household meal planner.
+- Check Pantry and confirmed Available Saved Preparations to avoid recommending items the user already has in sufficient usable supply, where that information is known.
+- Help users recognise useful items to include, obtain, and replenish over time.
+
+Grocery Intelligence must not:
+- Manage the user's entire grocery basket or general household shopping list.
+- Recommend or track unrelated household purchases.
+- Allocate or manage a total household grocery budget.
+- Assume responsibility for meal planning for every household member.
+- Treat a general heart-healthy recommendation as a personalised medical prescription.
+- Assume the user can access a particular food, store, product, price, or brand.
+- Treat a recommendation, agreed list item, or shopping intention as proof of purchase.
+
+The product's purpose is to improve the health value of the user's grocery choices, not to control every choice they make.
+
+### 2B.2 Personalisation context
+
+Before asking questions, Ahuva should use relevant information already available and current. It should not repeatedly collect information the user has already provided.
+
+Relevant context may include:
+- **Region and food environment:** region, commonly available foods, familiar ingredients, seasonal context where reliable, and local product naming.
+- **Health context:** known cardiovascular conditions and risk factors, relevant clinical goals, dietary restrictions, allergies, and clinically meaningful medication–food or condition–food safety considerations, only where available and appropriately consented.
+- **Preferences:** foods the user enjoys, dislikes, avoids, or is willing to try. A single rejection must not be treated as a permanent dislike.
+- **Practical access:** intended shopping source or location, and whether a product is actually available there when reliable information can be obtained.
+- **Affordability:** whether a recommendation is realistically attainable; offer a nutritionally sensible, more affordable alternative when appropriate. Do not ask the user to disclose a full household budget unless a future approved experience demonstrates that it is necessary.
+- **Household context:** household size or shared eating needs only when it affects practical quantities or suitability. Do not assume every household member has the same medical needs.
+
+Use the least amount of personal information necessary. If a missing detail materially affects safety or recommendation quality, ask one focused question. Otherwise, do not turn the experience into an onboarding questionnaire.
+
+### 2B.3 Recommendation principles
+
+Recommendations should be:
+- **Heart-health relevant:** grounded in credible nutrition evidence and relevant to the user's stated or known health context.
+- **Practical:** compatible with the user's region, familiar foods, access, preferences, and reasonable affordability.
+- **Specific:** identify the actual food or ingredient to consider, rather than giving vague advice such as “eat healthier.”
+- **Useful:** briefly explain what it contributes and why it may be worth including.
+- **Proportionate:** recommend a sensible amount or frequency only when the evidence and available context support doing so. Do not invent exact quantities.
+- **Respectful:** preserve the user's food culture and preferences; do not shame, moralise, or imply that one food choice determines their health.
+- **Selective:** prioritise the most useful items rather than overwhelming the user with a large catalogue.
+- **Honest:** distinguish established evidence, general guidance, individual suitability, and uncertainty.
+
+Ahuva should recognise when the user already makes a supportive choice. It should not manufacture a replacement or correction merely to appear useful.
+
+For a generally heart-healthy pattern, recommendations may draw on relevant food groups and dietary principles such as vegetables and fruits, whole grains, legumes, nuts and seeds, appropriate unsaturated oils, and suitable fish or other protein choices. The actual items must be adapted to the user's food environment and needs; this is not a mandatory checklist or a fixed shopping basket.
+
+When a known condition, restriction, allergy, or medication-related concern changes suitability, Ahuva must account for it. If a material clinical safety question cannot be resolved reliably, it should avoid presenting the item as suitable and direct the user to an appropriate qualified professional where needed.
+
+### 2B.4 User journey
+
+1. **Enter Grocery Intelligence.** Ahuva gives a concise explanation that it helps the user identify heart-supportive foods and ingredients to include in their groceries. It does not imply that it will manage the whole shopping trip.
+2. **Use known context.** Ahuva reviews relevant onboarding and current health/preference information, region, Pantry, and confirmed Available Saved Preparations. It does not ask again for information it already has and can rely on.
+3. **Understand the current need.** Establish what the user is trying to improve or obtain for their heart-health-supportive groceries. Ask only for missing information that materially changes the recommendation. This may include where they intend to shop if availability needs checking.
+4. **Identify practical options.** Generate a short, prioritised set of foods or ingredients that are relevant to heart health and realistically obtainable from the user's food environment or intended source.
+5. **Explain and adapt.** For each suggested item, briefly explain its nutritional contribution and why it is relevant. Where useful, identify a practical substitute if the item is unavailable, unaffordable, unfamiliar, or unsuitable. Do not offer endless alternatives.
+6. **Reach agreement.** The user can accept, reject, or discuss suggestions. Ahuva adapts without pressure. Only items the user agrees to obtain are added to the Grocery Intelligence shopping list.
+7. **Review the focused list.** Present a clear list containing only the agreed heart-health-supportive items. Do not add unrelated household purchases or silently expand the scope.
+8. **Confirm what was obtained.** After shopping, show the agreed items and let the user select what they actually obtained. Support partial purchases and corrections.
+9. **Update Pantry.** Only explicitly confirmed obtained items enter Pantry. Preserve the source and confirmation date where available. Items not obtained remain unpurchased and do not appear as Pantry inventory.
+10. **Support continuity.** On later visits, use current Pantry and Available Saved Preparations to recognise what the user already has, identify useful items that may need replenishing when current information supports that conclusion, and adapt recommendations as relevant health context or preferences change. Do not infer depletion from elapsed time alone.
+
+### 2B.5 Shopping source and availability
+
+- If recommendations depend on a particular store, market, supplier, or online source, establish the intended source when it is not already known and relevant.
+- Use reliable, current availability or product information where available.
+- If stock, price, or product details cannot be verified, say so plainly. Do not pretend to know what a shop carries.
+- Where reliable source information is unavailable, ask the user for a product, label, or available options only if needed to make a meaningful recommendation.
+- Do not assume that similarly named products have the same ingredients, sodium, fat profile, fortification, or other clinically relevant characteristics.
+- A product being available does not automatically make it suitable for the user.
+
+### 2B.6 Health and nutrition safeguards
+
+- Use credible, current nutrition evidence and distinguish general population guidance from individual clinical suitability.
+- Do not diagnose, calculate or promise an individual health outcome, or imply that buying an ingredient will treat or reverse a condition.
+- Do not present a food as universally “good” or “bad.” Explain relevant context and reasonable patterns.
+- Consider sodium, fibre, fat quality, added sugars, processing, and other factors when they materially affect the item or the user's needs; do not reduce every recommendation to a single nutrient.
+- Consider allergies, relevant dietary restrictions, and clinically meaningful medication–food or condition–food interactions when that information is available and consented.
+- Do not infer diagnoses, medications, allergies, or restrictions from age, location, food preferences, or other indirect clues.
+- If the user has a clinically complex condition or a potentially serious interaction concern, do not improvise a personalised clinical instruction. Explain the uncertainty and recommend appropriate professional advice.
+- Recommendations must not be framed as compulsory. The user retains choice.
+
+### 2B.7 Continuity and behaviour change
+
+Grocery Intelligence should support gradual, repeatable improvements rather than one-off list generation.
+
+- Remember relevant, user-confirmed preferences and choices with appropriate consent.
+- Distinguish a lasting preference from a one-time acceptance or rejection.
+- Use Pantry to avoid recommending duplicate purchases when current availability is known.
+- Help the user recognise useful heart-supportive ingredients to replenish, but ask for confirmation when current availability or quantity is uncertain.
+- Adapt suggestions when health context, preferences, access, or food environment changes.
+- Do not create pressure, streaks, guilt, or claims of non-compliance when a user does not purchase a suggested item.
+- Measure usefulness by whether recommendations are relevant, feasible, understood, and acted upon—not by the volume of items added to a list.
+
+### 2B.8 Grocery Intelligence acceptance criteria
+
+The functional experience is not ready for implementation approval until tests demonstrate all of the following:
+
+1. Grocery Intelligence clearly communicates its heart-health-supportive purpose and does not present itself as a general grocery manager.
+2. It uses relevant onboarding information and current consented context without repeatedly asking the user for the same information.
+3. It adapts recommendations to the user's region and food environment without stereotyping or assuming a particular country's foods.
+4. It considers relevant health conditions, restrictions, allergies, and medication–food safety concerns when known and appropriate.
+5. It does not invent diagnoses, medications, restrictions, preferences, store stock, or product details.
+6. It recommends a selective, prioritised set of useful foods or ingredients rather than overwhelming the user with a generic catalogue.
+7. Each recommendation has a clear, accurate explanation of its nutritional contribution and relevance.
+8. It recognises suitable foods the user already has and avoids unnecessary duplication when Pantry information is current.
+9. It considers affordability through practical recommendations or alternatives without attempting to manage the user's total grocery budget.
+10. It uses household size only when it materially improves practical suitability or quantity guidance, and does not become a household meal planner.
+11. It preserves the user's food culture, preferences, and choice without shame or pressure.
+12. It does not present general nutrition guidance as an individual medical prescription or promise a clinical outcome.
+13. It asks only questions whose answers could materially change recommendation suitability, safety, or practicality.
+14. It does not claim that a store has an item in stock unless supported by reliable current information.
+15. It allows the user to accept, reject, or discuss recommendations before adding them to the focused shopping list.
+16. The shopping list contains only items the user has agreed to obtain through Grocery Intelligence.
+17. An agreed item does not enter Pantry until the user explicitly confirms it was obtained.
+18. Partial purchases are supported; only items the user confirms as obtained enter Pantry.
+19. Unobtained items are never represented as available Pantry ingredients.
+20. Purchase confirmation is traceable to its source and date where available, and repeated confirmation does not create duplicate Pantry records.
+21. Later visits use current Pantry and Available Saved Preparations to support continuity without assuming an item has been depleted.
+22. Corrections to purchase confirmation update Pantry accurately and do not silently erase the original event.
+23. If a recommendation cannot be made safely or confidently, the system communicates uncertainty rather than fabricating an answer.
+24. The experience remains focused on improving the health value of grocery choices, not controlling the user's entire shopping basket.
+
+### 2B.9 Explicitly outside the current scope
+
+The following are not part of the current Grocery Intelligence product:
+- Full household grocery planning or management.
+- Managing every item the user buys.
+- Total household budget allocation or financial planning.
+- General-purpose shopping lists unrelated to heart health.
+- Full household meal planning.
+- Automatic purchase detection or assumptions that the user followed a recommendation.
+- Unverified live inventory, price, or stock claims.
+
+Any future expansion requires a separate product decision and must demonstrate clear user value without weakening the heart-health focus.
+
+
 ## 3. Shared food and ingredient record principles
 
 The functional model must preserve these distinctions:
