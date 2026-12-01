@@ -1,6 +1,10 @@
 const IDENTITY_TYPES = new Set(["ingredient", "dish"]);
 const IDENTITY_ORIGINS = new Set(["user_entered", "catalog"]);
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
+
+export function isValidPreparationState(value) {
+  return PREPARATION_STATES.has(value);
+}
 const INGREDIENT_USE_STATES = new Set(["suggested", "selected", "used"]);
 
 /**
@@ -77,7 +81,7 @@ export function validatePreparation(preparation) {
       issues.push(`preparation_${field}_required`);
     }
   }
-  if (!PREPARATION_STATES.has(preparation.preparationState)) {
+  if (!isValidPreparationState(preparation.preparationState)) {
     issues.push("explicit_preparation_state_required");
   }
   return { valid: issues.length === 0, issues };
@@ -103,6 +107,9 @@ export function validateIngredientUse(ingredientUse) {
   }
   if (!INGREDIENT_USE_STATES.has(ingredientUse.state)) {
     issues.push("ingredient_use_state_invalid");
+  }
+  if (ingredientUse.preparationState !== undefined && !isValidPreparationState(ingredientUse.preparationState)) {
+    issues.push("ingredient_use_preparation_state_invalid");
   }
   if (ingredientUse.amount !== undefined && ingredientUse.amount !== null) {
     if (!Number.isFinite(ingredientUse.amount.value) || ingredientUse.amount.value <= 0) {
