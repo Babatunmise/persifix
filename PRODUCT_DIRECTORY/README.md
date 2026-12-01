@@ -91,7 +91,7 @@ This register distinguishes implementation from verification and release.
 | Short-term Cooking entry, preparation review, ingredients, proportions context and cardiovascular clarification | Partially implemented | Core interaction foundation exists; source-backed suggestions and Guidance remain incomplete |
 | Sign-in / account-creation entry restoration | Implemented | Authenticated entry page restored; auth-protected routes remain protected |
 | Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
-| Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent foundation-only deployments; GitHub Actions build remains green |
+| Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent cooking-session identity integration and foundation deployments; GitHub Actions build remains green |
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
 | Automated code checks | Passed on the latest code-bearing commit | 62 tests, lint, TypeScript and production build passed on validation commit `bd7822a`; dependency audit clean |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
