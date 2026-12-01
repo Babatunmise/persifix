@@ -276,4 +276,4 @@ A passing build or completed code task is not product acceptance.
 - **Modelling decision:** preparation state for nutrient matching is an ingredient-use property, not a single state inherited from the dish. A dish may contain ingredients in different states; propagating one dish-level state would create false matches.
 - **Not yet connected:** no ingredient-level state control or catalogue matching UI is implemented. The source remains unapproved and no food data has been imported.
 - **Specification:** `FOOD_RECORD_MATCHING_SPEC.md`.
-- **Validation:** automated test coverage added for confirmation, exact state, source approval, catalogue provenance, and rejection of dish identities. CI result is pending.
+- **Validation:** GitHub Actions run `46727117945` passed 68 tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
