@@ -67,20 +67,21 @@ Do not create a separate guardian for every biological mechanism.
 
 ## 2. Current operating focus
 
-**Current phase (30 November 2026):** Marketing and product design decisions.
+**Current phase (1 December 2026):** Ahuva entry and Kitchen Studio homepage integration, alongside isolated Short-term Cooking implementation and validation.
 
 - Mercury continues as the public marketing and market-discovery engine.
 - Argus / Executive Office maintains product requirements, decisions, dependencies, and governance.
-- Substantial engineering work is paused while product experiences are clarified.
+- Founder authorisation for the Ahuva entry overview, six-destination navigation, Kitchen Studio homepage, and destination entry screens is recorded in [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md).
+- Pantry, Grocery Intelligence, and Saved Preparation destination screens are navigational/product-orientation surfaces only until their detailed data models, functional acceptance criteria, and implementation approvals are complete.
 - Vercel deployment limits and bootstrapped resource constraints require disciplined, consolidated testing and deployment.
-- No production merge, deployment, or database change is authorised by this product-design register.
+- No production merge, deployment, database change, or external AI activation is authorised.
 
 ---
 
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** Phase 1 Short-term Cooking implementation authorised by the founder on 1 December 2026; isolated-branch implementation and validation only. No database changes, external AI activation, merge, production changes, or deployment are authorised.
+**Implementation status:** Phase 1 Short-term Cooking and the Ahuva entry / Kitchen Studio homepage integration are authorised for isolated-branch implementation and validation. See [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md). No database changes, external AI activation, merge, production changes, or deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
