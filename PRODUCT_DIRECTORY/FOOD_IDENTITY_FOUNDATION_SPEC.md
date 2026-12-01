@@ -47,3 +47,16 @@ The same ingredient can be associated with multiple preparations through indepen
 - Define source adapters and evidence-backed identity resolution only after dataset rights and coverage decisions.
 - Add reviewed global food fixtures and end-to-end tests.
 - Preserve separate states for ingredient selection, actual preparation use, and actual food consumption across future records.
+
+## 7. Short-term Cooking integration
+
+The domain contract is now used by `src/lib/ahuva/cooking-session.mjs` and the Short-term Cooking final review action.
+
+- Each dish/preparation label is validated as a user-entered dish identity.
+- Each ingredient has a stable identity ID distinct from its ingredient-use ID.
+- When the user explicitly shares an ingredient across preparations, the same ingredient identity is reused while each preparation retains a separate ingredient-use record.
+- Intended ingredients are marked selected only. The session validator does not assert that ingredients were actually used or consumed.
+- Free-text amount context is not converted into numeric mass.
+- Explicit preparation state is not yet collected by the UI; no raw/cooked/processed/prepared state is inferred. This must be captured before food-composition records can be matched for calculation.
+
+GitHub Actions run `46719717969` passed 62 tests, ESLint, TypeScript and full application build. Browser acceptance of this UI integration remains pending because Vercel rate-limited the latest Preview deployment.
