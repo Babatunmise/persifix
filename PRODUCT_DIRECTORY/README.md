@@ -928,7 +928,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 ## Latest consolidated validation — 1 December 2026
 
-- GitHub Actions run `46717968418` passed all 46 Ahuva tests, ESLint, TypeScript and full application build.
+- GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build.
 - npm audit reported 0 vulnerabilities after compatible dependency updates.
 - `package-lock.json` was regenerated using npm 11.11.0 and verified to retain Linux `libc` metadata, including glibc/musl selectors.
 - The Vercel Preview check for the latest branch commit was rate-limited by Vercel. This did not affect the GitHub build or tests; the new foundation modules are not yet wired into user-facing journeys.
@@ -947,6 +947,8 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Implemented on isolated branch:** `src/lib/ahuva/food-composition-adapter.mjs` validates source manifests and adapts explicitly mapped source records into the canonical food-composition contract.
 - **Safeguards:** requires explicit commercial-use approval; matches catalogue source ID, record ID and version; rejects dish identities; preserves original source name, language, region, licence and attribution; does not infer nutrient identity.
 - **Integration:** Pot Math now retains source food identity and provenance on each contribution.
-- **Tests:** adapter tests cover source approval, version/record matching, user-entered identity mapping and an adapter-to-Pot-Math calculation. Validation is queued; do not mark Tested until the run completes.
+- **Tests:** adapter tests cover source approval, version/record matching, user-entered identity mapping and an adapter-to-Pot-Math calculation. GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build.
 - **Specification:** [FOOD_COMPOSITION_ADAPTER_SPEC.md](./FOOD_COMPOSITION_ADAPTER_SPEC.md).
 - **Boundary:** no provider selected, no dataset imported, no API client, no Supabase persistence, and no clinical Guidance.
+
+- **Adapter validation confirmation:** GitHub Actions run `46718612986` passed all 54 Ahuva tests, ESLint, TypeScript and full application build. The adapter is now **implemented, tested and build-verified** on the isolated branch.
