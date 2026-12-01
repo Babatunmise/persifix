@@ -90,3 +90,13 @@ The authorised entry and navigation increment has been added on the isolated bra
 - `src/app/layout.tsx`
 
 The Cooking destination now opens a separate journey chooser. Short-term Cooking has its own route and an optional servings/proportions step; Long-term Cooking has a separate in-design route within Cooking. The destination screens are intentionally orientation-only. Persistent shared records and the full destination workflows remain outside this increment. The current pull request must pass CI at its latest head before this increment is reported as tested.
+
+
+## 7. Preview configuration and deployment record — 1 December 2026
+
+- Restored the original authenticated sign-in / account-creation entry after identifying that a temporary holding page had replaced it and stranded signed-out preview users.
+- Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel for Preview deployments of `ahuva/phase-1-short-term-cooking` only.
+- Both values point to the isolated disposable Gate B Supabase project. They are not configured for Production by this change.
+- Triggered a fresh Vercel Preview deployment from commit `5e237f475f7821b56f05412ea16bc5b3b0e67553`; deployment `dpl_67SdV4rTJRjVwdgcFfxwvfmb1rci` reached `READY` and its Vercel deployment status reported success.
+- This confirms environment configuration was present in a successful build/deployment. It does not yet verify real sign-in, Supabase permissions, or the authenticated Ahuva journey; those remain acceptance tests.
+- No Supabase schema, migration, data write, Production environment variable, production deployment, or PR merge was performed.
