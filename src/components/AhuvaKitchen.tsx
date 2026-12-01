@@ -7,6 +7,7 @@ import {
   identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
+import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -14,6 +15,7 @@ import {
 
 type Ingredient = {
   id: string;
+  identityId: string;
   name: string;
   amount: string;
 };
@@ -49,6 +51,7 @@ export default function AhuvaKitchen() {
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
   const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
@@ -58,6 +61,22 @@ export default function AhuvaKitchen() {
     idCounter.current += 1;
     return `ahuva-item-${idCounter.current}`;
   };
+
+  function invalidateReview() {
+    setReviewedInSession(false);
+    setReviewError(null);
+  }
+
+  function reviewMealDetails() {
+    const validation = validateCookingSession(preparations);
+    if (!validation.valid) {
+      invalidateReview();
+      setReviewError("Ahuva could not validate these meal details. Please check the preparation and ingredient names.");
+      return;
+    }
+    setReviewError(null);
+    setReviewedInSession(true);
+  }
 
   const canContinue = mealDescription.trim().length > 0;
   const ingredientCount = useMemo(
@@ -86,7 +105,7 @@ export default function AhuvaKitchen() {
     setPreparations(identified.map((name) => makePreparation(name, newId())));
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
-    setReviewedInSession(false);
+    invalidateReview();
     setStage("review");
   }
 
@@ -96,7 +115,7 @@ export default function AhuvaKitchen() {
         preparation.id === id ? { ...preparation, name } : preparation,
       ),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function addPreparation() {
@@ -105,7 +124,7 @@ export default function AhuvaKitchen() {
       ...current,
       makePreparation("", preparationId),
     ]);
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function removePreparation(id: string) {
@@ -113,7 +132,7 @@ export default function AhuvaKitchen() {
       current.filter((preparation) => preparation.id !== id),
     );
     setSharedPreparationIds((current) => current.filter((item) => item !== id));
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function beginSplitPreparation(id: string) {
@@ -142,7 +161,7 @@ export default function AhuvaKitchen() {
       return next;
     });
     setSplitDraft(null);
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function addIngredient(preparationId: string) {
@@ -167,7 +186,7 @@ export default function AhuvaKitchen() {
               : ingredient,
           );
         } else {
-          ingredients = [...ingredients, { id: newIngredientId, name, amount }];
+          ingredients = [...ingredients, { id: newIngredientId, identityId: newIngredientId, name, amount }];
         }
 
         return {
@@ -178,7 +197,7 @@ export default function AhuvaKitchen() {
         };
       }),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function addSharedIngredient() {
@@ -188,9 +207,11 @@ export default function AhuvaKitchen() {
     );
     if (assignments.length === 0) return;
 
+    const sharedIdentityId = newId();
     const assignmentsWithIds = assignments.map((assignment) => ({
       ...assignment,
       id: newId(),
+      identityId: sharedIdentityId,
     }));
 
     setPreparations((current) =>
@@ -205,20 +226,29 @@ export default function AhuvaKitchen() {
             ingredient.name.trim().toLocaleLowerCase() ===
             assignment.name.toLocaleLowerCase(),
         );
-        if (alreadyPresent) return preparation;
+        if (alreadyPresent) {
+          return {
+            ...preparation,
+            ingredients: preparation.ingredients.map((ingredient) =>
+              ingredient.name.trim().toLocaleLowerCase() === assignment.name.toLocaleLowerCase()
+                ? { ...ingredient, identityId: assignment.identityId }
+                : ingredient,
+            ),
+          };
+        }
 
         return {
           ...preparation,
           ingredients: [
             ...preparation.ingredients,
-            { id: assignment.id, name: assignment.name, amount: "" },
+            { id: assignment.id, identityId: assignment.identityId, name: assignment.name, amount: "" },
           ],
         };
       }),
     );
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function updateIngredientAmount(
@@ -238,7 +268,7 @@ export default function AhuvaKitchen() {
           : preparation,
       ),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function removeIngredient(preparationId: string, ingredientId: string) {
@@ -254,7 +284,7 @@ export default function AhuvaKitchen() {
           : preparation,
       ),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function updateClarification(
@@ -269,7 +299,7 @@ export default function AhuvaKitchen() {
           : preparation,
       ),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function updatePortionContext(preparationId: string, value: string) {
@@ -280,14 +310,14 @@ export default function AhuvaKitchen() {
           : preparation,
       ),
     );
-    setReviewedInSession(false);
+    invalidateReview();
   }
 
   function reset() {
     setMealDescription("");
     setPreparations([]);
     setStage("entry");
-    setReviewedInSession(false);
+    invalidateReview();
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
     idCounter.current = 0;
@@ -656,6 +686,12 @@ export default function AhuvaKitchen() {
               </p>
             </section>
 
+            {reviewError && (
+              <p role="alert" className="mt-4 text-sm text-red-700">
+                {reviewError}
+              </p>
+            )}
+
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8ECE5] pt-5">
               <button
                 type="button"
@@ -787,7 +823,7 @@ export default function AhuvaKitchen() {
               </button>
               <button
                 type="button"
-                onClick={() => setReviewedInSession(true)}
+                onClick={reviewMealDetails}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
               >
                 Review meal details
