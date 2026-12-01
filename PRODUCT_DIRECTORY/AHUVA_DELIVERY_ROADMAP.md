@@ -266,3 +266,14 @@ A passing build or completed code task is not product acceptance.
 - **Preparation-state boundary:** the current UI does not capture explicit raw/cooked/processed/prepared state. The validator does not infer it; composition-backed calculations must wait until this state is captured and validated.
 - **Validation:** GitHub Actions run `46719717969` passed all 62 Ahuva tests, ESLint, TypeScript and full application build; npm audit reported zero vulnerabilities.
 - **Preview limitation:** Vercel build-rate limit prevents a new browser Preview for this increment. It is build-verified but not yet browser-accepted.
+
+
+## Explicit ingredient-to-food-record matching — 1 December 2026
+
+- **Implemented:** `src/lib/ahuva/food-record-matching.mjs` defines a source-agnostic validation contract for linking a user-entered ingredient identity to one exact source-backed food-composition record.
+- **Required safeguards:** user confirmation; explicit ingredient-level preparation state; exact record and source-version provenance for catalogue identities; source licence/attribution; and explicit commercial-use approval.
+- **No automated substitution:** no fuzzy matching, confidence ranking, state inference, source substitution, or dataset approval.
+- **Modelling decision:** preparation state for nutrient matching is an ingredient-use property, not a single state inherited from the dish. A dish may contain ingredients in different states; propagating one dish-level state would create false matches.
+- **Not yet connected:** no ingredient-level state control or catalogue matching UI is implemented. The source remains unapproved and no food data has been imported.
+- **Specification:** `FOOD_RECORD_MATCHING_SPEC.md`.
+- **Validation:** automated test coverage added for confirmation, exact state, source approval, catalogue provenance, and rejection of dish identities. CI result is pending.
