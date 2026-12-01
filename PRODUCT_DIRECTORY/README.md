@@ -915,7 +915,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 ## Dependency security remediation — 1 December 2026
 
-<badge>Resolved on isolated branch</badge>
+**Status: Resolved on isolated branch**
 
 - The original audit found 8 transitive development-dependency vulnerabilities: 7 moderate and 1 critical.
 - Applied compatible lockfile updates: `cross-spawn` is now 7.1.2 and the affected `minimatch` dependency is now 11.0.10; related TypeScript-ESLint dependencies were updated.
