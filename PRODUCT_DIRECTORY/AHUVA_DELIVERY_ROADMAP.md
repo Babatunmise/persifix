@@ -161,3 +161,10 @@ A passing build or completed code task is not product acceptance.
 - **Not yet verified:** Automated interaction coverage for the new split-review control and authenticated browser testing remain outstanding. Do not mark the feature Verified until both code-level and user-journey evidence are recorded.
 - **Next active work:** Continue the Short-term Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
 - **Approval boundary unchanged:** No schema changes, migrations, production writes, external AI activation, PR merge, or Production deployment.
+
+
+### Additional acceptance findings — 1 December 2026
+
+- **Clarification presentation remains unresolved:** The current Short-term Cooking screen displays all applicable clarification questions together when more than one is triggered. The Cooking specification explicitly leaves sequential versus all-at-once presentation undecided. The current implementation is therefore provisional, not founder-approved product design; resolve this before product acceptance.
+- **Authentication boundary:** Ahuva/Kitchen pages currently use a client-side session guard. This is adequate only as a navigation/UI gate for the present no-persistence experience; it is not a server-side security boundary. Any future protected data access or writes must enforce authorisation server-side/RLS and pass security tests before use.
+- **Preparation recognition:** The current deterministic parser handles clear separators and a narrow set of explicit cooking-method patterns. Ambiguous or combined dishes remain subject to user correction; broader recognition accuracy across global cuisines is not established.
