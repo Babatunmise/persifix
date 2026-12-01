@@ -108,6 +108,7 @@ export default function AhuvaKitchen() {
     setPreparations((current) =>
       current.filter((preparation) => preparation.id !== id),
     );
+    setSharedPreparationIds((current) => current.filter((item) => item !== id));
     setReviewedInSession(false);
   }
 
