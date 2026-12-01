@@ -78,10 +78,33 @@ Do not create a separate guardian for every biological mechanism.
 
 ---
 
+
+## 2A. Delivery register — 1 December 2026
+
+This register distinguishes implementation from verification and release.
+
+| Work item | Status | Evidence / boundary |
+|---|---|---|
+| Ahuva overview and six-destination navigation | Implemented in feature branch | Preview code; full end-to-end acceptance still pending |
+| Kitchen Studio homepage and three primary destinations | Implemented in feature branch | Orientation surfaces only; Pantry/Grocery/Saved Preparation are not functional record-management workflows |
+| Cooking journey chooser; separate Short-term and Long-term routes | Implemented in feature branch | Long-term remains in-design, not a functional cooking workflow |
+| Short-term Cooking entry, preparation review, ingredients, proportions context and cardiovascular clarification | Partially implemented | Core interaction foundation exists; source-backed suggestions and Guidance remain incomplete |
+| Sign-in / account-creation entry restoration | Implemented | Authenticated entry page restored; auth-protected routes remain protected |
+| Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
+| Latest feature-branch preview deployment | Deployed / build verified | Vercel deployment reached READY on commit `5e237f475f7821b56f05412ea16bc5b3b0e67553`; successful deployment status recorded |
+| Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
+| Automated code checks | Passed on the latest code-bearing commit | Tests, lint, TypeScript and production build passed on code commit `ab708bd`; later commits are documentation-only |
+| Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
+| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, deterministic Pot Math, and reviewed clinical rules |
+| Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
+
+The Preview environment configuration is not a production configuration. Do not copy these Preview values into Production. A successful Vercel build proves deployment configuration was included at build time; it does not by itself prove successful authentication, database permissions, or the end-to-end user experience.
+
+
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** Phase 1 Short-term Cooking and the Ahuva entry / Kitchen Studio homepage integration are authorised for isolated-branch implementation and validation. See [EXECUTION_AUTHORIZATION_2026-12-01.md](./EXECUTION_AUTHORIZATION_2026-12-01.md). No database changes, external AI activation, merge, production changes, or deployment are authorised.
+**Implementation status:** The Ahuva entry / Kitchen Studio navigation increment and the current Short-term Cooking foundation are implemented on the isolated feature branch and deployed to a READY Preview. Preview-only Supabase environment variables are configured. Authenticated runtime verification, complete Short-term Cooking acceptance, and product/clinical validation remain outstanding. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
@@ -136,7 +159,7 @@ These are distinct user experiences with different contexts, levels of user cont
 
 **Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
 **Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
-**Implementation status:** Phase 1 Short-term Cooking is authorised for isolated-branch implementation and validation only. The separate execution authorisation addendum governs scope; database changes, external AI activation, merge, production changes, and deployment remain unauthorised.
+**Implementation status:** Phase 1 Short-term Cooking is partially implemented on the isolated feature branch and available in a READY Preview. The separate execution authorisation addendum governs scope; database changes, external AI activation, merge, production changes, and production deployment remain unauthorised.
 
 Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
 
@@ -152,7 +175,7 @@ The current Cooking specification defines:
 
 The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
 
-**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 Short-term Cooking implementation is now authorised on the isolated feature branch. No database change, external AI activation, merge, production change, or deployment is authorised.
+**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 implementation is underway on the isolated feature branch. The preview deployment is READY, but authenticated runtime and full product acceptance are not yet verified. No database change, external AI activation, merge, production change, or production deployment is authorised.
 
 **Phase 1 implementation record — 1 December 2026**
 
