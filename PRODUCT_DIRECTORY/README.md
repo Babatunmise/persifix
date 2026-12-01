@@ -890,3 +890,12 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Next:** complete the build check; then continue source-agnostic ingredient identity/provenance foundations while the founder's food-data pilot decision remains outstanding.
 
 - **Final validation confirmation:** GitHub Actions run `46714681433` completed successfully: all 30 tests, ESLint, TypeScript and production build passed. Vercel Preview for the same code commit reached READY at `https://persifix-fbh4tu790-babatunmises-projects.vercel.app`. The modules remain foundational only and are not connected to user-facing Guidance.
+
+
+## Food identity foundation progress — 1 December 2026
+
+- **Implemented on isolated branch:** `src/lib/ahuva/food-identity.mjs` validates distinct ingredient and dish identities, user-entered versus catalogue-backed origin, multilingual/regional names, explicit variants, dish preparations and preparation states, and ingredient-use links.
+- **State safeguards:** suggested, selected, and used-in-preparation are distinct. “Used” does not mean consumed. Amounts remain optional; when supplied they require a positive value and explicit unit.
+- **Tests:** new tests cover user-entered identities, catalogue provenance, multilingual labels, variants, preparation states, ingredient-use states and optional quantities. Full workflow validation is running; this is not yet marked Tested or Verified.
+- **Specification:** [FOOD_IDENTITY_FOUNDATION_SPEC.md](./FOOD_IDENTITY_FOUNDATION_SPEC.md).
+- **No persistence or dataset ingestion:** this is a pure validation contract; no Supabase schema, production data or third-party dataset was changed.
