@@ -34,6 +34,30 @@ The same information may be useful in several destinations, but its ownership an
 
 A shared fact should not be copied into multiple independent records that can drift apart. Where another destination needs the information, it should refer to the authoritative record or a clearly linked snapshot that preserves its source and date.
 
+## 2A. Pantry's primary source and ingredient organisation
+
+**Agreed product direction:** Grocery Intelligence is the primary pathway for populating Pantry. Users may also add ingredients directly.
+
+**Grocery Intelligence as the primary pathway**
+- Grocery Intelligence should be the main route through which users discover, agree on, obtain, and add useful ingredients to Pantry.
+- This connection is intentional: Sanctos should help users build more supportive everyday purchasing habits, not merely catalogue whatever happens to be in their kitchen.
+- An item enters Pantry through this pathway only after the user explicitly confirms that it was obtained.
+- An agreed shopping list is not a purchase record. An unconfirmed or unavailable item must not appear as Pantry inventory.
+
+**Direct addition remains available**
+- Users must also be able to add ingredients they already have, receive from someone, or obtain outside Grocery Intelligence.
+- Direct addition should be easy and should not require users to complete a shopping workflow.
+- The user confirms that the ingredient is currently available before it enters Pantry.
+- Where useful, retain how the ingredient was added (for example, confirmed grocery purchase or direct addition) without making the user manage unnecessary metadata.
+
+**Organise by ingredient type**
+- Pantry should group ingredients into clear, recognisable ingredient-type categories rather than display one long, scattered list or group items by the order they were added.
+- A working category structure may include vegetables; fruits; grains and cereals; beans and other legumes; nuts and seeds; meat and poultry; fish and seafood; eggs; dairy and alternatives; oils and fats; herbs and spices; and sauces and condiments.
+- This is a practical starting taxonomy, not a rigid or exhaustive global food classification. It must accommodate unfamiliar ingredients, regional foods, product variants, and new entries without forcing them into an inaccurate category.
+- Each ingredient should have one clear primary category for browsing. Where an ingredient has more than one relevant use or identity, preserve that nuance through secondary descriptors or tags rather than scattering duplicate copies across the Pantry.
+- Classification is based on ingredient type. It is separate from the ingredient's cooking role and nutrition role; both roles must remain available in the ingredient details.
+- AI may suggest a category, but the user must be able to correct it. Uncertain classification must be shown honestly rather than silently treated as fact.
+
 ## 3. Shared food and ingredient record principles
 
 The functional model must preserve these distinctions:
