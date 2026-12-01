@@ -40,25 +40,6 @@ function makePreparation(name: string, id: string): Preparation {
   };
 }
 
-function hasUnquantifiedSodiumSource(preparation: Preparation): boolean {
-  const sourceNeedsDetail = preparation.ingredients.some(
-    (ingredient) =>
-      /\b(salt|stock|bouillon|seasoning cube|soy sauce|fish sauce|miso|worcestershire|ketchup)\b/i.test(
-        ingredient.name,
-      ) && !ingredient.amount.trim(),
-  );
-  return sourceNeedsDetail;
-}
-
-function hasGenericCookingFat(preparation: Preparation): boolean {
-  const genericFat = preparation.ingredients.some((ingredient) =>
-    /^(oil|cooking oil|vegetable oil|frying oil|cooking fat)$/i.test(
-      ingredient.name.trim(),
-    ),
-  );
-  return genericFat;
-}
-
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
   const [preparations, setPreparations] = useState<Preparation[]>([]);
