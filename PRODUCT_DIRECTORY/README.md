@@ -96,6 +96,7 @@ This register distinguishes implementation from verification and release.
 | Automated code checks | Passed on the latest code-bearing commit | Tests, lint, TypeScript and production build passed on code commit `ab708bd`; later commits are documentation-only |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
+| Nutrient unit normalisation | Implemented, tested and build-verified on isolated branch | Explicit mass/energy dimensions only; volume conversion rejected; source units retained |
 | Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Source-agnostic validation only; no persistence, catalogue ingestion, or UI integration |\n| Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
 | Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
 
@@ -902,3 +903,20 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **No persistence or dataset ingestion:** this is a pure validation contract; no Supabase schema, production data or third-party dataset was changed.
 
 - **Final validation confirmation:** GitHub Actions run `46715225919` completed successfully for the food identity module: all Ahuva tests, ESLint, TypeScript and full application build passed. Vercel canceled the Preview attempts for these commits when newer branch commits superseded them; this is not a code-build failure. The previously READY Preview from the Pot Math code commit remains the latest confirmed deployment, and the food identity module has no user-facing integration yet.
+
+
+## Nutrient unit normalisation progress — 1 December 2026
+
+- **Implemented:** `src/lib/ahuva/nutrient-units.mjs` normalises explicit mass units (g, mg, µg/mcg) to mg and energy units (kJ/kcal) to kcal. Pot Math now uses the canonical values for aggregation while preserving original source values and units.
+- **Safeguards:** dimensions must be explicit; volume units and unknown dimensions are rejected; no volume-to-mass conversion is attempted.
+- **Validation:** GitHub Actions run `46716113287` passed 46 Ahuva tests, ESLint, TypeScript and the full application build. The subsequent workflow run `46716473154` also passed with the dependency-audit reporting step included.
+- **No dataset or clinical activation:** nutrient identity mapping remains a reviewed source-adapter responsibility. No food dataset was imported and no user-facing Guidance is enabled.
+
+## Security follow-up — dependency audit
+
+The validation install reported **8 dependency vulnerabilities: 7 moderate and 1 critical**. The audit identifies transitive development dependencies, including:
+- `cross-spawn` — critical Windows command-injection advisory (GHSA-ghv9-86vm-4v8m).
+- `minimatch` — moderate denial-of-service advisory (GHSA-g3hv-75wg-m249).
+- Several related `@typescript-eslint` transitive packages.
+
+The audit reports compatible fixes are available. No automatic dependency upgrade has been applied yet; dependency changes must be isolated and retested. **Do not merge or release while the critical finding remains unresolved.**
