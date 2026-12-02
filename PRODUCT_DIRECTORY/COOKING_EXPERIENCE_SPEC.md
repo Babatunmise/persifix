@@ -77,6 +77,25 @@ For example, Ahuva should recognise that chicken might be part of a vegetable so
 
 Keep this review concise. Do not force an additional confirmation action when the interpretation is clear and the user has an easy way to correct it. Do not make users repeat their original description.
 
+### 4.2.1 AI-led meal decomposition and preparation-specific understanding
+
+The meal-understanding layer must interpret the user's natural-language meal description and identify the distinct preparations that make up the meal before asking detailed clarification questions. This is a core Ahuva capability, not a manual organisation task delegated to the user.
+
+For example, when a user enters **“rice with vegetable soup”**, Ahuva should recognise rice and vegetable soup as two distinct preparations and carry them forward separately. It must not create one combined preparation merely because the user entered both in one sentence.
+
+For each identified preparation, the system must:
+- Maintain a separate preparation identity and its own ingredient, seasoning, amount, method, lifecycle-intention, batch, and assessment context.
+- Preserve the relationship that the preparations belong to the same meal or eating occasion without merging their records.
+- Determine whether intended-use clarification is necessary for that preparation, using the information already supplied and the consequences for subsequent handling.
+- Ask about intended use separately where needed. For example, rice may be intended for one occasion while vegetable soup is intended to be eaten across several days. The answer for one preparation must never be copied to another.
+- Avoid asking users to classify every preparation when the intention is already clear or the answer would not change the next steps.
+- Ask a concise follow-up when the description does not provide enough information to distinguish separate preparations or determine a material preparation boundary.
+- Allow the user to correct the decomposition naturally, without requiring them to re-enter the meal.
+
+The AI understanding layer may propose the preparation structure and identify which clarification is relevant; structured application logic must validate and preserve preparation identities, ingredient associations, and explicit user-confirmed lifecycle choices. AI inference is not user confirmation. Never infer that a preparation is intended for extended use from its dish type, cuisine, quantity, or customary practice alone.
+
+This is a required future product capability. It does not authorise activation of DeepSeek or any other external AI provider. Provider integration and activation remain subject to a separate approval gate, with deterministic validation and clinical/safety safeguards retained.
+
 ### 4.3 Keep each preparation distinct
 
 Each distinct preparation has its own:
@@ -285,6 +304,12 @@ The Cooking experience is not ready for product acceptance or release until repr
 26. An unaccepted recommendation is never treated as a confirmed change.
 27. Known clinical safety context is handled appropriately, and unresolved high-risk questions are escalated rather than guessed.
 28. The experience works across global cuisines and food environments without regional stereotyping.
+
+29. Ahuva's meal-understanding layer identifies distinct preparations from a natural-language multi-dish entry (for example, rice and vegetable soup) without merging them into one preparation.
+30. Each identified preparation retains its own ingredient associations, amounts, method, lifecycle intention, batch context, and assessment while remaining linked to the same meal.
+31. Intended-use clarification is evaluated independently for each preparation; one preparation may be immediate-use while another is extended-use, and an answer is never copied between them.
+32. Ahuva asks only the preparation-specific follow-up questions needed to resolve material uncertainty, and users can correct the preparation structure without re-entering the meal.
+33. AI-proposed meal decomposition and inferred intent are not treated as user-confirmed facts; explicit user confirmation is required wherever the structured record or safety decision depends on it.
 
 ## 12. Remaining validation and approval gates
 
