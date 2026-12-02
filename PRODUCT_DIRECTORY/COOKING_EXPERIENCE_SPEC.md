@@ -1,8 +1,8 @@
 # Cooking Experience — Ahuva
 
-**Status:** Founder-agreed functional direction consolidated on 1 December 2026.  
-**Scope:** Short-term Cooking, Long-term Cooking, multi-preparation handling, heart-health assessment, Guidance, and shared preparation records.  
-**Implementation status:** Not authorised. This specification records product requirements; it does not authorise code changes, visual design, database changes, production changes, or deployment.  
+**Status:** Founder-approved unified Cooking direction updated on 2 December 2026.  
+**Scope:** One unified Cooking journey, preparation-level intended-use classification, multi-preparation handling, heart-health assessment, Guidance, batch management, and shared preparation records.  
+**Implementation status:** Unified Cooking route and preparation-level lifecycle clarification are authorised for isolated-branch implementation and validation under the 2 December 2026 founder direction recorded in `EXECUTION_AUTHORIZATION_2026-12-01.md`. Database changes, external AI activation, merge, production changes, and deployment remain unauthorised.  
 **Authority:** This is the current authoritative Cooking experience specification. Where earlier Cooking descriptions in the Product Directory conflict with this document, this document takes precedence. The broader Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules in `KITCHEN_STUDIO_INTEGRATION_SPEC.md` remain applicable unless explicitly superseded here.
 
 ---
@@ -47,18 +47,17 @@ Users should not spend 30 minutes answering questions before they can start cook
 
 Unnecessary questions and delays are product failures, not evidence of thoroughness.
 
-## 3. Cooking entry: two distinct user journeys
+## 3. One unified Cooking journey
 
-At the start of Cooking, the user chooses the journey that matches their intention:
+Cooking has one entry route and one continuous experience. Users describe what they want to prepare; they are never asked to choose between “Short-term Cooking” and “Long-term Cooking”. Those labels are internal planning concepts only and must not appear as separate user-facing modes or destinations.
 
-1. **Short-term Cooking** — preparing food for now or a near-term eating occasion.
-2. **Long-term Cooking** — preparing a larger batch intended to provide food across multiple meals or days.
+Ahuva identifies the distinct preparations in the meal, understands their ingredients and context, and asks relevant clarification questions. During clarification, Ahuva determines whether each preparation is intended for one eating occasion or to be kept and eaten across multiple occasions or days. This classification is attached to each preparation independently, not to the entire meal or session.
 
-These are distinct entry journeys, not an advanced setting hidden inside one generic workflow. The choice should be immediately understandable so the user can select the right path without explanation-heavy onboarding.
+For example, a meal containing white rice and fish stew may have rice classified for one occasion and stew classified as an extended-use batch. Ahuva should ask about the stew's intended use when that information is not already clear; it should not force the user to classify the whole meal or answer irrelevant questions about every preparation.
 
-Both journeys use the same Ahuva intelligence, cardiovascular purpose, clinical safeguards, low-friction principles, and Guidance philosophy. Their information needs differ because the intended use and batch context differ.
+Both immediate-use and extended-use preparations use the same Cooking journey, intelligence, cardiovascular purpose, clinical safeguards, low-friction principles, and Guidance philosophy. The user's intended use determines which additional batch, storage, cooling, and food-safety details are relevant.
 
-A single cooking session may contain multiple distinct preparations. Long-term Cooking explicitly supports several different dishes prepared within the same session. Short-term Cooking also supports a complete eating occasion made up of several distinct preparations.
+One session may contain several distinct preparations with different intended-use classifications. Each preparation retains its own ingredients, ingredient uses, amounts, lifecycle intention, batch/yield details where relevant, and assessment.
 
 ## 4. Shared meal understanding and multiple preparations
 
@@ -77,6 +76,25 @@ Ahuva identifies the distinct preparations implied by the user's description and
 For example, Ahuva should recognise that chicken might be part of a vegetable soup or a separate grilled preparation. It must not silently decide when the distinction changes ingredient ownership, preparation handling, or nutritional assessment.
 
 Keep this review concise. Do not force an additional confirmation action when the interpretation is clear and the user has an easy way to correct it. Do not make users repeat their original description.
+
+### 4.2.1 AI-led meal decomposition and preparation-specific understanding
+
+The meal-understanding layer must interpret the user's natural-language meal description and identify the distinct preparations that make up the meal before asking detailed clarification questions. This is a core Ahuva capability, not a manual organisation task delegated to the user.
+
+For example, when a user enters **“rice with vegetable soup”**, Ahuva should recognise rice and vegetable soup as two distinct preparations and carry them forward separately. It must not create one combined preparation merely because the user entered both in one sentence.
+
+For each identified preparation, the system must:
+- Maintain a separate preparation identity and its own ingredient, seasoning, amount, method, lifecycle-intention, batch, and assessment context.
+- Preserve the relationship that the preparations belong to the same meal or eating occasion without merging their records.
+- Determine whether intended-use clarification is necessary for that preparation, using the information already supplied and the consequences for subsequent handling.
+- Ask about intended use separately where needed. For example, rice may be intended for one occasion while vegetable soup is intended to be eaten across several days. The answer for one preparation must never be copied to another.
+- Avoid asking users to classify every preparation when the intention is already clear or the answer would not change the next steps.
+- Ask a concise follow-up when the description does not provide enough information to distinguish separate preparations or determine a material preparation boundary.
+- Allow the user to correct the decomposition naturally, without requiring them to re-enter the meal.
+
+The AI understanding layer may propose the preparation structure and identify which clarification is relevant; structured application logic must validate and preserve preparation identities, ingredient associations, and explicit user-confirmed lifecycle choices. AI inference is not user confirmation. Never infer that a preparation is intended for extended use from its dish type, cuisine, quantity, or customary practice alone.
+
+This is a required future product capability. It does not authorise activation of DeepSeek or any other external AI provider. Provider integration and activation remain subject to a separate approval gate, with deterministic validation and clinical/safety safeguards retained.
 
 ### 4.3 Keep each preparation distinct
 
@@ -105,18 +123,19 @@ For each identified preparation, Ahuva offers a concise, relevant set of likely 
 - Preserve the meal's identity, flavour, and cuisine. Do not turn ingredient selection into unsolicited recipe generation.
 - If the preparation is not understood well enough to make useful suggestions, ask for a brief explanation rather than fabricate one.
 
-## 5. Short-term Cooking flow
+## 5. Unified Cooking flow
 
-Short-term Cooking supports the user's intended meal for now or a near-term eating occasion. One meal may contain several preparations.
+One Cooking journey supports a single meal, multiple dishes, immediate eating, and extended-use batches. The system determines the relevant preparation lifecycle during clarification rather than asking the user to choose a cooking mode at entry.
 
 The functional sequence is:
 
-1. **Meal entry:** The user describes the complete meal or eating occasion.
-2. **Preparation understanding:** Ahuva identifies its distinct preparations and allows concise correction.
-3. **Ingredients and seasonings:** The user selects, adds, or rejects suggestions separately for each preparation.
-4. **Servings and proportions:** Ahuva uses what is already known. It asks for a serving, amount, or proportion only when the missing information materially affects cardiovascular assessment, safety, or a useful estimate. This is not a mandatory measurement questionnaire.
-5. **Cardiovascular clarification:** Ahuva asks only necessary, meal-specific questions that could change the cardiovascular assessment or practical guidance.
-6. **Guidance:** Once enough reliable information is available, Ahuva provides useful heart-health guidance. Guidance follows clarification directly; there is no separate Nutrition Results stage.
+1. **Meal entry:** The user describes the complete meal or preparations in their own words.
+2. **Preparation understanding:** Ahuva identifies distinct preparations and allows concise correction.
+3. **Ingredients and seasonings:** Ingredients are associated with the preparation they belong to; shared ingredients retain independent uses.
+4. **Servings and proportions:** Ahuva uses what is already known and asks only when missing context materially affects assessment, safety, or a useful estimate.
+5. **Contextual clarification and lifecycle classification:** Ahuva asks only relevant questions. Where intended use is unclear and relevant, it asks whether that preparation is for one occasion or will be kept for multiple occasions/days. The answer classifies that preparation as immediate-use or extended-use.
+6. **Preparation-specific batch and safety context:** For extended-use preparations, collect only the additional batch, yield, cooling, storage, handling, and food-safety details needed for safe, useful guidance.
+7. **Guidance:** Once enough reliable information is available, Ahuva provides useful heart-health guidance. Guidance follows clarification directly; there is no separate Nutrition Results stage.
 
 ### 5.1 Servings and proportions — minimal by default
 
@@ -150,7 +169,7 @@ Before asking, internally establish:
 
 Use plain, direct language and simple controls or examples where helpful. Do not make users perform nutrition calculations. Do not ask retrospective questions as though the meal has already been cooked. If the user does not know, preserve that uncertainty and proceed as far as safely possible.
 
-The founder has not selected whether any necessary clarification should appear all at once or sequentially. Do not treat either presentation as approved by this specification.
+Clarification presentation (sequential versus grouped questions) remains a separate interaction decision. Regardless of presentation, lifecycle classification must happen within clarification, before Guidance, and must be specific to each relevant preparation.
 
 ## 7. Guidance — the heart-health value
 
@@ -206,25 +225,23 @@ Ahuva may provide simple, timely directives during preparation when they help th
 
 Recommendations are optional. The user may accept, reject, or ignore each one without pressure. Ahuva should adapt subsequent guidance to confirmed choices. An unaccepted or unconfirmed recommendation must never be treated as an ingredient or preparation fact.
 
-## 8. Long-term Cooking flow
+## 8. Preparation lifecycle, batch and food-safety support
 
-Long-term Cooking supports preparation of larger batches intended for multiple meals or days. One session may contain several different preparations, each with independent ingredients, quantities, yield, and nutritional assessment.
+Extended-use preparation is a capability within the unified Cooking journey, not a separate route or mode. The lifecycle intention is established per preparation during contextual clarification.
 
-It uses the shared meal-understanding and ingredient-association rules above, with these additional requirements:
-
-- Establish the long-term intention at entry, without making the user complete a lengthy setup.
-- Support multiple distinct dishes in one session.
-- Keep each preparation's ingredient associations and batch quantity/yield separate.
+- Ask whether a preparation is intended for one eating occasion or to be kept and eaten across multiple occasions/days only when the intention is not already clear and the answer changes the next steps.
+- Do not require the user to classify the entire meal when its preparations have different intended uses.
+- Preserve separate ingredient associations, amounts, batch quantities and yields for each preparation.
 - Keep servings and batch yield distinct. Do not infer one from the other.
-- Assess each preparation individually and assess the combined meal when the user intends to eat them together.
+- Assess each preparation individually and assess the combined meal when the user intends to eat preparations together.
 - Provide nutrition estimates per preparation and per serving only when the relevant data supports them.
 - Coordinate preparation steps across dishes when useful, without imposing an unnecessarily rigid cooking timetable.
-- Provide relevant cooling, storage, handling, and food-safety guidance.
+- For extended-use preparations, provide relevant cooling, storage, handling, reuse, and food-safety guidance.
 - Never guarantee that food is safe for a planned number of days based on age alone. Food type, handling, cooling, storage conditions, and reliable food-safety guidance matter.
 - Do not infer that a planned batch was actually prepared. Only user-confirmed prepared food can be offered for saving.
 - On confirmation that food was prepared, allow the user to save each relevant preparation with its confirmed details and appropriate batch identity.
 
-The long-term flow must retain the same heart-health purpose and low-friction standard. It is not a general meal-prep planner or kitchen inventory manager.
+The unified journey must remain a heart-health companion experience, not a general meal-prep planner or kitchen inventory manager.
 
 ## 9. Shared records and boundaries
 
@@ -257,10 +274,10 @@ In particular:
 
 ## 11. Functional acceptance criteria
 
-The Cooking experience is not ready for implementation approval until representative tests demonstrate that:
+The Cooking experience is not ready for product acceptance or release until representative tests demonstrate that:
 
 1. Ahuva is experienced and behaves as a Heart Health Guardian, not a recipe assistant or general kitchen manager.
-2. The user can choose Short-term or Long-term Cooking through clear, distinct entry journeys.
+2. The user enters one unified Cooking route without choosing a short-term or long-term mode.
 3. A user can describe a complete eating occasion containing multiple preparations in one meal entry.
 4. Ahuva identifies distinct preparations accurately and lets the user correct misunderstandings without a burdensome confirmation step.
 5. Ingredient suggestions and selections remain associated with the correct preparation.
@@ -281,23 +298,29 @@ The Cooking experience is not ready for implementation approval until representa
 20. Nutrition estimates use only supported information, distinguish estimates from confirmed data, and avoid false precision.
 21. Preparations are assessed individually and as a combined meal where appropriate; a batch is not treated as one serving.
 22. Cooking-stage directives are timely, short, relevant, and not generic cooking instruction.
-23. Long-term Cooking supports multiple different preparations with separate batch/yield information.
-24. Long-term Cooking provides cautious, evidence-based storage and food-safety guidance without guaranteeing safety from age alone.
+23. Ahuva classifies intended use independently for relevant preparations during clarification, distinguishing one-occasion use from extended use.
+24. Extended-use preparations retain separate batch/yield information and receive cautious, evidence-based cooling, storage, handling and food-safety guidance without guaranteeing safety from age alone.
 25. Planned, prepared, saved, and consumed states remain distinct.
 26. An unaccepted recommendation is never treated as a confirmed change.
 27. Known clinical safety context is handled appropriately, and unresolved high-risk questions are escalated rather than guessed.
 28. The experience works across global cuisines and food environments without regional stereotyping.
 
+29. Ahuva's meal-understanding layer identifies distinct preparations from a natural-language multi-dish entry (for example, rice and vegetable soup) without merging them into one preparation.
+30. Each identified preparation retains its own ingredient associations, amounts, method, lifecycle intention, batch context, and assessment while remaining linked to the same meal.
+31. Intended-use clarification is evaluated independently for each preparation; one preparation may be immediate-use while another is extended-use, and an answer is never copied between them.
+32. Ahuva asks only the preparation-specific follow-up questions needed to resolve material uncertainty, and users can correct the preparation structure without re-entering the meal.
+33. AI-proposed meal decomposition and inferred intent are not treated as user-confirmed facts; explicit user confirmation is required wherever the structured record or safety decision depends on it.
+
 ## 12. Remaining validation and approval gates
 
 This specification consolidates the founder-agreed functional direction. It does not claim that every detailed interaction or acceptance threshold has been validated.
 
-Before implementation authorisation:
-- Complete representative end-to-end tests for both journeys.
+Before product acceptance or release:
+- Complete representative end-to-end tests for the unified Cooking journey, including mixed immediate-use and extended-use preparations.
 - Validate ingredient/preparation recognition across combined, separate, and mixed meal structures and diverse global cuisines.
 - Validate nutritional calculation methods and data provenance with appropriate clinical/nutrition review.
 - Validate food-safety guidance for long-term preparation with appropriate expertise.
 - Test task completion time, unnecessary questions, correction effort, accessibility, and recovery from incomplete input.
 - Resolve any material gap found in testing and obtain founder acceptance of the functional specification.
 
-**Next action after this product-definition update:** Build only after the founder explicitly authorises implementation against this specification. Engineering remains paused until that approval. Testing must evaluate the actual user experience, not merely code completion or passing unit tests.
+**Implementation authorisation:** The founder authorised the unified Cooking route and preparation-level lifecycle clarification for isolated-branch implementation and validation on 2 December 2026. This does not authorise database changes, external AI activation, merge, production changes, or deployment. Testing must evaluate the actual user experience, not merely code completion or passing unit tests.
