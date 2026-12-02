@@ -82,12 +82,13 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+        model: "deepseek-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: description },
         ],
         response_format: { type: "json_object" },
+        safety_check: { level: "high" },
         temperature: 0.2,
         max_tokens: 1_200,
         stream: false,
