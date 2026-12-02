@@ -470,7 +470,7 @@ export default function AhuvaKitchen() {
                 className="mt-1"
               />
               <span>
-                I agree to send only this meal description to DeepSeek, an external AI provider. Its public materials describe China-based processing and temporary disk caching; API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
+                I agree to send only this meal description to DeepSeek for meal understanding. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
               </span>
             </label>
             {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
