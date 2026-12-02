@@ -302,7 +302,8 @@ export default function AhuvaKitchen() {
             { id: assignment.id, identityId: assignment.identityId, name: assignment.name, amount: "" },
           ],
         };
-      }),    );
+      }),
+    );
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
     invalidateReview();
@@ -581,7 +582,8 @@ export default function AhuvaKitchen() {
                       </div>
                       <div className="mt-3 flex gap-3">
                         <button type="button" onClick={confirmSplitPreparation} disabled={!splitDraft.first.trim() || !splitDraft.second.trim()} className="rounded-full bg-[#183D30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Confirm split</button>
-                        <button type="button" onClick={() => setSplitDraft(null)} className="px-2 py-2 text-xs font-semibold text-[#718477]">Cancel</button>                      </div>
+                        <button type="button" onClick={() => setSplitDraft(null)} className="px-2 py-2 text-xs font-semibold text-[#718477]">Cancel</button>
+                      </div>
                     </div>
                   ) : preparation.name.toLocaleLowerCase().includes(" and ") ? (
                     <button
@@ -830,7 +832,8 @@ export default function AhuvaKitchen() {
                 Continue →
               </button>
             </div>
-          </section>        )}
+          </section>
+        )}
 
         {stage === "proportions" && (
           <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="proportions-title">
