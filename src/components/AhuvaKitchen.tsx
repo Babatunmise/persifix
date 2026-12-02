@@ -248,7 +248,8 @@ export default function AhuvaKitchen() {
         }
 
         return {
-          ...preparation,          ingredients,
+          ...preparation,
+          ingredients,
           ingredientDraft: "",
           amountDraft: "",
         };
@@ -501,7 +502,8 @@ export default function AhuvaKitchen() {
                   Does this look right?
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[#718477]">
-                  {aiMessage || "Ahuva has interpreted your meal. Check the preparations below and correct anything that is not right."}                </p>
+                  {aiMessage || "Ahuva has interpreted your meal. Check the preparations below and correct anything that is not right."}
+                </p>
                 <p className="mt-2 text-xs leading-5 text-[#87958A]">
                   This is Ahuva’s proposed interpretation, not a confirmed record. You can rename, add, remove or split preparations.
                 </p>
@@ -750,7 +752,8 @@ export default function AhuvaKitchen() {
                     </ul>
                   ) : (
                     <p className="mt-3 text-xs text-[#87958A]">
-                      No ingredients added yet.                    </p>
+                      No ingredients added yet.
+                    </p>
                   )}
                 </div>
               ))}
@@ -1000,3 +1003,34 @@ export default function AhuvaKitchen() {
                   ingredients have been entered in this session. These are not confirmation that the ingredients were actually used.
                 </p>
                 <ul className="mt-3 space-y-2" aria-label="Preparation use classifications">
+                  {preparations.map((preparation) => (
+                    <li key={preparation.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-xs">
+                      <span className="font-medium text-[#315B49]">{preparation.name}</span>
+                      <span className="text-[#718477]">
+                        {preparation.intendedUse === "single_occasion"
+                          ? "One occasion"
+                          : preparation.intendedUse === "extended_use"
+                            ? "Extended-use batch"
+                            : "Use not yet decided"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs leading-5 text-[#87958A]">
+                  Verified nutrition assessment and Ahuva’s two Guidance areas
+                  are not connected yet. No nutrient estimates or cardiovascular
+                  conclusions have been generated.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
+
+        <p className="mt-8 border-l-2 border-[#C8D3C7] pl-4 text-xs leading-6 text-[#87958A]">
+          You decide what to cook. Ahuva helps you understand the heart-health
+          choices around it.
+        </p>
+      </div>
+    </main>
+  );
+}
