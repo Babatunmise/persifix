@@ -2,7 +2,7 @@ name: Ahuva Phase 1 validation
 
 on:
   push:
-    branches: [ahuva/phase-1-short-term-cooking]
+    branches: [ahuva/phase-1-short-term-cooking, feat/ahuva-deepseek-meal-understanding-preview]
     paths:
       - "src/components/AhuvaKitchen.tsx"
       - "src/app/api/kitchen/route.ts"
