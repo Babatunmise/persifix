@@ -100,3 +100,26 @@ The Cooking destination now opens a separate journey chooser. Short-term Cooking
 - Triggered a fresh Vercel Preview deployment from commit `5e237f475f7821b56f05412ea16bc5b3b0e67553`; deployment `dpl_67SdV4rTJRjVwdgcFfxwvfmb1rci` reached `READY` and its Vercel deployment status reported success.
 - This confirms environment configuration was present in a successful build/deployment. It does not yet verify real sign-in, Supabase permissions, or the authenticated Ahuva journey; those remain acceptance tests.
 - No Supabase schema, migration, data write, Production environment variable, production deployment, or PR merge was performed.
+
+
+## 8. Founder-authorised unified Cooking architecture — 2 December 2026
+
+**Authority:** Explicit founder direction in the Executive Office conversation on 2 December 2026. This section supersedes the earlier Short-term / Long-term route split and the corresponding implementation record in Section 6.
+
+### Decision and authorised isolated-branch work
+
+- Cooking must have one user-facing entry route and one continuous session. Users describe what they want to prepare; they do not choose Short-term Cooking or Long-term Cooking.
+- The existing Short-term Cooking implementation becomes the unified Cooking route.
+- Remove the separate Cooking journey chooser and separate Long-term Cooking route. Legacy URLs should redirect to the single canonical Cooking route rather than expose a second mode.
+- During clarification, Ahuva determines which individual preparations need intended-use clarification and asks whether each is for one eating occasion or is intended to be kept and eaten across multiple occasions/days.
+- Classification belongs to each preparation independently. A single session may contain immediate-use and extended-use preparations together.
+- The answer controls which additional batch, yield, cooling, storage, handling, and food-safety details are relevant. The user's intended duration is not proof that food remains safe for that duration.
+- Preserve all existing ingredient identity, per-preparation ingredient-use, provenance, uncertainty, deterministic calculation, and clinical-safety boundaries.
+
+### Explicit limits remain unchanged
+
+This authorisation does not approve database schema changes, migrations, production data writes, food dataset selection or ingestion, external AI activation, clinical Guidance activation, PR merge, production changes, release, or deployment. The implementation remains isolated to the feature branch and must pass automated validation and authenticated user-journey review. No AI-driven classification should be claimed until a model integration is separately authorised, implemented, and verified.
+
+### Supersession note
+
+The earlier description of separate Short-term and Long-term journeys in Sections 2 and 6 is historical implementation context only. The 2 December unified Cooking direction governs current product and engineering work. The Product Directory's `COOKING_EXPERIENCE_SPEC.md` is the authoritative functional specification.
