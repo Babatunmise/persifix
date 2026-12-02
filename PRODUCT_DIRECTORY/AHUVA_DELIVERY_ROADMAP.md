@@ -33,7 +33,7 @@ Scope:
 - Preparation-specific and combined-meal assessment where supported.
 
 Exit criteria:
-- All applicable Short-term Cooking acceptance criteria in COOKING_EXPERIENCE_SPEC.md pass.
+- All applicable unified Cooking acceptance criteria in COOKING_EXPERIENCE_SPEC.md pass.
 - Ingredient and nutrient sources, provenance, preparation state, and data rights are reviewed.
 - Deterministic calculations and clinical rules have documented tests and appropriate clinical/nutrition review.
 - Representative global-cuisine journeys pass authenticated end-to-end usability testing.
@@ -148,8 +148,8 @@ A passing build or completed code task is not product acceptance.
 
 - **Implemented:** Preview-only Supabase URL and anon key configuration for `ahuva/phase-1-short-term-cooking`; isolated Gate B project only.
 - **Deployed:** Fresh Vercel Preview from `5e237f475f7821b56f05412ea16bc5b3b0e67553` reached READY.
-- **Not yet verified:** Actual sign-in, Supabase auth/session behaviour, protected Ahuva route access, and authenticated Short-term Cooking journey.
-- **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining Short-term Cooking interaction and Guidance dependencies.
+- **Not yet verified:** Actual sign-in, Supabase auth/session behaviour, protected Ahuva route access, and authenticated Cooking journey.
+- **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining unified Cooking interaction and Guidance dependencies.
 - **Blocked:** Source-backed ingredient suggestions and nutrition Guidance remain blocked pending founder decision on a food-composition source and clinical/data controls.
 - **Unchanged governance:** No production credentials, schema changes, migrations, production data writes, external AI activation, merge, or production deployment.
 
@@ -160,7 +160,7 @@ A passing build or completed code task is not product acceptance.
 - **Deployed to Preview:** Commit `57534d7bcbb510693ebee09fa6c98809bb3d06ad` is deployed at `https://persifix-okdzmmteq-babatunmises-projects.vercel.app`; Vercel reports `READY`.
 - **Build evidence:** Next.js compilation, TypeScript completion, and static-page generation are present in the deployment build log. This does not establish interaction correctness or acceptance.
 - **Not yet verified:** Automated interaction coverage for the new split-review control and authenticated browser testing remain outstanding. Do not mark the feature Verified until both code-level and user-journey evidence are recorded.
-- **Next active work:** Continue the Short-term Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
+- **Next active work:** Continue the unified Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
 - **Approval boundary unchanged:** No schema changes, migrations, production writes, external AI activation, PR merge, or Production deployment.
 
 
@@ -237,7 +237,7 @@ A passing build or completed code task is not product acceptance.
 
 - Continue implementing the agreed foundational capabilities in sequence; defer broad UI/interaction refinement until the important foundations are in place.
 - Do not repeatedly reopen acceptable surfaces for nonessential polish. Record refinement observations for the later end-to-end review.
-- Current execution emphasis: Short-term Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
+- Current execution emphasis: unified Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
 - This pacing decision does not waive approval gates for food datasets, ingestion, database changes, external AI, merge, or Production release.
 
 
@@ -261,7 +261,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Cooking session identity integration — implementation and validation
 
-- **Integrated:** `src/lib/ahuva/cooking-session.mjs` now validates the Short-term Cooking session before the user can mark meal details reviewed.
+- **Integrated:** `src/lib/ahuva/cooking-session.mjs` now validates the Cooking session before the user can mark meal details reviewed.
 - **Stable identities:** ingredients added to multiple preparations through the shared-ingredient flow share one ingredient identity ID while retaining distinct ingredient-use IDs and preparation-specific amount context.
 - **Correct semantics:** intended ingredients are `selected`, not `used` or `consumed`. Amount strings are preserved as user context and are not converted into gram weights.
 - **Preparation-state boundary:** the current UI does not capture explicit raw/cooked/processed/prepared state. The validator does not infer it; composition-backed calculations must wait until this state is captured and validated.
@@ -282,7 +282,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Ingredient-level preparation state capture — 1 December 2026
 
-- **Implemented:** Short-term Cooking now records optional, explicit preparation state per ingredient use (`raw`, `cooked`, `processed`, or `prepared`).
+- **Implemented:** Cooking now records optional, explicit preparation state per ingredient use (`raw`, `cooked`, `processed`, or `prepared`).
 - The neutral default is “not specified”; users are not forced to answer before ordinary meal review, and Ahuva never infers a state.
 - The state belongs to each ingredient use, not the shared ingredient identity. Shared ingredients can have different states in different preparations.
 - Unsupported values are rejected; changing the state invalidates the current review.
@@ -304,8 +304,8 @@ A passing build or completed code task is not product acceptance.
 - **PR status:** PR #12 remains draft/unmerged against `product-directory`; PR #13 remains draft/unmerged and stacked on PR #12. The alias foundation is not yet merged into the Product Directory base branch.
 - **Preview configuration:** branch-specific Supabase URL and anon key have now been added to `ahuva/global-food-alias-foundation`, scoped to Preview and the isolated disposable Gate B Supabase project only. Production remains untouched.
 - **Deployment:** fresh Vercel Preview `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. READY means the build completed; it does not establish that Supabase sign-in, session handling, or the protected Ahuva journey works. Those require browser acceptance.
-- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. Do not mark Short-term Cooking complete or increase the overall completion estimate on the basis of this foundation work alone.
-- **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the Short-term Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
+- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. Do not mark unified Cooking complete or increase the overall completion estimate on the basis of this foundation work alone.
+- **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the unified Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
 - **Blocked / not authorised:** dataset selection and ingestion, source-backed nutrient Guidance, Clinical Guard activation, external AI activation, database changes, merge, and Production release remain subject to their existing approval gates.
 
 
