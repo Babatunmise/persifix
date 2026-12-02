@@ -1,0 +1,72 @@
+/**
+ * Validate untrusted model output before it becomes a Cooking proposal.
+ * This module deliberately does not infer ingredients, quantities, lifecycle,
+ * nutrition or clinical suitability.
+ */
+const text = (value, max) =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+export function validateMealDecomposition(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { ok: false, error: "response_not_object" };
+  }
+
+  if (!text(value.message, 500)) {
+    return { ok: false, error: "invalid_message" };
+  }
+
+  if (!Array.isArray(value.preparations) || value.preparations.length < 1 || value.preparations.length > 8) {
+    return { ok: false, error: "invalid_preparations" };
+  }
+
+  const seen = new Set();
+  const preparations = [];
+  for (const item of value.preparations) {
+    if (!item || typeof item !== "object" || Array.isArray(item) || !text(item.name, 100)) {
+      return { ok: false, error: "invalid_preparation" };
+    }
+    const name = item.name.trim();
+    const key = name.toLocaleLowerCase();
+    if (seen.has(key)) return { ok: false, error: "duplicate_preparation" };
+    seen.add(key);
+    if (!["high", "medium", "low"].includes(item.confidence)) {
+      return { ok: false, error: "invalid_confidence" };
+    }
+    preparations.push({ name, confidence: item.confidence });
+  }
+
+  if (value.ambiguities !== undefined && (!Array.isArray(value.ambiguities) || value.ambiguities.length > 3)) {
+    return { ok: false, error: "invalid_ambiguities" };
+  }
+
+  const ambiguities = [];
+  for (const item of value.ambiguities ?? []) {
+    if (
+      !item ||
+      typeof item !== "object" ||
+      Array.isArray(item) ||
+      !text(item.description, 240) ||
+      !text(item.question, 240) ||
+      !Array.isArray(item.options) ||
+      item.options.length < 2 ||
+      item.options.length > 3 ||
+      item.options.some((option) => !text(option, 100))
+    ) {
+      return { ok: false, error: "invalid_ambiguity" };
+    }
+    ambiguities.push({
+      description: item.description.trim(),
+      question: item.question.trim(),
+      options: item.options.map((option) => option.trim()),
+    });
+  }
+
+  return {
+    ok: true,
+    value: {
+      message: value.message.trim(),
+      preparations,
+      ambiguities,
+    },
+  };
+}
