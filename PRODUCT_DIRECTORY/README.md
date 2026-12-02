@@ -67,7 +67,7 @@ Do not create a separate guardian for every biological mechanism.
 
 ## 2. Current operating focus
 
-**Current phase (1 December 2026):** Ahuva entry and Kitchen Studio homepage integration, alongside isolated Short-term Cooking implementation and validation.
+**Current phase (2 December 2026):** Ahuva entry and Kitchen Studio homepage integration, alongside consolidation of the Cooking experience into one unified route.
 
 - Mercury continues as the public marketing and market-discovery engine.
 - Argus / Executive Office maintains product requirements, decisions, dependencies, and governance.
@@ -110,7 +110,7 @@ The Preview environment configuration is not a production configuration. Do not 
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** The Ahuva entry / Kitchen Studio navigation increment and the current Short-term Cooking foundation are implemented on the isolated feature branch and deployed to a READY Preview. Preview-only Supabase environment variables are configured. Authenticated runtime verification, complete Short-term Cooking acceptance, and product/clinical validation remain outstanding. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
+**Implementation status:** The Ahuva entry / Kitchen Studio navigation increment and the existing Cooking foundation are implemented on the isolated feature branch. The 2 December unified-route consolidation is in progress on a new stacked branch and has not yet been code-verified or deployed. Authenticated runtime verification, complete Cooking acceptance, and product/clinical validation remain outstanding. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
@@ -214,7 +214,7 @@ Not yet implemented or accepted:
 **Expanded source assessment — 1 December 2026:** See [FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md](./FOOD_COMPOSITION_DATA_SOURCE_REVIEW_2026-12-01.md) for the comparative licensing, coverage and quality assessment of USDA FoodData Central, FAO/INFOODS, ANSES-CIQUAL, EuroFIR and Open Food Facts. The current recommendation is a limited USDA CC0 pilot alongside written commercial-rights checks for FAO/INFOODS and a separate CIQUAL licence review. This remains a proposal; no dataset is selected or approved for ingestion.
 
 
-**Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Long-term Cooking, database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
+**Current execution boundary:** Continue isolated-branch implementation and validation against `COOKING_EXPERIENCE_SPEC.md`. Extended-use preparation handling is part of the unified Cooking scope; database changes, external AI activation, merge, production changes and deployment remain outside this authorisation.
 
 
 ### 3.2 Snacking
@@ -493,7 +493,7 @@ For each section, specify functional requirements, input/control behaviour, empt
 
 ---
 
-> **Current Cooking authority:** [COOKING_EXPERIENCE_SPEC.md](./COOKING_EXPERIENCE_SPEC.md) is the authoritative functional specification for Short-term and Long-term Cooking. It supersedes earlier Cooking sequence, serving/quantity, clarification, and preparation-workflow details in the historical notes below wherever they conflict. Historical notes remain for decision traceability; they must not be used to reintroduce superseded requirements. Implementation remains unauthorised.
+> **Current Cooking authority:** [COOKING_EXPERIENCE_SPEC.md](./COOKING_EXPERIENCE_SPEC.md) is the authoritative functional specification for one unified Cooking journey with preparation-level lifecycle classification. It supersedes earlier split-route descriptions and conflicting workflow details in the historical notes below. Historical notes remain for traceability and must not reintroduce the superseded route split.
 
 ## 7. Kitchen Studio — founder-approved revised experience and clarification directive (1 December 2026)
 
@@ -876,7 +876,7 @@ No visual design, mock-up, engineering, production change, or deployment is auth
 
 ## Ahuva delivery roadmap
 
-The phased delivery sequence, shared foundations, batch exit criteria, current completion estimates, and release gates are maintained in [`AHUVA_DELIVERY_ROADMAP.md`](./AHUVA_DELIVERY_ROADMAP.md). Batch 1 — Short-term Cooking remains the active implementation batch. The roadmap does not expand implementation authority beyond the existing isolated-branch approval.
+The phased delivery sequence, shared foundations, batch exit criteria, current completion estimates, and release gates are maintained in [`AHUVA_DELIVERY_ROADMAP.md`](./AHUVA_DELIVERY_ROADMAP.md). Batch 1 — Unified Cooking remains the active implementation batch. The roadmap does not expand implementation authority beyond the existing isolated-branch approval.
 
 
 ## Latest implementation audit — 1 December 2026
@@ -961,7 +961,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 ## Cooking session identity integration — 1 December 2026
 
-- **Integrated into Short-term Cooking:** the final “Review meal details” action now validates the current session against the food identity and ingredient-use contracts.
+- **Integrated into Cooking:** the final “Review meal details” action now validates the current session against the food identity and ingredient-use contracts.
 - **Shared ingredients:** one stable ingredient identity is reused across the preparations the user explicitly selects; each preparation still has its own ingredient-use record and amount context.
 - **State integrity:** ingredient assignments are recorded as `selected` for the intended meal. They are not treated as confirmed use or consumption. Free-text amounts are not parsed into weights or used for Pot Math.
 - **Preparation state:** the current screen does not yet capture raw/cooked/processed/prepared state. The validator does not invent it; explicit preparation-state capture remains required before composition-backed calculations can be connected.
@@ -975,7 +975,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Safeguards:** explicit user confirmation, exact ingredient identity, explicit ingredient-level preparation state, exact source/record/version for catalogue identities, complete source provenance, and explicit commercial-use approval are required.
 - **No fuzzy matching:** the contract cannot rank, silently substitute, infer preparation state, or approve a dataset.
 - **Important modelling decision:** preparation state for nutrition matching belongs to each ingredient use; a dish-level state must not be copied across ingredients because one dish can contain ingredients in different states.
-- **Not yet connected:** the Short-term Cooking UI does not yet capture ingredient-level preparation state or offer catalogue matching. These remain gated until an approved source is available.
+- **Not yet connected:** the Cooking UI does not yet offer approved catalogue matching. These remain gated until an approved source is available.
 - **Specification:** [FOOD_RECORD_MATCHING_SPEC.md](./FOOD_RECORD_MATCHING_SPEC.md).
 
 
@@ -985,7 +985,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 
 ### Ingredient-level preparation state capture
-- Short-term Cooking now supports an explicit optional state per ingredient use: raw, cooked, processed, or prepared.
+- Cooking now supports an explicit optional state per ingredient use: raw, cooked, processed, or prepared.
 - The default remains “not specified”; no state is inferred, and users can still complete ordinary meal-detail review without providing one.
 - State is attached to the ingredient use, not the shared ingredient identity, allowing the same shared ingredient to have different states across dishes.
 - Unsupported values are rejected and changes invalidate review. Food-record matching and nutrient calculations remain blocked without an explicit valid state and approved source record.
@@ -1003,7 +1003,7 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **PR structure:** PR #12 remains draft/unmerged against `product-directory`; PR #13 remains draft/unmerged and stacked on PR #12. The alias foundation is therefore not yet part of the Product Directory base branch.
 - **Preview configuration correction:** the Supabase public URL and anon key were initially scoped only to `ahuva/phase-1-short-term-cooking`. The same isolated, disposable Gate B Preview configuration has now also been added specifically for `ahuva/global-food-alias-foundation`. Production remains untouched.
 - **Latest Preview build:** Vercel deployment `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. This confirms build/deployment readiness only. The founder reported the earlier Preview showed “Supabase is not configured”; the branch-scoped variables have since been corrected and a fresh deployment built, but sign-in and authenticated journey still require browser verification.
-- **Product status:** this remains a foundational build, not a finished Ahuva experience. Short-term Cooking, source-backed nutrition, Clinical Guard, useful Guidance, and end-to-end product acceptance remain incomplete.
+- **Product status:** this remains a foundational build, not a finished Ahuva experience. Unified Cooking, source-backed nutrition, Clinical Guard, useful Guidance, and end-to-end product acceptance remain incomplete.
 - **Governance unchanged:** no dataset approval or ingestion, database schema changes/migrations, production writes, external AI activation, merge, or Production deployment.
 
 
