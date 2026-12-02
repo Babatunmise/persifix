@@ -123,3 +123,18 @@ This authorisation does not approve database schema changes, migrations, product
 ### Supersession note
 
 The earlier description of separate Short-term and Long-term journeys in Sections 2 and 6 is historical implementation context only. The 2 December unified Cooking direction governs current product and engineering work. The Product Directory's `COOKING_EXPERIENCE_SPEC.md` is the authoritative functional specification.
+
+
+## 9. Founder-authorised product requirement — AI-led meal decomposition — 2 December 2026
+
+**Authority:** Explicit founder direction in the Executive Office conversation on 2 December 2026. This adds a required product capability to the existing unified Cooking scope; it does not create a separate Cooking route or authorise external AI activation.
+
+- Ahuva must interpret a natural-language meal entry containing multiple dishes as distinct preparations. For example, “rice with vegetable soup” must be represented as separate rice and vegetable-soup preparations linked to the same meal.
+- Each preparation must retain independent ingredients, ingredient uses, amounts, method, lifecycle intention, batch context and assessment.
+- Ahuva must determine independently which preparation needs intended-use clarification. One preparation may be for one occasion while another is intended across several days.
+- Clarification must be selective, relevant and preparation-specific. Do not ask the user to classify every preparation when the intention is already clear or immaterial.
+- Never copy one preparation's lifecycle answer to another or infer extended use from dish type, cuisine, customary practice or quantity alone.
+- Let the user correct an incorrect decomposition without forcing them to re-enter the meal.
+- AI interpretation is a proposal, not confirmation. Structured records and safety-relevant lifecycle decisions must retain explicit user confirmation where required.
+
+**Implementation sequence:** First complete authenticated Preview and unified Cooking acceptance. Then implement and validate AI-led preparation decomposition and clarification targeting within the same unified Cooking session. External AI provider integration or activation remains separately gated. No database changes, merge, production changes, or Production deployment are authorised by this addendum.
