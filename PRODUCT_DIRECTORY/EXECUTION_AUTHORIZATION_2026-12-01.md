@@ -160,3 +160,26 @@ The earlier description of separate Short-term and Long-term journeys in Section
 - No database changes, persistence, clinical/nutrition calculations, Production credentials, Production deployment, merge or release are authorised by this approval.
 
 **Implementation checkpoint:** Code has been added on `feat/ahuva-deepseek-meal-understanding-preview`. The Preview build is READY. The scoped runtime gate is deliberately set to false pending vendor safeguards and a configured API credential. This is implementation progress, not successful live AI acceptance.
+
+
+## 11. Founder-approved one-time synthetic DeepSeek connectivity test — 2 December 2026
+
+**Authority:** The founder explicitly approved exactly one synthetic, non-personal meal-description request to DeepSeek from the isolated authenticated Preview experience, solely to verify the live API connection. The founder subsequently deferred performing the test until available.
+
+**Exact approved input:**
+
+> Steamed rice, grilled chicken, and sautéed green beans.
+
+**Conditions:**
+- The request must be initiated by the founder from their own authenticated Sanctos Preview session.
+- The founder must provide the explicit in-product consent before submission.
+- Submit exactly once. This approval does not authorise retries, additional test prompts, real meal records, personal information, health information, or ongoing provider activation.
+- The endpoint's existing authentication, rate limiting, consent, data minimisation, redaction, sensitive-context rejection, server-side credential, output validation, and no-store controls must remain in place.
+- Do not bypass authentication or weaken a safeguard to complete the test.
+- Inspect runtime logs to establish whether the request was made and whether the response passed validation. Do not claim success from page delivery or a successful build.
+- If the request fails, diagnose first. A second provider request requires fresh explicit founder approval.
+- Once the single test is verified, redeploy the Preview with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` when the deployment limit permits.
+
+**Risk boundary:** This is a narrowly scoped founder-approved synthetic connectivity test only. It is not acceptance of DeepSeek for personal or health data, not general acceptance of all provider terms, and not approval for Production use or any other Sanctos feature. DeepSeek remains the only provider authorised for this specific Ahuva increment; no OpenAI or alternative-provider substitution is permitted.
+
+**Current execution state:** No provider request has yet been sent. The founder has said they will perform the test later. The currently READY Preview deployment retains its build-time gate snapshot; the branch-scoped setting is false for future deployments. No Production change, database change, merge, or release is authorised by this section.
