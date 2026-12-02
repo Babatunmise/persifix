@@ -123,7 +123,7 @@ export default function AhuvaKitchen() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${data.session.access_token}`,
         },
-        body: JSON.stringify({ description: mealDescription.trim() }),
+        body: JSON.stringify({ description: mealDescription.trim(), consent: true }),
       });
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== "object") {
