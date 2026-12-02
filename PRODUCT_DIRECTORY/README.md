@@ -7,6 +7,8 @@
 
 > This directory is the product source of truth. Conversation history can provide context, but a decision is authoritative only when its status is recorded here.
 
+**Continuity log:** Read [`DEVELOPMENT_TIMELINE.md`](./DEVELOPMENT_TIMELINE.md) for the dated development history, verified checkpoints, approval gates, and next handover action. Update it after every material product decision, implementation milestone, test, approval, or blocker.
+
 ## How to use this directory
 
 - Record significant product decisions here before relying on them in later work.
