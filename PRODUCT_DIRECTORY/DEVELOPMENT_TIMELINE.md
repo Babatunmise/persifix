@@ -325,3 +325,12 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 - Added branch-scoped `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`. This was read back and verified. DeepSeek calls remain disabled.
 - A global Preview `DEEPSEEK_API_KEY` is present in Vercel, but no request has been made from this branch; the branch gate remains false.
 - The only READY Vercel deployment for this branch is still commit `1d47e59a7c291e05ecfe8f7fa1ce580ced3b7ae2`, before the latest response-validation hardening. The latest commit `6d055492be16f13f7b237a805f240fc006c4c4db` has a Vercel build-rate-limit failure status and has not been deployed. Do not treat the older READY deployment as verification of the latest code.
+
+
+### Branch consolidation correction — 2 December 2026
+
+- The temporary duplicate PR #16 was closed and superseded by the original founder-authorised DeepSeek PR #15. Continue all work on `feat/ahuva-deepseek-meal-understanding-preview`; do not use the temporary OpenAI-substitution branch.
+- Latest PR #15 head: `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`. The DeepSeek route now validates successful completion status, rejects refusals and incomplete output, and uses an explicit valid-JSON instruction. The UI disclosure identifies DeepSeek and accurately states the known uncertainty.
+- GitHub Actions run #208 is executing on the latest head. Its final conclusion has not yet been observed.
+- PR #15 remains draft and unmerged. Vercel's daily deployment limit prevents a fresh Preview deployment for the latest head; the prior READY deployment is older and cannot verify the latest code.
+- The isolated branch has Preview-only Supabase configuration pointing to the disposable Gate B project. The dedicated Ahuva DeepSeek gate remains false. A project-scope Preview key exists, but no live external request has been made.
