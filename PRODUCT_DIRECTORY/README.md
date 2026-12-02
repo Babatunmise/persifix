@@ -87,8 +87,8 @@ This register distinguishes implementation from verification and release.
 |---|---|---|
 | Ahuva overview and six-destination navigation | Implemented in feature branch | Preview code; full end-to-end acceptance still pending |
 | Kitchen Studio homepage and three primary destinations | Implemented in feature branch | Orientation surfaces only; Pantry/Grocery/Saved Preparation are not functional record-management workflows |
-| Cooking journey chooser; separate Short-term and Long-term routes | Implemented in feature branch | Long-term remains in-design, not a functional cooking workflow |
-| Short-term Cooking entry, preparation review, ingredients, proportions context and cardiovascular clarification | Partially implemented | Core interaction foundation exists; source-backed suggestions and Guidance remain incomplete |
+| Unified Cooking route | Revised direction authorised; implementation in progress | Replace the chooser and separate Short-term / Long-term routes with one continuous Cooking journey |
+| Preparation-level lifecycle clarification | Specified; implementation in progress | Ahuva classifies relevant preparations as one-occasion or extended-use during clarification; batch and food-safety handling remain incomplete |
 | Sign-in / account-creation entry restoration | Implemented | Authenticated entry page restored; auth-protected routes remain protected |
 | Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
 | Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent cooking-session identity integration and foundation deployments; GitHub Actions build remains green |
@@ -98,9 +98,9 @@ This register distinguishes implementation from verification and release.
 | Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
 | Nutrient unit normalisation | Implemented, tested and build-verified on isolated branch | Explicit mass/energy dimensions only; volume conversion rejected; source units retained |
-| Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Identity model integrated into Short-term Cooking review; no persistence or catalogue ingestion |
+| Food identity and preparation foundation | Implemented, tested and build-verified on isolated branch | Identity model integrated into Cooking review; no persistence or catalogue ingestion |
 | Food-composition adapter foundation | Implemented, tested and build-verified on isolated branch | Generic source-gated adapter only; no provider API or dataset ingestion |
-| Cooking session identity validation | Integrated into Short-term Cooking; tested and build-verified | Validates dish/ingredient identity and shared assignments; selected is not used/consumed |
+| Cooking session identity validation | Integrated into Cooking; tested and build-verified | Validates dish/ingredient identity and shared assignments; selected is not used/consumed |
 | Nutrition calculation and clinical Guidance | Blocked | Requires approved food data, source adapters, clinical/nutrition review, and validated guidance rules |
 | Merge and production release | Not authorised | PR #12 remains draft and unmerged; production remains untouched |
 
@@ -164,24 +164,26 @@ These are distinct user experiences with different contexts, levels of user cont
 ### 3.1 Cooking — Ahuva
 
 **Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
-**Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
-**Implementation status:** Phase 1 Short-term Cooking is partially implemented on the isolated feature branch and available in a READY Preview. The separate execution authorisation addendum governs scope; database changes, external AI activation, merge, production changes, and production deployment remain unauthorised.
+**Status:** Founder-approved unified Cooking direction updated on 2 December 2026; validation and acceptance remain outstanding.  
+**Implementation status:** The existing Cooking foundation is being consolidated into one user-facing route on a new isolated branch. The previous Short-term / Long-term chooser and separate route are being removed. Database changes, external AI activation, merge, production changes, and production deployment remain unauthorised.
 
 Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
 
 The current Cooking specification defines:
-- Two distinct entry journeys: **Short-term Cooking** and **Long-term Cooking**.
+- One continuous Cooking route; users do not choose a short-term or long-term mode.
 - Multiple distinct preparations within one meal or cooking session.
 - Preparation recognition with a simple opportunity to correct misunderstandings.
 - Ingredient suggestions and selections kept separately associated with each preparation, including shared ingredients used in more than one preparation.
-- A six-stage functional sequence: Meal Entry; Preparation Understanding; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
-- No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire. Ahuva asks only for information that could materially change cardiovascular assessment, safety, or useful guidance.
+- Preparation-level intended-use classification during clarification: one eating occasion versus extended use across multiple occasions/days.
+- Mixed sessions where one preparation is for immediate use and another is intended as a batch.
+- Additional batch, yield, cooling, storage, handling, and food-safety clarification only where extended-use intent makes it relevant.
+- No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire.
 - Concise Guidance organised around **Understand my meal** and **How can I make it better?**, with transparent nutrition estimates and timely heart-health directives where supported.
-- Distinct planned, prepared, saved, and consumed states, with long-term batch and food-safety safeguards.
+- Distinct planned, prepared, saved, and consumed states.
 
-The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
+The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. It is authoritative over earlier split-route descriptions retained in historical records. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
 
-**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. Phase 1 implementation is underway on the isolated feature branch. The preview deployment is READY, but authenticated runtime and full product acceptance are not yet verified. No database change, external AI activation, merge, production change, or production deployment is authorised.
+**Validation status:** The revised architecture is specified and authorised for isolated-branch implementation. The route consolidation and per-preparation lifecycle interaction are not yet code-verified. Authenticated runtime, end-to-end usability, clinical/nutrition validation, food-safety validation, and product acceptance remain outstanding. No database change, external AI activation, merge, production change, or production deployment is authorised.
 
 **Phase 1 implementation record — 1 December 2026**
 
@@ -1003,3 +1005,8 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 - **Latest Preview build:** Vercel deployment `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. This confirms build/deployment readiness only. The founder reported the earlier Preview showed “Supabase is not configured”; the branch-scoped variables have since been corrected and a fresh deployment built, but sign-in and authenticated journey still require browser verification.
 - **Product status:** this remains a foundational build, not a finished Ahuva experience. Short-term Cooking, source-backed nutrition, Clinical Guard, useful Guidance, and end-to-end product acceptance remain incomplete.
 - **Governance unchanged:** no dataset approval or ingestion, database schema changes/migrations, production writes, external AI activation, merge, or Production deployment.
+
+
+## Founder direction update — unified Cooking — 2 December 2026
+
+Cooking now has one route. Short-term and Long-term Cooking are no longer separate user-facing journeys or delivery batches. Ahuva classifies the intended use of each relevant preparation during clarification, allowing one meal to contain both immediate-use and extended-use preparations. The detailed requirements and isolated-branch authorisation are recorded in `COOKING_EXPERIENCE_SPEC.md` and `EXECUTION_AUTHORIZATION_2026-12-01.md`. The implementation is in progress; no AI activation, database changes, merge, or production release is authorised.
