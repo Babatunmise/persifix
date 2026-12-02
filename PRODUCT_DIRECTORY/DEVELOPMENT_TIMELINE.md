@@ -191,3 +191,27 @@ A future assistant must:
 - Founder previously confirmed the Kitchen Studio homepage → Cooking/navigation flow worked well; authenticated sign-in → Ahuva → Kitchen Studio → Cooking and mixed-preparation acceptance remain unreported/unverified.
 
 **Next action:** Founder tests the latest Preview using a meal containing multiple preparations (for example, rice, vegetable soup, and grilled chicken), reporting decomposition, ingredient ownership, ambiguity handling, preparation-specific lifecycle clarification, correction behaviour, and unnecessary questions. After the baseline is accepted, proceed to AI-led decomposition in the same unified Cooking session. External AI provider activation remains separately gated.
+
+
+## 2 December 2026 — Founder approval and first AI meal-understanding implementation
+
+**Decision:** Founder approved DeepSeek integration for Ahuva Cooking in Preview only, subject to explicit per-request consent, data minimisation, strict validation, provider safeguards and a separate Ahuva-only gate. The global external-AI flag must not be enabled; Journal and Narrator remain disabled.
+
+**Engineering branch:** `feat/ahuva-deepseek-meal-understanding-preview`, created from `ahuva/unified-cooking-route` at `6dc524afe3a72f3109b21c8ba9232dfd85aae968`.
+
+**Implemented in code:**
+- Replaced the client-side deterministic meal split with an authenticated call to the server-side Cooking endpoint.
+- Added DeepSeek meal-decomposition instructions and strict server-side response validation for 1–8 distinct preparations, confidence levels and bounded ambiguity questions.
+- Added user-facing consent before each description is sent.
+- Added request bounds, authentication, existing Kitchen rate limiting, direct-identifier redaction, sensitive-context rejection, no-store responses and timeout/failure handling.
+- Restricted the new provider gate to Vercel Preview and the Ahuva Cooking endpoint. No account profile, medical records, blood pressure, medications, allergies or dietary-restriction context is sent. No nutrition calculations or clinical conclusions are generated.
+- Added validator tests for valid proposals, bounds, duplicate preparations, confidence and ambiguity structures.
+- Copied the isolated Ahuva Preview Supabase environment variables to this feature branch; no Production variables were changed.
+
+**Verified:** Vercel Preview deployment `dpl_B1E48wtffvmihZY9SG2oeLkcLVws` reached READY for commit `da2cd69e2d0b6cfefe4a3c0514a53465125ab410`. The Next.js production build compiled and TypeScript completed successfully.
+
+**Not yet verified:** Automated unit tests and end-to-end authenticated meal interpretation have not yet been confirmed. The Preview has no configured DeepSeek API credential for this branch. The dedicated `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` flag is set to false; no real meal description is currently transmitted to DeepSeek.
+
+**Outstanding safeguards:** Confirm the DeepSeek API terms and data-processing position, including processing region, retention and training use; configure the API credential as a Preview-only secret; then enable the scoped flag only after those checks. No Production use, database migration, merge or release is authorised.
+
+**Next action:** Open a draft PR against `ahuva/unified-cooking-route`, run the existing CI and unit tests, resolve any failures, then complete the provider due-diligence and Preview credential steps before live AI testing.
