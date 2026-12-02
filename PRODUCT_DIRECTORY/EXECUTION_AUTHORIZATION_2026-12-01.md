@@ -138,3 +138,25 @@ The earlier description of separate Short-term and Long-term journeys in Section
 - AI interpretation is a proposal, not confirmation. Structured records and safety-relevant lifecycle decisions must retain explicit user confirmation where required.
 
 **Implementation sequence:** First complete authenticated Preview and unified Cooking acceptance. Then implement and validate AI-led preparation decomposition and clarification targeting within the same unified Cooking session. External AI provider integration or activation remains separately gated. No database changes, merge, production changes, or Production deployment are authorised by this addendum.
+
+
+## 10. Founder-authorised Ahuva AI meal understanding — 2 December 2026
+
+**Authority:** The founder explicitly approved DeepSeek integration for Ahuva Cooking in the Preview environment, subject to the safeguards below. This is a narrow exception for meal understanding only; it does not approve general external-AI activation.
+
+**Approved capability:**
+- Interpret one user-authored meal description and propose distinct preparations linked to the same meal.
+- Surface genuine uncertainty about preparation boundaries instead of silently splitting or merging dishes.
+- Treat every model interpretation as a proposal that the user can correct; it is not a confirmed record.
+- Keep ingredient discovery, quantities, lifecycle decisions, nutrition calculations and clinical assessment outside this first AI request.
+
+**Mandatory safeguards and boundaries:**
+- The user must explicitly consent before each meal description is sent to DeepSeek.
+- Send only the meal description required for decomposition. Do not send account identifiers, profile data, blood pressure, medication, allergies, diagnoses, health conditions, dietary restrictions or stored records.
+- Reject descriptions containing detected medical, allergy, medication or dietary-restriction context rather than transmitting them.
+- Retain authentication, fixed rate limits, bounded request size, direct-identifier redaction, server-side credentials, strict output validation and timeout/failure handling.
+- Use a dedicated Preview-only gate, restricted to the Ahuva Cooking route and the approved engineering branch. Do not set or rely on the global `SANCTOS_EXTERNAL_AI_APPROVED` flag; Journal and Narrator remain disabled.
+- No external transmission is permitted until DeepSeek's applicable API terms, data-processing arrangements, processing region, retention and training-use position have been reviewed and accepted, and a Preview-only API credential is configured.
+- No database changes, persistence, clinical/nutrition calculations, Production credentials, Production deployment, merge or release are authorised by this approval.
+
+**Implementation checkpoint:** Code has been added on `feat/ahuva-deepseek-meal-understanding-preview`. The Preview build is READY. The scoped runtime gate is deliberately set to false pending vendor safeguards and a configured API credential. This is implementation progress, not successful live AI acceptance.
