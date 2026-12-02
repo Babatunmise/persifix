@@ -346,3 +346,13 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 - npm audit reported **0 vulnerabilities**.
 - This is code/CI verification only. It does not prove the live DeepSeek request, authenticated browser journey, user experience, or deployed runtime works. The Preview gate remains false, and Vercel has not deployed this latest head because of its daily deployment limit.
 - PR #15 remains draft/unmerged. No Production changes or external provider calls occurred.
+
+
+### Preview deployment and one-request test boundary — 2 December 2026
+
+- Deployed latest CI-passing head `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56` to Vercel Preview. Deployment `dpl_B1fg1war56ENG222QfcjXa5BZm3Y` reached READY; a subsequent Preview deployment `dpl_aHys763pf8cu9wH5BCMkkef6yKMv` also reached READY with the temporary one-request test gate enabled.
+- The Cooking page responds HTTP 200 on the latest Preview deployment. This verifies page delivery only, not a signed-in interactive session or API operation.
+- The founder approved one synthetic, non-personal DeepSeek request. No request was sent: the endpoint requires a valid Sanctos user session, rate-limit context and explicit in-product consent. No authenticated synthetic test session is available through the connected tools, and no authentication control was bypassed or weakened.
+- The branch-scoped Vercel environment variable was changed back to `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` immediately after the attempt. This setting applies to future deployments; the already-built READY deployment retains its build-time environment snapshot. Vercel then rejected another deployment with the free-tier 100-deployments-per-day limit (retry after 24 hours). Do not claim the active deployment has been redeployed with the gate off.
+- The current Preview deployment is isolated and the endpoint still requires Sanctos authentication and explicit consent; nevertheless, do not initiate further provider requests from it. The founder must perform the single synthetic in-product consented request from their authenticated Preview session, or a properly provisioned synthetic test account must be made available. Once the request is verified, redeploy with the gate false when Vercel's limit resets.
+- No Production deployment, merge, database change or user-data transmission occurred.
