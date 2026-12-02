@@ -87,13 +87,13 @@ This register distinguishes implementation from verification and release.
 |---|---|---|
 | Ahuva overview and six-destination navigation | Implemented in feature branch | Preview code; full end-to-end acceptance still pending |
 | Kitchen Studio homepage and three primary destinations | Implemented in feature branch | Orientation surfaces only; Pantry/Grocery/Saved Preparation are not functional record-management workflows |
-| Unified Cooking route | Revised direction authorised; implementation in progress | Replace the chooser and separate Short-term / Long-term routes with one continuous Cooking journey |
-| Preparation-level lifecycle clarification | Specified; implementation in progress | Ahuva classifies relevant preparations as one-occasion or extended-use during clarification; batch and food-safety handling remain incomplete |
+| Unified Cooking route | Implemented on isolated branch; CI passed | `/kitchen/cooking` renders the unified experience; legacy Short-term / Long-term URLs redirect to it |
+| Preparation-level lifecycle clarification | First deterministic interaction implemented; CI passed | Explicit per-preparation intent capture (one occasion / several days / undecided); AI relevance targeting and batch/safety guidance remain outstanding |
 | Sign-in / account-creation entry restoration | Implemented | Authenticated entry page restored; auth-protected routes remain protected |
 | Preview Supabase environment variables | Implemented | Both public client variables configured for the feature branch Preview environment only, pointing to the isolated disposable Gate B Supabase project |
 | Latest confirmed feature-branch Preview | READY for the latest UI increment; later foundation commits not redeployed | UI Preview reached READY on commit `57534d7`; Vercel rate-limited subsequent cooking-session identity integration and foundation deployments; GitHub Actions build remains green |
 | Supabase sign-in and authenticated Ahuva journey | Not yet runtime-verified | Requires a real browser sign-in and authenticated journey test in the preview |
-| Automated code checks | Passed on the latest code-bearing commit | 62 tests, lint, TypeScript and production build passed on validation commit `bd7822a`; dependency audit clean |
+| Automated code checks | Passed on unified Cooking branch | GitHub Actions run `46833595304` passed Ahuva tests, ESLint, TypeScript, full application build, and dependency-audit gate |
 | Food-composition source selection | Blocked / awaiting founder approval | Comparative assessment recorded; no source or dataset authorised for ingestion |
 | Dependency security audit | Remediated on isolated branch; audit clean | npm audit reports 0 vulnerabilities; lockfile retains Linux libc selectors; production untouched |
 | Pot Math arithmetic foundation | Implemented, tested and build-verified on isolated branch | Source-gated deterministic arithmetic only; no dataset ingestion, user-facing nutrition Guidance, or clinical rules |
@@ -110,7 +110,7 @@ The Preview environment configuration is not a production configuration. Do not 
 ## 3. Kitchen Studio — current product direction
 
 **Status:** Core direction agreed; detailed experience and requirements still being refined.  
-**Implementation status:** The Ahuva entry / Kitchen Studio navigation increment and the existing Cooking foundation are implemented on the isolated feature branch. The 2 December unified-route consolidation is in progress on a new stacked branch and has not yet been code-verified or deployed. Authenticated runtime verification, complete Cooking acceptance, and product/clinical validation remain outstanding. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
+**Implementation status:** The unified Cooking route and first per-preparation lifecycle clarification interaction are implemented on `ahuva/unified-cooking-route`; GitHub Actions run `46833595304` passed tests, lint, TypeScript, dependency-audit gate and full build. The branch's Preview-only Supabase variables are configured for the isolated disposable Gate B project. A fresh Preview build using those variables and authenticated browser acceptance remain outstanding. AI relevance targeting, batch/storage guidance, complete Cooking acceptance and clinical/nutrition validation remain incomplete. No database changes, external AI activation, merge, production changes, or production deployment are authorised.
 
 Ahuva's food and beverage experience must cover six distinct destinations:
 
@@ -1010,3 +1010,14 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 ## Founder direction update — unified Cooking — 2 December 2026
 
 Cooking now has one route. Short-term and Long-term Cooking are no longer separate user-facing journeys or delivery batches. Ahuva classifies the intended use of each relevant preparation during clarification, allowing one meal to contain both immediate-use and extended-use preparations. The detailed requirements and isolated-branch authorisation are recorded in `COOKING_EXPERIENCE_SPEC.md` and `EXECUTION_AUTHORIZATION_2026-12-01.md`. The implementation is in progress; no AI activation, database changes, merge, or production release is authorised.
+
+
+## Unified Cooking implementation update — 2 December 2026
+
+- **Branch / PR:** `ahuva/unified-cooking-route`, draft PR [#14](https://github.com/Babatunmise/persifix/pull/14), stacked on PR #13 and PR #12.
+- **Implemented:** `/kitchen/cooking` now renders the single Cooking experience. Legacy short-term and long-term URLs redirect to the canonical route. The separate journey chooser and LongTermCooking orientation component were removed.
+- **Lifecycle foundation:** each preparation has an explicit intended-use value captured during clarification: one occasion, across several days, or undecided. Missing/unsupported values remain unknown; extended-use handling requires explicit selection.
+- **Validation:** GitHub Actions run [46833595304](https://github.com/Babatunmise/persifix/actions/runs/46833595304) passed the Ahuva test suite, ESLint, TypeScript, dependency-audit gate, and full application build.
+- **Preview environment:** branch-scoped Preview-only Supabase URL and anon key have been added for the isolated disposable Gate B project. The current READY deployment predates this environment-variable addition; a fresh Preview build is needed before sign-in testing.
+- **Not yet implemented:** AI selection of which preparations need the lifecycle question, extended-use batch/yield details, evidence-based storage guidance, DeepSeek integration, and authenticated browser acceptance.
+- **Governance:** PR #14 remains draft/unmerged. No database changes, dataset ingestion, external AI activation, merge, production changes, or Production deployment.
