@@ -230,3 +230,27 @@ Reviewed the current official DeepSeek Open Platform Terms (effective 29 April 2
 **Executive disposition:** The public documentation is insufficient to clear live user-data transmission. The scoped Ahuva Preview gate remains false. Before enabling it, obtain API-specific written confirmation of processing location, retention/deletion, training/optimization use and opt-out scope, plus applicable data-processing terms and international-transfer safeguards. The Preview implementation may be validated with synthetic test descriptions only after a credential is configured and the founder accepts the residual terms risk. Do not use real user health or dietary data.
 
 **Current code checkpoint:** Feature branch `feat/ahuva-deepseek-meal-understanding-preview`; draft PR #15 targets `ahuva/unified-cooking-route`. Latest branch commit at this entry: `b0754ec66cce61b99744408b7e38b7e2097f9eb6`. The latest PR CI run is still in progress; the latest Vercel Preview deployment is queued. No merge, Production change or live external call has occurred.
+
+
+## 2 December 2026 — Ahuva AI meal understanding implementation validated in Preview
+
+**Current engineering branch:** `feat/ahuva-deepseek-meal-understanding-preview`  
+**Latest branch commit:** `f9f101dade1c2861732d12e1cad67d01a6aa9496`  
+**Draft PR:** #15 — Ahuva: add DeepSeek meal understanding in Preview — targets `ahuva/unified-cooking-route`. It remains open and unmerged.  
+**Latest Vercel Preview:** `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE`, state READY.
+
+**Implemented capability:**
+- Ahuva's meal entry now calls an authenticated server-side endpoint instead of relying on client-side string splitting.
+- DeepSeek Flash is used for preparation decomposition; provider safety review is enabled.
+- The model proposes preparation names, confidence and selective ambiguity questions. The existing structured Cooking flow remains responsible for ingredient capture, preparation lifecycle, nutrition and clinical safeguards.
+- The user must provide fresh consent for each request. The disclosure identifies DeepSeek as an external provider and explains the public data-handling uncertainty.
+- Requests are bounded, rate-limited, authenticated, direct-identifier-redacted and rejected when detected medical, allergy, medication or dietary-restriction context is included.
+- The model response is strictly validated before display. Invalid responses fail closed.
+- Added tests for valid proposals, list bounds, duplicate preparation identities, confidence and ambiguity shape.
+- Updated the Ahuva CI workflow to cover the new endpoint and validator and to avoid a concurrent lockfile auto-commit on this feature branch.
+
+**Verified automated checks:** The PR run for commit `8f66eb7807c4b7b85b0ab53cc2c1359852f6c4e6` completed successfully, including unit tests, lint, TypeScript and build. The latest branch commit changes only the workflow's lockfile-commit condition; its corresponding PR run is still completing. Vercel Preview is READY for the latest branch commit.
+
+**External activation status:** The code is integrated but live DeepSeek calls remain disabled. `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`; no `DEEPSEEK_API_KEY` is configured for this branch. The global external-AI flag is untouched. No external meal description has been sent. No database change, merge, Production change or release has occurred.
+
+**Vendor risk decision still required:** DeepSeek's public materials describe China-based processing and temporary disk caching, but do not clearly establish API-specific retention/training controls for Sanctos. The founder's approval covers integration subject to safeguards; it does not yet constitute acceptance of this residual provider risk. Keep the scoped gate false until the founder decides whether to proceed with non-sensitive Preview testing under the published terms or obtain written API-specific clarification first.
