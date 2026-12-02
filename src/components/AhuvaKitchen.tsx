@@ -3,10 +3,10 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createSharedIngredientAssignments,
-  identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
+import { supabase } from "@/supabase";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import {
   hasGenericCookingFat,
@@ -51,6 +51,11 @@ function makePreparation(name: string, id: string): Preparation {
 
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
+  const [aiConsent, setAiConsent] = useState(false);
+  const [isInterpreting, setIsInterpreting] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiMessage, setAiMessage] = useState("");
+  const [aiAmbiguities, setAiAmbiguities] = useState<Array<{ description: string; question: string; options: string[] }>>([]);
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
@@ -101,15 +106,64 @@ export default function AhuvaKitchen() {
       hasGenericCookingFat(preparation),
   );
 
-  function beginMeal(event: FormEvent<HTMLFormElement>) {
+  async function beginMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canContinue) return;
-    const identified = identifyPreparations(mealDescription);
-    setPreparations(identified.map((name) => makePreparation(name, newId())));
-    setSharedIngredientDraft("");
-    setSharedPreparationIds([]);
-    invalidateReview();
-    setStage("review");
+    if (!canContinue || !aiConsent || isInterpreting) return;
+    setIsInterpreting(true);
+    setAiError(null);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !data.session?.access_token) {
+        throw new Error("Please sign in again before asking Ahuva to understand your meal.");
+      }
+
+      const response = await fetch("/api/kitchen", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({ description: mealDescription.trim() }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== "object") {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error
+          : "Ahuva could not understand the meal just now. Please try again.";
+        throw new Error(message);
+      }
+
+      const payload = result as {
+        status?: string;
+        message?: string;
+        preparations?: Array<{ name?: string }>;
+        ambiguities?: Array<{ description?: string; question?: string; options?: string[] }>;
+      };
+      if (
+        payload.status !== "ready" ||
+        !Array.isArray(payload.preparations) ||
+        payload.preparations.length < 1 ||
+        payload.preparations.length > 8 ||
+        payload.preparations.some((item) => !item || typeof item.name !== "string" || !item.name.trim())
+      ) {
+        throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
+      }
+
+      setPreparations(payload.preparations.map((item) => makePreparation(item.name!.trim(), newId())));
+      setAiMessage(typeof payload.message === "string" ? payload.message : "Here is how I understood your meal.");
+      setAiAmbiguities(Array.isArray(payload.ambiguities) ? payload.ambiguities.flatMap((item) => {
+        if (!item || typeof item.description !== "string" || typeof item.question !== "string" || !Array.isArray(item.options)) return [];
+        return [{ description: item.description, question: item.question, options: item.options.filter((option): option is string => typeof option === "string") }];
+      }) : []);
+      setSharedIngredientDraft("");
+      setSharedPreparationIds([]);
+      invalidateReview();
+      setStage("review");
+    } catch (error) {
+      setAiError(error instanceof Error ? error.message : "Ahuva is temporarily unavailable. Please try again.");
+    } finally {
+      setIsInterpreting(false);
+    }
   }
 
   function updatePreparation(id: string, name: string) {
@@ -247,8 +301,7 @@ export default function AhuvaKitchen() {
             { id: assignment.id, identityId: assignment.identityId, name: assignment.name, amount: "" },
           ],
         };
-      }),
-    );
+      }),    );
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
     invalidateReview();
@@ -403,13 +456,25 @@ export default function AhuvaKitchen() {
               placeholder="For example: Jollof rice, vegetable soup and grilled chicken."
               className="mt-4 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none transition placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10"
             />
+            <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+              <input
+                type="checkbox"
+                checked={aiConsent}
+                onChange={(event) => setAiConsent(event.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                I agree to send this meal description to DeepSeek so Ahuva can identify the preparations. Only this description is sent; do not include personal, medical or medication details.
+              </span>
+            </label>
+            {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
             <div className="mt-5 flex justify-end">
               <button
                 type="submit"
-                disabled={!canContinue}
+                disabled={!canContinue || !aiConsent || isInterpreting}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Review my meal <span aria-hidden="true">→</span>
+                {isInterpreting ? "Ahuva is understanding…" : "Understand my meal"} <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
@@ -432,8 +497,10 @@ export default function AhuvaKitchen() {
                   Does this look right?
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[#718477]">
-                  Clear dish boundaries are separated automatically. If two
-                  dishes were kept together, you can separate them here.
+                  {aiMessage || "Ahuva has interpreted your meal. Check the preparations below and correct anything that is not right."}
+                </p>
+                <p className="mt-2 text-xs leading-5 text-[#87958A]">
+                  This is Ahuva’s proposed interpretation, not a confirmed record. You can rename, add, remove or split preparations.
                 </p>
               </div>
               <button
@@ -444,6 +511,18 @@ export default function AhuvaKitchen() {
                 Edit meal description
               </button>
             </div>
+            {aiAmbiguities.length > 0 && (
+              <div className="mt-5 space-y-2 rounded-2xl border border-[#E8DCC5] bg-[#FFFBF3] p-4">
+                <p className="text-sm font-semibold text-[#6E5632]">Ahuva needs your help with one detail</p>
+                {aiAmbiguities.map((item, index) => (
+                  <div key={`${item.description}-${index}`} className="text-sm leading-6 text-[#79694F]">
+                    <p>{item.description}</p>
+                    <p className="font-medium">{item.question}</p>
+                    {item.options.length > 0 && <p className="text-xs">Possible interpretations: {item.options.join(" · ")}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="mt-5 space-y-3">
               {preparations.map((preparation, index) => (
                 <div
@@ -497,8 +576,7 @@ export default function AhuvaKitchen() {
                       </div>
                       <div className="mt-3 flex gap-3">
                         <button type="button" onClick={confirmSplitPreparation} disabled={!splitDraft.first.trim() || !splitDraft.second.trim()} className="rounded-full bg-[#183D30] px-4 py-2 text-xs font-semibold text-white disabled:opacity-40">Confirm split</button>
-                        <button type="button" onClick={() => setSplitDraft(null)} className="px-2 py-2 text-xs font-semibold text-[#718477]">Cancel</button>
-                      </div>
+                        <button type="button" onClick={() => setSplitDraft(null)} className="px-2 py-2 text-xs font-semibold text-[#718477]">Cancel</button>                      </div>
                     </div>
                   ) : preparation.name.toLocaleLowerCase().includes(" and ") ? (
                     <button
@@ -747,8 +825,7 @@ export default function AhuvaKitchen() {
                 Continue →
               </button>
             </div>
-          </section>
-        )}
+          </section>        )}
 
         {stage === "proportions" && (
           <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="proportions-title">
