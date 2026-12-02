@@ -136,24 +136,25 @@ These are distinct user experiences with different contexts, levels of user cont
 ### 3.1 Cooking — Ahuva
 
 **Current authority:** `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`  
-**Status:** Founder-agreed functional direction consolidated on 1 December 2026; validation and acceptance remain outstanding.  
-**Implementation status:** Not authorised.
+**Implementation authority:** `PRODUCT_DIRECTORY/EXECUTION_AUTHORIZATION_2026-12-01.md`, including the founder-authorised 2 December update in section 9.  
+**Status:** Unified Cooking direction agreed; isolated-branch implementation and validation authorised. Functional acceptance remains outstanding.
 
-Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, evidence-based improvements without losing the meal, flavour, culture, or enjoyment they want.
+Ahuva is a **Heart Health Guardian operating through the cooking experience**. Heart health is the purpose; cooking is the environment. She helps users understand the cardiovascular implications of meals they intend to prepare and make practical, proportionate improvements without losing flavour, food culture, preference, or control.
 
-The current Cooking specification defines:
-- Two distinct entry journeys: **Short-term Cooking** and **Long-term Cooking**.
-- Multiple distinct preparations within one meal or cooking session.
-- Preparation recognition with a simple opportunity to correct misunderstandings.
-- Ingredient suggestions and selections kept separately associated with each preparation, including shared ingredients used in more than one preparation.
-- A five-stage functional sequence: Meal Entry; Ingredients and Seasonings; Servings and Proportions; Cardiovascular Clarification; Guidance.
-- No mandatory people-count, serving-count, batch-yield, or exact-quantity questionnaire. Ahuva asks only for information that could materially change cardiovascular assessment, safety, or useful guidance.
-- Concise Guidance organised around **Understand my meal** and **How can I make it better?**, with transparent nutrition estimates and timely heart-health directives where supported.
-- Distinct planned, prepared, saved, and consumed states, with long-term batch and food-safety safeguards.
+**Current unified Cooking model (2 December 2026):**
+- One user-facing Cooking entry and one continuous session. The earlier Short-term / Long-term entry chooser is superseded.
+- Intended use is classified independently for each preparation: immediate use (one eating occasion) or extended use (multiple occasions/days).
+- One meal may contain several preparations with different intended-use lifecycles.
+- Each preparation retains separate identity, ingredients, ingredient uses, amounts, method, lifecycle intention, batch context, and assessment while remaining linked to the same meal.
+- Do not infer extended use from dish type, cuisine, customary practice, or quantity alone.
+- Ask preparation-specific lifecycle questions only when material and not already clear.
+- Users can correct the decomposition without re-entering the meal.
+- AI-led natural-language decomposition is a required capability, sequenced after acceptance of the current unified Cooking baseline. AI proposals are not user-confirmed facts.
+- Deterministic validation and structured safeguards must preserve preparation identity, associations, uncertainty, user-confirmed choices, and safety requirements.
 
-The detailed requirements and 28 functional acceptance criteria are in `COOKING_EXPERIENCE_SPEC.md`. They supersede earlier conflicting Cooking descriptions in this register and the integration specification. The shared Pantry, Grocery Intelligence, Saved Preparations, and Food History ownership rules remain applicable.
+**Acceptance and validation:** The detailed specification contains 33 functional acceptance criteria. Automated CI/build success is not user-journey acceptance. Representative authenticated end-to-end tests, mixed immediate/extended preparation tests, global cuisine coverage, nutrition provenance review, food-safety review, accessibility, correction effort, and founder acceptance remain required.
 
-**Validation status:** Functional direction consolidated; end-to-end usability, clinical/nutrition validation, food-safety validation, and acceptance thresholds remain outstanding. No implementation, visual design, production change, or deployment is authorised by this record.
+**Implementation boundaries:** Isolated-branch implementation and validation of the unified Cooking route and preparation-level lifecycle clarification are authorised. Database/schema changes, migrations, production data writes, external AI provider activation, clinical Guidance activation, PR merge, production changes, release, and Production deployment remain separately gated and are not authorised by this addendum.
 
 ### 3.2 Snacking
 
