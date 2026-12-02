@@ -215,3 +215,18 @@ A future assistant must:
 **Outstanding safeguards:** Confirm the DeepSeek API terms and data-processing position, including processing region, retention and training use; configure the API credential as a Preview-only secret; then enable the scoped flag only after those checks. No Production use, database migration, merge or release is authorised.
 
 **Next action:** Open a draft PR against `ahuva/unified-cooking-route`, run the existing CI and unit tests, resolve any failures, then complete the provider due-diligence and Preview credential steps before live AI testing.
+
+
+## 2 December 2026 — DeepSeek public-terms due diligence checkpoint
+
+Reviewed the current official DeepSeek Open Platform Terms (effective 29 April 2026) and its public Privacy Policy (last updated 10 February 2026).
+
+**Verified public terms:**
+- DeepSeek requires downstream developers to disclose personal-information processing rules to end users and obtain consent or another legal basis where applicable. The developer remains responsible for the downstream application and user obligations. <https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html>
+- The Open Platform terms state that downstream end-user processing is not covered by DeepSeek's general Privacy Policy; Sanctos must publish and own its own disclosures and processing obligations. <https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html>
+- The public Privacy Policy says DeepSeek directly processes and stores personal data in the People's Republic of China and describes retention as necessary for service and other stated purposes, rather than giving Sanctos a specific API retention commitment. <https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html>
+- The public policy describes use of data to develop and improve services and technology, including model training, and provides a training opt-out right. The reviewed public materials do not establish a Sanctos-specific API no-training commitment or a clear API-specific retention schedule. <https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html>
+
+**Executive disposition:** The public documentation is insufficient to clear live user-data transmission. The scoped Ahuva Preview gate remains false. Before enabling it, obtain API-specific written confirmation of processing location, retention/deletion, training/optimization use and opt-out scope, plus applicable data-processing terms and international-transfer safeguards. The Preview implementation may be validated with synthetic test descriptions only after a credential is configured and the founder accepts the residual terms risk. Do not use real user health or dietary data.
+
+**Current code checkpoint:** Feature branch `feat/ahuva-deepseek-meal-understanding-preview`; draft PR #15 targets `ahuva/unified-cooking-route`. Latest branch commit at this entry: `b0754ec66cce61b99744408b7e38b7e2097f9eb6`. The latest PR CI run is still in progress; the latest Vercel Preview deployment is queued. No merge, Production change or live external call has occurred.
