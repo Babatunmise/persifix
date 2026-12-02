@@ -1,0 +1,169 @@
+# Sanctos Development Timeline & Continuity Log
+
+**Purpose:** Durable chronological handover for future Executive Office sessions and authorised teams. This log records what happened, what was decided, what is authorised, what is implemented, what has been tested, what remains unverified, and the exact next step.
+
+**Repository:** `Babatunmise/persifix`  
+**Directory branch:** `product-directory`  
+**Last updated:** 2 December 2026  
+**Authority:** The Product Directory is the product source of truth. This timeline is a continuity record; the current detailed specification and latest explicit execution authorisation govern where they are more specific or later than this log.
+
+## How to maintain this log
+
+Add a dated entry whenever a material product or engineering event occurs. Do not silently rewrite history. If a decision changes, add a new entry that identifies the superseded decision and links the governing document. Record:
+- the event and date;
+- the decision or requirement and its rationale;
+- its status (proposed, discussed, agreed, authorised, implemented, tested, verified, blocked, or parked);
+- the evidence (document path, branch, commit, PR, CI run, deployment, test result);
+- constraints, dependencies, and approval gates;
+- the precise next action and who/what must perform it.
+
+Never describe a proposal as approved, a commit as accepted, a successful build as user-journey verification, or a Preview deployment as Production. Record unknowns explicitly. Keep this file on `product-directory`; do not commit product governance records to an engineering branch as a substitute for updating the directory.
+
+---
+
+## Chronological record
+
+### 30 November 2026 — Product Directory established
+
+**Event:** The founder designated the GitHub Product Directory as the official durable record for Sanctos product decisions and requirements.
+
+**Status:** Agreed operating convention.
+
+**Record and implications:**
+- Directory location: `PRODUCT_DIRECTORY/` in `Babatunmise/persifix`.
+- Dedicated branch: `product-directory`; product governance updates are made there, not on `main` or an engineering implementation branch.
+- The directory is the product source of truth. Conversation history is supporting context, not a substitute for recorded decisions.
+- Preserve distinctions between proposed, discussed, agreed, authorised, implemented, tested, and verified.
+- Future sessions must consult the directory before continuing product work and record material decisions there.
+
+**Evidence:** `PRODUCT_DIRECTORY/README.md` operating instructions and the dedicated `product-directory` branch.
+
+### 1 December 2026 — Ahuva requirements consolidated and expanded
+
+**Event:** The Product Directory was updated with additional Ahuva/Kitchen Studio requirements, including meal understanding and structure, and intelligent ingredient assessment and low-friction clarification.
+
+**Status:** Founder-approved product direction recorded; detailed implementation authority remained separate.
+
+**Key principles recorded:**
+- Ahuva is a Heart Health Guardian working through the cooking experience; heart health is the purpose and cooking is the environment.
+- Understand the user's intended meal; preserve cuisine, flavour, preference, and user control.
+- Ask only questions whose answers could materially change cardiovascular assessment, safety, or practical guidance.
+- Reuse information already provided; allow unknowns; do not create a long nutrition questionnaire.
+- Ingredient roles are assessed internally; users should not be asked to perform nutritional classification.
+- Suggestions remain unconfirmed until selected or entered by the user.
+
+**Evidence:** Sections 7.11 and 7.12 of `PRODUCT_DIRECTORY/README.md` on `product-directory`.
+
+### 1 December 2026 — Cooking specification and execution authority formalised
+
+**Event:** The detailed Cooking Experience specification and a dated execution-authorization record were established.
+
+**Status:** Requirements agreed; implementation authority limited to the exact scope of the written authorisation.
+
+**Important governance rule:** Product agreement does not automatically authorise code changes, database changes, external AI activation, merges, production changes, or deployment. The specific execution authorisation must be checked independently.
+
+**Evidence:**
+- `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`
+- `PRODUCT_DIRECTORY/EXECUTION_AUTHORIZATION_2026-12-01.md`
+
+### 2 December 2026 — Unified Cooking supersedes the earlier two-route model
+
+**Event:** The founder-approved update in the execution authorisation superseded the earlier Short-term Cooking / Long-term Cooking split.
+
+**Status:** Product direction and scoped implementation authorised on the isolated Ahuva branch; later acceptance and any further approval gates remain outstanding.
+
+**Current unified model:**
+- One user-facing Cooking entry and one continuous Cooking session; no Short-term / Long-term mode chooser.
+- Intended use is classified internally and independently for each preparation: immediate use (one eating occasion) or extended use (kept for multiple occasions/days).
+- A single meal may contain preparations with different intended-use lifecycles.
+- Each preparation retains its own identity, ingredients, ingredient uses, quantities, method, lifecycle intention, batch/yield, assessment, and relationship to the overall meal.
+- Do not infer extended use from dish type, cuisine, customary practice, or quantity.
+- Ask lifecycle questions only when the answer is not already clear and materially affects the next step.
+- The user must be able to correct the decomposition without re-entering the meal.
+- AI interpretation, when later authorised, is a proposal—not user-confirmed fact. Structured safeguards must preserve preparation identity, associations, uncertainty, and user-confirmed choices.
+
+**Supersession note:** Earlier directory wording describing two distinct Short-term and Long-term entry journeys is historical and no longer governs the current unified Cooking direction. The current detailed specification and the 2 December update to the execution authorisation take precedence. The older text should be reconciled in the main register when convenient; do not revive the two-route chooser.
+
+**Evidence:** Latest reviewed `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md` and `PRODUCT_DIRECTORY/EXECUTION_AUTHORIZATION_2026-12-01.md`, including the 2 December superseding direction.
+
+### 2 December 2026 — Latest Ahuva Preview build verified at CI/deployment level
+
+**Event:** The latest implementation checkpoint was inspected through GitHub and Vercel.
+
+**Status:** Automated validation passed; deployment is Preview-ready. Full user-journey acceptance is NOT yet verified.
+
+**Implementation checkpoint:**
+- Repository: `Babatunmise/persifix`
+- Branch: `ahuva/unified-cooking-route`
+- Commit: `6dc524afe3a72f3109b21c8ba9232dfd85aae968`
+- Commit message: `Product Directory: specify AI-led preparation decomposition`
+- Vercel deployment ID: `dpl_47maFxq3f6DZ4qTePzQneojViNSw`
+- Deployment alias: `persifix-git-ahuva-unified-cooking-route-babatunmises-projects.vercel.app`
+- Deployment state: `READY`
+- GitHub Vercel status: `success`
+- GitHub Actions run: `46862424450`, `Ahuva Phase 1 validation`, completed successfully.
+- Job: `Ahuva unified Cooking checks`; reported successful meal/preparation recognition tests, lint, type-check, application build, and dependency security audit/reporting.
+
+**What this proves:** The recorded CI checks passed and the Preview deployment reached READY.
+
+**What this does not prove:** It does not establish that the authenticated end-to-end user journey has passed founder acceptance. The founder said the Preview looked good, but has not yet reported completion of the full sign-in → Ahuva → Kitchen Studio → Cooking journey or the representative mixed-preparation tests.
+
+**Evidence:** GitHub commit and Actions run; Vercel deployment record inspected on 2 December 2026.
+
+### 2 December 2026 — AI-led decomposition recognised as the next capability, but provider activation remains gated
+
+**Event:** The founder identified that the current decomposition appeared hard-coded rather than genuinely AI-led. The distinction between deterministic recognition and AI-led natural-language interpretation was discussed and accepted.
+
+**Status:** AI-led decomposition is a required product capability in the specification and is sequenced after acceptance of the current unified Cooking baseline. External AI provider activation is NOT authorised.
+
+**Required architecture direction:**
+- AI should interpret the user's natural-language meal description, propose preparation structure, and identify only relevant follow-up questions.
+- Deterministic structured logic must validate and preserve preparation identity, associations, user-confirmed choices, and safety constraints.
+- AI-generated interpretation is not confirmation. Do not turn inferred ingredients, quantities, methods, lifecycle, or user intent into confirmed facts.
+- Provider selection, credentials, external calls, data handling, privacy review, safeguards, and activation require a separate explicit approval gate.
+- Do not activate DeepSeek or another external provider merely because AI-led behaviour is a product requirement.
+
+**Evidence:** Current Cooking specification and the 2 December execution-authorisation sequence.
+
+---
+
+## Current verified position — 2 December 2026
+
+### Product authority
+- Product requirements: `PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md`.
+- Execution boundaries: `PRODUCT_DIRECTORY/EXECUTION_AUTHORIZATION_2026-12-01.md`, including its later 2 December superseding direction.
+- Continuity: this file.
+- The root `PRODUCT_DIRECTORY/README.md` contains older wording in places. Where it conflicts with the later unified Cooking specification/authorisation, use the later dated governing records and reconcile the README rather than reverting the decision.
+
+### Engineering checkpoint
+- Latest known branch: `ahuva/unified-cooking-route`.
+- Latest known commit: `6dc524afe3a72f3109b21c8ba9232dfd85aae968`.
+- Latest known Preview deployment: READY.
+- Automated CI checks: passed.
+- Full authenticated journey and representative functional acceptance: pending founder test report.
+
+### Next action — do not skip the acceptance gate
+
+1. Founder tests the current Preview through the authenticated journey: sign in → Ahuva → Kitchen Studio → Cooking.
+2. Use a representative mixed-preparation description: **“I want to prepare rice, vegetable soup and grilled chicken.”**
+3. Observe and report:
+   - whether the system identifies the intended distinct preparations correctly;
+   - whether ingredients remain attached to the correct preparation;
+   - whether ambiguity (for example, whether chicken is separate or part of another preparation) is handled without an unjustified assumption;
+   - whether lifecycle/intended-use clarification is asked independently only where necessary;
+   - whether the user can correct the interpretation without re-entering the meal;
+   - whether questions are selective and materially useful.
+4. Record actual outcomes and defects here and in the relevant specification/acceptance record. Do not claim acceptance before the test is reported and reviewed.
+5. Once the unified baseline is accepted, prepare the next authorised increment for AI-led decomposition and preparation-specific clarification, preserving the separate external-provider approval gate.
+6. Any change outside the written authority—database/schema/migrations, production data writes, external AI activation, clinical Guidance activation, PR merge, production changes, release, or Production deployment—requires separate explicit approval.
+
+## Standing handover checklist for every new session
+
+A future assistant must:
+1. Read this timeline first, then the current Cooking specification and latest execution authorisation.
+2. Check the live `product-directory` branch for newer commits before relying on this snapshot.
+3. Check the live engineering branch, latest commit, PR/CI state, and Vercel deployment before reporting implementation status.
+4. Ask for the founder's latest Preview test result only if it is not already recorded in the directory or current conversation.
+5. Continue from the precise next action above; do not restart discovery or invent completed work.
+6. Update this timeline after each material decision, implementation checkpoint, test, approval, blocker, or verified milestone.
+7. Keep product requirements, implementation evidence, and approval status distinct.
