@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 const SYSTEM_PROMPT = `You are Ahuva, the warm and precise Cooking companion inside Sanctos.
 Your only task in this request is to understand the user's meal description and identify distinct preparations.
 
-Return one JSON object only, with this exact shape:
+Return one valid json object only, with this exact shape:
 {
   "message": "A short, warm reflection of what you understood.",
   "preparations": [
@@ -104,8 +104,14 @@ export async function POST(req: NextRequest) {
       return jsonError("Ahuva could not validate the response. Please try again.", 502);
     }
     const choice = data.choices[0];
-    if (!isRecord(choice) || !isRecord(choice.message) || !safeString(choice.message.content, 6_000)) {
-      return jsonError("Ahuva could not validate the response. Please try again.", 502);
+    if (
+      !isRecord(choice) ||
+      choice.finish_reason !== "stop" ||
+      !isRecord(choice.message) ||
+      choice.message.refusal ||
+      !safeString(choice.message.content, 6_000)
+    ) {
+      return jsonError("Ahuva could not complete a safe, valid interpretation. Please try again.", 502);
     }
 
     let parsed: unknown;
