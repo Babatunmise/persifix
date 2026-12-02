@@ -1,6 +1,6 @@
 # Ahuva Cooking Intelligence — Implementation Plan v1
 
-Status: Proposed implementation contract. No provider activation or data-processing approval is granted by this document.
+Status: Implementation contract updated 2 December 2026. Founder has approved a narrow Ahuva Cooking DeepSeek Preview integration subject to safeguards; external transmission remains disabled until provider due diligence and Preview credential configuration are complete.
 
 ## Product outcome
 
@@ -95,3 +95,10 @@ This plan does not authorise:
 - production database migrations;
 - clinical/nutrition calculations or health rules;
 - changes to vendor retention, region, consent, or privacy settings.
+
+
+## Founder approval update — 2 December 2026
+
+DeepSeek integration for Ahuva Cooking meal understanding is authorised in Preview only. The implementation is limited to the user's meal description and must require explicit per-request consent. No profile, blood pressure, medications, allergies, diagnoses, health conditions, dietary restrictions or stored records may be sent. The model only proposes preparation boundaries and selective ambiguity questions; it does not calculate nutrition or make clinical claims.
+
+The dedicated Preview gate remains false until the applicable DeepSeek API terms, processing region, retention and training-use position have been reviewed and a Preview-only API credential is configured. The global SANCTOS_EXTERNAL_AI_APPROVED gate remains disabled; Journal and Narrator are unaffected. No Production activation, database changes, merge or release are authorised.
