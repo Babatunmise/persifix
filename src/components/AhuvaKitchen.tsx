@@ -918,8 +918,22 @@ export default function AhuvaKitchen() {
                 </p>
                 <p className="mt-1 text-sm leading-6 text-[#68796E]">
                   {preparations.length} preparations and {ingredientCount} intended
-                  ingredients have been entered in this session. {preparations.filter((preparation) => preparation.intendedUse === "extended_use").length} preparations are marked for extended use. These are not confirmation that the ingredients were actually used.
+                  ingredients have been entered in this session. These are not confirmation that the ingredients were actually used.
                 </p>
+                <ul className="mt-3 space-y-2" aria-label="Preparation use classifications">
+                  {preparations.map((preparation) => (
+                    <li key={preparation.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-xs">
+                      <span className="font-medium text-[#315B49]">{preparation.name}</span>
+                      <span className="text-[#718477]">
+                        {preparation.intendedUse === "single_occasion"
+                          ? "One occasion"
+                          : preparation.intendedUse === "extended_use"
+                            ? "Extended-use batch"
+                            : "Use not yet decided"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
                 <p className="mt-2 text-xs leading-5 text-[#87958A]">
                   Verified nutrition assessment and Ahuva’s two Guidance areas
                   are not connected yet. No nutrient estimates or cardiovascular
