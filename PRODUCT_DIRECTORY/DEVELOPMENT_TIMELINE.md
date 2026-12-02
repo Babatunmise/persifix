@@ -167,3 +167,27 @@ A future assistant must:
 5. Continue from the precise next action above; do not restart discovery or invent completed work.
 6. Update this timeline after each material decision, implementation checkpoint, test, approval, blocker, or verified milestone.
 7. Keep product requirements, implementation evidence, and approval status distinct.
+
+
+### 2 December 2026 — Product Directory source-of-truth reconciliation
+
+**Event:** During the next build review, a branch discrepancy was discovered. The dedicated `product-directory` branch still contained the 1 December Cooking specification (two separate entry journeys, 28 criteria, and “not authorised”), while the engineering branch `ahuva/unified-cooking-route` contained the founder-updated 2 December unified specification (one route, preparation-level lifecycle classification, 33 criteria, and isolated-branch implementation authorisation) plus the execution-authorisation addendum.
+
+**Status:** Reconciliation performed on the dedicated Product Directory branch.
+
+**Corrective action:**
+- Sync the current `COOKING_EXPERIENCE_SPEC.md` from `ahuva/unified-cooking-route` into the `product-directory` branch.
+- Add the current `EXECUTION_AUTHORIZATION_2026-12-01.md` to the directory branch, including section 9 dated 2 December.
+- Replace the stale Cooking summary in `README.md` with the unified route, current 33 acceptance criteria, implementation scope, and approval gates.
+- Preserve earlier decisions in this timeline as historical events; do not treat the superseded two-route model as current.
+
+**Why this matters:** Future sessions must not infer which branch copy is authoritative. The dedicated directory now contains the governing current documents; the implementation branch remains evidence of code and CI, not the source of product authority.
+
+**Build checkpoint reaffirmed:**
+- Implementation branch: `ahuva/unified-cooking-route`.
+- Latest known Preview commit: `6dc524afe3a72f3109b21c8ba9232dfd85aae968`.
+- Latest known Preview deployment: `dpl_47maFxq3f6DZ4qTePzQneojViNSw`, state READY.
+- Automated validation passed.
+- Founder previously confirmed the Kitchen Studio homepage → Cooking/navigation flow worked well; authenticated sign-in → Ahuva → Kitchen Studio → Cooking and mixed-preparation acceptance remain unreported/unverified.
+
+**Next action:** Founder tests the latest Preview using a meal containing multiple preparations (for example, rice, vegetable soup, and grilled chicken), reporting decomposition, ingredient ownership, ambiguity handling, preparation-specific lifecycle clarification, correction behaviour, and unnecessary questions. After the baseline is accepted, proceed to AI-led decomposition in the same unified Cooking session. External AI provider activation remains separately gated.
