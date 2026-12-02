@@ -1,13 +1,22 @@
 # Sanctos Product Directory
 
-**Status:** Initial working register  
-**Last updated:** 1 December 2026  
+**Status:** Active working register  
+**Last updated:** 2 December 2026  
 **Repository:** `Babatunmise/persifix`  
 **Purpose:** The durable reference for Sanctos product strategy, requirements, decisions, open questions, and verification status.
 
 > This directory is the product source of truth. Conversation history can provide context, but a decision is authoritative only when its status is recorded here.
 
 **Continuity log:** Read [`DEVELOPMENT_TIMELINE.md`](./DEVELOPMENT_TIMELINE.md) for the dated development history, verified checkpoints, approval gates, and next handover action. Update it after every material product decision, implementation milestone, test, approval, or blocker.
+
+## Current build checkpoint — 2 December 2026
+
+- **Ahuva Cooking AI:** DeepSeek meal-understanding integration implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
+- **Review:** Draft PR #15 targets `ahuva/unified-cooking-route`; it is open and unmerged.
+- **Preview:** Latest Vercel deployment `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE` is READY.
+- **Validation:** Ahuva CI passed unit tests, lint, TypeScript and build on the latest PR revision.
+- **External calls:** Disabled. The dedicated Preview flag remains false and no DeepSeek API key is configured for this branch. Public provider terms still require an explicit risk decision.
+- **Release boundary:** No database changes, merge, Production change or release is authorised.
 
 ## How to use this directory
 
