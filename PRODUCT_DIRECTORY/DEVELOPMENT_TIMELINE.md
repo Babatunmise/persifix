@@ -266,3 +266,22 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 - The last READY Vercel Preview is deployment `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE` at commit `f9f101dade1c2861732d12e1cad67d01a6aa9496`. Vercel rejected a new deployment for commit `1b1b1cf` because the project reached its build-rate limit. The change since the READY deployment is a source-formatting cleanup; the latest code has passed GitHub CI.
 - External AI remains disabled: scoped Preview gate false, no Preview API credential configured, no DeepSeek request made.
 - Next decision remains whether to accept DeepSeek's published data-handling terms for non-sensitive Preview tests or obtain API-specific written clarification first. Do not merge or enable external calls without the appropriate approval.
+
+
+## 2 December 2026 — Definitive Ahuva build direction and AI provider substitution
+
+**Founder direction:** The founder rejected synthetic-only testing as the product objective and instructed the Executive Office to build a definitive, functional Ahuva experience that can turn real user-provided meal information into useful action. This does not waive clinical, privacy, data-integrity, database, merge, or Production approval gates.
+
+**Product target reaffirmed:** A user describes a real meal; Ahuva understands distinct preparations, asks only material questions, works with actual user-confirmed ingredients and quantities, supports preparation-specific lifecycle decisions, provides evidence-grounded cardiovascular guidance, and preserves user choices and progress. The authoritative functional source remains `COOKING_EXPERIENCE_SPEC.md`.
+
+**Provider decision:** In response to the founder's direction to use a provider with clearer data protections, the Executive Office selected the OpenAI API for Ahuva meal understanding instead of proceeding with DeepSeek. The implementation uses model `gpt-6.2-sol`. OpenAI's current API documentation states that API data is not used to train models by default; abuse-monitoring logs may retain customer content for up to 30 days. Zero Data Retention / Modified Abuse Monitoring require eligibility and prior approval. Sources: <https://developers.openai.com/api/docs/guides/your-data> and <https://developers.openai.com/api/docs/models/gpt-6.2-sol>.
+
+**Data boundary:** Only the meal description is sent for decomposition. Account profile, blood pressure, medication, allergies, diagnoses, health conditions, dietary restrictions, and stored records remain excluded. The existing sensitive-context rejection, consent, authentication, rate limit, server-side credential, strict response validation, and no-store response remain. No clinical judgement, nutrition calculation, or health profile is delegated to the model.
+
+**Engineering action:** Created isolated branch `feat/ahuva-definitive-cooking` from `feat/ahuva-deepseek-meal-understanding-preview`. Replaced the DeepSeek request with OpenAI Chat Completions using `gpt-6.2-sol` and updated the user-facing disclosure. Latest known branch commits:
+- Route provider substitution: `2a5d0b18da4f41a807c45fd47408191679b78625`.
+- UI disclosure update / current branch head: `963558dc1f728dc73f1db3d24e4ab0dc0406f8c2`.
+
+**Activation status:** No `OPENAI_API_KEY` has been configured, no live external request has been made, and the existing Ahuva-only Preview gate remains false. No merge, database migration, Production credential, Production change, or release has occurred. The global external-AI gate remains untouched.
+
+**Next build work:** Extend Ahuva beyond decomposition into selective conversational clarification and preparation-specific ingredient understanding, then connect those confirmed facts to the existing structured Cooking flow. Preserve the explicit distinction between AI proposals and user-confirmed records. Server-authoritative persistence, licensed global food data, deterministic nutrition, clinical review, and the remaining acceptance criteria must be resolved before release.
