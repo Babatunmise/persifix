@@ -71,25 +71,26 @@ export async function POST(req: NextRequest) {
     return jsonError("Ahuva's AI is not enabled in this Preview environment yet.", 503);
   }
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) return jsonError("Ahuva's AI service is not configured for this Preview.", 503);
 
   try {
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.deepseek.com/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "gpt-6.2-sol",
+        model: "deepseek-flash",
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: description },
         ],
         response_format: { type: "json_object" },
+        safety_check: { level: "high" },
         temperature: 0.2,
-        max_completion_tokens: 1_200,
+        max_tokens: 1_200,
         stream: false,
       }),
       cache: "no-store",
