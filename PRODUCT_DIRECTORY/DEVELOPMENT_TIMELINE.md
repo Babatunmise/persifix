@@ -317,3 +317,11 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 - **Product gap:** the current user journey still captures meal/preparation/ingredient context only. Source-backed nutrition, user-facing heart-health Guidance, Clinical Guard rules, lifecycle-targeted clarification, extended-use batch safety guidance, and durable session persistence/recovery are not integrated. The existing Pot Math and food-composition modules are foundations only.
 - **Data dependency:** no food-composition dataset is approved for ingestion. The existing source review recommends a limited USDA FoodData Central CC0 pilot but explicitly leaves selection/ingestion subject to founder decision and nutrition/clinical review.
 - **Governance:** no database schema changes, data ingestion, external-AI activation, merge, Production changes, release, or Production deployment occurred. This is a working implementation increment under validation, not a definitive or launch-ready Ahuva release.
+
+
+### Preview configuration follow-up — 2 December 2026
+
+- Added branch-scoped Preview-only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for `feat/ahuva-definitive-cooking`, pointing to the existing disposable Gate B Supabase project `ahuva-gate-b-disposable` (`ebozlidprmsvbcsepzpz`). No production Supabase project or production environment variables were changed.
+- Added branch-scoped `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`. This was read back and verified. DeepSeek calls remain disabled.
+- A global Preview `DEEPSEEK_API_KEY` is present in Vercel, but no request has been made from this branch; the branch gate remains false.
+- The only READY Vercel deployment for this branch is still commit `1d47e59a7c291e05ecfe8f7fa1ce580ced3b7ae2`, before the latest response-validation hardening. The latest commit `6d055492be16f13f7b237a805f240fc006c4c4db` has a Vercel build-rate-limit failure status and has not been deployed. Do not treat the older READY deployment as verification of the latest code.
