@@ -356,3 +356,33 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 - The branch-scoped Vercel environment variable was changed back to `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` immediately after the attempt. This setting applies to future deployments; the already-built READY deployment retains its build-time environment snapshot. Vercel then rejected another deployment with the free-tier 100-deployments-per-day limit (retry after 24 hours). Do not claim the active deployment has been redeployed with the gate off.
 - The current Preview deployment is isolated and the endpoint still requires Sanctos authentication and explicit consent; nevertheless, do not initiate further provider requests from it. The founder must perform the single synthetic in-product consented request from their authenticated Preview session, or a properly provisioned synthetic test account must be made available. Once the request is verified, redeploy with the gate false when Vercel's limit resets.
 - No Production deployment, merge, database change or user-data transmission occurred.
+
+
+---
+
+## 2 December 2026 — Canonical Master Product & Engineering Handover created
+
+**Event:** The founder requested that Sanctos' product definition, architecture, progress, timeline, and continuation directives be consolidated into one document that any future ChatGPT conversation or authorised team member can access and understand.
+
+**Status:** Documentation consolidation completed on the dedicated `product-directory` branch.
+
+**Canonical starting document:** `PRODUCT_DIRECTORY/SANCTOS_MASTER_PRODUCT_AND_ENGINEERING_HANDOVER.md`  
+**Short name:** Sanctos Master Handover.
+
+**Directory entry point:** `PRODUCT_DIRECTORY/README.md` now directs every new session to the Master Handover first and links the supporting authoritative records.
+
+**Contents consolidated:** Sanctos identity and product principles; My Sanctos and guardian ecosystem; Ahuva's six destinations; Kitchen Studio and shared data ownership; unified Cooking requirements; conceptual and technical architecture; DeepSeek-only provider decision and privacy boundaries; current implementation branch, commit, PR, CI, Preview deployment, exact one-request approval; unimplemented capabilities; HEP-002 status; roadmap/discovery context; change-control rules; and the exact next action.
+
+**Current status reaffirmed:**
+- Implementation branch: `feat/ahuva-deepseek-meal-understanding-preview`.
+- Latest implementation head: `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`.
+- PR #15 remains draft, open, and unmerged.
+- GitHub Actions run #208 passed 88/88 Ahuva tests, ESLint, TypeScript, full Next.js production build, and npm audit (zero vulnerabilities).
+- Preview deployment `dpl_aHys763pf8cu9wH5BCMkkef6yKMv` is READY; HTTP 200 on the Cooking page proves page delivery only.
+- No DeepSeek request has been sent. Founder approval is limited to exactly one synthetic, non-personal meal-description request from the authenticated Preview experience with explicit in-product consent. Founder deferred the test until later.
+- Branch-scoped environment gate is false for future deployments; the active READY deployment retains its build-time true snapshot and requires redeployment to turn it off. Vercel's daily deployment limit temporarily blocks redeployment.
+- No Production changes, merge, database changes, migrations, or release.
+
+**Next action:** Founder performs the one approved synthetic request when available. Inspect runtime logs before reporting outcome. Then redeploy with the gate false when Vercel's limit resets. Do not initiate another provider request, merge PR #15, or perform Production work without separate explicit approval.
+
+**Maintenance rule:** Any future session must read the Master Handover first, check the live directory and implementation branch, and update the handover plus this timeline after material changes. The detailed Cooking specification and execution authorisation remain linked domain authorities.
