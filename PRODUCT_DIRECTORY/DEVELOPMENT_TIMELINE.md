@@ -254,3 +254,15 @@ Reviewed the current official DeepSeek Open Platform Terms (effective 29 April 2
 **External activation status:** The code is integrated but live DeepSeek calls remain disabled. `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`; no `DEEPSEEK_API_KEY` is configured for this branch. The global external-AI flag is untouched. No external meal description has been sent. No database change, merge, Production change or release has occurred.
 
 **Vendor risk decision still required:** DeepSeek's public materials describe China-based processing and temporary disk caching, but do not clearly establish API-specific retention/training controls for Sanctos. The founder's approval covers integration subject to safeguards; it does not yet constitute acceptance of this residual provider risk. Keep the scoped gate false until the founder decides whether to proceed with non-sensitive Preview testing under the published terms or obtain written API-specific clarification first.
+
+
+## 2 December 2026 — Final source cleanup and CI verification
+
+Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineering-branch source and reapplied the AI integration cleanly. This removed formatting artefacts introduced during an earlier file update; no intended product behaviour changed.
+
+- Latest engineering commit: `1b1b1cfb3ae7fedd70ce8bce054a4e5361d0d298`.
+- Draft PR #15 remains open, mergeable and unmerged.
+- Latest PR validation run #204 completed successfully: meal/decomposition tests, lint, TypeScript and application build all passed.
+- The last READY Vercel Preview is deployment `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE` at commit `f9f101dade1c2861732d12e1cad67d01a6aa9496`. Vercel rejected a new deployment for commit `1b1b1cf` because the project reached its build-rate limit. The change since the READY deployment is a source-formatting cleanup; the latest code has passed GitHub CI.
+- External AI remains disabled: scoped Preview gate false, no Preview API credential configured, no DeepSeek request made.
+- Next decision remains whether to accept DeepSeek's published data-handling terms for non-sensitive Preview tests or obtain API-specific written clarification first. Do not merge or enable external calls without the appropriate approval.
