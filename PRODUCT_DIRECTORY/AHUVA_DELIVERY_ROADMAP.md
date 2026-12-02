@@ -2,7 +2,7 @@
 
 **Status:** Execution plan established 1 December 2026  
 **Authority:** Sanctos Product Directory and the founder-approved Ahuva direction  
-**Current implementation batch:** Batch 1 — Short-term Cooking  
+**Current implementation batch:** Batch 1 — Unified Cooking  
 **Execution boundary:** Continue isolated-branch implementation and validation. This roadmap does not authorise database changes, external AI activation, production changes, merge, or deployment.
 
 ## Delivery model
@@ -15,11 +15,11 @@ The batches are not equal-sized estimates. Completion percentages are planning e
 
 **Overall Ahuva completion estimate: 10–15%.** This reflects the amount of the full six-destination and connected Ahuva experience that is specified or implemented. It is not a verified delivery metric.
 
-**Batch 1 — Short-term Cooking: approximately 25% implemented (planning estimate, unchanged).** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, meal/preparation review, ingredient entry and proportions context exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed on the latest code-bearing commit. The preview-only Supabase variables are now configured and the latest feature-branch Preview deployment reached READY. Authenticated sign-in, end-to-end usability, clinical validation, and product acceptance remain outstanding.
+**Batch 1 — Unified Cooking: approximately 25% implemented (planning baseline carried forward; not yet reassessed against the revised scope).** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, meal/preparation review, ingredient entry and proportions context exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed on the latest code-bearing commit. The preview-only Supabase variables are now configured and the latest feature-branch Preview deployment reached READY. Authenticated sign-in, end-to-end usability, clinical validation, and product acceptance remain outstanding.
 
 ## Batch plan
 
-### Batch 1 — Short-term Cooking (active)
+### Batch 1 — Unified Cooking (active)
 
 **User outcome:** A person describes a meal they intend to prepare, corrects its preparations, identifies ingredients and relevant quantities, answers only necessary cardiovascular clarifications, and receives trustworthy, practical guidance.
 
@@ -40,24 +40,25 @@ Exit criteria:
 - No fabricated ingredients, quantities, nutrient values, or unsupported clinical conclusions.
 - Founder product acceptance recorded before release.
 
-### Batch 2 — Long-term Cooking
+### Unified Cooking — extended-use capability (within Batch 1)
 
-**User outcome:** A person can prepare multiple dishes for future meals, preserve separate batch/yield details, coordinate preparation, and receive appropriately cautious storage and food-safety guidance.
+Extended-use preparation is not a separate delivery batch or route. It is classified per preparation during clarification within the unified Cooking journey.
 
 Scope:
-- Long-term intent and multi-preparation session.
-- Separate ingredients, quantities, batch yield, and assessments.
+- Contextual identification of preparations whose intended use needs clarification.
+- Per-preparation distinction between one-occasion use and extended use across multiple occasions/days.
+- Separate ingredient associations, amounts, batch quantity/yield, and assessments.
 - Preparation coordination where useful.
 - User-confirmed prepared and saved states.
-- Food handling, cooling, storage, reuse, and discard safeguards.
+- Evidence-based food handling, cooling, storage, reuse, and discard safeguards.
 
 Exit criteria:
-- Long-term Cooking requirements and food-safety rules are reviewed.
+- Mixed sessions containing immediate-use and extended-use preparations work correctly.
 - Batch and serving quantities remain distinct.
 - Prepared, saved, available, finished, discarded, and consumed states remain distinct.
 - Representative food types and storage scenarios pass expert review and end-to-end tests.
 
-### Batch 3 — Snacking
+### Batch 2 — Snacking
 
 **User outcome:** A person can identify a snack, understand its cardiovascular relevance, assess the intended portion, consider practical improvements, and optionally record what they actually ate.
 
@@ -67,7 +68,7 @@ Exit criteria:
 - Nutritional and cardiovascular guidance is source-backed.
 - Assessment never implies consumption; logging is optional and user-confirmed.
 
-### Batch 4 — Eating Out
+### Batch 3 — Eating Out
 
 **User outcome:** A person can make more informed choices in restaurants and other out-of-home food settings despite limited control over ingredients and preparation.
 
@@ -77,7 +78,7 @@ Exit criteria:
 - Unverified restaurant nutrition is never presented as fact.
 - Planned orders and menu reviews are distinct from confirmed consumption.
 
-### Batch 5 — Food Given to Me and Fruits
+### Batch 4 — Food Given to Me and Fruits
 
 **User outcome:** A person receives appropriate support for food prepared or provided by someone else, and a dedicated experience for fruit choices and portions.
 
@@ -86,7 +87,7 @@ Exit criteria:
 - Fruits has a distinct, useful experience and appropriate portion context.
 - Both preserve uncertainty, user choice, source provenance, and optional confirmed consumption.
 
-### Batch 6 — Alcohol
+### Batch 5 — Alcohol
 
 **User outcome:** A person can understand beverage strength, amount, standard-drink context, cardiovascular considerations, and relevant safety concerns without judgement.
 
@@ -96,7 +97,7 @@ Exit criteria:
 - No misleading claims that alcohol is required or beneficial for heart health.
 - Consumption logging is optional and user-confirmed.
 
-### Batch 7 — Connected Ahuva: History, Hydration, and Shared Records
+### Batch 6 — Connected Ahuva: History, Hydration, and Shared Records
 
 **User outcome:** A person can review confirmed food and beverage consumption over time, record hydration, correct entries, and understand relevant patterns across Ahuva.
 
@@ -135,7 +136,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Execution order and governance
 
-- Work on one active batch at a time, beginning with Batch 1.
+- Work on one active batch at a time, beginning with Batch 1 — Unified Cooking.
 - Prepare the next batch's requirements while the active batch is being validated, without prematurely implementing it.
 - Track work as Active, Next, Backlog, Blocked, or Completed and Verified.
 - Keep the Ideas Vault separate from approved delivery batches.
@@ -306,3 +307,12 @@ A passing build or completed code task is not product acceptance.
 - **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. Do not mark Short-term Cooking complete or increase the overall completion estimate on the basis of this foundation work alone.
 - **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the Short-term Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
 - **Blocked / not authorised:** dataset selection and ingestion, source-backed nutrient Guidance, Clinical Guard activation, external AI activation, database changes, merge, and Production release remain subject to their existing approval gates.
+
+
+## Founder direction update — unified Cooking — 2 December 2026
+
+- **Decision:** Cooking has one user-facing route. Remove the Short-term Cooking / Long-term Cooking choice and do not treat them as separate user journeys or delivery batches.
+- **Lifecycle classification:** During contextual clarification, Ahuva identifies which individual preparations need intended-use clarification and asks whether each is for one occasion or will be eaten across multiple occasions/days. Classification belongs to the preparation, not the whole meal.
+- **Example:** In a meal of white rice and fish stew, the rice may be immediate-use while the stew may be an extended-use batch. Ahuva must ask about the stew's intended use when it is not already clear, then apply the appropriate batch and food-safety requirements.
+- **Build impact:** The existing Short-term route becomes the unified Cooking route. The separate Long-term route and chooser are removed; extended-use handling becomes part of the same session and preparation model.
+- **Execution:** Update the authoritative Cooking specification, implementation authorisation, and code on a new isolated branch stacked on PR #13. This does not authorise database changes, external AI activation, merge, production changes, or deployment.
