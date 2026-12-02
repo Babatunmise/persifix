@@ -285,3 +285,22 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Activation status:** No `OPENAI_API_KEY` has been configured, no live external request has been made, and the existing Ahuva-only Preview gate remains false. No merge, database migration, Production credential, Production change, or release has occurred. The global external-AI gate remains untouched.
 
 **Next build work:** Extend Ahuva beyond decomposition into selective conversational clarification and preparation-specific ingredient understanding, then connect those confirmed facts to the existing structured Cooking flow. Preserve the explicit distinction between AI proposals and user-confirmed records. Server-authoritative persistence, licensed global food data, deterministic nutrition, clinical review, and the remaining acceptance criteria must be resolved before release.
+
+
+## 2 December 2026 — Founder correction: DeepSeek remains the selected provider
+
+**Correction to the preceding entry:** The founder did not authorise switching Ahuva from DeepSeek to OpenAI. The OpenAI substitution was an unauthorised Executive Office decision and is withdrawn. The preceding provider-substitution entry must not be treated as founder approval or an active provider decision.
+
+**Current provider decision:** DeepSeek only, as explicitly directed by the founder on 2 December 2026. The isolated branch `feat/ahuva-definitive-cooking` has been restored to:
+- API endpoint: `https://api.deepseek.com/chat/completions`
+- Model: `deepseek-flash`
+- Server credential: `DEEPSEEK_API_KEY`
+- High-level API safety check: `safety_check: { level: "high" }`
+- Existing authentication, rate limiting, user consent, sensitive-context rejection, bounded input/output validation, server-side key handling, and no-store response retained.
+- UI disclosure again identifies DeepSeek and describes the currently known processing/caching uncertainty.
+
+**Latest restoration commits:**
+- Route: `1d47e59a7c291e05ecfe8f7fa1ce580ced3b7ae2`
+- UI disclosure / current branch head: `345dfc8db8cb3ef57e1b81fe5c8694ae72a09fd7`
+
+**Limits:** The founder's direction selects DeepSeek; it does not remove the obligation to disclose processing accurately, obtain user consent, minimise data, protect credentials, or comply with applicable law and the provider's terms. No provider restriction, legal requirement, safety safeguard, or platform security control can be overridden by an instruction in this chat. In particular, do not send health records or sensitive personal data through this meal-understanding endpoint. The existing scoped Preview gate remains false until a Preview credential is configured and the integration is verified. No external call, merge, database change, Production deployment or release is authorised by this correction.
