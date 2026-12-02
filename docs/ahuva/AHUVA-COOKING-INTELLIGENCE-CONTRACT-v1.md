@@ -164,17 +164,20 @@ The backend must validate every model/provider result against the response schem
 
 ## 7. Privacy and external processing
 
-The existing SANCTOS_EXTERNAL_AI_APPROVED fail-closed gate must remain in place.
+The global SANCTOS_EXTERNAL_AI_APPROVED gate remains disabled for all existing external-AI routes.
 
-Before any external model receives Cooking content, Sanctos must approve:
-- Provider terms and data-processing agreement.
+A narrow founder-authorised exception now permits implementation of DeepSeek meal understanding for Ahuva Cooking in Preview only, using the dedicated SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED flag. This is not a bypass or general provider activation: the route is restricted to Vercel Preview, requires per-request user consent, sends only the bounded meal description, and rejects detected medical, allergy, medication and dietary-restriction context. It sends no profile, account, blood-pressure, medication, allergy, diagnosis or stored-record data.
+
+The scoped Preview flag must remain false until all of the following are verified:
+- DeepSeek's applicable API terms and data-processing arrangements.
 - Processing region, retention and training-use terms.
 - Data minimisation and redaction behaviour.
-- User notice and consent where required.
+- User notice and consent behaviour.
 - Security review and incident handling.
 - Clinical boundary and output-validation design.
+- A Preview-only DEEPSEEK_API_KEY is configured.
 
-Do not add an alternate provider path, bypass the gate, or transmit dietary/health context through another route.
+Do not enable SANCTOS_EXTERNAL_AI_APPROVED, activate Journal or Narrator, or transmit dietary/health context through another route. No Production use is authorised.
 
 ## 8. Implementation sequence
 
@@ -198,3 +201,12 @@ Do not add an alternate provider path, bypass the gate, or transmit dietary/heal
 - Authentication, rate limiting, body limits and fail-closed AI gate remain intact.
 - No database writes or external AI calls occur before their respective approvals.
 - Both journeys work end to end before Cooking is considered functionally complete.
+
+
+## 10. Founder authorisation addendum — 2 December 2026
+
+The founder approved DeepSeek integration for Ahuva Cooking meal understanding in Preview only, subject to the safeguards in Section 7.
+
+The first implementation accepts one meal description and returns a validated proposal containing distinct preparation names and selective ambiguity questions. The UI requires explicit consent before each request. The model is not authorised to invent ingredients, quantities, methods, lifecycle intent, nutrition values, storage advice or clinical claims. AI output remains a proposal and must be corrected/confirmed by the user.
+
+The integration is server-side, authenticated, rate-limited, bounded, identifier-redacted, timeout-limited and schema-validated. The route uses the dedicated Ahuva Preview gate and does not rely on the global external-AI flag. The scoped gate is currently false pending provider due diligence and Preview credential configuration.
