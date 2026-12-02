@@ -409,7 +409,58 @@ When the founder reports completion:
 
 ---
 
-## 13. Key documents and links
+## 13. Consolidated development timeline
+
+This is the milestone summary for quick orientation. The full append-only evidence log is `DEVELOPMENT_TIMELINE.md`.
+
+### 30 November 2026 — Product Directory established
+- Founder designated GitHub as the official durable Product Directory for Sanctos.
+- `PRODUCT_DIRECTORY/` and its dedicated `product-directory` branch became the home for product definitions, decisions, requirements, authorisations, and progress records.
+- The governance rule was established: product agreement, implementation authorisation, tested code, verified user experience, and release are separate states.
+
+### 1 December 2026 — Ahuva and Kitchen Studio requirements consolidated
+- Ahuva's identity and six distinct destinations were recorded: Kitchen Studio, Snacking, Eating Out, Food Given to Me, Fruits, and Alcohol.
+- The Ahuva overview, shared consumption history/book and calendar, and hydration bar direction were recorded.
+- Kitchen Studio was defined as a connected workspace with Cooking, Pantry, and Grocery Intelligence as primary destinations, supported by Saved Preparations and shared Food History.
+- Shared data ownership rules were specified: Grocery recommendations are not purchases; Pantry contains confirmed available ingredients; Cooking intent is not preparation; prepared food is not consumption.
+- Cooking clarification requirements and the detailed Cooking Experience specification were formalised. A separate execution authorisation controlled what could be built.
+
+### 2 December 2026 — Unified Cooking model approved
+- Founder superseded the earlier Short-term / Long-term user-facing split with one unified Cooking journey.
+- Intended use is classified independently for each preparation. One meal can contain both immediate-use and extended-use preparations.
+- AI-led natural-language preparation decomposition was established as a required capability, with AI output remaining a proposal and structured safeguards preserving confirmed facts.
+- The updated Cooking specification contains 33 functional acceptance criteria.
+
+### 2 December 2026 — DeepSeek-only meal understanding authorised for narrow Preview use
+- Founder selected DeepSeek for the Ahuva meal-understanding increment. An unauthorised OpenAI substitution was explicitly rejected and reverted; DeepSeek remains the only authorised provider for this scope.
+- The implementation was consolidated on `feat/ahuva-deepseek-meal-understanding-preview`; temporary duplicate PR #16 was closed/superseded.
+- Draft PR #15 was retained as the canonical, open, unmerged review.
+- Server-side safeguards were implemented: authentication, rate limiting, explicit per-request consent, bounded meal-description input, direct-identifier redaction, sensitive-context rejection, server-side credentials, response/schema validation, refusal/incomplete-output rejection, and no-store handling.
+- The model request is limited to meal decomposition. It does not provide nutrition calculations or clinical conclusions and must not receive personal health records.
+- DeepSeek public terms/privacy materials were reviewed; uncertainty around API-specific processing, retention, training use, and data-processing commitments remains. The only subsequent approval was a single synthetic, non-personal Preview connectivity request, not general or Production activation.
+- Latest code head `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56` passed GitHub Actions run #208: 88/88 Ahuva tests, lint, TypeScript, full production build, and zero npm audit vulnerabilities.
+- Preview deployment reached READY and the Cooking page returned HTTP 200. This is not authenticated end-to-end or provider-call acceptance.
+- Founder approved exactly one synthetic request with explicit in-product consent, then deferred performing it until later. No request has been sent. The active Preview deployment retains its build-time gate snapshot; the branch-scoped value is false for future deployments. Vercel's daily deployment limit temporarily prevents redeployment.
+
+### 2 December 2026 — Master handover consolidated
+- This document was created as the single starting point for future ChatGPT sessions and authorised contributors.
+- The Product Directory README was simplified into a clear entry page pointing first to this handover.
+- The development timeline was updated, and the one-time test approval was added to the execution authorisation.
+- The current Cooking specification was checked in the Product Directory branch and remains the domain authority.
+
+## 14. Key documents and links
+
+- [Product Directory index](./README.md)
+- [Development Timeline & Continuity Log](./DEVELOPMENT_TIMELINE.md)
+- [Cooking Experience Specification](./COOKING_EXPERIENCE_SPEC.md)
+- [Engineering Authorisation Addendum](./EXECUTION_AUTHORIZATION_2026-12-01.md)
+- [Kitchen Studio Integration Specification](./KITCHEN_STUDIO_INTEGRATION_SPEC.md)
+- [GitHub PR #15](https://github.com/Babatunmise/persifix/pull/15)
+- [GitHub Actions run #208](https://github.com/Babatunmise/persifix/actions/runs/46871976430)
+- [Current Preview Cooking page](https://persifix-pgrfx7lqu-babatunmises-projects.vercel.app/kitchen/cooking)
+
+**Maintenance rule:** Update this handover whenever the current product definition, architecture, active branch/commit, verified progress, blockers, approvals, or next action changes. Add dated events to the timeline; do not erase history.
+
 
 - [Product Directory index](./README.md)
 - [Development Timeline & Continuity Log](./DEVELOPMENT_TIMELINE.md)
