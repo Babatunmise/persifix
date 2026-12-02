@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
 import {
   createSharedIngredientAssignments,
   identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
+import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -23,6 +23,7 @@ type Ingredient = {
 
 type Preparation = {
   id: string;
+  intendedUse: "single_occasion" | "extended_use" | "undecided" | null;
   name: string;
   ingredients: Ingredient[];
   ingredientDraft: string;
@@ -38,6 +39,7 @@ function makePreparation(name: string, id: string): Preparation {
   return {
     id,
     name,
+    intendedUse: null,
     ingredients: [],
     ingredientDraft: "",
     amountDraft: "",
@@ -325,6 +327,16 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  function updatePreparationUseIntent(preparationId: string, value: string) {
+    const intendedUse = normalizePreparationUseIntent(value);
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId ? { ...preparation, intendedUse } : preparation,
+      ),
+    );
+    invalidateReview();
+  }
+
   function updatePortionContext(preparationId: string, value: string) {
     setPreparations((current) =>
       current.map((preparation) =>
@@ -353,9 +365,9 @@ export default function AhuvaKitchen() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#718477]">
             Kitchen Studio · Cooking
           </p>
-          <h1 className="mt-1 font-serif text-3xl leading-none">Short-term Cooking</h1>
+          <h1 className="mt-1 font-serif text-3xl leading-none">Cooking</h1>
         </div>
-        <Link href="/kitchen/cooking" className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">Cooking home</Link>
+        <span className="text-xs font-medium text-[#718477]">Ahuva</span>
       </header>
 
       <div className="mx-auto max-w-3xl pt-10 sm:pt-14">
@@ -369,14 +381,6 @@ export default function AhuvaKitchen() {
           Tell Ahuva about the whole meal. If it includes several dishes, you can
           review each one separately. You stay in control.
         </p>
-
-        <div className="mt-8 flex items-center justify-between gap-3 rounded-2xl border border-[#183D30]/10 bg-white/70 px-4 py-3">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Cooking journey</p>
-            <p className="mt-1 text-sm font-semibold text-[#315B49]">Short-term Cooking</p>
-          </div>
-          <Link href="/kitchen/cooking" className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Change journey</Link>
-        </div>
 
         {stage === "entry" && (
           <form
@@ -791,6 +795,38 @@ export default function AhuvaKitchen() {
               do not know.
             </p>
 
+            <section className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4" aria-labelledby="preparation-use-title">
+              <h4 id="preparation-use-title" className="text-sm font-semibold">How do you intend to use each preparation?</h4>
+              <p className="mt-1 text-xs leading-5 text-[#68796E]">
+                This helps Ahuva understand which preparations are for one occasion and which are being made to last across several days. You can choose “Not sure yet”.
+              </p>
+              <div className="mt-4 space-y-4">
+                {preparations.map((preparation) => (
+                  <fieldset key={preparation.id} className="rounded-xl border border-[#E1E7DE] bg-white p-3">
+                    <legend className="px-1 text-sm font-semibold">{preparation.name}</legend>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                      {[
+                        { value: "single_occasion", label: "One meal or occasion" },
+                        { value: "extended_use", label: "Across several days" },
+                        { value: "undecided", label: "Not sure yet" },
+                      ].map((option) => (
+                        <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5EAE2] px-3 py-2 text-xs text-[#526B5A]">
+                          <input
+                            type="radio"
+                            name={`use-${preparation.id}`}
+                            value={option.value}
+                            checked={preparation.intendedUse === option.value}
+                            onChange={(event) => updatePreparationUseIntent(preparation.id, event.target.value)}
+                          />
+                          <span>{option.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                ))}
+              </div>
+            </section>
+
             {preparationsNeedingClarification.length === 0 ? (
               <p className="mt-5 rounded-2xl bg-[#F5F8F2] p-4 text-sm leading-6 text-[#68796E]">
                 No additional cardiovascular detail is needed from the
@@ -865,7 +901,8 @@ export default function AhuvaKitchen() {
               <button
                 type="button"
                 onClick={reviewMealDetails}
-                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+                disabled={preparations.some((preparation) => preparation.intendedUse === null)}
+                className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Review meal details
               </button>
@@ -881,9 +918,22 @@ export default function AhuvaKitchen() {
                 </p>
                 <p className="mt-1 text-sm leading-6 text-[#68796E]">
                   {preparations.length} preparations and {ingredientCount} intended
-                  ingredients have been entered in this session. These are not
-                  confirmation that the ingredients were actually used.
+                  ingredients have been entered in this session. These are not confirmation that the ingredients were actually used.
                 </p>
+                <ul className="mt-3 space-y-2" aria-label="Preparation use classifications">
+                  {preparations.map((preparation) => (
+                    <li key={preparation.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white px-3 py-2 text-xs">
+                      <span className="font-medium text-[#315B49]">{preparation.name}</span>
+                      <span className="text-[#718477]">
+                        {preparation.intendedUse === "single_occasion"
+                          ? "One occasion"
+                          : preparation.intendedUse === "extended_use"
+                            ? "Extended-use batch"
+                            : "Use not yet decided"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
                 <p className="mt-2 text-xs leading-5 text-[#87958A]">
                   Verified nutrition assessment and Ahuva’s two Guidance areas
                   are not connected yet. No nutrient estimates or cardiovascular

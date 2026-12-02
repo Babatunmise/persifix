@@ -10,7 +10,7 @@ on:
       - "package-lock.json"
       - ".github/workflows/ahuva-phase-1-validation.yml"
   pull_request:
-    branches: [main, product-directory]
+    branches: [main, product-directory, ahuva/phase-1-short-term-cooking, ahuva/global-food-alias-foundation]
     paths:
       - "src/components/AhuvaKitchen.tsx"
       - "src/lib/ahuva/**"
@@ -22,8 +22,8 @@ permissions:
   contents: write
 
 jobs:
-  short-term-cooking:
-    name: Ahuva short-term cooking checks
+  unified-cooking:
+    name: Ahuva unified Cooking checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +50,7 @@ jobs:
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
-        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs
+        run: npx eslint src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/preparation-lifecycle.mjs
       - name: Type-check the application
         run: npx tsc --noEmit
       - name: Build the application

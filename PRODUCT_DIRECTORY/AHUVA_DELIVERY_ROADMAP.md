@@ -2,7 +2,7 @@
 
 **Status:** Execution plan established 1 December 2026  
 **Authority:** Sanctos Product Directory and the founder-approved Ahuva direction  
-**Current implementation batch:** Batch 1 — Short-term Cooking  
+**Current implementation batch:** Batch 1 — Unified Cooking  
 **Execution boundary:** Continue isolated-branch implementation and validation. This roadmap does not authorise database changes, external AI activation, production changes, merge, or deployment.
 
 ## Delivery model
@@ -15,11 +15,11 @@ The batches are not equal-sized estimates. Completion percentages are planning e
 
 **Overall Ahuva completion estimate: 10–15%.** This reflects the amount of the full six-destination and connected Ahuva experience that is specified or implemented. It is not a verified delivery metric.
 
-**Batch 1 — Short-term Cooking: approximately 25% implemented (planning estimate, unchanged).** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, meal/preparation review, ingredient entry and proportions context exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed on the latest code-bearing commit. The preview-only Supabase variables are now configured and the latest feature-branch Preview deployment reached READY. Authenticated sign-in, end-to-end usability, clinical validation, and product acceptance remain outstanding.
+**Batch 1 — Unified Cooking: approximately 25% implemented (planning baseline carried forward; not yet reassessed against the revised scope).** Shared ingredient assignment, independent ingredient uses and amounts, editable amounts, preparation-removal cleanup, clarification completion behaviour, meal/preparation review, ingredient entry and proportions context exist on the isolated feature branch. Automated tests, lint, TypeScript, and production build passed on the latest code-bearing commit. The preview-only Supabase variables are now configured and the latest feature-branch Preview deployment reached READY. Authenticated sign-in, end-to-end usability, clinical validation, and product acceptance remain outstanding.
 
 ## Batch plan
 
-### Batch 1 — Short-term Cooking (active)
+### Batch 1 — Unified Cooking (active)
 
 **User outcome:** A person describes a meal they intend to prepare, corrects its preparations, identifies ingredients and relevant quantities, answers only necessary cardiovascular clarifications, and receives trustworthy, practical guidance.
 
@@ -33,31 +33,32 @@ Scope:
 - Preparation-specific and combined-meal assessment where supported.
 
 Exit criteria:
-- All applicable Short-term Cooking acceptance criteria in COOKING_EXPERIENCE_SPEC.md pass.
+- All applicable unified Cooking acceptance criteria in COOKING_EXPERIENCE_SPEC.md pass.
 - Ingredient and nutrient sources, provenance, preparation state, and data rights are reviewed.
 - Deterministic calculations and clinical rules have documented tests and appropriate clinical/nutrition review.
 - Representative global-cuisine journeys pass authenticated end-to-end usability testing.
 - No fabricated ingredients, quantities, nutrient values, or unsupported clinical conclusions.
 - Founder product acceptance recorded before release.
 
-### Batch 2 — Long-term Cooking
+### Unified Cooking — extended-use capability (within Batch 1)
 
-**User outcome:** A person can prepare multiple dishes for future meals, preserve separate batch/yield details, coordinate preparation, and receive appropriately cautious storage and food-safety guidance.
+Extended-use preparation is not a separate delivery batch or route. It is classified per preparation during clarification within the unified Cooking journey.
 
 Scope:
-- Long-term intent and multi-preparation session.
-- Separate ingredients, quantities, batch yield, and assessments.
+- Contextual identification of preparations whose intended use needs clarification.
+- Per-preparation distinction between one-occasion use and extended use across multiple occasions/days.
+- Separate ingredient associations, amounts, batch quantity/yield, and assessments.
 - Preparation coordination where useful.
 - User-confirmed prepared and saved states.
-- Food handling, cooling, storage, reuse, and discard safeguards.
+- Evidence-based food handling, cooling, storage, reuse, and discard safeguards.
 
 Exit criteria:
-- Long-term Cooking requirements and food-safety rules are reviewed.
+- Mixed sessions containing immediate-use and extended-use preparations work correctly.
 - Batch and serving quantities remain distinct.
 - Prepared, saved, available, finished, discarded, and consumed states remain distinct.
 - Representative food types and storage scenarios pass expert review and end-to-end tests.
 
-### Batch 3 — Snacking
+### Batch 2 — Snacking
 
 **User outcome:** A person can identify a snack, understand its cardiovascular relevance, assess the intended portion, consider practical improvements, and optionally record what they actually ate.
 
@@ -67,7 +68,7 @@ Exit criteria:
 - Nutritional and cardiovascular guidance is source-backed.
 - Assessment never implies consumption; logging is optional and user-confirmed.
 
-### Batch 4 — Eating Out
+### Batch 3 — Eating Out
 
 **User outcome:** A person can make more informed choices in restaurants and other out-of-home food settings despite limited control over ingredients and preparation.
 
@@ -77,7 +78,7 @@ Exit criteria:
 - Unverified restaurant nutrition is never presented as fact.
 - Planned orders and menu reviews are distinct from confirmed consumption.
 
-### Batch 5 — Food Given to Me and Fruits
+### Batch 4 — Food Given to Me and Fruits
 
 **User outcome:** A person receives appropriate support for food prepared or provided by someone else, and a dedicated experience for fruit choices and portions.
 
@@ -86,7 +87,7 @@ Exit criteria:
 - Fruits has a distinct, useful experience and appropriate portion context.
 - Both preserve uncertainty, user choice, source provenance, and optional confirmed consumption.
 
-### Batch 6 — Alcohol
+### Batch 5 — Alcohol
 
 **User outcome:** A person can understand beverage strength, amount, standard-drink context, cardiovascular considerations, and relevant safety concerns without judgement.
 
@@ -96,7 +97,7 @@ Exit criteria:
 - No misleading claims that alcohol is required or beneficial for heart health.
 - Consumption logging is optional and user-confirmed.
 
-### Batch 7 — Connected Ahuva: History, Hydration, and Shared Records
+### Batch 6 — Connected Ahuva: History, Hydration, and Shared Records
 
 **User outcome:** A person can review confirmed food and beverage consumption over time, record hydration, correct entries, and understand relevant patterns across Ahuva.
 
@@ -135,7 +136,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Execution order and governance
 
-- Work on one active batch at a time, beginning with Batch 1.
+- Work on one active batch at a time, beginning with Batch 1 — Unified Cooking.
 - Prepare the next batch's requirements while the active batch is being validated, without prematurely implementing it.
 - Track work as Active, Next, Backlog, Blocked, or Completed and Verified.
 - Keep the Ideas Vault separate from approved delivery batches.
@@ -147,8 +148,8 @@ A passing build or completed code task is not product acceptance.
 
 - **Implemented:** Preview-only Supabase URL and anon key configuration for `ahuva/phase-1-short-term-cooking`; isolated Gate B project only.
 - **Deployed:** Fresh Vercel Preview from `5e237f475f7821b56f05412ea16bc5b3b0e67553` reached READY.
-- **Not yet verified:** Actual sign-in, Supabase auth/session behaviour, protected Ahuva route access, and authenticated Short-term Cooking journey.
-- **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining Short-term Cooking interaction and Guidance dependencies.
+- **Not yet verified:** Actual sign-in, Supabase auth/session behaviour, protected Ahuva route access, and authenticated Cooking journey.
+- **Next active task:** Run the authenticated preview acceptance pass, fix any issues found, then complete the remaining unified Cooking interaction and Guidance dependencies.
 - **Blocked:** Source-backed ingredient suggestions and nutrition Guidance remain blocked pending founder decision on a food-composition source and clinical/data controls.
 - **Unchanged governance:** No production credentials, schema changes, migrations, production data writes, external AI activation, merge, or production deployment.
 
@@ -159,13 +160,13 @@ A passing build or completed code task is not product acceptance.
 - **Deployed to Preview:** Commit `57534d7bcbb510693ebee09fa6c98809bb3d06ad` is deployed at `https://persifix-okdzmmteq-babatunmises-projects.vercel.app`; Vercel reports `READY`.
 - **Build evidence:** Next.js compilation, TypeScript completion, and static-page generation are present in the deployment build log. This does not establish interaction correctness or acceptance.
 - **Not yet verified:** Automated interaction coverage for the new split-review control and authenticated browser testing remain outstanding. Do not mark the feature Verified until both code-level and user-journey evidence are recorded.
-- **Next active work:** Continue the Short-term Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
+- **Next active work:** Continue the unified Cooking acceptance audit; resolve preparation-recognition edge cases and clarification UX governance; then validate the authenticated Preview journey. Nutrition Guidance remains blocked by source approval, deterministic Pot Math, and clinical review.
 - **Approval boundary unchanged:** No schema changes, migrations, production writes, external AI activation, PR merge, or Production deployment.
 
 
 ### Additional acceptance findings — 1 December 2026
 
-- **Clarification presentation remains unresolved:** The current Short-term Cooking screen displays all applicable clarification questions together when more than one is triggered. The Cooking specification explicitly leaves sequential versus all-at-once presentation undecided. The current implementation is therefore provisional, not founder-approved product design; resolve this before product acceptance.
+- **Clarification presentation remains unresolved:** The current Cooking screen groups applicable clarification questions. Sequential versus grouped presentation remains undecided and the current grouping is provisional, not final product approval.
 - **Authentication boundary:** Ahuva/Kitchen pages currently use a client-side session guard. This is adequate only as a navigation/UI gate for the present no-persistence experience; it is not a server-side security boundary. Any future protected data access or writes must enforce authorisation server-side/RLS and pass security tests before use.
 - **Preparation recognition:** The current deterministic parser handles clear separators and a narrow set of explicit cooking-method patterns. Ambiguous or combined dishes remain subject to user correction; broader recognition accuracy across global cuisines is not established.
 
@@ -236,7 +237,7 @@ A passing build or completed code task is not product acceptance.
 
 - Continue implementing the agreed foundational capabilities in sequence; defer broad UI/interaction refinement until the important foundations are in place.
 - Do not repeatedly reopen acceptable surfaces for nonessential polish. Record refinement observations for the later end-to-end review.
-- Current execution emphasis: Short-term Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
+- Current execution emphasis: unified Cooking foundations, source-agnostic food identity/provenance, deterministic Pot Math, approved data adapters, and clinical safeguards.
 - This pacing decision does not waive approval gates for food datasets, ingestion, database changes, external AI, merge, or Production release.
 
 
@@ -260,7 +261,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Cooking session identity integration — implementation and validation
 
-- **Integrated:** `src/lib/ahuva/cooking-session.mjs` now validates the Short-term Cooking session before the user can mark meal details reviewed.
+- **Integrated:** `src/lib/ahuva/cooking-session.mjs` now validates the Cooking session before the user can mark meal details reviewed.
 - **Stable identities:** ingredients added to multiple preparations through the shared-ingredient flow share one ingredient identity ID while retaining distinct ingredient-use IDs and preparation-specific amount context.
 - **Correct semantics:** intended ingredients are `selected`, not `used` or `consumed`. Amount strings are preserved as user context and are not converted into gram weights.
 - **Preparation-state boundary:** the current UI does not capture explicit raw/cooked/processed/prepared state. The validator does not infer it; composition-backed calculations must wait until this state is captured and validated.
@@ -281,7 +282,7 @@ A passing build or completed code task is not product acceptance.
 
 ## Ingredient-level preparation state capture — 1 December 2026
 
-- **Implemented:** Short-term Cooking now records optional, explicit preparation state per ingredient use (`raw`, `cooked`, `processed`, or `prepared`).
+- **Implemented:** Cooking now records optional, explicit preparation state per ingredient use (`raw`, `cooked`, `processed`, or `prepared`).
 - The neutral default is “not specified”; users are not forced to answer before ordinary meal review, and Ahuva never infers a state.
 - The state belongs to each ingredient use, not the shared ingredient identity. Shared ingredients can have different states in different preparations.
 - Unsupported values are rejected; changing the state invalidates the current review.
@@ -303,6 +304,36 @@ A passing build or completed code task is not product acceptance.
 - **PR status:** PR #12 remains draft/unmerged against `product-directory`; PR #13 remains draft/unmerged and stacked on PR #12. The alias foundation is not yet merged into the Product Directory base branch.
 - **Preview configuration:** branch-specific Supabase URL and anon key have now been added to `ahuva/global-food-alias-foundation`, scoped to Preview and the isolated disposable Gate B Supabase project only. Production remains untouched.
 - **Deployment:** fresh Vercel Preview `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. READY means the build completed; it does not establish that Supabase sign-in, session handling, or the protected Ahuva journey works. Those require browser acceptance.
-- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. Do not mark Short-term Cooking complete or increase the overall completion estimate on the basis of this foundation work alone.
-- **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the Short-term Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
+- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. The unified route and first deterministic per-preparation lifecycle clarification interaction are implemented and CI-verified; AI relevance targeting, batch/storage guidance, authenticated browser testing, and product acceptance remain outstanding. Do not increase the completion estimate until acceptance evidence changes.
+- **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the unified Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
 - **Blocked / not authorised:** dataset selection and ingestion, source-backed nutrient Guidance, Clinical Guard activation, external AI activation, database changes, merge, and Production release remain subject to their existing approval gates.
+
+
+## Founder direction update — unified Cooking — 2 December 2026
+
+- **Decision:** Cooking has one user-facing route. Remove the Short-term Cooking / Long-term Cooking choice and do not treat them as separate user journeys or delivery batches.
+- **Lifecycle classification:** During contextual clarification, Ahuva identifies which individual preparations need intended-use clarification and asks whether each is for one occasion or will be eaten across multiple occasions/days. Classification belongs to the preparation, not the whole meal.
+- **Example:** In a meal of white rice and fish stew, the rice may be immediate-use while the stew may be an extended-use batch. Ahuva must ask about the stew's intended use when it is not already clear, then apply the appropriate batch and food-safety requirements.
+- **Build impact:** The existing Short-term route becomes the unified Cooking route. The separate Long-term route and chooser are removed; extended-use handling becomes part of the same session and preparation model.
+- **Execution:** Update the authoritative Cooking specification, implementation authorisation, and code on a new isolated branch stacked on PR #13. This does not authorise database changes, external AI activation, merge, production changes, or deployment.
+
+
+## Unified Cooking implementation update — 2 December 2026
+
+- **Branch / PR:** `ahuva/unified-cooking-route`, draft PR #14, stacked on PR #13 and PR #12.
+- **Route consolidation:** `/kitchen/cooking` now renders the unified Cooking experience directly. Legacy `/short-term` and `/long-term` routes redirect to the canonical route. The separate chooser and long-term orientation component were removed.
+- **Lifecycle capture:** the clarification stage records intended use independently for each preparation: one occasion, across several days, or undecided. The source-independent contract does not infer a missing value and only enables extended-use handling after explicit selection.
+- **CI:** GitHub Actions run [46834500471](https://github.com/Babatunmise/persifix/actions/runs/46834500471) passed Ahuva tests, ESLint, TypeScript, dependency-audit gate, and full application build.
+- **Preview:** Vercel deployment `dpl_B89zpFMmpFwD3Nv2RkXwPSXwAMUm` reached READY for code commit `611393e5cde33971fdfa875fac5c5a2e55ec16a2` after the branch-scoped Preview-only Supabase URL and active legacy anon key were corrected for the isolated disposable Gate B project. The deployment URL is `https://persifix-anp2ftqh3-babatunmises-projects.vercel.app`; the legacy short-term and long-term URLs resolve to `/kitchen/cooking`. This confirms deployment readiness only; authenticated sign-in and the interactive Cooking journey remain unverified.
+- **Outstanding:** AI-driven selection of which preparations need lifecycle clarification; batch/yield capture; evidence-based cooling, storage, handling and reuse guidance; DeepSeek integration; authenticated browser acceptance; clinical/nutrition review.
+- **Governance:** PR #14 remains draft and unmerged. No database changes, dataset ingestion, external AI activation, merge, Production changes, or Production deployment.
+
+
+## Founder requirement — AI-led meal decomposition — 2 December 2026
+
+- **Requirement:** Ahuva must understand a natural-language meal entry as a meal containing one or more distinct preparations. For example, “rice with vegetable soup” must become separate rice and vegetable-soup preparations, linked to the same meal but not merged.
+- **Preparation-specific clarification:** Ahuva must decide independently which preparation needs an intended-use follow-up. Rice may be for one occasion while the vegetable soup is intended across several days. The user's answer for one preparation must not determine another preparation's lifecycle.
+- **Interaction standard:** Ask only relevant questions that resolve material uncertainty or change the next steps. Let the user correct the decomposition naturally; do not require manual dish-by-dish entry when the description is already clear.
+- **Data integrity:** Keep each preparation's ingredients, amounts, method, lifecycle intention, batch context and assessment separate. AI interpretation is a proposal, not user confirmation; never infer extended use from cuisine, dish type, customary practice or quantity alone.
+- **Implementation boundary:** This requirement is now part of the authoritative Cooking specification and acceptance criteria. AI provider integration/activation remains separately gated and is not authorised by this requirement.
+- **Priority:** Complete the current Preview sign-in and Cooking acceptance pass first. Then implement and test the preparation-decomposition and clarification-targeting capability as part of the existing unified Cooking batch, without opening a separate route or prematurely expanding UI refinement.
