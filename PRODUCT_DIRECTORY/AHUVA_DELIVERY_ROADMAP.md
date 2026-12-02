@@ -166,7 +166,7 @@ A passing build or completed code task is not product acceptance.
 
 ### Additional acceptance findings — 1 December 2026
 
-- **Clarification presentation remains unresolved:** The current Short-term Cooking screen displays all applicable clarification questions together when more than one is triggered. The Cooking specification explicitly leaves sequential versus all-at-once presentation undecided. The current implementation is therefore provisional, not founder-approved product design; resolve this before product acceptance.
+- **Clarification presentation remains unresolved:** The current Cooking screen groups applicable clarification questions. Sequential versus grouped presentation remains undecided and the current grouping is provisional, not final product approval.
 - **Authentication boundary:** Ahuva/Kitchen pages currently use a client-side session guard. This is adequate only as a navigation/UI gate for the present no-persistence experience; it is not a server-side security boundary. Any future protected data access or writes must enforce authorisation server-side/RLS and pass security tests before use.
 - **Preparation recognition:** The current deterministic parser handles clear separators and a narrow set of explicit cooking-method patterns. Ambiguous or combined dishes remain subject to user correction; broader recognition accuracy across global cuisines is not established.
 
@@ -304,7 +304,7 @@ A passing build or completed code task is not product acceptance.
 - **PR status:** PR #12 remains draft/unmerged against `product-directory`; PR #13 remains draft/unmerged and stacked on PR #12. The alias foundation is not yet merged into the Product Directory base branch.
 - **Preview configuration:** branch-specific Supabase URL and anon key have now been added to `ahuva/global-food-alias-foundation`, scoped to Preview and the isolated disposable Gate B Supabase project only. Production remains untouched.
 - **Deployment:** fresh Vercel Preview `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. READY means the build completed; it does not establish that Supabase sign-in, session handling, or the protected Ahuva journey works. Those require browser acceptance.
-- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. Do not mark unified Cooking complete or increase the overall completion estimate on the basis of this foundation work alone.
+- **Current product assessment:** a useful structural and technical foundation exists, but Ahuva is not yet an intelligent, clinically grounded or complete companion. The unified route and first deterministic per-preparation lifecycle clarification interaction are implemented and CI-verified; AI relevance targeting, batch/storage guidance, authenticated browser testing, and product acceptance remain outstanding. Do not increase the completion estimate until acceptance evidence changes.
 - **Next:** verify the corrected Preview through sign-in and the authenticated Cooking journey; continue the unified Cooking foundations and acceptance gaps. Broad UX refinement remains deferred until the core foundations are in place.
 - **Blocked / not authorised:** dataset selection and ingestion, source-backed nutrient Guidance, Clinical Guard activation, external AI activation, database changes, merge, and Production release remain subject to their existing approval gates.
 
@@ -316,3 +316,14 @@ A passing build or completed code task is not product acceptance.
 - **Example:** In a meal of white rice and fish stew, the rice may be immediate-use while the stew may be an extended-use batch. Ahuva must ask about the stew's intended use when it is not already clear, then apply the appropriate batch and food-safety requirements.
 - **Build impact:** The existing Short-term route becomes the unified Cooking route. The separate Long-term route and chooser are removed; extended-use handling becomes part of the same session and preparation model.
 - **Execution:** Update the authoritative Cooking specification, implementation authorisation, and code on a new isolated branch stacked on PR #13. This does not authorise database changes, external AI activation, merge, production changes, or deployment.
+
+
+## Unified Cooking implementation update — 2 December 2026
+
+- **Branch / PR:** `ahuva/unified-cooking-route`, draft PR #14, stacked on PR #13 and PR #12.
+- **Route consolidation:** `/kitchen/cooking` now renders the unified Cooking experience directly. Legacy `/short-term` and `/long-term` routes redirect to the canonical route. The separate chooser and long-term orientation component were removed.
+- **Lifecycle capture:** the clarification stage records intended use independently for each preparation: one occasion, across several days, or undecided. The source-independent contract does not infer a missing value and only enables extended-use handling after explicit selection.
+- **CI:** GitHub Actions run [46833595304](https://github.com/Babatunmise/persifix/actions/runs/46833595304) passed Ahuva tests, ESLint, TypeScript, dependency-audit gate, and full application build.
+- **Preview:** Vercel deployment `dpl_H1o4MfDqy7fDJTHYrLYAQgBD3JQx` reached READY before the new branch-scoped Supabase variables were added. Preview-only variables for the isolated disposable Gate B project are now configured on this branch; a fresh deployment must build with them before authenticated browser testing.
+- **Outstanding:** AI-driven selection of which preparations need lifecycle clarification; batch/yield capture; evidence-based cooling, storage, handling and reuse guidance; DeepSeek integration; authenticated browser acceptance; clinical/nutrition review.
+- **Governance:** PR #14 remains draft and unmerged. No database changes, dataset ingestion, external AI activation, merge, Production changes, or Production deployment.
