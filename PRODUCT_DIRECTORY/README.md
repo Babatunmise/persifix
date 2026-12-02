@@ -11,10 +11,10 @@
 
 ## Current build checkpoint — 2 December 2026
 
-- **Ahuva Cooking AI:** DeepSeek meal-understanding integration implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
+- **Ahuva Cooking AI:** DeepSeek meal-understanding integration implemented on `feat/ahuva-deepseek-meal-understanding-preview` (latest source commit `1b1b1cfb3ae7fedd70ce8bce054a4e5361d0d298`).
 - **Review:** Draft PR #15 targets `ahuva/unified-cooking-route`; it is open and unmerged.
-- **Preview:** Latest Vercel deployment `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE` is READY.
-- **Validation:** Ahuva CI passed unit tests, lint, TypeScript and build on the latest PR revision.
+- **Preview:** Vercel deployment `dpl_3bgDjuHDCYMgvCv1oRgA3X2SrFwE` is READY for the preceding functionally equivalent commit; a redeploy of the latest formatting-only cleanup was blocked by Vercel's build-rate limit.
+- **Validation:** Ahuva PR CI run #204 passed unit tests, lint, TypeScript and build on the latest source revision.
 - **External calls:** Disabled. The dedicated Preview flag remains false and no DeepSeek API key is configured for this branch. Public provider terms still require an explicit risk decision.
 - **Release boundary:** No database changes, merge, Production change or release is authorised.
 
