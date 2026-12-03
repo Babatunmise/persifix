@@ -388,15 +388,15 @@ Never interpret a recommendation, technical report, passing CI run, or Preview d
 
 ## 12. Exact resume point — next session
 
-**Immediate next action:** Keep DeepSeek requests disabled. First resolve and explicitly accept the outstanding provider data-processing risk, then obtain fresh founder approval for a new one-request synthetic test. The previous one-request window was closed unused.
+**Immediate next action:** Execute the founder's 3 December directive: DeepSeek is the settled primary AI engine for Sanctos. Do not reopen provider selection or let unresolved API-specific contractual questions stop provider-independent engineering, deterministic domain work, synthetic/local testing, or the wider product build.
 
-1. After the Vercel 24-hour deployment limit permits, redeploy the current feature branch with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` and verify the deployed configuration is fail-closed.
-2. Reconcile the Master Handover, execution authorisation, and PR description so they all show the same current approval state.
-3. Only if the founder gives fresh explicit approval after the provider-risk review, deliberately open a new one-request Preview window. The founder must use their own authenticated Preview session, enter the synthetic test text, give in-product consent, and submit once.
-4. Inspect runtime logs for the exact request, provider response, model, status, schema validation, and any errors/refusal/incomplete output. No success claim without evidence.
-5. Close the test gate again and redeploy with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` when the deployment limit permits.
-6. Update this handover and the development timeline with verified outcomes.
-7. Keep PR #15 draft and unmerged. Do not perform Production work.
+1. Hephaestus continues the DeepSeek-first implementation and completes the full Cooking journey, preparation understanding/correction, robust failure handling, session continuity, and end-to-end acceptance coverage.
+2. Keep clinical facts, nutrition calculations, food-safety decisions, and confirmed user records grounded in verified sources and deterministic controls; DeepSeek interprets and reasons but is not itself clinical authority.
+3. Minimise provider payloads and keep direct identifiers and sensitive health/medication/allergy information out of DeepSeek requests until the exact data flow and applicable obligations are addressed.
+4. Recheck Vercel deployment availability before a controlled Preview deployment. Do not spend deployment attempts unnecessarily. The latest observed deployment history includes READY deployments from 3 December; verify the current state before acting.
+5. A live provider request still requires fresh, narrowly scoped founder approval because the earlier one-request approval expired unused. Before requesting it, state the exact synthetic payload, environment, consent flow, safeguards, and material data-handling risk. No retries without approval.
+6. Update this handover and the timeline with implementation evidence, actual tests, and verified user outcomes.
+7. PR #15 remains draft and unmerged until acceptance and review requirements are met. No Production activation, release, or irreversible action is authorised by this directive.
 
 **Previously proposed test text (not currently authorised):** “Steamed rice, grilled chicken, and sautéed green beans.”
 
@@ -480,3 +480,23 @@ This is the milestone summary for quick orientation. The full append-only eviden
 - [Current Preview Cooking page](https://persifix-pgrfx7lqu-babatunmises-projects.vercel.app/kitchen/cooking)
 
 **Maintenance rule:** Update this handover whenever the current product definition, architecture, active branch/commit, verified progress, blockers, approvals, or next action changes. Add dated events to the timeline; do not erase history.
+
+
+## 15. Founder executive directive — DeepSeek-first delivery (3 December 2026)
+
+**Decision:** Founder reaffirmed that DeepSeek is the selected and settled primary AI engine for Sanctos and directed Argus/Hephaestus to remove unnecessary blockers and deliver a working AI-backed product.
+
+**Status:** Provider decision reaffirmed; implementation priority authorised. This does not constitute Production activation, merge approval, spending approval, or blanket approval for unrestricted sensitive-data transmission.
+
+**Operating consequences:**
+- Do not reopen provider selection or propose a substitute provider.
+- Do not treat unresolved API-specific contractual details as a blanket blocker to provider-independent engineering, deterministic domain work, local/synthetic tests, or end-to-end product development.
+- Build DeepSeek into the primary AI interpretation/reasoning path, with schema validation, bounded requests, graceful failure handling, and reliable fallbacks.
+- DeepSeek is not the clinical source of truth. Clinical facts, nutrition calculations, food-safety decisions, and confirmed user records require verified evidence, deterministic controls, provenance, and appropriate review.
+- Continue data minimisation. Do not transmit direct identifiers or sensitive health, medication, allergy, or other restricted context until the exact data flow and applicable obligations are addressed.
+- The previous one-request test approval was closed unused and remains expired. A new live provider request requires fresh, narrowly scoped founder approval after the exact payload, environment, consent, safeguards, and material data-handling risk are stated.
+- Measure engineering by working, tested user journeys and useful results—not merely CI, tickets, or Preview deployment status.
+
+**Execution record:** Argus recorded this directive as a comment on canonical PR #15 (GitHub comment ID `7370747517`). On 3 December, Vercel deployment history was rechecked and showed new READY deployments for the `product-directory` documentation branch; this is not evidence of an Ahuva provider call or functional acceptance.
+
+**Next outcome:** A real Cooking journey that accepts ordinary meal descriptions, separates preparations correctly, supports correction and clarification, handles failures reliably, and returns useful, proportionate guidance grounded in verified domain information.
