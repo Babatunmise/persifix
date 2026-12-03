@@ -408,3 +408,28 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 
 **Next action:** When the deployment limit permits, redeploy the feature branch with the gate false and verify the deployed configuration. Resolve the provider data-processing risk and obtain fresh explicit founder approval before considering a new synthetic request. Keep PR #15 draft and unmerged.
 
+
+
+## 3 December 2026 — Founder reaffirms DeepSeek-first delivery and removes unnecessary engineering blockers
+
+**Decision:** Founder explicitly reaffirmed DeepSeek as Sanctos's primary AI engine and directed Argus/Hephaestus to proceed towards a working AI-backed product without unnecessary delays or repeated provider-selection discussions.
+
+**Status:** Provider decision reaffirmed; DeepSeek-first implementation priority authorised. Production activation, merge, spending, and unrestricted sensitive-data transmission remain separate approval matters.
+
+**Operating direction:**
+- DeepSeek remains the selected provider. Do not propose a substitute or reopen provider selection.
+- Unresolved API-specific contractual questions must not stop provider-independent engineering, deterministic domain work, local/synthetic testing, or completion of the wider product journey.
+- Build the primary AI interpretation/reasoning path around DeepSeek, with bounded inputs, schema validation, graceful failure handling, and reliable fallbacks.
+- Clinical facts, nutrition calculations, food-safety decisions, and confirmed user records must remain grounded in verified evidence, deterministic controls, provenance, and appropriate review. DeepSeek is not itself clinical authority.
+- Continue data minimisation; do not send direct identifiers or sensitive health, medication, allergy, or other restricted context until the exact data flow and applicable obligations are addressed.
+- The earlier one-request Preview approval was closed unused and remains expired. A live provider request requires fresh, narrowly scoped founder approval after stating the exact synthetic payload, environment, consent flow, safeguards, and material data-handling risk.
+- Engineering acceptance is based on real, tested user journeys and useful outcomes—not tickets, CI, or Preview deployment alone.
+
+**Actions taken:**
+- Argus recorded the directive on canonical PR #15 as a GitHub comment (comment ID `7370747517`).
+- The Master Handover's exact resume point was revised to prioritise DeepSeek-first product delivery and parallel engineering rather than making the entire build wait on provider-term clarification.
+- Vercel deployment history was rechecked. New READY deployments were visible for the `product-directory` documentation branch on 3 December. This does not verify the Ahuva feature branch, a DeepSeek API request, or user-journey acceptance.
+
+**Evidence:** Master Handover update commit `4befe33fb29059237745592f11a4ef4d0120d3f5`; PR #15 comment ID `7370747517`; Vercel deployment history inspected 3 December 2026.
+
+**Next action:** Hephaestus continues implementation against real Cooking user outcomes. Recheck current feature-branch deployment status before any deployment. Obtain fresh, narrowly scoped founder approval before a live provider request; do not allow that approval boundary to block independent product work. Record implementation and test evidence as it becomes available.
