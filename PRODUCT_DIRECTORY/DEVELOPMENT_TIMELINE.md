@@ -386,3 +386,24 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Next action:** Founder performs the one approved synthetic request when available. Inspect runtime logs before reporting outcome. Then redeploy with the gate false when Vercel's limit resets. Do not initiate another provider request, merge PR #15, or perform Production work without separate explicit approval.
 
 **Maintenance rule:** Any future session must read the Master Handover first, check the live directory and implementation branch, and update the handover plus this timeline after material changes. The detailed Cooking specification and execution authorisation remain linked domain authorities.
+
+---
+
+## 3 December 2026 — Preview gate and test authorisation reconciled
+
+**Event:** Argus performed a read-only continuity and configuration audit before resuming Ahuva work.
+
+**Verified position:**
+- PR #15 remains open, draft, and unmerged. Head: `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`.
+- GitHub Actions run #209 completed successfully on the current head. Run #208 on the same head also passed 88/88 Ahuva tests, ESLint, TypeScript, full Next.js production build, and npm audit with zero vulnerabilities.
+- Latest READY Preview deployment: `dpl_aHys763pf8cu9wH5BCMkkef6yKMv`, built from the current head. The Cooking page had previously returned HTTP 200; this remains page-delivery evidence only.
+- A project-scope Preview-only `DEEPSEEK_API_KEY` is configured. Its value was not decrypted or exposed. No Production DeepSeek credential was present in the environment-variable inventory.
+- The Ahuva feature branch's `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` value is `false`. Its Vercel metadata comment explicitly records that the one-request connectivity-verification window was closed unused and must remain disabled until an authenticated synthetic test session is available and explicitly approved.
+- The previous 2 December one-request approval was not used: no authenticated request was sent. Treat that approval as historical, not active permission. Fresh explicit founder approval is required before any future provider request. Provider data-processing risk review and explicit acceptance remain outstanding.
+- The latest READY deployment was created before the environment gate was reset to false and retains its earlier build-time snapshot. A fresh deployment is required to guarantee that the deployed gate is fail-closed.
+- Vercel rejected the last deployment attempt under its 24-hour free-tier deployment limit. The recorded retry window should expire around 12:10 Lagos time on 3 December.
+
+**Actions taken:** Read-only inspection only. No API request, credential decryption, environment change, deployment, merge, database operation, or Production action was performed.
+
+**Next action:** When the deployment limit permits, redeploy the feature branch with the gate false and verify the deployed configuration. Resolve the provider data-processing risk and obtain fresh explicit founder approval before considering a new synthetic request. Keep PR #15 draft and unmerged.
+
