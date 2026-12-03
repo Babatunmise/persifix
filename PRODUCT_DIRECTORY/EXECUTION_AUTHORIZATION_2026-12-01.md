@@ -159,14 +159,14 @@ The earlier description of separate Short-term and Long-term journeys in Section
 - No external transmission is permitted until DeepSeek's applicable API terms, data-processing arrangements, processing region, retention and training-use position have been reviewed and accepted, and a Preview-only API credential is configured.
 - No database changes, persistence, clinical/nutrition calculations, Production credentials, Production deployment, merge or release are authorised by this approval.
 
-**Implementation checkpoint:** Code has been added on `feat/ahuva-deepseek-meal-understanding-preview`. The Preview build is READY. The scoped runtime gate is deliberately set to false pending vendor safeguards and a configured API credential. This is implementation progress, not successful live AI acceptance.
+**Implementation checkpoint:** Code has been added on `feat/ahuva-deepseek-meal-understanding-preview`. The Preview build is READY. A project-scope Preview-only DeepSeek credential is configured, but the scoped runtime gate is deliberately set to false pending review and explicit acceptance of the provider's data-processing risk. This is implementation progress, not successful live AI acceptance.
 
 
-## 11. Founder-approved one-time synthetic DeepSeek connectivity test — 2 December 2026
+## 11. Previous one-time synthetic DeepSeek connectivity test — 2 December 2026 (closed unused)
 
-**Authority:** The founder explicitly approved exactly one synthetic, non-personal meal-description request to DeepSeek from the isolated authenticated Preview experience, solely to verify the live API connection. The founder subsequently deferred performing the test until available.
+**Historical authority:** The founder approved exactly one synthetic, non-personal meal-description request to DeepSeek from the isolated authenticated Preview experience, solely to verify the live API connection. The founder deferred performing it, and no request was sent. The one-request window was subsequently closed in Vercel configuration.
 
-**Exact approved input:**
+**Previously proposed input (not currently authorised for submission):**
 
 > Steamed rice, grilled chicken, and sautéed green beans.
 
@@ -182,4 +182,4 @@ The earlier description of separate Short-term and Long-term journeys in Section
 
 **Risk boundary:** This is a narrowly scoped founder-approved synthetic connectivity test only. It is not acceptance of DeepSeek for personal or health data, not general acceptance of all provider terms, and not approval for Production use or any other Sanctos feature. DeepSeek remains the only provider authorised for this specific Ahuva increment; no OpenAI or alternative-provider substitution is permitted.
 
-**Current execution state:** No provider request has yet been sent. The founder has said they will perform the test later. The currently READY Preview deployment retains its build-time gate snapshot; the branch-scoped setting is false for future deployments. No Production change, database change, merge, or release is authorised by this section.
+**Current execution state — 3 December 2026:** No provider request has been sent. The branch-scoped Preview gate is currently `false`; its environment record explicitly says the previous one-request window is closed and must remain disabled until an authenticated synthetic test session is available and explicitly approved. Treat the 2 December approval as historical, not active permission. The latest READY deployment was built before the gate was reset and retains its earlier build-time snapshot; a fresh deployment is required to guarantee the gate is false. The Preview-only DeepSeek credential is configured at project scope, but provider data-processing risk review/acceptance remains outstanding. Any future request requires fresh explicit founder approval, an intentionally opened one-request Preview gate, the founder's authenticated session, and in-product consent. No Production change, database change, merge, or release is authorised by this section.
