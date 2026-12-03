@@ -236,9 +236,13 @@ The current detailed Cooking specification contains **33 functional acceptance c
 
 ### Provider privacy and terms assessment
 
-Official public DeepSeek terms and privacy materials were reviewed. Publicly available information leaves uncertainty around API-specific processing, retention, training use, and data-processing commitments; the public privacy policy includes broad processing language and is not intended for sensitive personal data such as health information. The API caching documentation indicates caching behaviour. Do not represent these terms as a complete enterprise DPA or as assurance that sensitive health data is suitable for transmission.
+Official sources reviewed on 3 December 2026:
 
-The narrow synthetic test uses no personal or health data. Do not expand the data scope. Any broader data processing requires a fresh, explicit decision after appropriate legal/privacy review.
+- The [DeepSeek Open Platform Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html), effective 29 April 2026, specifically govern API/developer-tool use. They place responsibility for the downstream application on the developer and require the developer to disclose personal-data processing to end users and obtain consent or another lawful basis where applicable.
+- The [DeepSeek Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html) explicitly says it does **not** cover personal data collected from end users of downstream applications built using Open Platform services; the developer operating that application is the controller. The same policy says DeepSeek's own app/website services are not designed to process sensitive personal data, including health data, and describes processing/storage in China and retention for the services covered by that policy.
+- Because the Privacy Policy expressly excludes downstream developer applications, its China-storage and retention statements must **not** be presented as API-specific guarantees for Sanctos. The public materials reviewed do not establish an API-specific DPA, definitive retention schedule, training-use guarantee, or processing-region commitment for this integration.
+
+Accordingly, provider data-processing risk remains unresolved. Do not send personal or health data. Do not make any external provider request until the outstanding API-specific privacy/legal questions have been reviewed and explicitly accepted, and the founder has separately authorised the exact test scope. The previously proposed synthetic test contains no personal or health data, but its earlier one-request approval window is closed unused and fresh approval is required.
 
 ### Technical environment
 
