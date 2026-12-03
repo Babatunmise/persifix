@@ -2,7 +2,7 @@
 
 **Canonical document:** `PRODUCT_DIRECTORY/SANCTOS_MASTER_PRODUCT_AND_ENGINEERING_HANDOVER.md`  
 **Short name:** Sanctos Master Handover  
-**Last reconciled:** 2 December 2026  
+**Last reconciled:** 3 December 2026  
 **Repository:** `Babatunmise/persifix`  
 **Authoritative directory branch:** `product-directory`  
 **Product:** Sanctos — global Heart Health Companion  
@@ -24,11 +24,12 @@ The product is organised around **My Sanctos**, a connected companion ecosystem 
 - DeepSeek meal-understanding code is implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
 - Latest implementation commit: `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`.
 - Draft PR #15 is open and unmerged.
-- GitHub Actions run #208 passed: 88/88 Ahuva tests, ESLint, TypeScript, full Next.js production build, and npm audit with zero vulnerabilities.
-- A Vercel Preview deployment is READY and its Cooking page returned HTTP 200. This proves page delivery, not a complete authenticated user journey or a successful provider request.
-- No DeepSeek API request has yet been sent.
-- The founder authorised exactly **one synthetic, non-personal DeepSeek request** from the authenticated Preview experience, with explicit in-product consent. The founder has deferred performing it until available.
-- The currently READY Preview deployment retains a build-time gate snapshot set to true for that one approved test. The branch-scoped environment value was subsequently reset to false for future deployments. A redeployment is needed to make the active deployment's snapshot false; Vercel's free-tier daily deployment limit temporarily blocked another deployment.
+- GitHub Actions run #208 passed 88/88 Ahuva tests, ESLint, TypeScript, the full Next.js production build, and npm audit with zero vulnerabilities. The latest PR run #209 also passed on the same head.
+- The latest Vercel Preview deployment is READY on the current implementation commit; its Cooking page returned HTTP 200. This proves page delivery, not an authenticated user journey or successful provider request.
+- No DeepSeek API request has been sent.
+- A one-request synthetic connectivity-test window was approved on 2 December but was subsequently **closed unused** after no authenticated request was sent. The Vercel environment record explicitly says to keep the gate disabled until an authenticated synthetic session is available and explicitly approved. Treat the previous approval as historical; fresh explicit approval is required before any provider request.
+- The project has a Preview-only DeepSeek credential configured; it was not decrypted or exposed during this audit. The feature branch's `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` value is currently `false`.
+- The latest READY deployment was created before that environment value was reset to false and retains its earlier build-time snapshot. A fresh deployment is required to guarantee the deployed gate is false. Vercel rejected the last deployment attempt under its 24-hour free-tier deployment limit; the recorded retry window should expire around 12:10 Lagos time on 3 December.
 - No Production change, merge, database migration, production data write, or release has occurred.
 
 **Do not describe this increment as complete, accepted, launch-ready, or live with DeepSeek.** The provider request and full user-journey verification remain outstanding.
@@ -264,14 +265,14 @@ The narrow synthetic test uses no personal or health data. Do not expand the dat
 
 ### Automated verification
 
-GitHub Actions run [#208](https://github.com/Babatunmise/persifix/actions/runs/46871976430) passed on the latest head:
+GitHub Actions run [#208](https://github.com/Babatunmise/persifix/actions/runs/46871976430) passed on the current head:
 - 88/88 Ahuva tests passed.
 - ESLint passed.
 - TypeScript passed.
 - Full Next.js production build passed; `/api/kitchen` was included.
 - npm audit reported zero vulnerabilities.
 
-This proves the recorded automated checks passed on that commit. It does not prove a live DeepSeek call, authenticated browser journey, user acceptance, or Production readiness.
+The latest PR validation run [#209](https://github.com/Babatunmise/persifix/actions/runs/46871980875) also completed successfully on the same head. This proves the recorded automated checks passed on that commit. It does not prove a live DeepSeek call, authenticated browser journey, user acceptance, or Production readiness.
 
 ### Preview deployment
 
@@ -279,30 +280,21 @@ This proves the recorded automated checks passed on that commit. It does not pro
 - Preview URL: https://persifix-pgrfx7lqu-babatunmises-projects.vercel.app/kitchen/cooking
 - The page returned HTTP 200.
 - This confirms page delivery only.
-- The deployment was built with the narrow Ahuva test gate true to support the one explicitly approved synthetic request.
-- The branch-scoped environment setting was then reset to false for future deployments. Existing deployments retain their build-time environment snapshot.
-- A redeploy is needed to make the active deployment's gate false. Vercel's free-tier daily 100-deployment limit rejected another deployment, with retry after 24 hours.
+- The deployment was built before the branch-scoped gate was reset to false. The current Vercel environment value is `false`, but existing deployments retain their build-time environment snapshot; the latest READY deployment therefore must not be treated as having the fail-closed setting applied.
+- A redeploy is required to guarantee the active deployment's gate is false. Vercel rejected the last attempt with its free-tier 100-deployments-per-24-hours limit; the recorded retry window should expire around 12:10 Lagos time on 3 December.
 - The Preview endpoint still requires Sanctos authentication and explicit in-product consent. No authentication was bypassed.
 
-### One-request approval — exact scope
+### Previous one-request approval — closed unused
 
-The founder explicitly approved **one synthetic, non-personal meal-description request** to DeepSeek from the isolated Preview, solely to verify the live API connection. The founder has said they will perform the test later while not in class.
+On 2 December, the founder approved exactly one synthetic, non-personal meal-description request to DeepSeek from the isolated authenticated Preview, solely to verify the live API connection. The founder deferred performing it. The request was never sent.
 
-Exact test text:
+Previously proposed test text (not currently authorised for submission):
 
 > Steamed rice, grilled chicken, and sautéed green beans.
 
-Required procedure:
-1. Founder opens the Preview URL.
-2. Signs in with their own authenticated Preview session.
-3. Navigates Kitchen → Cooking.
-4. Enters exactly the synthetic text above.
-5. Gives the explicit in-product consent and submits once.
-6. The team inspects runtime logs and verifies whether exactly one provider request occurred and whether the response passed the server's validation.
+The branch-scoped Vercel environment record was subsequently changed to `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` with the explicit comment that the one-request verification window was closed and must remain disabled until an authenticated synthetic test session is available and explicitly approved. The previous approval is historical, not active permission.
 
-**No request has been sent yet.** Do not submit it on the founder's behalf, create extra requests, retry, use personal/health information, or treat this one-time approval as ongoing provider activation. If the test fails, diagnose first; another request requires fresh explicit approval.
-
-After the approved test is completed and checked, redeploy with the Ahuva Preview gate false when Vercel's deployment limit resets.
+**Current rule:** Do not send a DeepSeek request unless the founder gives fresh explicit approval after the provider data-processing risk is resolved, the dedicated Preview gate is deliberately activated for the approved test, and the founder initiates the request from their own authenticated Preview session with in-product consent. Submit once only. No personal or health information. Inspect runtime logs before reporting any outcome. A failed request does not authorise a retry.
 
 ---
 
@@ -376,7 +368,7 @@ The company is bootstrapped. Vercel free-tier deployment limits and prior credit
 The following require separate explicit founder approval unless a later written authorisation clearly grants the exact scope:
 
 - Database schema changes, migrations, production data writes, or destructive data operations.
-- External AI activation beyond the exact one-request synthetic Preview approval.
+- Any external AI activation or provider request; the previous one-request test window is closed and unused.
 - Sending personal, health, medication, allergy, diagnosis, or stored user data to an external provider.
 - Changing from DeepSeek to another AI provider.
 - Activating clinical Guidance or nutrition calculations without evidence and review.
@@ -392,18 +384,17 @@ Never interpret a recommendation, technical report, passing CI run, or Preview d
 
 ## 12. Exact resume point — next session
 
-**Immediate next action:** Wait for the founder to perform the one approved synthetic DeepSeek test from their authenticated Preview session. The founder has deferred it until after class.
+**Immediate next action:** Keep DeepSeek requests disabled. First resolve and explicitly accept the outstanding provider data-processing risk, then obtain fresh founder approval for a new one-request synthetic test. The previous one-request window was closed unused.
 
-When the founder reports completion:
-1. Inspect the Preview runtime logs for the exact time window and verify whether exactly one DeepSeek request was made.
-2. Confirm request outcome, response status, model response validation, and whether any error/refusal/incomplete response occurred.
-3. Do not claim success without log evidence.
-4. If the request failed, diagnose without sending another request unless the founder explicitly authorises another.
-5. Redeploy the Preview with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` once the Vercel deployment limit resets, then verify the new deployment's environment/configuration and status.
-6. Update this handover and the development timeline with the actual result.
+1. After the Vercel 24-hour deployment limit permits, redeploy the current feature branch with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` and verify the deployed configuration is fail-closed.
+2. Reconcile the Master Handover, execution authorisation, and PR description so they all show the same current approval state.
+3. Only if the founder gives fresh explicit approval after the provider-risk review, deliberately open a new one-request Preview window. The founder must use their own authenticated Preview session, enter the synthetic test text, give in-product consent, and submit once.
+4. Inspect runtime logs for the exact request, provider response, model, status, schema validation, and any errors/refusal/incomplete output. No success claim without evidence.
+5. Close the test gate again and redeploy with `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false` when the deployment limit permits.
+6. Update this handover and the development timeline with verified outcomes.
 7. Keep PR #15 draft and unmerged. Do not perform Production work.
 
-**Founder-facing test instruction already provided:** Open the Preview URL, sign in, go to Kitchen → Cooking, enter exactly “Steamed rice, grilled chicken, and sautéed green beans.”, consent, and submit once.
+**Previously proposed test text (not currently authorised):** “Steamed rice, grilled chicken, and sautéed green beans.”
 
 **Do not ask the founder to repeat information already recorded here. Do not request passwords. Do not bypass authentication.**
 
@@ -442,6 +433,17 @@ This is the milestone summary for quick orientation. The full append-only eviden
 - Preview deployment reached READY and the Cooking page returned HTTP 200. This is not authenticated end-to-end or provider-call acceptance.
 - Founder approved exactly one synthetic request with explicit in-product consent, then deferred performing it until later. No request has been sent. The active Preview deployment retains its build-time gate snapshot; the branch-scoped value is false for future deployments. Vercel's daily deployment limit temporarily prevents redeployment.
 
+### 3 December 2026 — Preview gate and test authorisation reconciled
+- Argus rechecked the live GitHub PR, CI runs, Vercel Preview deployment, and branch-scoped environment metadata.
+- PR #15 remains open, draft, and unmerged at head `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`. Latest PR validation run #209 passed on that same head; run #208 also passed 88/88 Ahuva tests, lint, TypeScript, full Next.js build, and npm audit.
+- Preview-only `DEEPSEEK_API_KEY` is configured at project Preview scope. Its value was not decrypted or exposed. The Ahuva feature branch's dedicated approval gate is currently `false`.
+- Vercel environment metadata states the previous one-request verification window was closed unused and must remain disabled until an authenticated synthetic test session is available and explicitly approved. No DeepSeek request was sent. Fresh explicit founder approval is required before another request; the provider data-processing risk review/acceptance remains outstanding.
+- The latest READY deployment `dpl_aHys763pf8cu9wH5BCMkkef6yKMv` was built before the environment gate was reset to false and retains its earlier build-time snapshot. A new deployment is required to verify the deployed gate is fail-closed.
+- Vercel rejected the last deployment attempt with its 24-hour free-tier deployment limit. The recorded retry window should expire around 12:10 Lagos time on 3 December. No deployment or configuration change was made during this audit.
+- No provider request, Production change, merge, database change, or release occurred.
+
+**Next action:** After the deployment limit permits, redeploy with the gate false and verify the deployed state. Resolve the provider data-processing risk and obtain fresh founder approval before considering a new synthetic request. Keep PR #15 draft and unmerged.
+
 ### 2 December 2026 — Master handover consolidated
 - This document was created as the single starting point for future ChatGPT sessions and authorised contributors.
 - The Product Directory README was simplified into a clear entry page pointing first to this handover.
@@ -457,6 +459,7 @@ This is the milestone summary for quick orientation. The full append-only eviden
 - [Kitchen Studio Integration Specification](./KITCHEN_STUDIO_INTEGRATION_SPEC.md)
 - [GitHub PR #15](https://github.com/Babatunmise/persifix/pull/15)
 - [GitHub Actions run #208](https://github.com/Babatunmise/persifix/actions/runs/46871976430)
+- [Latest PR validation run #209](https://github.com/Babatunmise/persifix/actions/runs/46871980875)
 - [Current Preview Cooking page](https://persifix-pgrfx7lqu-babatunmises-projects.vercel.app/kitchen/cooking)
 
 **Maintenance rule:** Update this handover whenever the current product definition, architecture, active branch/commit, verified progress, blockers, approvals, or next action changes. Add dated events to the timeline; do not erase history.
@@ -469,6 +472,7 @@ This is the milestone summary for quick orientation. The full append-only eviden
 - [Kitchen Studio Integration Specification](./KITCHEN_STUDIO_INTEGRATION_SPEC.md)
 - [GitHub PR #15](https://github.com/Babatunmise/persifix/pull/15)
 - [GitHub Actions run #208](https://github.com/Babatunmise/persifix/actions/runs/46871976430)
+- [Latest PR validation run #209](https://github.com/Babatunmise/persifix/actions/runs/46871980875)
 - [Current Preview Cooking page](https://persifix-pgrfx7lqu-babatunmises-projects.vercel.app/kitchen/cooking)
 
 **Maintenance rule:** Update this handover whenever the current product definition, architecture, active branch/commit, verified progress, blockers, approvals, or next action changes. Add dated events to the timeline; do not erase history.
