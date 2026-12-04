@@ -57,35 +57,55 @@ Return only one JSON object with exactly these keys:
 
 Limits: one question maximum, three recommendations maximum, eight preparation steps maximum, thirty plan ingredients maximum. For needs_clarification, include exactly one question and set plan to null. For ready, questions must be empty. Your Way uses plan null unless guided steps were explicitly requested. Ahuva's Way requires a plan. Do not add any extra keys or prose outside the JSON object.`;
 
-function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; servings: string | null; action: string; preparations: Array<{ name: string; intendedUse: string | null; ingredients: Array<{ name: string; amount: string }> }>; conversation: Turn[] } } | { ok: false } {
-  if (!isRecord(body) || body.consent !== true) return { ok: false };
-  if (!safeString(body.description, 1_200)) return { ok: false };
-  if (body.mode !== "your-way" && body.mode !== "ahuvas-way") return { ok: false };
-  if (!["meal_review", "improve", "guided_cooking", "follow_up"].includes(body.action)) return { ok: false };
+type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
+type IntendedUse = "single_occasion" | "extended_use" | "undecided";
 
-  const servings = body.servings === undefined || body.servings === null || body.servings === ""
-    ? null
-    : typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 20
-      ? String(body.servings)
-      : typeof body.servings === "string" && (/^(?:[1-9]|1\d|20)$/.test(body.servings) || body.servings === "8+")
-        ? body.servings
-        : false;
-  if (servings === false) return { ok: false };
+function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; servings: string | null; action: CookingAction; preparations: Array<{ name: string; intendedUse: IntendedUse | null; ingredients: Array<{ name: string; amount: string }> }>; conversation: Turn[] } } | { ok: false } {
+  if (!isRecord(body) || body.consent !== true) return { ok: false };
+  if (typeof body.description !== "string" || !safeString(body.description, 1_200)) return { ok: false };
+  const description = body.description.trim();
+
+  if (body.mode !== "your-way" && body.mode !== "ahuvas-way") return { ok: false };
+  const mode = body.mode;
+
+  if (
+    body.action !== "meal_review" &&
+    body.action !== "improve" &&
+    body.action !== "guided_cooking" &&
+    body.action !== "follow_up"
+  ) return { ok: false };
+  const action = body.action;
+
+  let servings: string | null = null;
+  if (body.servings !== undefined && body.servings !== null && body.servings !== "") {
+    if (typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 20) {
+      servings = String(body.servings);
+    } else if (typeof body.servings === "string" && (/^(?:[1-9]|1\\d|20)$/.test(body.servings) || body.servings === "8+")) {
+      servings = body.servings;
+    } else {
+      return { ok: false };
+    }
+  }
 
   if (!Array.isArray(body.preparations) || body.preparations.length < 1 || body.preparations.length > 8) return { ok: false };
-  const preparations = [];
+  const preparations: Array<{ name: string; intendedUse: IntendedUse | null; ingredients: Array<{ name: string; amount: string }> }> = [];
   for (const preparation of body.preparations) {
-    if (!isRecord(preparation) || !safeString(preparation.name, 100)) return { ok: false };
-    const intendedUse = preparation.intendedUse === null || preparation.intendedUse === undefined
-      ? null
-      : ["single_occasion", "extended_use", "undecided"].includes(preparation.intendedUse)
-        ? preparation.intendedUse
-        : false;
-    if (intendedUse === false) return { ok: false };
+    if (!isRecord(preparation) || typeof preparation.name !== "string" || !safeString(preparation.name, 100)) return { ok: false };
+
+    let intendedUse: IntendedUse | null = null;
+    if (preparation.intendedUse !== undefined && preparation.intendedUse !== null) {
+      if (
+        preparation.intendedUse !== "single_occasion" &&
+        preparation.intendedUse !== "extended_use" &&
+        preparation.intendedUse !== "undecided"
+      ) return { ok: false };
+      intendedUse = preparation.intendedUse;
+    }
+
     if (!Array.isArray(preparation.ingredients) || preparation.ingredients.length > 30) return { ok: false };
-    const ingredients = [];
+    const ingredients: Array<{ name: string; amount: string }> = [];
     for (const ingredient of preparation.ingredients) {
-      if (!isRecord(ingredient) || !safeString(ingredient.name, 100)) return { ok: false };
+      if (!isRecord(ingredient) || typeof ingredient.name !== "string" || !safeString(ingredient.name, 100)) return { ok: false };
       const amount = ingredient.amount === undefined ? "" : ingredient.amount;
       if (typeof amount !== "string" || amount.length > 80) return { ok: false };
       ingredients.push({ name: ingredient.name.trim(), amount: amount.trim() });
@@ -96,7 +116,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   if (!Array.isArray(body.conversation) || body.conversation.length > 8) return { ok: false };
   const conversation: Turn[] = [];
   for (const turn of body.conversation) {
-    if (!isRecord(turn) || (turn.role !== "user" && turn.role !== "assistant") || !safeString(turn.content, 1_200)) {
+    if (!isRecord(turn) || (turn.role !== "user" && turn.role !== "assistant") || typeof turn.content !== "string" || !safeString(turn.content, 1_200)) {
       return { ok: false };
     }
     conversation.push({ role: turn.role, content: redactDirectIdentifiers(turn.content.trim()) });
@@ -105,10 +125,10 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   return {
     ok: true,
     value: {
-      description: redactDirectIdentifiers(body.description.trim()),
-      mode: body.mode,
+      description: redactDirectIdentifiers(description),
+      mode,
       servings,
-      action: body.action,
+      action,
       preparations,
       conversation,
     },
