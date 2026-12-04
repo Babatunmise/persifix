@@ -223,4 +223,4 @@ Phase 3 has started with source and provenance work:
 - Ahuva code now maps CNF nutrient-source types and preserves observations, standard error, source code and update date. Pot Math refuses exact totals for provisional and assumed-zero values.
 - The CNF 2026 dataset has not been ingested. No database migration or Production write has occurred.
 
-Current code verification: GitHub Actions run #270 passed tests, lint, dependency audit and TypeScript; full build was still in progress at the time of update.
+Current code verification: GitHub Actions run #270 completed successfully: tests, lint, dependency audit, TypeScript and full Next.js build all passed. Latest Preview rebuild is in progress after the date-validation fix.
