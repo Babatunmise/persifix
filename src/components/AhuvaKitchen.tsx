@@ -11,6 +11,7 @@ import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
 import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
+import { createManualPreparationDraft } from "@/lib/ahuva/meal-decomposition.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -207,6 +208,20 @@ export default function AhuvaKitchen() {
     } finally {
       setIsInterpreting(false);
     }
+  }
+
+  function continueManually() {
+    const draft = createManualPreparationDraft(mealDescription);
+    if (!draft.ok) return;
+
+    setPreparations(draft.value.preparations.map(({ name }) => makePreparation(name, newId())));
+    setAiMessage("Let's organise your meal together. You can split this description into separate preparations or add them yourself.");
+    setAiAmbiguities([]);
+    setSharedIngredientDraft("");
+    setSharedPreparationIds([]);
+    setAiError(null);
+    invalidateReview();
+    setStage("review");
   }
 
   async function askCookingAssistant(action: CookingAction, followUpText = "") {
@@ -627,7 +642,18 @@ export default function AhuvaKitchen() {
                 I agree to send only this meal description to DeepSeek for meal understanding. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
               </span>
             </label>
-            {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
+            {aiError && (
+              <div className="mt-3 rounded-xl border border-[#E7D8CC] bg-[#FBF7F2] p-3">
+                <p role="alert" className="text-sm text-red-700">{aiError}</p>
+                <button
+                  type="button"
+                  onClick={continueManually}
+                  className="mt-3 rounded-full border border-[#183D30]/20 px-4 py-2 text-xs font-semibold text-[#183D30] transition hover:bg-[#F1F5EF]"
+                >
+                  Continue manually without another AI request
+                </button>
+              </div>
+            )}
             <div className="mt-5 flex justify-end">
               <button
                 type="submit"
