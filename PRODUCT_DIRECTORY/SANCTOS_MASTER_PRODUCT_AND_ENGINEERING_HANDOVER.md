@@ -1,3 +1,16 @@
+## DeepSeek per-request cache isolation verified — 4 December 2026
+
+Both DeepSeek request paths now attach a fresh `randomUUID()` as the API `user_id` for each request. No Sanctos account ID or stable user identifier is sent. The consent copy explains that this temporary ID is used to isolate the provider KV cache. DeepSeek's official API documentation states that `user_id` can be used for KVCache isolation for privacy management. Its context-caching documentation says unused cache entries are automatically cleared, usually within a few hours to a few days; this is not an immediate deletion guarantee.
+
+The change is in commit `b93908200a8767830844523148600ac094e4d9ae`; GitHub Actions run #329 (`47356850036`) passed the full Ahuva checks. The current PR #17 head `29c400937add1a67320c8298736bb9ceb71ad1b8` also passed run #331 (`47357120276`): tests, lint, TypeScript and full Next.js build.
+
+This is an additional cache-isolation safeguard, not a resolution of DeepSeek's API retention, processing-region or training-use uncertainty. Both DeepSeek gates and the client assistant flag remain false. No provider request was made. Vercel still blocks a current Preview deployment with `upgradeToPro=build-rate-limit`.
+
+Official API references:
+- [DeepSeek Chat Completions API — user_id](https://api-docs.deepseek.com/api/create-chat-completion/)
+- [DeepSeek Context Caching](https://api-docs.deepseek.com/guides/kv_cache/)
+
+
 ## Latest implementation validation — 4 December 2026
 
 GitHub Actions run #328 (`47356780718`) has completed successfully on the current PR #17 head `5c00396c90170359860ad5ab54298267bb6b1467`. The run passed the Ahuva meal/preparation test suite, lint, TypeScript checking and the full Next.js build. It includes the qualitative cardiovascular/dietary-claim output guard and its five regression cases. The underlying code fix is commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`.
