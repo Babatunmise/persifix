@@ -1,0 +1,37 @@
+name: CNF to USDA SR Legacy lineage profile
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ahuva-deepseek-meal-understanding-preview
+    paths:
+      - ".github/workflows/fdc-sr-legacy-profile.yml"
+      - "scripts/profile_fdc_sr_legacy.py"
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and compare CNF 2026 with USDA SR Legacy
+        run: python scripts/profile_fdc_sr_legacy.py
+
+      - name: Upload lineage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnf-usda-sr-legacy-lineage
+          path: /tmp/cnf-fdc-sr-legacy-lineage.json
+          if-no-files-found: error
+          retention-days: 7
