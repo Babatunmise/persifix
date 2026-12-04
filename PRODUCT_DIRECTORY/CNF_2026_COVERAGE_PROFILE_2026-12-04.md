@@ -3,7 +3,7 @@
 **Profile date:** 4 December 2026, 11:18 UTC  
 **Source:** Health Canada, Canadian Nutrient File 2026  
 **Dataset record:** https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109  
-**Profile workflow:** GitHub Actions — CNF 2026 source profile, run #3  
+**Profile workflow:** GitHub Actions — CNF 2026 source profile, run #6  
 **Archive SHA-256:** `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`  
 **Archive size:** 26,656,195 bytes  
 **Scope:** Read-only source assessment. No dataset ingestion, database write or production change.
@@ -18,6 +18,10 @@
 | Nutrient definitions | 173 |
 | Nutrient amount rows | 565,409 |
 | Measure-weight rows | 29,868 |
+| Measure-type records | 3 |
+| Measure-name records | 1,494 |
+| Food records with USDA NDB code | 4,798 |
+| Distinct USDA NDB codes | 4,622 |
 | Food groups | 23 |
 | Food-source descriptions | 16 |
 | Nutrient-source descriptions | 21 |
@@ -27,9 +31,9 @@
 | French alternate descriptions | 2,259 |
 | Nutrient record update-date range | 1997-05-01 to 2026-02-11 |
 
-The archive contains seven matched CSV tables: `Food_Name.csv`, `Food_Source.csv`, `Measure_Weight_Conversion.csv`, `Nutrient_Amount.csv`, `Nutrient_Name.csv`, `Nutrient_Source.csv`, and `CNF_Food_Group.csv`.
+The archive contains all nine CSV tables: `Food_Name.csv`, `Food_Source.csv`, `CNF_Food_Group.csv`, `Nutrient_Amount.csv`, `Nutrient_Name.csv`, `Nutrient_Source.csv`, `Measure_Weight_Conversion.csv`, `Measure_Type.csv`, and `Measure_Name.csv`.
 
-Food-source distribution includes 3,529 records based on USDA data with no changes, 1,019 from the CNF Sampling and Analysis Program (SNAP-CAN), and 212 identified as traditional foods. This reinforces that CNF is a Canadian reference with a substantial inherited USDA component, not a globally exhaustive food catalogue.
+Food-source distribution includes 3,529 records based on USDA data with no changes, 1,019 from the CNF Sampling and Analysis Program (SNAP-CAN), and 212 identified as traditional foods. Of the USDA-no-change foods, 3,505 have a USDA NDB code. Overall, 4,798 food records have a USDA NDB code (4,622 distinct codes), creating a practical linkage path to USDA SR Legacy that still requires version and record-level reconciliation. CNF remains a Canadian reference with a substantial inherited USDA component, not a globally exhaustive food catalogue.
 
 ## 2. Required nutrient coverage
 
