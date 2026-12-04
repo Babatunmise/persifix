@@ -1,0 +1,190 @@
+# Kitchen Studio — Acceptance Contract & Phase Execution Checklist
+
+**Date:** 4 December 2026  
+**Owner:** Argus (oversight) / Hephaestus (engineering)  
+**Product:** Sanctos — Ahuva / Kitchen Studio  
+**Status:** Phase 1 contract established; implementation not yet accepted  
+**Authority:** This document operationalises the founder's 4 December directive for a complete, working Ahuva experience. It is subordinate to the approved product identity and the detailed functional rules in `COOKING_EXPERIENCE_SPEC.md` and `KITCHEN_STUDIO_INTEGRATION_SPEC.md`. Where this checklist summarises those documents, the detailed specifications remain authoritative.
+
+---
+
+## 1. Delivery definition
+
+Kitchen Studio is complete only when a user can move through one coherent experience:
+
+1. Describe the meal they want to prepare in ordinary language.
+2. Have Ahuva understand the meal and identify its distinct preparations.
+3. Correct the interpretation naturally where needed.
+4. Select or enter ingredients and variants for each preparation.
+5. Clarify only material missing details, including intended use per preparation where relevant.
+6. Receive reliable ingredient and nutrition interpretation, with uncertainty and source provenance visible where appropriate.
+7. Receive practical, culturally adaptable heart-health guidance.
+8. Get timely cooking-stage support where it helps apply an agreed improvement.
+9. Confirm what was actually prepared and, where chosen, save it.
+10. Reuse confirmed Pantry and Saved Preparation information in later Cooking sessions without confusing planned, purchased, prepared, available, or consumed states.
+11. Use Grocery Intelligence to identify useful foods, agree on items, confirm what was obtained, and add only confirmed purchases to Pantry.
+12. Leave and return to work according to an explicitly approved session-recovery and data-retention design.
+
+The experience must be useful, understandable, reliable, and testable—not merely navigable.
+
+## 2. Product and architecture rules
+
+- **DeepSeek is the settled AI engine.** Do not reopen provider selection or substitute another model.
+- AI contributes language understanding, contextual reasoning, interpretation, clarification, and adaptive assistance throughout Ahuva—not just meal decomposition.
+- Structured product systems remain authoritative for confirmed records, identity, calculations, state transitions, validated food-composition facts, provenance, and safety rules.
+- Model outputs are proposals until validated and confirmed as required. Never silently turn a suggestion into an ingredient used, purchase, prepared meal, saved batch, or consumption event.
+- No fabricated ingredients, quantities, nutrient values, food-safety guarantees, medical conclusions, stock availability, or product prices.
+- Ask only questions whose answers can materially change cardiovascular assessment, safety, or practical guidance. Avoid a generic recipe interview.
+- Preserve cuisine, flavour, affordability, accessibility, user preference, and user control. Support global food cultures and regional naming.
+- Keep direct identifiers and sensitive health, medication, allergy, or restricted records out of external model payloads unless a specific data flow has been reviewed and separately authorised. This boundary must not block unrelated functionality that can safely operate without those records.
+- User consent, provider transparency, authentication, rate limits, server-side secrets, input/output validation, safe error handling, and no-store behaviour are product requirements.
+- No Production action, migration, irreversible data operation, provider request beyond current approval, merge, or release is implied by this checklist.
+
+## 3. Functional acceptance matrix
+
+Status definitions:
+- **Implemented (code evidence only):** relevant code exists; this is not user-journey acceptance.
+- **Partial:** a foundation or placeholder exists, but the complete behaviour is absent.
+- **Not implemented / not verified:** no sufficient implementation or runtime evidence was established in this inspection.
+- **Blocked / approval needed:** requires a decision, verified source, or specific authorisation before safe execution.
+
+| ID | Capability | Required acceptance behaviour | Initial status from inspected code |
+|---|---|---|---|
+| C-01 | Unified Cooking entry | One route; no short-/long-term mode choice; legacy routes do not expose a second journey | Partial — unified-route branch exists; branch reconciliation required |
+| C-02 | Meal understanding | Understand natural-language meal context and propose distinct preparations | Partial — deterministic preparation helpers exist; live AI status differs by branch |
+| C-03 | Preparation correction | Correct, split, merge, or rename preparations without re-entering the meal | Partial — ambiguity review UI/helper exists on previously inspected feature branch; reconcile into canonical branch |
+| C-04 | Per-preparation state | Each preparation retains its own ingredients, quantities, method, intended use, batch and assessment | Partial — data structures/helpers exist; full persistence and workflow not verified |
+| C-05 | Ingredient intelligence | Suggest relevant ingredients/variants; distinguish suggested, selected and actually used; allow additions/rejections | Partial — input foundation exists; reliable catalog/identity coverage and complete journey not verified |
+| C-06 | Shared ingredients | Same ingredient can have separate uses and quantities across preparations | Partial — assignment/identity helpers exist; end-to-end behaviour not verified |
+| C-07 | Low-friction clarification | Ask only material questions; reuse known details; allow “I don't know”; no mandatory arbitrary servings/grams | Partial — ambiguity and clarification foundations exist; complete question policy not accepted |
+| C-08 | Preparation lifecycle | Ask one-occasion vs extended-use per preparation only when needed; never infer from cuisine/type/quantity | Partial — lifecycle helper exists; integrated end-to-end acceptance not verified |
+| C-09 | Batch and food safety | Keep yield separate from servings; provide verified cooling/storage/handling guidance without age-only safety guarantees | Not implemented / not verified |
+| C-10 | Food identity and aliases | Global, traceable food identity; controlled alias/variant resolution; uncertain matches require review | Partial — identity and alias helper foundations exist; production-grade catalogue and coverage not verified |
+| C-11 | Food composition data | Approved, licensed/usable dataset with adequate nutrient coverage and provenance | Blocked — prior handover recorded dataset validation as unresolved; must recheck source and coverage |
+| C-12 | Deterministic nutrition | Reproducible nutrient calculations from supported inputs; no model-invented values; clear estimates/uncertainty | Not implemented / not verified — current UI explicitly says verified nutrition assessment is not connected |
+| C-13 | Cardiovascular Guidance | “Understand my meal” and “How can I make it better?”; what/why/how; balanced assessment and user choice | Not implemented / not verified — current UI explicitly says Guidance is not connected |
+| C-14 | Cooking-stage support | Timely, concise directives tied to agreed cardiovascular improvements; no generic cooking tutorial | Not implemented / not verified |
+| C-15 | AI throughout Ahuva | DeepSeek supports contextual interpretation, ingredient reasoning, clarification, follow-up and cooking support through structured schemas/tools | Partial / blocked — earlier feature branch has a narrow meal-understanding route; full AI workflow and provider approval not established |
+| C-16 | AI consent and provider handling | Clear notice/consent, minimum necessary payload, scoped credential, secure server-side call, validation, timeout and failure recovery | Partial / blocked — existing narrow route safeguards exist; expanded data-flow assessment and live acceptance required |
+| K-01 | Kitchen Studio hub | Clear connected destinations and accurate descriptions/statuses | Partial — hub/navigation exists |
+| K-02 | Pantry | Add/edit/remove and confirm available ingredients; fixed category taxonomy; no assumed availability or silent deduction | Not implemented / not verified — current destination is an orientation/placeholder experience |
+| K-03 | Grocery Intelligence | Useful heart-supportive recommendations adapted to consented context, region/access/preferences; agreed list; partial purchase confirmation | Not implemented / not verified — current destination is an orientation/placeholder experience |
+| K-04 | Purchase-to-Pantry link | Only explicitly confirmed obtained items enter Pantry; partial purchases and corrections do not duplicate records | Not implemented / not verified |
+| K-05 | Saved Preparations | Save only confirmed prepared food; preserve preparation and batch identity; availability and reuse rules | Not implemented / not verified — current destination is an orientation/placeholder experience |
+| K-06 | Food History boundary | Consumption is a separate optional confirmed event; saved does not mean eaten; partial consumption does not finish a batch | Not implemented / not verified |
+| K-07 | Shared records | One authoritative owner per fact; linked reuse; source, confirmation, date, uncertainty and corrections retained | Not implemented / not verified |
+| K-08 | Session recovery | User can recover work across interruptions/devices under an approved consent, retention and deletion design | Not implemented / not verified — no durable session persistence established |
+| K-09 | Global usability | Global cuisines, ingredient names, regional variants, measurements, accessibility and responsive layouts | Partial / not verified — global rules exist in specs; representative runtime coverage not demonstrated |
+| K-10 | Reliability and security | Authenticated journey, validation, rate limits, no-store, no secret exposure, retry/recovery and safe failure | Partial — automated security/validation foundations exist; authenticated end-to-end verification outstanding |
+| K-11 | Integrated acceptance | Realistic end-to-end journeys across Cooking, Pantry, Grocery Intelligence and Saved Preparations | Not implemented / not verified |
+
+**Important:** This is an initial evidence-based classification, not a claim that every branch has been exhaustively inspected. Branch divergence must be reconciled before assigning implementation status to the canonical build.
+
+## 4. Representative acceptance scenarios
+
+The following scenarios are mandatory. They are not exhaustive.
+
+### Scenario A — Multi-preparation meal
+Input: “Rice with vegetable soup and grilled fish.”
+- Ahuva proposes distinct preparations and links them to one meal.
+- The user can correct a mistaken boundary without re-entering the meal.
+- Rice, soup and fish retain separate ingredient and assessment contexts.
+- A shared ingredient can be used in more than one preparation without merging quantities.
+
+### Scenario B — Mixed intended use
+Input: “Rice and vegetable soup; I will eat the rice now and keep the soup for later meals.”
+- Rice and soup receive independent intended-use states.
+- Ahuva does not ask the same lifecycle question again.
+- Extended-use handling applies only to the soup.
+- Batch yield, servings, storage and food-safety facts remain distinct.
+
+### Scenario C — Ambiguous or unfamiliar dish
+Input: an unfamiliar regional dish or an unclear preparation name.
+- Ahuva states what it does not know.
+- It asks one useful clarification rather than fabricating a canonical recipe.
+- The user can supply local names, variants or ingredients.
+
+### Scenario D — Ingredient and quantity uncertainty
+Input: “I used some oil and a little stock cube; I don't know the exact amount.”
+- Ahuva asks only if a more precise answer materially changes guidance.
+- “I don't know” remains an allowed answer.
+- The system gives supported qualitative guidance and does not invent nutrient precision.
+
+### Scenario E — Heart-health Guidance
+A meal with both supportive and potentially improvable elements.
+- Ahuva recognises what is already supportive.
+- Each meaningful recommendation states what to change, why it matters and how to apply it.
+- Recommendations are practical, culturally adaptable and optional.
+- Nutrition values are calculated from approved data and supported quantities, not generated by the model.
+
+### Scenario F — Cooking-stage adaptation
+The user accepts one improvement and rejects another.
+- Ahuva reflects only confirmed choices.
+- Any later calculation or guidance changes only after the relevant choice is confirmed.
+- Directives appear at useful moments and do not interrupt unnecessarily.
+
+### Scenario G — Pantry and grocery continuity
+- An agreed grocery item does not appear in Pantry until the user confirms it was obtained.
+- Partial purchases are supported.
+- A Pantry item is not silently deducted because it was selected for Cooking.
+- Repeated confirmation does not create duplicates.
+
+### Scenario H — Prepared, saved and consumed states
+- A planned meal is not a prepared meal.
+- Only confirmed prepared food can be saved.
+- A saved preparation is not assumed consumed.
+- Consumption is a separate optional confirmation.
+- Batch status and remaining availability are not inferred from an unconfirmed event.
+
+### Scenario I — Provider and network failure
+- A provider timeout, malformed output, rate limit or network failure produces a clear recovery path.
+- The original user input is preserved where appropriate.
+- No partial or malformed AI output is silently accepted as structured truth.
+- The product remains safe and communicates when AI assistance is temporarily unavailable.
+
+## 5. Execution phases and exit gates
+
+| Phase | Scope | Exit gate |
+|---|---|---|
+| 0 — State recovery | Reconcile branches, PRs, deployment, env gate, code and dependencies | One canonical engineering baseline and verified blocker list |
+| 1 — Acceptance contract | This document; agree functional and integrated scenarios | Founder-approved acceptance contract and status baseline |
+| 2 — AI intelligence | Full DeepSeek-assisted reasoning across the Cooking journey with validated structured outputs and safe fallbacks | Real, consented Preview scenarios work end to end; no mock-only acceptance |
+| 3 — Food intelligence | Dataset/licensing/coverage, identity, variants, ingredient mapping and deterministic nutrition | Reproducible, provenance-backed calculations and explicit uncertainty |
+| 4 — Cooking workspace | Complete meal-to-guidance-to-cooking experience | All Cooking scenarios pass in authenticated Preview |
+| 5 — Connected Kitchen Studio | Pantry, Grocery Intelligence, Saved Preparations, shared record ownership and Food History boundaries | Cross-destination scenarios pass without state confusion or duplication |
+| 6 — Persistence and reliability | Session recovery, consent, retention, correction, retries and safe failures | Interrupted and resumed workflows preserve authorised state correctly |
+| 7 — Final acceptance | Clinical/nutrition/food-safety review, accessibility, security, realistic user testing | Founder can complete representative workflows; residual issues are explicit |
+
+Phases may overlap only where dependencies are understood and parallel work does not create conflicting interfaces or data contracts. No phase is passed on CI status or a READY deployment alone.
+
+## 6. Initial engineering findings and blockers
+
+1. **Branch reconciliation is the first technical dependency.** The unified Cooking route was inspected on `ahuva/unified-cooking-route`, while the previously recorded DeepSeek increment and PR #15 are on `feat/ahuva-deepseek-meal-understanding-preview`. Their relationship and commit ancestry must be established before implementation continues. Do not assume either branch contains all work.
+2. **Guidance and nutrition are visibly unconnected** in the inspected `AhuvaKitchen.tsx` component.
+3. **Pantry, Grocery Intelligence and Saved Preparations are placeholders** in the inspected Kitchen Studio section component; no functional persistence was established.
+4. **Food dataset validation remains an upstream dependency** for defensible nutrition calculations. Reconfirm licensing/usage rights, source provenance, nutrient coverage, variant matching and regional gaps before choosing an ingestion path.
+5. **Full AI workflow is not yet implemented or accepted.** The earlier narrow DeepSeek route is not proof of a full Ahuva companion.
+6. **Provider authorisation must be reconciled.** The current execution authorisation describes the original narrow meal-decomposition request and a closed, unused one-request test. The founder's 4 December full-AI product directive establishes the product objective, but does not by itself authorise unrestricted sensitive-data transmission, Production credentials, migrations, merge or release. Update the execution authorisation for the intended ordinary meal/cooking data flow before any broader external request.
+7. **No durable session recovery is established.** Design consent, data minimisation, retention, deletion, and recovery before adding persistence.
+
+## 7. Immediate work order
+
+1. Recover canonical branch and PR state; compare the unified Cooking branch with the DeepSeek branch and product-directory baseline.
+2. Produce a file-level merge/reconciliation map. Preserve both approved product logic and existing safeguards; do not blindly merge.
+3. Confirm the approved food dataset path and its legal/technical coverage status.
+4. Define the full DeepSeek request/response contract and consent notice for ordinary meal/cooking context; separately enumerate any data that remains excluded.
+5. Implement and validate the complete Cooking vertical slice, not an isolated AI demo.
+6. Build Pantry, Grocery Intelligence and Saved Preparations against the shared ownership rules.
+7. Run the representative scenarios above in authenticated Preview and record evidence.
+8. Update the Master Handover, timeline, Notion copy and Todoist tasks at each verified milestone.
+
+## 8. Acceptance sign-off
+
+A phase can be marked complete only when:
+- Its acceptance criteria are met in the running application.
+- Automated tests and realistic scenario evidence are recorded.
+- No unresolved critical safety, privacy, security, data-integrity or clinical defect remains in that phase.
+- The implementation is documented with commit/PR/deployment references where applicable.
+- The founder can exercise the user-visible behaviour for the relevant product journey.
+
+**Current phase status:** Phase 1 contract drafted from the existing approved specifications and initial code inspection. Founder sign-off is pending. Phase 0 branch reconciliation remains a prerequisite to assigning reliable implementation status. No implementation or release is declared complete by this document.
