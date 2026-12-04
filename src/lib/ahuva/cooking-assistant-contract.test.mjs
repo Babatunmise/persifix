@@ -56,7 +56,7 @@ test("rejects a plan attached to a clarification response", () => {
     status: "needs_clarification",
     questions: ["How much oil do you use?"],
     plan: { servings: "2", preparation: [], ingredients: [] },
-  }));
+  }), { expectedServings: 2 });
   assert.deepEqual(result, { ok: false, reason: "clarification_response_has_plan" });
 });
 
