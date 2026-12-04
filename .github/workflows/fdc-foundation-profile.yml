@@ -1,4 +1,4 @@
-name: USDA Foundation Foods 2026 profile
+name: USDA Foundation Foods 2026 profile — source coverage review
 
 on:
   workflow_dispatch:
