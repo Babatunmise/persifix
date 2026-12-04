@@ -1,18 +1,18 @@
-# Founder direction update — 4 December 2026
+# Implementation scope clarification — 4 December 2026
 
-**Provider decision:** DeepSeek remains the selected provider for Ahuva. Do not reopen provider selection or substitute another provider.
+The current Ahuva implementation contains two separate DeepSeek endpoints, not only the meal-decomposition route:
 
-**Product scope:** The founder wants the full AI-enabled Cooking experience, not a meal-decomposition-only integration. Extend the implementation in vertical slices across natural-language meal understanding, preparation structure, targeted clarifications, ingredient identity/variants, quantities and servings, practical meal improvement, guided cooking and contextual follow-up. Preserve deterministic food/nutrition references, user confirmation and clinical safeguards.
+- `POST /api/kitchen`: meal understanding and preparation-boundary clarification, gated by `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`.
+- `POST /api/kitchen/assist`: full Cooking assistance, gated by `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=true`; the UI also requires `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=true`.
 
-**Current implementation boundary:** The current `POST /api/kitchen` route only asks DeepSeek to identify distinct preparations and selective ambiguity questions. It does not yet provide the full Cooking journey. Treat it as the first increment, not product completion.
+The full assistant supports meal review, improvement suggestions, guided cooking and contextual follow-up in Your Way/Ahuva's Way modes. Its bounded payload includes meal description, preparation and ingredient details, intended use, portion context, sodium/cooking-fat clarifications, servings, selected mode/action and conversation turns. It requires per-request consent, authenticated access and rate limiting. It blocks detected sensitive medical context, redacts some identifiers, validates structured output and rejects unreviewed clinical/nutrient/food-safety/storage claims. It cannot guarantee removal of names or addresses; the user interface warns against submitting personal details.
 
-**Preview readiness:** The current route is Preview-only and fail-closed behind `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`, with a server-side `DEEPSEEK_API_KEY` and authenticated Supabase request. The current implementation branch has no branch-specific Preview Supabase configuration or cooking-specific gate. A shared encrypted Preview DeepSeek key exists; it was not decrypted. Do not send a provider request until API-specific due diligence is complete and the founder explicitly authorises a synthetic Preview test.
+The implementation is present in source but not yet verified in an authenticated running Preview. The current implementation branch has no branch-specific Supabase Preview configuration, no cooking-specific server gates and no client enable flag. A shared encrypted Preview DeepSeek key exists; it was not decrypted. Keep gates closed until the exact payload/privacy review, API-specific contractual review and fresh explicit approval for a synthetic Preview request are complete.
 
-**Provider due diligence:** DeepSeek's Open Platform Terms (effective 29 April 2026) place downstream privacy disclosures, legal basis/consent, rights handling and security measures on the developer (sections 3.2–3.4). Section 5.5 states that end-user processing in downstream developer apps is not covered by the general Privacy Policy. Written API-specific answers are required for retention/deletion, processing region, training/service-improvement use, subprocessors, security/incident commitments and applicable data-processing/cross-border terms. Official sources: [Open Platform Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) and [Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html).
-
-This update supersedes earlier references in this document that describe provider selection as open or imply the narrow decomposition route is the complete Ahuva AI scope. It does not authorise real-user data transmission, Production activation, migration, merge or release.
+This clarification supersedes the preceding scope note that characterised the entire implementation as decomposition-only. The founder-approved target remains the full Cooking experience. No Production activation or provider request is authorised by this documentation update.
 
 ---
+
 
 # Ahuva Cooking Intelligence — Implementation Plan v1
 
