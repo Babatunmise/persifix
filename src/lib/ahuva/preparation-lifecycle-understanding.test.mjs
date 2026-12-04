@@ -25,6 +25,6 @@ test("does not classify conflicting or vague wording", () => {
   assert.equal(identifyExplicitPreparationUse("Soup for lunch", "Soup"), null);
 });
 
-test("recognises explicit meal-prep wording", () => {
+test("recognises an explicit multi-day preparation duration", () => {
   assert.equal(identifyExplicitPreparationUse("Vegetable soup meal prep for the week", "Vegetable soup"), "extended_use");
 });
