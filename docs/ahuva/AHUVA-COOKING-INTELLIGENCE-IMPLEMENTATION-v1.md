@@ -1,3 +1,11 @@
+# Clinical-output guard hardening — 4 December 2026
+
+Expanded the Cooking assistant output contract to reject qualitative cardiovascular suitability claims (including heart-healthy, blood-pressure-friendly, supports cardiovascular health, suitability for hypertension, and low-sodium/low-salt claims) in addition to numeric nutrient values, explicit clinical outcomes and food-safety/storage instructions. Added five regression cases.
+
+Commits: helper `b7990b9b5a9d3e9aa8203e353589a1216eaa2103`; tests `404b8a2e8e92f1e07c005de3b5c778c1dd6203a3`. A direct regex smoke check blocked all five examples. Full GitHub Actions validation has not yet been confirmed for the new test commit. Keep DeepSeek gates false pending CI, Preview acceptance, provider due diligence and fresh test approval.
+
+---
+
 # DeepSeek API training-use clarification — 4 December 2026
 
 DeepSeek's general Terms of Use §4.3 (last updated 27 March 2026) permits limited use of Inputs and Outputs for service operation, development or improvement following encryption and strict de-identification, and describes an opt-out through “Improve the model for everyone”. The Open Platform Terms §5.5 state that downstream end-user personal-data processing in developer applications is not covered by the general Privacy Policy. The public documents do not clearly establish whether §4.3 applies to downstream API prompts or whether the account-level opt-out covers API traffic.
