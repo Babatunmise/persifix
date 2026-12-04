@@ -549,3 +549,12 @@ Recorded the exact Preview payload and boundaries in Master Handover Section 21.
 - Extended Ahuva's food-composition contract to preserve source classifications and metadata; added explicit CNF source-type mapping and a joined-row adapter.
 - Hardened Pot Math: provisional and assumed-zero values cannot produce exact meal totals; imputed/calculated provenance is retained in outputs. Added tests for these cases.
 - GitHub Actions run #270 completed successfully: tests, lint, audit, TypeScript and full Next.js build all passed. Vercel Preview for latest commit `2d1ef2243b52273a4324b2d9b32cbedc47d564b9` is READY. The official archive was downloaded and profiled read-only in CI run #6; all nine CSV tables were detected, and 4,798 foods were found with USDA NDB codes (4,622 distinct). No dataset import or database migration has occurred.
+
+
+## 4 December 2026 — CNF ↔ USDA SR Legacy lineage profile
+
+- Added a read-only workflow comparing CNF 2026 USDA NDB codes with USDA FoodData Central SR Legacy (final April 2018, CC0).
+- 4,619 normalized CNF NDB codes; 4,448 distinct codes matched SR Legacy, covering 4,615 CNF food records.
+- Potential missing/blocked CNF nutrient matches with an SR Legacy value: sodium 4, potassium 5, total fat 2, saturated fat 137, dietary fibre 1,067, energy 2, protein 2.
+- The fibre candidates may materially improve the current 70.23% nonblocked CNF fibre coverage, but no substitution is accepted until identity, form, preparation state and source lineage are validated.
+- Report recorded at `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`. Workflow run #4 succeeded. No data merge, import or migration occurred.
