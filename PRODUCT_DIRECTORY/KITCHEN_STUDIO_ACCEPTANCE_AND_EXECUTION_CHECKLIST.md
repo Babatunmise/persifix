@@ -221,6 +221,6 @@ Phase 3 has started with source and provenance work:
 - CNF 2026 is Canada-specific (5,993 foods, 173 nutrients). Read-only profile nonblocked-source coverage: sodium 97.26%, potassium 95.46%, total fat 97.68%, saturated fat 91.57%, dietary fibre 70.23%, energy 98.83%, protein 97.83%. The fibre gap and USDA-inherited source share require supplementary source review.
 - A global multi-source register is maintained at `PRODUCT_DIRECTORY/FOOD_COMPOSITION_SOURCE_REGISTER.md`. USDA FDC is a CC0 candidate; FAO/INFOODS is a directory only, not a blanket licence.
 - Ahuva code maps all 21 detailed CNF nutrient-source descriptions and preserves observations, standard error, source code and update date. Pot Math refuses exact totals for provisional, assumed-zero, industry-undocumented and survey-only values.
-- The CNF 2026 dataset has not been ingested. No database migration or Production write has occurred.
+- The CNF 2026 dataset has not been ingested. The read-only profile confirms all nine CSV tables and 4,798 foods with USDA NDB codes (4,622 distinct), enabling a potential SR Legacy match. No database migration or Production write has occurred.
 
 Current code verification: GitHub Actions run #270 completed successfully: tests, lint, dependency audit, TypeScript and full Next.js build all passed. Latest Preview for commit `2d1ef2243b52273a4324b2d9b32cbedc47d564b9` is READY.
