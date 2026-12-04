@@ -1,3 +1,15 @@
+# DeepSeek API training-use clarification — 4 December 2026
+
+DeepSeek's general Terms of Use §4.3 (last updated 27 March 2026) permits limited use of Inputs and Outputs for service operation, development or improvement following encryption and strict de-identification, and describes an opt-out through “Improve the model for everyone”. The Open Platform Terms §5.5 state that downstream end-user personal-data processing in developer applications is not covered by the general Privacy Policy. The public documents do not clearly establish whether §4.3 applies to downstream API prompts or whether the account-level opt-out covers API traffic.
+
+Before any provider request, obtain written API-specific confirmation of training/service-improvement use, the exact opt-out mechanism and scope, retention/deletion, processing region, subprocessors, security/incident commitments and applicable data-processing terms. Do not infer API protection from consumer-app settings.
+
+The Open Platform Terms also require disclosure that outputs are AI-generated and may contain errors, and disclaim professional advice. Keep Ahuva suggestions labelled as proposals; retain deterministic clinical, nutrition and food-safety safeguards.
+
+Sources: [Open Platform Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html), [Terms of Use](https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html), [Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html).
+
+---
+
 # Preview configuration prepared — 4 December 2026
 
 For `feat/ahuva-kitchen-studio-completion`, branch-scoped Preview variables were created and verified:
