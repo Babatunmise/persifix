@@ -1104,3 +1104,18 @@ A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECT
 **Deployment / CI:** No READY Preview exists for this commit. The only reported commit status is Vercel failure due to the account build-rate limit; the queried GitHub Actions run endpoint returned no workflow run for this commit. Do not treat the Vercel quota failure as an application build failure, and do not claim full CI verification.
 
 **Governance:** DeepSeek remains fail-closed. No provider request, data import, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. PR #15 and PR #17 were not changed. Authenticated Cooking/Kitchen Studio acceptance remains outstanding.
+
+
+## AI provider strategy proposal — 4 December 2026
+
+**Founder direction (proposed launch allocation): selective OpenAI integration.**
+
+- **Development, current phase:** Continue using DeepSeek for authorised development work and synthetic/non-sensitive test data. This does not authorise live provider requests; existing endpoint gates and any request-specific approval requirements remain in force.
+- **Launch — sensitive health-data workloads:** OpenAI is the proposed provider for these workloads, subject to a separate assessment and explicit approval of the relevant data flows, contractual terms, retention controls, processing regions, security, applicable privacy-law requirements and clinical safeguards. OpenAI is a candidate, not yet an approved health-data processor.
+- **Launch — miscellaneous, non-sensitive workloads:** DeepSeek may remain in use where the specific workload and payload are approved and its API-specific privacy/contractual due diligence is satisfactory.
+- **Architecture requirement:** Keep provider integrations behind a provider-independent Sanctos AI Gateway with workload-based routing, provider adapters, cost/usage controls, fail-closed behaviour and auditable configuration. Guardians must not depend directly on a provider-specific API.
+- **Cost principle:** Do not route every request to both providers. Select the provider by approved workload, safety, privacy, quality, reliability and total cost.
+
+**Status and approval boundary:** This records the founder's proposed launch direction; it is not authorisation to integrate or activate OpenAI, send health data to any provider, create an API account, incur spend, change hosting, enable fallback, or alter current engineering scope. No provider migration or implementation is authorised by this decision. Before launch, benchmark candidate models against representative Sanctos workloads and obtain documented privacy, security, legal and clinical approval. Keep existing AI request gates closed until their separately stated conditions and approvals are met.
+
+**Rationale:** Avoid single-provider concentration risk while retaining cost discipline during bootstrapped development. Sanctos owns its clinical safeguards and user experience independently of any model provider.
