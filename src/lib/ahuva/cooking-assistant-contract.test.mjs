@@ -122,3 +122,21 @@ test("rejects model-generated food storage and safety instructions", () => {
   }));
   assert.deepEqual(result, { ok: false, reason: "unreviewed_health_or_safety_claim" });
 });
+
+
+test("rejects unsupported qualitative cardiovascular and dietary-suitability claims", () => {
+  const claims = [
+    "This is a heart-healthy meal.",
+    "This option is blood-pressure-friendly.",
+    "This supports your cardiovascular health.",
+    "This is suitable for people with hypertension.",
+    "Choose a low-sodium stock.",
+  ];
+
+  for (const detail of claims) {
+    const result = normalizeCookingAssistantResponse(ready({
+      recommendations: [{ title: "Suggestion", detail }],
+    }));
+    assert.deepEqual(result, { ok: false, reason: "unreviewed_health_or_safety_claim" });
+  }
+});
