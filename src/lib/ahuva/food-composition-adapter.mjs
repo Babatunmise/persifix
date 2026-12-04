@@ -1,4 +1,4 @@
-import { validateFoodCompositionRecord } from "./food-composition.mjs";
+import { isValidIsoDate, validateFoodCompositionRecord } from "./food-composition.mjs";
 import { validateFoodIdentity } from "./food-identity.mjs";
 
 const CNF_NUTRIENT_SOURCE_TYPES = new Map([
@@ -73,7 +73,7 @@ export function adaptCnfNutrientAmount(row) {
     return { status: "blocked", issue: "cnf_nutrient_quality_metadata_invalid" };
   }
   if (!valueType) return { status: "blocked", issue: "cnf_nutrient_source_type_unknown" };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastUpdatedAt)) {
+  if (!isValidIsoDate(lastUpdatedAt)) {
     return { status: "blocked", issue: "cnf_nutrient_update_date_invalid" };
   }
 
