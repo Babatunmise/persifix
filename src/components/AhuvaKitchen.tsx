@@ -640,7 +640,7 @@ export default function AhuvaKitchen() {
                 className="mt-1"
               />
               <span>
-                I agree to send only this meal description to DeepSeek for meal understanding. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
+                I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request’s provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
               </span>
             </label>
             {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
@@ -1378,7 +1378,7 @@ export default function AhuvaKitchen() {
 
             <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
               <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} disabled={!assistantEnabled} className="mt-1" />
-              <span>I agree to send this meal description, each preparation name, the ingredient names, amounts and preparation states I entered, portion context, cooking-fat and sodium-source clarifications, intended-use choices, my selected Cooking mode and this follow-up conversation to DeepSeek for Cooking assistance. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and removes some common identifiers such as email addresses, phone numbers and standard ID/date patterns. It does not guarantee removal of names or addresses. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include names, addresses, personal, medical, allergy or medication details.</span>
+              <span>I agree to send this meal description, each preparation name, the ingredient names, amounts and preparation states I entered, portion context, cooking-fat and sodium-source clarifications, intended-use choices, my selected Cooking mode, this follow-up conversation and a temporary random request ID to DeepSeek for Cooking assistance. The ID is not linked to my Sanctos account and is used to isolate this request’s provider cache. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and removes some common identifiers such as email addresses, phone numbers and standard ID/date patterns. It does not guarantee removal of names or addresses. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include names, addresses, personal, medical, allergy or medication details.</span>
             </label>
 
             {assistantLoading && <p className="mt-3 text-sm text-[#718477]" role="status">Ahuva is working through your meal…</p>}
