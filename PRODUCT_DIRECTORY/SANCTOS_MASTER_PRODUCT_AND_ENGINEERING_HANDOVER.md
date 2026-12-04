@@ -2,7 +2,7 @@
 
 **Canonical document:** `PRODUCT_DIRECTORY/SANCTOS_MASTER_PRODUCT_AND_ENGINEERING_HANDOVER.md`  
 **Short name:** Sanctos Master Handover  
-**Last reconciled:** 3 December 2026  
+**Last reconciled:** 4 December 2026  
 **Repository:** `Babatunmise/persifix`  
 **Authoritative directory branch:** `product-directory`  
 **Product:** Sanctos — global Heart Health Companion  
@@ -22,14 +22,14 @@ The product is organised around **My Sanctos**, a connected companion ecosystem 
 
 **Current delivery status (4 December 2026):**
 - DeepSeek meal-understanding code is implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
-- Latest implementation commit: `c3de5cf4ff171a8d268551b465e5fabc557e5d51`.
+- Latest implementation commit: `66cfafea563adab8f3ca26e52bb580a9f26b6373`.
 - Draft PR #15 is open and unmerged.
-- GitHub Actions run [#220](https://github.com/Babatunmise/persifix/actions/runs/47313429152) passed 94/94 Ahuva tests, ESLint, TypeScript, the full Next.js production build, and npm audit with zero vulnerabilities on commit `2231c0e9e3338f4896ef75b9537e8f63297566af`. Run [#223](https://github.com/Babatunmise/persifix/actions/runs/47313848365) also completed successfully on current head `c3de5cf4ff171a8d268551b465e5fabc557e5d51`, including 94/94 Ahuva tests, expanded ESLint coverage, TypeScript, full Next.js production build, and npm audit with zero vulnerabilities.
-- The latest Vercel Preview deployment is READY on the current implementation commit; its Cooking page returned HTTP 200. This proves page delivery, not an authenticated user journey or successful provider request.
+- GitHub Actions run [#237](https://github.com/Babatunmise/persifix/actions/runs/47315241321) passed on current head `66cfafea563adab8f3ca26e52bb580a9f26b6373`: 103/103 Ahuva tests, ESLint (including all new helpers and tests), TypeScript, full Next.js production build, and npm audit with zero vulnerabilities.
+- Vercel automatically generated Preview deployments from implementation-branch pushes. The latest deployment is READY on current head `66cfafea563adab8f3ca26e52bb580a9f26b6373`; this is deployment-state evidence only, not authenticated user-journey acceptance or a successful provider request. No manual deployment action was issued.
 - No DeepSeek API request has been sent.
 - A one-request synthetic connectivity-test window was approved on 2 December but was subsequently **closed unused** after no authenticated request was sent. The Vercel environment record explicitly says to keep the gate disabled until an authenticated synthetic session is available and explicitly approved. Treat the previous approval as historical; fresh explicit approval is required before any provider request.
 - The project has a Preview-only DeepSeek credential configured; it was not decrypted or exposed during this audit. The feature branch's `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` value is currently `false`.
-- The latest READY deployment was created before that environment value was reset to false and retains its earlier build-time snapshot. A fresh deployment is required to guarantee the deployed gate is false. Vercel rejected the last deployment attempt under its 24-hour free-tier deployment limit; the recorded retry window should expire around 12:10 Lagos time on 3 December.
+- The scoped Preview gate was last recorded as `false`. The current automatically generated Preview deployment was not used to invoke the provider; verify the environment snapshot and gate state before any future authenticated AI test. Do not assume a READY deployment means DeepSeek is enabled.
 - No Production change, merge, database migration, production data write, or release has occurred.
 
 **Do not describe this increment as complete, accepted, launch-ready, or live with DeepSeek.** The provider request and full user-journey verification remain outstanding.
@@ -522,4 +522,44 @@ This is the milestone summary for quick orientation. The full append-only eviden
 
 **Acceptance boundary:** This increment is implemented and CI-tested. It has not yet been independently exercised in an authenticated user session or accepted by the founder. No Preview deployment was made. PR #15 remains open, draft, and unmerged. The DeepSeek gate remains subject to its existing restrictions; no provider request was sent.
 
-**Next engineering priorities:** Complete the unresolved ambiguity-resolution interaction, robust failure/fallback behaviour, and session continuity/recovery; then run the full Cooking acceptance journey. Keep the user-visible lifecycle decision preparation-specific and never infer it from dish identity or quantity.
+**Next engineering priorities:** Exercise the updated review and recovery experience in an authenticated non-provider journey; define and approve a privacy-safe session recovery approach before persisting meal/ingredient data; then complete the full Cooking acceptance journey. A live DeepSeek request requires fresh explicit founder approval and all existing Preview-only safeguards. Keep lifecycle decisions preparation-specific and never infer them from dish identity or quantity.
+
+## 17. Engineering execution record — 4 December 2026
+
+**Scope:** Continue the authorised unified Cooking work on `feat/ahuva-deepseek-meal-understanding-preview`. Work remained isolated to the implementation branch. No DeepSeek request, manual deployment, merge, database change, or Production action was performed.
+
+**Implemented: actionable ambiguity review**
+- Added a structured ambiguity-review state model with stable question IDs, answer validation, and explicit completion checks.
+- Replaced passive “possible interpretations” text with selectable radio options for each ambiguity.
+- Added an explicit “I’ll correct the preparation list myself” path.
+- The user must answer or choose manual review for every ambiguity before continuing to ingredients.
+- The UI clearly explains that choosing an interpretation does not automatically merge, split, or rename preparations. Users retain control and can edit the proposed preparation list directly.
+- This records the user's clarification for the current review only; it does not claim persistent storage or automatic propagation into preparation structure.
+
+**Implemented: recoverable request errors**
+- Added clear user-facing messages for network failures, timeout-shaped errors, unreadable responses, and unknown failures.
+- Preserves the meal description on failure so the user can retry without re-entering it.
+- Server-side DeepSeek safeguards and request scope were not changed.
+
+**Files changed in this increment:**
+- `src/components/AhuvaKitchen.tsx`
+- `src/lib/ahuva/ambiguity-review.mjs`
+- `src/lib/ahuva/ambiguity-review.test.mjs`
+- `src/lib/ahuva/meal-understanding-errors.mjs`
+- `src/lib/ahuva/meal-understanding-errors.test.mjs`
+- `.github/workflows/ahuva-phase-1-validation.yml`
+
+**Verification:** GitHub Actions run [#237](https://github.com/Babatunmise/persifix/actions/runs/47315241321) completed successfully on `66cfafea563adab8f3ca26e52bb580a9f26b6373`:
+- 103/103 Ahuva tests passed.
+- ESLint passed with the new ambiguity and error helpers explicitly included.
+- TypeScript passed.
+- Full Next.js production build passed.
+- npm audit reported zero vulnerabilities.
+
+**Deployment note:** Vercel automatically generated Preview deployments from branch pushes. The latest is READY on this implementation head. This was not a manual deployment action and does not establish authenticated journey acceptance or provider connectivity. No DeepSeek request was made; the existing scoped provider gate and approval boundaries remain in force.
+
+**Session continuity boundary:** No browser storage, database persistence, or cross-device recovery was added. Persisting meal and ingredient details requires a deliberate privacy, consent, retention, and recovery design before implementation. This remains outstanding and must not be bypassed with ad hoc local storage.
+
+**Acceptance boundary:** Implemented and CI-verified, but not yet independently exercised in an authenticated user session or accepted by the founder. PR #15 remains open, draft, and unmerged. No Production change, migration, or release occurred.
+
+**Next action:** Review the new ambiguity interaction and retry experience in a non-provider authenticated journey; define the privacy-safe session recovery design; then continue full Cooking acceptance. Any live DeepSeek request requires fresh, specific founder approval.
