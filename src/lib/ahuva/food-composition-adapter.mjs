@@ -31,7 +31,7 @@ const CNF_NUTRIENT_SOURCE_TYPES = new Map([
  */
 export function mapCnfNutrientSource(description) {
   if (typeof description !== "string") return null;
-  const normalized = description.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+  const normalized = description.trim().toLocaleLowerCase().replace(/\s+/g, " ");
   return CNF_NUTRIENT_SOURCE_TYPES.get(normalized) ?? null;
 }
 
