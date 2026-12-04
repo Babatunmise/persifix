@@ -273,3 +273,48 @@ test("rejects an assumed-zero source record if the published value is not zero",
   assert.equal(result.status, "blocked");
   assert.ok(result.details.some((item) => item.issue === "assumed_zero_source_must_have_zero_value"));
 });
+
+test("blocks industry values with incomplete documentation and survey-only legacy values", () => {
+  for (const valueType of ["industry_unverified", "survey_legacy"]) {
+    const record = foodRecord(`restricted-${valueType}`, {
+      sodium: 20,
+      valueType,
+    });
+    const result = calculateMealNutrients({
+      ingredientUses: [use("food", record, 100)],
+      nutrientIds: ["sodium"],
+    });
+    assert.equal(result.status, "incomplete", valueType);
+    assert.equal(result.nutrients[0].total, null, valueType);
+    assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review", valueType);
+  }
+});
+
+test("retains external-reference provenance while labelling the total", () => {
+  const external = foodRecord("external-reference-food", {
+    sodium: 80,
+    valueType: "external_reference",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", external, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.nutrients[0].total, 80);
+  assert.equal(result.nutrients[0].quality, "external_reference");
+});
+
+test("labels declared and literature-derived values as estimates", () => {
+  for (const valueType of ["label_declared", "literature_derived", "regulatory_adjusted"]) {
+    const record = foodRecord(`estimated-${valueType}`, {
+      sodium: 45,
+      valueType,
+    });
+    const result = calculateMealNutrients({
+      ingredientUses: [use("food", record, 100)],
+      nutrientIds: ["sodium"],
+    });
+    assert.equal(result.status, "complete", valueType);
+    assert.equal(result.nutrients[0].quality, "derived_or_estimated", valueType);
+  }
+});
