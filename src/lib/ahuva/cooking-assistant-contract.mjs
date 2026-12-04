@@ -10,7 +10,6 @@ const TOP_LEVEL_KEYS = new Set([
   "questions",
   "recommendations",
   "plan",
-  "safetyNotes",
 ]);
 
 /**
@@ -70,9 +69,6 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     recommendations.push({ title: item.title.trim(), detail: item.detail.trim() });
   }
 
-  const safetyNotes = value.safetyNotes === undefined ? [] : value.safetyNotes;
-  if (!isTextArray(safetyNotes, 4, 400)) return { ok: false, reason: "invalid_safety_notes" };
-
   let plan = value.plan === undefined ? null : value.plan;
   if (plan !== null) {
     if (!isRecord(plan) || Object.keys(plan).some((key) => !["servings", "preparation", "ingredients"].includes(key))) {
@@ -104,7 +100,9 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
       ingredients.push({
         name: item.name.trim(),
         amount: typeof item.amount === "string" ? item.amount.trim() : "",
-        availability: item.availability,
+        // Model output cannot establish pantry availability. The server may
+        // promote a confirmed exact match after deterministic inventory checks.
+        availability: item.availability === "available" ? "missing" : item.availability,
       });
     }
 
@@ -148,7 +146,6 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
       questions: questions.map((question) => question.trim()),
       recommendations,
       plan,
-      safetyNotes: safetyNotes.map((note) => note.trim()),
     },
   };
 }
