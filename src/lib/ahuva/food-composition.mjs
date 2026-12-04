@@ -76,7 +76,7 @@ export function validateFoodCompositionRecord(record) {
         !Number.isFinite(nutrient.standardError) || nutrient.standardError < 0
       )) issues.push("nutrient_standard_error_invalid");
       if (nutrient.lastUpdatedAt !== undefined && nutrient.lastUpdatedAt !== null && (
-        typeof nutrient.lastUpdatedAt !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(nutrient.lastUpdatedAt)
+        !isValidIsoDate(nutrient.lastUpdatedAt)
       )) issues.push("nutrient_last_updated_date_invalid");
       if (nutrient.sourceDescription !== undefined && (
         typeof nutrient.sourceDescription !== "string" || !nutrient.sourceDescription.trim()
