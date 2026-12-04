@@ -638,3 +638,19 @@ Created `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md` as the copy-r
 **Deployment / CI:** No READY Preview exists for this commit. The only reported commit status is Vercel failure due to the account build-rate limit; the queried GitHub Actions run endpoint returned no workflow run for this commit. Do not treat the Vercel quota failure as an application build failure, and do not claim full CI verification.
 
 **Governance:** DeepSeek remains fail-closed. No provider request, data import, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. PR #15 and PR #17 were not changed. Authenticated Cooking/Kitchen Studio acceptance remains outstanding.
+
+
+## Current execution status correction — 4 December 2026
+
+This section supersedes any earlier status statements in this document that conflict with the evidence below.
+
+- **Implementation branch:** `feat/ahuva-kitchen-studio-completion`.
+- **Current reviewed implementation commit:** `d4337bb5b698decb916bc35c6b912251d25a2a14` — “Wire strict alias provenance validation into food resolver”.
+- **TypeScript build defect:** The Vercel log showing `Cannot find name 'isEligibleFoodAlias'` belongs to an earlier deployment built from commit `1755807e595dc3b99b6c36443d49e4773a489086`. The import was subsequently added at the top of `src/lib/kitchen/food-reference.ts` in commit `d4337bb`. Do not report that earlier error as an unresolved defect in the current source.
+- **Current automated validation:** GitHub Actions run #318 (`47348907052`) completed successfully for commit `d4337bb5b698decb916bc35c6b912251d25a2a14`. Its job passed meal/preparation tests, lint, TypeScript checking and the full Next.js build. This is CI evidence, not authenticated user-journey acceptance.
+- **Vercel:** The current commit's Vercel status check reports the account build-rate limit. No READY Preview deployment for commit `d4337bb` was found. The last READY Preview remains commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, which predates the recent changes. The two most recent failed deployment attempts were on older commits; one contains the now-superseded missing-import error.
+- **DeepSeek:** No provider request has been made in this checkpoint. Keep all provider gates fail-closed until the API-specific data-handling review, consent/data-minimisation review and explicit test authorisation are complete. Do not infer that a configured credential means the provider is enabled.
+- **No release actions:** No merge, PR retarget, Production activation, migration, dataset import, Production write or release was performed.
+
+**Next actions:** (1) verify the current DeepSeek implementation, gates and exact outbound payload; (2) verify Preview environment-variable names and values without exposing secrets; (3) complete API-specific privacy/contractual review and document any founder decision required; (4) restore a READY Preview when Vercel permits; (5) run the authorised synthetic end-to-end test only after explicit approval; (6) complete full Cooking acceptance before Production approval.
+
