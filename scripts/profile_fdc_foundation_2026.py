@@ -68,7 +68,8 @@ def main() -> None:
             for key, number in NUTRIENTS.items()
             if row.get("nutrient_nbr", "").strip() == number
         }
-        food_ids = {row.get("fdc_id", "").strip() for row in foods if row.get("fdc_id", "").strip()}\n        data_type_counts = Counter(row.get("data_type", "").strip() or "not_recorded" for row in foods)\n        unique_descriptions = {row.get("description", "").strip() for row in foods if row.get("description", "").strip()}
+        food_ids = {row.get("fdc_id", "").strip() for row in foods if row.get("fdc_id", "").strip()}
+        data_type_counts = Counter(row.get("data_type", "").strip() or "not_recorded" for row in foods)\n        unique_descriptions = {row.get("description", "").strip() for row in foods if row.get("description", "").strip()}
         covered: dict[str, set[str]] = defaultdict(set)
         row_counts: Counter[str] = Counter()
         data_points: dict[str, Counter[str]] = {key: Counter() for key in NUTRIENTS}
@@ -108,7 +109,8 @@ def main() -> None:
             "profiled_at_utc": datetime.now(timezone.utc).isoformat(),
             "profile_started_at_utc": started,
             "csv_tables": files,
-            "food_records": len(food_ids),\n            "unique_food_descriptions": len(unique_descriptions),\n            "data_type_distribution": dict(data_type_counts),
+            "food_records": len(food_ids),
+            "unique_food_descriptions": len(unique_descriptions),\n            "data_type_distribution": dict(data_type_counts),
             "nutrient_definitions": len(nutrients),
             "nutrient_amount_rows": sum(row_counts.values()),
             "required_nutrient_coverage": coverage,
