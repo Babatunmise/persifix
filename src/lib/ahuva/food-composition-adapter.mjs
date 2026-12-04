@@ -1,6 +1,24 @@
 import { validateFoodCompositionRecord } from "./food-composition.mjs";
 import { validateFoodIdentity } from "./food-identity.mjs";
 
+const CNF_NUTRIENT_SOURCE_TYPES = new Map([
+  ["analytical", "analytical"],
+  ["imputed", "imputed"],
+  ["calculated", "calculated"],
+  ["assumed as zero", "assumed_zero"],
+  ["calculated from a recipe", "calculated_from_recipe"],
+  ["provisional", "provisional"],
+]);
+
+/**
+ * Map the published CNF 2026 nutrient-source description to Ahuva's
+ * canonical provenance type. Unknown source descriptions are rejected.
+ */
+export function mapCnfNutrientSource(description) {
+  if (typeof description !== "string") return null;
+  return CNF_NUTRIENT_SOURCE_TYPES.get(description.trim().toLocaleLowerCase()) ?? null;
+}
+
 /**
  * Validate a food-composition source manifest. A source can be described
  * before approval, but adaptation is blocked until commercial reuse is true.
