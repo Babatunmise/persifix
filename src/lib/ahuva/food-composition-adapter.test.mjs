@@ -172,3 +172,10 @@ test("maps all 21 published CNF nutrient source descriptions without guessing un
   }
   assert.equal(mapCnfNutrientSource("Unreviewed source"), null);
 });
+
+test("normalizes repeated whitespace and case in published CNF source descriptions", () => {
+  assert.equal(
+    mapCnfNutrientSource("  NUTRIENT   analyzed in a Canadian government lab  "),
+    "analytical",
+  );
+});
