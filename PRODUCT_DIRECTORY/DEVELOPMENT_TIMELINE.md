@@ -597,3 +597,16 @@ Created `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md` as the copy-r
 - Branch comparison: 98 ahead, 0 behind `ahuva/unified-cooking-route`.
 
 **Scope and limitations:** This was a deterministic data-adapter correction only. No data ingestion, migration, provider request, merge, Production write or release. Full Cooking user-journey acceptance remains outstanding. DeepSeek remains disabled pending the documented data-handling and approval gate.
+
+
+### 4 December 2026 — Nutrient provenance calendar validation
+
+**Change:** Added `isValidIsoDate` to the canonical food-composition contract and used it in both the CNF row adapter and canonical record validator. Impossible calendar dates are rejected rather than accepted solely because they match YYYY-MM-DD syntax. Added regression tests for leap-year validity, impossible dates, and adapter/canonical-record rejection.
+
+**Correction during execution:** Intermediate CI run #311 (`47343079112`) failed because the adapter rejected impossible dates but the canonical food-record validator still accepted them. The missing canonical check was corrected in commit `5a0cc5e2a361a9a8667c82a8e269e2f2957d7965`. Latest CI run #312 (`47343125935`) passed tests, lint, TypeScript and full application build.
+
+**Latest branch checkpoint:** `feat/ahuva-kitchen-studio-completion`; 103 commits ahead, 0 behind `ahuva/unified-cooking-route`. Legacy Short-term and Long-term Cooking URLs were inspected and both redirect to `/kitchen/cooking`.
+
+**Deployment:** Latest commit has no READY Preview because Vercel is rate-limited. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`; it does not contain the later calendar-validation changes.
+
+**Restrictions:** No provider request, dataset import, migration, Production write, PR retarget, merge or release. DeepSeek remains fail-closed; full user-journey acceptance remains outstanding.
