@@ -96,3 +96,29 @@ test("rejects malformed recommendation and oversized response arrays", () => {
     recommendations: Array.from({ length: 4 }, (_, index) => ({ title: String(index), detail: "Detail" })),
   })).ok, false);
 });
+
+test("does not allow the model to invent a serving count when none was supplied", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    plan: { servings: "4", preparation: ["Cook gently."], ingredients: [] },
+  }), { requirePlan: true, expectedServings: null });
+  assert.deepEqual(result, { ok: false, reason: "serving_count_not_supplied" });
+});
+
+test("rejects unreviewed nutrient figures and clinical outcome claims", () => {
+  const nutrient = normalizeCookingAssistantResponse(ready({
+    recommendations: [{ title: "Sodium", detail: "This meal contains 420 mg sodium." }],
+  }));
+  assert.deepEqual(nutrient, { ok: false, reason: "unreviewed_health_or_safety_claim" });
+
+  const clinical = normalizeCookingAssistantResponse(ready({
+    recommendations: [{ title: "Blood pressure", detail: "This change lowers blood pressure." }],
+  }));
+  assert.deepEqual(clinical, { ok: false, reason: "unreviewed_health_or_safety_claim" });
+});
+
+test("rejects model-generated food storage and safety instructions", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    recommendations: [{ title: "Storage", detail: "Refrigerate the leftovers promptly." }],
+  }));
+  assert.deepEqual(result, { ok: false, reason: "unreviewed_health_or_safety_claim" });
+});
