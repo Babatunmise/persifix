@@ -457,3 +457,5 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Status and boundaries:** Implemented and automated-test verified; not yet validated in an authenticated user journey or accepted by the founder. No deployment, provider request, merge, database change, or Production action occurred. PR #15 remains draft and unmerged.
 
 **Next action:** Continue with ambiguity-resolution UX, robust failure/fallback handling, and session continuity/recovery, then exercise the complete Cooking journey against its acceptance criteria.
+
+**Validation workflow refinement — 4 December 2026:** After run #220 passed, Argus identified that the workflow's ESLint command did not explicitly include the newly added lifecycle helper and test file. The workflow was updated to lint both files. Current implementation head: `c3de5cf4ff171a8d268551b465e5fabc557e5d51`. Run [#223](https://github.com/Babatunmise/persifix/actions/runs/47313848365) is in progress; tests, expanded ESLint coverage, and TypeScript have passed, while the full production build is still running at the time of this record.
