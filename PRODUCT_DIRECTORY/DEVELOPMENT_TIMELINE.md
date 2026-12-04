@@ -567,3 +567,18 @@ Recorded the exact Preview payload and boundaries in Master Handover Section 21.
 - Core Foundation Foods coverage: sodium 85.93%, potassium 93.60%, total fat 88.06%, saturated fat 32.41%, fibre 51.39%, energy 28.78%, protein 90.62%.
 - Decision: supplementary analytical source only, not a broad primary catalogue. Derivation ID lookup and food-state mapping require validation before use.
 - Report: `PRODUCT_DIRECTORY/FDC_FOUNDATION_FOODS_2026_PROFILE_2026-12-04.md`. No data import or migration occurred.
+
+
+## 4 December 2026 — New-chat handover and Kitchen Studio status reconciliation
+
+Created `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md` as the copy-ready continuation brief for the next chat.
+
+- Reconciled the current broader implementation branch as `feat/ahuva-kitchen-studio-completion`, 96 commits ahead and 0 behind `ahuva/unified-cooking-route`.
+- Confirmed PR #15 remains a separate open draft on the older `feat/ahuva-deepseek-meal-understanding-preview` branch; it is not the broader branch's PR.
+- Latest verified Preview for the broader branch is READY on `5c283c2015b844fd59fcdfe7d844fd17845b6f51`. Exact-head CI was not returned by the queried run endpoints and remains to be rechecked. Vercel project `persifix` reports not Live.
+- Expanded Cooking UI and the fail-closed DeepSeek assistant endpoint/contract exist in code, but the complete Cooking journey is not accepted.
+- CNF 2026, USDA SR Legacy lineage and USDA Foundation Foods 2026 profiles are read-only research only. No source merge, ingestion or migration.
+- Pantry, Grocery Intelligence, Saved Preparations, verified nutrition/Guidance, persistence and final user acceptance remain incomplete.
+- No DeepSeek request, database migration, Production write, merge or release occurred.
+
+**Resume:** Revalidate branch head, CI, Preview and AI gate; reconcile branch/PR strategy; then execute the accepted phase plan. See the new prompt and Master Handover Section 25.
