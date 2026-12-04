@@ -8,6 +8,7 @@ import {
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
 import { supabase } from "@/supabase";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
+import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -35,11 +36,11 @@ type Preparation = {
 
 type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
 
-function makePreparation(name: string, id: string): Preparation {
+function makePreparation(name: string, id: string, intendedUse: Preparation["intendedUse"] = null): Preparation {
   return {
     id,
     name,
-    intendedUse: null,
+    intendedUse,
     ingredients: [],
     ingredientDraft: "",
     amountDraft: "",
@@ -100,6 +101,8 @@ export default function AhuvaKitchen() {
     preparations.length > 0 &&
     preparations.every((preparation) => preparation.name.trim().length > 0);
 
+  const preparationsNeedingUseClarification = preparations.filter((preparation) => preparation.intendedUse === null);
+
   const preparationsNeedingClarification = preparations.filter(
     (preparation) =>
       hasUnquantifiedSodiumSource(preparation) ||
@@ -150,7 +153,11 @@ export default function AhuvaKitchen() {
         throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
       }
 
-      setPreparations(payload.preparations.map((item) => makePreparation(item.name!.trim(), newId())));
+      setPreparations(payload.preparations.map((item) => {
+        const name = item.name!.trim();
+        const intendedUse = identifyExplicitPreparationUse(mealDescription, name);
+        return makePreparation(name, newId(), intendedUse);
+      }));
       setAiMessage(typeof payload.message === "string" ? payload.message : "Here is how I understood your meal.");
       setAiAmbiguities(Array.isArray(payload.ambiguities) ? payload.ambiguities.flatMap((item) => {
         if (!item || typeof item.description !== "string" || typeof item.question !== "string" || !Array.isArray(item.options)) return [];
@@ -881,35 +888,57 @@ export default function AhuvaKitchen() {
             </p>
 
             <section className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4" aria-labelledby="preparation-use-title">
-              <h4 id="preparation-use-title" className="text-sm font-semibold">How do you intend to use each preparation?</h4>
+              <h4 id="preparation-use-title" className="text-sm font-semibold">How will you use each preparation?</h4>
               <p className="mt-1 text-xs leading-5 text-[#68796E]">
-                This helps Ahuva understand which preparations are for one occasion and which are being made to last across several days. You can choose “Not sure yet”.
+                Ahuva uses clear details you have already provided. Only preparations whose intended use is still unclear need an answer here.
               </p>
-              <div className="mt-4 space-y-4">
-                {preparations.map((preparation) => (
-                  <fieldset key={preparation.id} className="rounded-xl border border-[#E1E7DE] bg-white p-3">
-                    <legend className="px-1 text-sm font-semibold">{preparation.name}</legend>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                      {[
-                        { value: "single_occasion", label: "One meal or occasion" },
-                        { value: "extended_use", label: "Across several days" },
-                        { value: "undecided", label: "Not sure yet" },
-                      ].map((option) => (
-                        <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5EAE2] px-3 py-2 text-xs text-[#526B5A]">
-                          <input
-                            type="radio"
-                            name={`use-${preparation.id}`}
-                            value={option.value}
-                            checked={preparation.intendedUse === option.value}
-                            onChange={(event) => updatePreparationUseIntent(preparation.id, event.target.value)}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      ))}
+              {preparations.some((preparation) => preparation.intendedUse !== null) && (
+                <div className="mt-3 space-y-2">
+                  {preparations.filter((preparation) => preparation.intendedUse !== null).map((preparation) => (
+                    <div key={preparation.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E1E7DE] bg-white px-3 py-2">
+                      <span className="text-sm font-medium">{preparation.name}</span>
+                      <span className="text-xs text-[#526B5A]">
+                        {preparation.intendedUse === "single_occasion" ? "One occasion" : preparation.intendedUse === "extended_use" ? "Across several days" : "Not sure yet"}
+                      </span>
+                      <button type="button" onClick={() => updatePreparationUseIntent(preparation.id, "")} className="text-xs font-semibold text-[#315B49] underline underline-offset-2">
+                        Change
+                      </button>
                     </div>
-                  </fieldset>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
+              {preparationsNeedingUseClarification.length > 0 && (
+                <div className="mt-4 space-y-4">
+                  {preparationsNeedingUseClarification.map((preparation) => (
+                    <fieldset key={preparation.id} className="rounded-xl border border-[#E1E7DE] bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">{preparation.name}</legend>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                        {[
+                          { value: "single_occasion", label: "One meal or occasion" },
+                          { value: "extended_use", label: "Across several days" },
+                          { value: "undecided", label: "Not sure yet" },
+                        ].map((option) => (
+                          <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5EAE2] px-3 py-2 text-xs text-[#526B5A]">
+                            <input
+                              type="radio"
+                              name={`use-${preparation.id}`}
+                              value={option.value}
+                              checked={preparation.intendedUse === option.value}
+                              onChange={(event) => updatePreparationUseIntent(preparation.id, event.target.value)}
+                            />
+                            <span>{option.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
+              )}
+              {preparationsNeedingUseClarification.length === 0 && (
+                <p className="mt-3 text-xs leading-5 text-[#68796E]">
+                  No further intended-use clarification is needed. You can change any classification above.
+                </p>
+              )}
             </section>
 
             {preparationsNeedingClarification.length === 0 ? (
