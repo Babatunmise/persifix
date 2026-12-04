@@ -27,7 +27,7 @@ No source is globally exhaustive. Food identity, regional naming, preparation st
 **Coverage:** Canada; foods commonly consumed in Canada  
 **Size:** 5,993 foods; up to 173 nutrients  
 **Languages:** English and French, including alternate descriptions  
-**Format:** Seven related CSV tables plus documentation  
+**Format:** Nine related CSV tables plus documentation  
 **Licence:** Open Government Licence — Canada, with CNF-specific copyright guidance
 
 ### Reuse conditions
@@ -80,17 +80,18 @@ Therefore:
 
 ## 2A. Initial CNF 2026 profile — 4 December 2026
 
-The official bulk archive was downloaded and profiled read-only through GitHub Actions run #3. Full results and methodology are recorded at `PRODUCT_DIRECTORY/CNF_2026_COVERAGE_PROFILE_2026-12-04.md`.
+The official bulk archive was downloaded and profiled read-only through GitHub Actions run #6. Full results and methodology are recorded at `PRODUCT_DIRECTORY/CNF_2026_COVERAGE_PROFILE_2026-12-04.md`.
 
 - 5,993 foods; 173 nutrient definitions; 565,409 nutrient amount rows; 29,868 measure-weight rows; 23 food groups; 16 food-source descriptions.
-- Seven CSV tables were detected and profiled.
+- All nine CSV tables were detected and profiled, including Measure Type and Measure Name.
 - 21 nutrient-source descriptions mapped; zero unknown source rows.
+- 4,798 food records contain a USDA NDB code (4,622 distinct codes); 3,505 of the 3,529 USDA-no-change food records have an NDB code, enabling a potential SR Legacy lineage match.
 - Nutrient record update dates range from 1997-05-01 to 2026-02-11.
 - “No change from USDA” accounts for 313,311 nutrient rows (55.43%); assumed-zero values account for 65,887 rows (11.65%).
 - Coverage with any non-empty value: sodium 99.28%, potassium 97.36%, total fat 100%, saturated fat 96.23%, dietary fibre 96.35%, energy 100%, protein 100%.
 - Coverage excluding assumed-zero, provisional, industry-undocumented and survey-only source classes: sodium 97.26%, potassium 95.46%, total fat 97.68%, saturated fat 91.57%, dietary fibre 70.23%, energy 98.83%, protein 97.83%.
 
-The nonblocked-source measure still includes external references, label declarations, literature-derived and regulatory-adjusted values. It is a screening measure, not clinical acceptance. Dietary fibre is a material gap; CNF 2026 cannot be the sole nutrition source. The large “No change from USDA” share requires underlying USDA source/version lineage review.
+The nonblocked-source measure still includes external references, label declarations, literature-derived and regulatory-adjusted values. It is a screening measure, not clinical acceptance. Dietary fibre is a material gap; CNF 2026 cannot be the sole nutrition source. The large “No change from USDA” share requires underlying USDA source/version lineage review; the NDB codes provide a practical matching route.
 
 **Profile provenance:** archive SHA-256 `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`. The archive was not committed or imported. No database migration or production data write occurred.
 
