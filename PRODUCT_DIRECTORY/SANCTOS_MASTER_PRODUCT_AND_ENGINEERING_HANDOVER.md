@@ -738,3 +738,20 @@ A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECT
 **What this proves:** The focused normalization correction passed the current automated workflow and a Preview build exists for that exact commit. It does not establish full Cooking or Kitchen Studio acceptance.
 
 **Unchanged restrictions:** DeepSeek remains fail-closed; no provider request was made. No dataset import, nutrient merge, Supabase migration, Production write, branch retarget, PR merge or release occurred. Authenticated end-to-end Cooking acceptance remains outstanding.
+
+
+## 27. Data-integrity hardening — 4 December 2026
+
+**Latest implementation commit:** `5a0cc5e2a361a9a8667c82a8e269e2f2957d7965` on `feat/ahuva-kitchen-studio-completion`. The branch is 103 commits ahead and 0 behind `ahuva/unified-cooking-route`.
+
+**Changes:**
+- Corrected CNF source-description whitespace normalisation and added a regression test.
+- Added strict calendar-date validation for nutrient provenance dates. Date-shaped but impossible values (for example, 31 February) are now rejected by both the CNF row adapter and canonical food-composition validator.
+- Added tests for leap-year validity, impossible calendar dates and adapter rejection.
+- Confirmed legacy Short-term and Long-term Cooking URLs redirect to the single unified `/kitchen/cooking` route.
+
+**Verification:** GitHub Actions run #312 (`47343125935`) completed successfully on the latest commit: meal/preparation tests, lint, TypeScript and full Next.js build passed. An intermediate run #311 failed on the newly added impossible-date validator test because the canonical record validator still accepted date-shaped invalid dates; the missing check was corrected in commit `5a0cc5e2a361a9a8667c82a8e269e2f2957d7965`, and run #312 passed.
+
+**Deployment:** Vercel did not create a Preview for the latest commit because the project hit its build rate limit. The most recent verified READY Preview remains on commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c` at https://persifix-1x1vlmw36-babatunmises-projects.vercel.app. Do not present that deployment as containing the later calendar-validation changes.
+
+**Unchanged restrictions:** DeepSeek remains fail-closed; no provider request, dataset ingestion, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. Full authenticated Cooking and Kitchen Studio acceptance remains outstanding.
