@@ -265,3 +265,15 @@ New-chat prompt: `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md`.
 3. Keep nutrition totals unavailable where validated source records, food state or quantities are missing.
 4. Keep DeepSeek disabled until the documented API data-handling review and exact-scope approval are satisfied.
 5. Do not start database persistence or migrations until the v1.2 data model and disposable-project approval gates are resolved.
+
+
+## 16. Nutrient provenance calendar validation — 4 December 2026
+
+- **Implemented:** Strict calendar-date validation is shared by the canonical food-composition validator and CNF row adapter. Impossible dates are rejected.
+- **Regression tests:** Leap-year valid date, invalid leap day, invalid day/month, malformed date, CNF row rejection and canonical record rejection.
+- **Intermediate failure recorded:** CI run #311 failed because the first implementation had not yet wired the new date helper into the canonical record validator. That defect was corrected.
+- **Latest CI:** Run #312 (`47343125935`) passed meal/preparation tests, lint, TypeScript and full application build on commit `5a0cc5e2a361a9a8667c82a8e269e2f2957d7965`.
+- **Preview:** No Preview exists for the latest commit; Vercel rate-limited the build. The last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c` and must not be treated as containing the latest change.
+- **Branch:** 103 commits ahead, 0 behind `ahuva/unified-cooking-route`. Legacy Short-term and Long-term routes redirect to the unified Cooking route.
+- **Acceptance:** Data-integrity helper work is CI-verified only. Full Cooking/Kitchen Studio user-journey acceptance remains outstanding.
+
