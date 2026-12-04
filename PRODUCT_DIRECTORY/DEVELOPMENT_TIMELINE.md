@@ -852,3 +852,45 @@ Official references:
 - [Vercel Limits](https://vercel.com/docs/limits)
 - [Vercel Data Processing Addendum](https://vercel.com/legal/dpa)
 
+
+
+## DeepSeek cache-isolation hardening — 4 December 2026
+
+### Why this change was made
+
+DeepSeek's official Chat Completions documentation exposes an optional `user_id` field. Its Rate Limit & Isolation guide states that this field can isolate KV cache per business-side user for privacy management and advises against including personal information in the value. The API Context Caching guide says disk caching is enabled by default and unused entries are usually cleared within hours to a few days.
+
+Official references:
+- [DeepSeek Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/)
+- [DeepSeek Rate Limit & Isolation](https://api-docs.deepseek.com/quick_start/rate_limit/)
+- [DeepSeek Context Caching](https://api-docs.deepseek.com/guides/kv_cache/)
+
+### Code change
+
+On `feat/ahuva-kitchen-studio-completion`:
+- `src/app/api/kitchen/route.ts` now imports Node's `randomUUID` and sends a fresh one-time `user_id` with each DeepSeek request.
+- `src/app/api/kitchen/assist/route.ts` does the same for the full Cooking assistant.
+- `src/components/AhuvaKitchen.tsx` updates both consent notices to disclose the temporary random request ID and explain that it is not linked to a Sanctos account.
+- No Sanctos account ID, email, stable user hash or other account identifier is sent to DeepSeek.
+- A fresh ID per request prioritises cross-request isolation; it intentionally does not preserve cache reuse between separate calls from the same Sanctos user. This is an explicit privacy/performance trade-off to verify in Preview.
+- The change does not alter provider selection, API payload scope, endpoint gates or Production settings.
+
+### Validation and current state
+
+- Latest code update commits:
+  - `9147ce0a90e3d40493a26114676bc66f43c91345` — meal understanding endpoint.
+  - `6ec346f1c11317babaf8069c0421060c7e24b1a9` — full Cooking assistant endpoint.
+  - `b93908200a8767830844523148600ac094e4d9ae` — consent UI.
+- GitHub Actions run #329 (`47356850036`) is in progress. No passing result is claimed yet.
+- Vercel still reports the build-rate limit; no READY Preview exists for the updated code.
+- Both server-side AI Preview gates and the client enable flag remain explicitly false. No provider request has been made.
+
+### Next actions
+
+1. Verify run #329 completes successfully and review any lockfile/security changes it makes.
+2. Continue reviewing the full Cooking assistant request/response safeguards.
+3. Obtain written API-specific provider clarification on downstream end-user retention/deletion, training/service-improvement and opt-out, processing region, cache isolation defaults, subprocessors, security/incident commitments and DPA/cross-border terms.
+4. Restore a READY Preview after Vercel's build-rate limit clears.
+5. Verify authenticated manual Cooking and consent UX without provider calls.
+6. Request fresh explicit approval for a synthetic DeepSeek Preview test. Production remains separately gated.
+
