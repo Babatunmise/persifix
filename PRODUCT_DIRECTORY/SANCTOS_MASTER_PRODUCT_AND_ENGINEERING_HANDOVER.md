@@ -20,11 +20,11 @@ The product is organised around **My Sanctos**, a connected companion ecosystem 
 
 **Current engineering focus:** Ahuva's unified Cooking experience and its first AI meal-understanding increment using **DeepSeek only**, under narrow Preview-only controls.
 
-**Current delivery status (2 December 2026):**
+**Current delivery status (4 December 2026):**
 - DeepSeek meal-understanding code is implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
-- Latest implementation commit: `c9f2b6ccf7a19d9c6235a5f7081a9470c2c03b56`.
+- Latest implementation commit: `2231c0e9e3338f4896ef75b9537e8f63297566af`.
 - Draft PR #15 is open and unmerged.
-- GitHub Actions run #208 passed 88/88 Ahuva tests, ESLint, TypeScript, the full Next.js production build, and npm audit with zero vulnerabilities. The latest PR run #209 also passed on the same head.
+- GitHub Actions run #220 passed 94/94 Ahuva tests, ESLint, TypeScript, the full Next.js production build, and npm audit with zero vulnerabilities on the 4 December implementation head.
 - The latest Vercel Preview deployment is READY on the current implementation commit; its Cooking page returned HTTP 200. This proves page delivery, not an authenticated user journey or successful provider request.
 - No DeepSeek API request has been sent.
 - A one-request synthetic connectivity-test window was approved on 2 December but was subsequently **closed unused** after no authenticated request was sent. The Vercel environment record explicitly says to keep the gate disabled until an authenticated synthetic session is available and explicitly approved. Treat the previous approval as historical; fresh explicit approval is required before any provider request.
@@ -308,6 +308,7 @@ The current increment is only the meal-understanding/decomposition capability. T
 
 - Full authenticated end-to-end Cooking journey acceptance.
 - User testing of preparation recognition, correction, ambiguity handling, and selective lifecycle clarification.
+- On 4 December, deterministic, conservative preparation-level lifecycle recognition was implemented for explicit user wording only. The UI now asks lifecycle questions only for preparations whose intended use remains unclear and lets users reopen an inferred classification. This is automated-test evidence, not yet user-journey acceptance.
 - Ingredient recognition and ingredient-level understanding.
 - User-facing heart-health Guidance.
 - Approved food-composition data source and ingestion.
@@ -500,3 +501,30 @@ This is the milestone summary for quick orientation. The full append-only eviden
 **Execution record:** Argus recorded this directive as a comment on canonical PR #15 (GitHub comment ID `7370747517`). On 3 December, Vercel deployment history was rechecked and showed new READY deployments for the `product-directory` documentation branch; this is not evidence of an Ahuva provider call or functional acceptance.
 
 **Next outcome:** A real Cooking journey that accepts ordinary meal descriptions, separates preparations correctly, supports correction and clarification, handles failures reliably, and returns useful, proportionate guidance grounded in verified domain information.
+
+## 16. Engineering execution record — 4 December 2026
+
+**Scope:** Continue the authorised unified Cooking work on `feat/ahuva-deepseek-meal-understanding-preview`. No provider request, deployment, merge, database change, or Production action was performed.
+
+**Implemented: selective preparation lifecycle clarification**
+- Added a provider-independent, deterministic helper that recognises only explicit, preparation-local intended-use wording already supplied by the user.
+- Recognised classifications are attached independently to the matching preparation. The helper does not use dish type, cuisine, customary practice, quantity, or a generic “meal prep” phrase as evidence of extended use.
+- Missing, repeated, conflicting, vague, or unmatched wording remains unclassified and requires clarification.
+- Updated the Cooking UI to display explicit classifications, ask only about preparations whose intended use remains unclear, and allow users to change a classification.
+- DeepSeek's request contract and provider scope were not changed.
+
+**Files changed on the implementation branch:**
+- `src/lib/ahuva/preparation-lifecycle-understanding.mjs`
+- `src/lib/ahuva/preparation-lifecycle-understanding.test.mjs`
+- `src/components/AhuvaKitchen.tsx`
+
+**Verification:** GitHub Actions run [#220](https://github.com/Babatunmise/persifix/actions/runs/47313429152) completed successfully on commit `2231c0e9e3338f4896ef75b9537e8f63297566af`:
+- 94/94 Ahuva tests passed.
+- ESLint passed.
+- TypeScript passed.
+- Full Next.js production build passed.
+- npm audit reported zero vulnerabilities.
+
+**Acceptance boundary:** This increment is implemented and CI-tested. It has not yet been independently exercised in an authenticated user session or accepted by the founder. No Preview deployment was made. PR #15 remains open, draft, and unmerged. The DeepSeek gate remains subject to its existing restrictions; no provider request was sent.
+
+**Next engineering priorities:** Complete the unresolved ambiguity-resolution interaction, robust failure/fallback behaviour, and session continuity/recovery; then run the full Cooking acceptance journey. Keep the user-visible lifecycle decision preparation-specific and never infer it from dish identity or quantity.
