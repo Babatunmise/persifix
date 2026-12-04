@@ -243,9 +243,13 @@ export default function AhuvaKitchen() {
           preparations: preparations.map((preparation) => ({
             name: preparation.name,
             intendedUse: preparation.intendedUse,
+            portionContext: preparation.portionContext,
+            sodiumUse: preparation.sodiumUse,
+            cookingFat: preparation.cookingFat,
             ingredients: preparation.ingredients.map((ingredient) => ({
               name: ingredient.name,
               amount: ingredient.amount,
+              preparationState: ingredient.preparationState,
             })),
           })),
           conversation: nextConversation,
@@ -1327,7 +1331,7 @@ export default function AhuvaKitchen() {
 
             <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
               <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
-              <span>I agree to send this meal description, each preparation name, the ingredient names and amounts I entered, intended-use choices, my selected Cooking mode and this follow-up conversation to DeepSeek for Cooking assistance. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and redacts direct identifiers. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include personal, medical, allergy or medication details.</span>
+              <span>I agree to send this meal description, each preparation name, the ingredient names, amounts and preparation states I entered, portion context, cooking-fat and sodium-source clarifications, intended-use choices, my selected Cooking mode and this follow-up conversation to DeepSeek for Cooking assistance. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and redacts direct identifiers. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include personal, medical, allergy or medication details.</span>
             </label>
 
             {assistantLoading && <p className="mt-3 text-sm text-[#718477]" role="status">Ahuva is working through your meal…</p>}
