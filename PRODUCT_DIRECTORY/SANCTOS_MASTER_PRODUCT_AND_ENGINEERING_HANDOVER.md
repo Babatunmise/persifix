@@ -1,3 +1,14 @@
+## Founder-side confirmations required before live AI or health-data deployment
+
+No account-owner action is needed to continue code and documentation work. Before the next gated stages, the founder will need to:
+
+1. **Confirm Vercel plan:** Open Vercel Dashboard → Team Settings → Billing and confirm whether `babatunmises-projects` is Hobby, Pro or Enterprise. Do not upgrade, add a payment method or start a trial yet.
+2. **DeepSeek API terms:** Send a written API-specific request to `api-service@deepseek.com` (also available through the Open Platform's logged-in Contact us portal). Ask whether API prompts/outputs are used for model training or service improvement; how to opt out for API traffic; exact prompt/response/cache/log retention and deletion; processing/storage regions; subprocessors; security and incident commitments; and whether a developer DPA/no-training commitment is available.
+3. **Vercel health-data terms:** Ask Vercel Privacy/Sales for written confirmation of whether Sanctos's global health data categories can be processed by the current hosting architecture, how the DPA Schedule 1 §6 sensitive-data restriction interacts with a HIPAA BAA, and what written approval/contract is required. The DPA lists `privacy@vercel.com`; account plan and BAA eligibility must be checked in the dashboard.
+
+These are not approvals to activate either provider. After written responses are available, Argus will assess them and present a specific decision for founder approval. The synthetic Preview test also requires fresh explicit approval. No spend, upgrade, provider activation or Production deployment is authorised.
+
+
 ## DeepSeek per-request cache isolation verified — 4 December 2026
 
 Both DeepSeek request paths now attach a fresh `randomUUID()` as the API `user_id` for each request. No Sanctos account ID or stable user identifier is sent. The consent copy explains that this temporary ID is used to isolate the provider KV cache. DeepSeek's official API documentation states that `user_id` can be used for KVCache isolation for privacy management. Its context-caching documentation says unused cache entries are automatically cleared, usually within a few hours to a few days; this is not an immediate deletion guarantee.
