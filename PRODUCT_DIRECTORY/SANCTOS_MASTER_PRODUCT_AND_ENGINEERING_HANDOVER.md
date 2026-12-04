@@ -725,3 +725,16 @@ A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECT
 **Data work:** CNF 2026, USDA SR Legacy lineage and USDA Foundation Foods April 2026 have read-only profiles. Foundation Foods is supplementary only; candidate SR Legacy nutrient values are not approved replacements. No data ingestion or migration has occurred.
 
 **Immediate resume point:** Revalidate the implementation branch head, CI and Preview; reconcile PR/branch strategy; complete the functional acceptance map; then continue the full Cooking vertical slice and connected Kitchen Studio modules. Do not restart discovery or claim completion from a READY Preview.
+
+
+## 26. Engineering execution update — 4 December 2026
+
+**Current implementation branch:** `feat/ahuva-kitchen-studio-completion`, now 98 commits ahead and 0 behind `ahuva/unified-cooking-route`. PR #15 remains separate. No branch retarget, merge or release was performed.
+
+**Code correction delivered:** Fixed CNF nutrient-source description normalization in `src/lib/ahuva/food-composition-adapter.mjs`. The normalizer now collapses repeated whitespace before exact source mapping. Added a regression test covering mixed case, repeated internal whitespace and leading/trailing whitespace in `src/lib/ahuva/food-composition-adapter.test.mjs`.
+
+**Verification:** GitHub Actions run #309 (`47342579080`) completed successfully on commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`. Meal/preparation tests, lint, TypeScript and full application build passed. Vercel Preview deployment `dpl_2aE26yvyAZUVAfxgPKngEGs7sKxh` reached READY for the same commit: https://persifix-1x1vlmw36-babatunmises-projects.vercel.app.
+
+**What this proves:** The focused normalization correction passed the current automated workflow and a Preview build exists for that exact commit. It does not establish full Cooking or Kitchen Studio acceptance.
+
+**Unchanged restrictions:** DeepSeek remains fail-closed; no provider request was made. No dataset import, nutrient merge, Supabase migration, Production write, branch retarget, PR merge or release occurred. Authenticated end-to-end Cooking acceptance remains outstanding.
