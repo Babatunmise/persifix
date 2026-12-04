@@ -582,3 +582,18 @@ Created `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md` as the copy-r
 - No DeepSeek request, database migration, Production write, merge or release occurred.
 
 **Resume:** Revalidate branch head, CI, Preview and AI gate; reconcile branch/PR strategy; then execute the accepted phase plan. See the new prompt and Master Handover Section 25.
+
+
+### 4 December 2026 — CNF source-description normalization correction
+
+**Change:** Fixed whitespace normalization in `src/lib/ahuva/food-composition-adapter.mjs`. The prior expression matched a literal escaped sequence rather than whitespace, so source descriptions containing repeated spaces could fail exact mapping. Added a regression test for mixed case and repeated/leading/trailing whitespace.
+
+**Evidence:**
+- Branch: `feat/ahuva-kitchen-studio-completion`
+- Source correction commit: `b7c5489e648536296a3b7b7633ee6ac26f0d2121`
+- Regression test commit / latest verified commit: `49ef194ffc9da2faf11376d3938bf54c941bdb3c`
+- GitHub Actions run #309 (`47342579080`): success; meal/preparation tests, lint, TypeScript and full application build passed.
+- Vercel Preview: READY for the same latest commit, deployment `dpl_2aE26yvyAZUVAfxgPKngEGs7sKxh`, URL https://persifix-1x1vlmw36-babatunmises-projects.vercel.app.
+- Branch comparison: 98 ahead, 0 behind `ahuva/unified-cooking-route`.
+
+**Scope and limitations:** This was a deterministic data-adapter correction only. No data ingestion, migration, provider request, merge, Production write or release. Full Cooking user-journey acceptance remains outstanding. DeepSeek remains disabled pending the documented data-handling and approval gate.
