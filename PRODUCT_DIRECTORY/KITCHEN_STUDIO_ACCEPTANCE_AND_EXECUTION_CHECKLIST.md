@@ -229,3 +229,8 @@ Current code verification: GitHub Actions run #270 completed successfully: tests
 ## 12. USDA SR Legacy lineage review — 4 December 2026
 
 A read-only comparison found 4,448 distinct CNF NDB codes matching USDA SR Legacy, covering 4,615 CNF food records. The matched source has candidate nutrient values for 1,067 CNF fibre records and 137 saturated-fat records currently missing or blocked. These are not approved replacements; validate food identity, food form, preparation state and source lineage first. SR Legacy is a final 2018 dataset and must be treated as historical. No data merge or ingestion has occurred. See `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`.
+
+
+## 13. USDA Foundation Foods source review — 4 December 2026
+
+The April 2026 Foundation Foods archive has 469 core food records; 87,990 total records include sample, sub-sample and acquisition metadata. Core nutrient coverage is sodium 85.93%, potassium 93.60%, total fat 88.06%, saturated fat 32.41%, fibre 51.39%, energy 28.78%, protein 90.62%. Use it only as a supplementary analytical source. No data import or migration occurred. See `PRODUCT_DIRECTORY/FDC_FOUNDATION_FOODS_2026_PROFILE_2026-12-04.md`.
