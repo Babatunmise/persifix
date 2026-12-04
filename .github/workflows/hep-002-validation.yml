@@ -37,15 +37,21 @@ jobs:
       - run: npm ci
       - name: Audit dependencies for high and critical vulnerabilities
         run: npm audit --audit-level=high
-      - name: Lint HEP-002 API files
+      - name: Lint security API and Snacking files
         run: >-
           npx eslint
           src/app/api/journal/route.ts
           src/app/api/kitchen/route.ts
+          src/app/api/kitchen/snacking/upload/route.ts
           src/app/api/meds-followup/route.ts
           src/app/api/narrator/route.ts
           src/app/api/report/route.ts
+          src/app/kitchen/snacking/page.tsx
+          src/components/AhuvaSnacking.tsx
+          src/components/KitchenHub.tsx
           src/lib/api-security.ts
+      - name: Test snack label arithmetic
+        run: npm run test:snacking
       - run: npx tsc --noEmit
       - name: Build Next.js application
         run: npm run build
