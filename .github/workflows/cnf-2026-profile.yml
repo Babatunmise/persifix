@@ -1,0 +1,37 @@
+name: CNF 2026 source profile
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ahuva-kitchen-studio-completion
+    paths:
+      - ".github/workflows/cnf-2026-profile.yml"
+      - "scripts/profile_cnf_2026.py"
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download and profile official CNF 2026 data
+        run: python scripts/profile_cnf_2026.py
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnf-2026-source-profile
+          path: /tmp/cnf-2026-profile.json
+          if-no-files-found: error
+          retention-days: 7
