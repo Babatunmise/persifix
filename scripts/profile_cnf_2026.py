@@ -46,7 +46,7 @@ TABLE_SIGNATURES = {
     "food_source": {"Food_Source_Code", "Food_Source_Description_EN"},
     "measure_weight": {"Food_Code", "Measure_Weight_Conversion"},
     "measure_type": {"Measure_Type_Code", "Measure_Type_Description_EN"},
-    "measure_name": {"Measure_Code", "Measure_Description_&_Unit_EN"},
+    "measure_name": {"Measure_Code"},
 }
 
 
@@ -107,7 +107,13 @@ def discover_tables(zf: zipfile.ZipFile) -> dict[str, str]:
     for name in csv_files:
         header = csv_header(zf, name)
         for table, signature in TABLE_SIGNATURES.items():
-            if signature.issubset(header):
+            matches_table = signature.issubset(header)
+            if table == "measure_name":
+                matches_table = "Measure_Code" in header and any(
+                    "DESCRIPTION" in column.upper() and "UNIT" in column.upper()
+                    for column in header
+                )
+            if matches_table:
                 if table in found:
                     raise RuntimeError(f"Multiple CSVs match table {table}: {found[table]}, {name}")
                 found[table] = name
@@ -263,7 +269,7 @@ def main() -> int:
             "profiled_at_utc": datetime.now(timezone.utc).isoformat(),
             "profile_started_at_utc": started,
             "archive_bytes": len(payload),
-            "csv_tables": tables,
+            "csv_tables": tables,\n            "archive_csv_files": [name for name in zf.namelist() if name.lower().endswith(".csv")],
             "counts": {
                 "food_records": len(food_ids),
                 "nutrient_definitions": len(nutrient_names),
