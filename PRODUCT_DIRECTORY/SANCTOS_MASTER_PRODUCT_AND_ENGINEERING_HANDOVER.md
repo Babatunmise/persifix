@@ -1,3 +1,17 @@
+## Preview environment prepared — 4 December 2026
+
+The current implementation branch now has an isolated, branch-scoped Vercel Preview configuration. Five variables were created and re-read to verify their names, Preview target, branch scope and fail-closed values:
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`: copied from the existing isolated disposable Ahuva Gate B Supabase Preview configuration. Values remain encrypted and were not printed.
+- `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`.
+- `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=false`.
+- `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=false`.
+
+The shared encrypted Preview `DEEPSEEK_API_KEY` already exists and was not decrypted. Configuration applies only to `feat/ahuva-kitchen-studio-completion`. No Production variables were created or changed. Both provider routes remain disabled and the full assistant UI remains disabled. No DeepSeek request was made.
+
+**Remaining deployment blocker:** Vercel has not produced a deployment for the current reviewed commit; the Vercel status check reports the build-rate limit. The last READY Preview is an older commit and cannot validate the current code or this new branch-scoped configuration. Once Vercel permits a new build, verify authentication and manual Cooking first; keep the AI gates false until provider due diligence and fresh test approval are complete.
+
+
 ## Implementation scope clarification — 4 December 2026
 
 This clarification supersedes the earlier wording that described the current Ahuva AI implementation as only meal decomposition. Two distinct DeepSeek endpoints are present in the implementation branch:
