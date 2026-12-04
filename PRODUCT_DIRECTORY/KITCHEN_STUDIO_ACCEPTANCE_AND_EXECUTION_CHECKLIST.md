@@ -486,3 +486,13 @@ Official references:
 6. Present a fresh explicit approval request for a synthetic end-to-end DeepSeek Preview test.
 7. Keep Production activation separate and unapproved.
 
+
+
+## Output-guard validation completed — 4 December 2026
+
+The syntax issue from the first output-guard attempt was corrected in implementation commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`. GitHub Actions run #326 (`47356454258`) has now completed successfully on the current PR head.
+
+Verified steps: meal/preparation tests (including the five new qualitative cardiovascular/dietary-claim regression cases), lint, TypeScript checking and full Next.js build all passed. The earlier run #325 failure is retained in the history as a caught-and-corrected syntax defect; it is not the current source status.
+
+**Remaining blocker:** Vercel's status check still reports `upgradeToPro=build-rate-limit`. No READY Preview for the corrected current implementation commit exists. The isolated branch-scoped Supabase Preview configuration is prepared; both server-side DeepSeek gates and the client assistant flag are false. No DeepSeek request was made. No Production action was taken.
+
