@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { adaptCnfNutrientAmount, adaptFoodCompositionRecord, mapCnfNutrientSource, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
+import { isValidIsoDate, validateFoodCompositionRecord } from "./food-composition.mjs";
 import { calculateMealNutrients } from "./pot-math.mjs";
 
 const source = {
@@ -178,4 +179,56 @@ test("normalizes repeated whitespace and case in published CNF source descriptio
     mapCnfNutrientSource("  NUTRIENT   analyzed in a Canadian government lab  "),
     "analytical",
   );
+});
+
+
+test("validates real calendar dates for nutrient provenance", () => {
+  assert.equal(isValidIsoDate("2024-02-29"), true);
+  assert.equal(isValidIsoDate("2026-02-28"), true);
+  assert.equal(isValidIsoDate("2026-02-29"), false);
+  assert.equal(isValidIsoDate("2026-02-31"), false);
+  assert.equal(isValidIsoDate("2026-13-01"), false);
+  assert.equal(isValidIsoDate("2026-2-01"), false);
+});
+
+test("blocks CNF nutrient rows with impossible source update dates", () => {
+  const result = adaptCnfNutrientAmount({
+    Nutrient_Code: 100,
+    Nutrient_Amount: 20,
+    Nutrient_Source_Code: 1,
+    Observations: 3,
+    STD_Error: 0.5,
+    Nutrient_Unit: "mg",
+    Nutrient_Source_Description_EN: "Nutrient analyzed in a Canadian government lab",
+    Nutrient_Last_Updated_Date: "2026-02-31",
+  });
+  assert.deepEqual(result, { status: "blocked", issue: "cnf_nutrient_update_date_invalid" });
+});
+
+test("rejects impossible nutrient update dates in canonical food records", () => {
+  const record = {
+    foodId: "food-date-test",
+    foodName: "Date test food",
+    preparationState: "raw",
+    source: {
+      id: "source-date-test",
+      name: "Date test source",
+      version: "1",
+      license: "Test",
+      attribution: "Test",
+      commercialUseApproved: true,
+    },
+    nutrients: [{
+      nutrientId: "sodium",
+      value: 1,
+      unit: "mg",
+      dimension: "mass",
+      basis: "per_100g_edible",
+      valueType: "analytical",
+      lastUpdatedAt: "2026-02-31",
+    }],
+  };
+  const validation = validateFoodCompositionRecord(record);
+  assert.equal(validation.valid, false);
+  assert.ok(validation.issues.includes("nutrient_last_updated_date_invalid"));
 });
