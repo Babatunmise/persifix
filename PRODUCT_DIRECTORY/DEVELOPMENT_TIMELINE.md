@@ -522,3 +522,13 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Operational tracking:** Created Todoist project `Sanctos — Kitchen Studio Completion` and six tasks covering branch reconciliation, food data validation, DeepSeek data contract/consent, complete Cooking, connected Kitchen Studio, and final integrated acceptance. Phase 0 reconciliation is P1.
 
 **Current status:** Acceptance contract drafted; branch relationship established but unique commits not yet reconciled. No new product implementation, external AI request, gate change, migration, merge, Production deployment or release was performed in this step.
+
+
+## 4 December 2026 — Gated Ahuva Cooking assistance foundation
+
+- Completed the branch review. PR #15 remains the stronger unified-Cooking foundation; the divergent `feat/ahuva-definitive-cooking` branch was not merged or cherry-picked. The legacy `feat/ahuva-cooking-intelligence` branch is too divergent for wholesale reuse and its route does not meet the current per-request consent requirement.
+- Created `feat/ahuva-kitchen-studio-completion` from PR #15's head and opened stacked draft PR #17 against that head. Both remain unmerged.
+- Added a strict Cooking-assistance response normalizer and tests. The contract rejects model-invented serving counts, model assertions of Pantry availability, unreviewed nutrient figures, clinical outcome claims and food-safety/storage advice.
+- Added a new authenticated, rate-limited, bounded DeepSeek Cooking-assistance endpoint. It requires per-request consent, redacts direct identifiers, blocks detected sensitive medical/allergy/medication context, validates outputs, and is protected by a separate Preview-only gate. The endpoint is not wired into the UI and the gate remains disabled; no provider request has been made.
+- Vercel Preview for commit `d284ed623a6d89e19d3c5426057bdabbe870e791` reached READY. GitHub Actions run #254 passed tests, ESLint, dependency audit and TypeScript; final CI build was still in progress at the time of this entry.
+- No merge, migration, Production deployment or release occurred. Phase 2 is foundation-only, not full Ahuva acceptance. Next: finish CI verification, audit and selectively port safe UX/ingredient modules, then wire the gated assistant into Cooking and complete the food-intelligence/Guidance dependency review.
