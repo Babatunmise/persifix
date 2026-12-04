@@ -3,11 +3,14 @@
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createSharedIngredientAssignments,
-  identifyPreparations,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
+import { supabase } from "@/supabase";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
+import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
+import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
+import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -33,13 +36,14 @@ type Preparation = {
   portionContext: string;
 };
 
+type AiAmbiguity = { id: string; description: string; question: string; options: string[]; answer: string | null };
 type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
 
-function makePreparation(name: string, id: string): Preparation {
+function makePreparation(name: string, id: string, intendedUse: Preparation["intendedUse"] = null): Preparation {
   return {
     id,
     name,
-    intendedUse: null,
+    intendedUse,
     ingredients: [],
     ingredientDraft: "",
     amountDraft: "",
@@ -51,6 +55,11 @@ function makePreparation(name: string, id: string): Preparation {
 
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
+  const [aiConsent, setAiConsent] = useState(false);
+  const [isInterpreting, setIsInterpreting] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiMessage, setAiMessage] = useState("");
+  const [aiAmbiguities, setAiAmbiguities] = useState<AiAmbiguity[]>([]);
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
@@ -71,6 +80,11 @@ export default function AhuvaKitchen() {
   }
 
   function reviewMealDetails() {
+    if (!allAmbiguitiesResolved) {
+      invalidateReview();
+      setReviewError("Please answer each Ahuva clarification or choose to review the preparation list yourself.");
+      return;
+    }
     const validation = validateCookingSession(preparations);
     if (!validation.valid) {
       invalidateReview();
@@ -95,21 +109,80 @@ export default function AhuvaKitchen() {
     preparations.length > 0 &&
     preparations.every((preparation) => preparation.name.trim().length > 0);
 
+  const preparationsNeedingUseClarification = preparations.filter((preparation) => preparation.intendedUse === null);
+  const allAmbiguitiesResolved = areAmbiguitiesResolved(aiAmbiguities);
+
   const preparationsNeedingClarification = preparations.filter(
     (preparation) =>
       hasUnquantifiedSodiumSource(preparation) ||
       hasGenericCookingFat(preparation),
   );
 
-  function beginMeal(event: FormEvent<HTMLFormElement>) {
+  async function beginMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canContinue) return;
-    const identified = identifyPreparations(mealDescription);
-    setPreparations(identified.map((name) => makePreparation(name, newId())));
-    setSharedIngredientDraft("");
-    setSharedPreparationIds([]);
-    invalidateReview();
-    setStage("review");
+    if (!canContinue || !aiConsent || isInterpreting) return;
+    setIsInterpreting(true);
+    setAiError(null);
+    setAiConsent(false);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !data.session?.access_token) {
+        throw new Error("Please sign in again before asking Ahuva to understand your meal.");
+      }
+
+      const response = await fetch("/api/kitchen", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({ description: mealDescription.trim(), consent: true }),
+      });
+      let result: unknown;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Ahuva received an unreadable response. Your meal description is still here; please try again.");
+      }
+      if (!response.ok || !result || typeof result !== "object") {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error
+          : "Ahuva could not understand the meal just now. Please try again.";
+        throw new Error(message);
+      }
+
+      const payload = result as {
+        status?: string;
+        message?: string;
+        preparations?: Array<{ name?: string }>;
+        ambiguities?: Array<{ description?: string; question?: string; options?: string[] }>;
+      };
+      if (
+        payload.status !== "ready" ||
+        !Array.isArray(payload.preparations) ||
+        payload.preparations.length < 1 ||
+        payload.preparations.length > 8 ||
+        payload.preparations.some((item) => !item || typeof item.name !== "string" || !item.name.trim())
+      ) {
+        throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
+      }
+
+      setPreparations(payload.preparations.map((item) => {
+        const name = item.name!.trim();
+        const intendedUse = identifyExplicitPreparationUse(mealDescription, name);
+        return makePreparation(name, newId(), intendedUse);
+      }));
+      setAiMessage(typeof payload.message === "string" ? payload.message : "Here is how I understood your meal.");
+      setAiAmbiguities(createAmbiguityReview(payload.ambiguities));
+      setSharedIngredientDraft("");
+      setSharedPreparationIds([]);
+      invalidateReview();
+      setStage("review");
+    } catch (error) {
+      setAiError(mealUnderstandingErrorMessage(error));
+    } finally {
+      setIsInterpreting(false);
+    }
   }
 
   function updatePreparation(id: string, name: string) {
@@ -327,6 +400,11 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  function updateAmbiguityAnswer(ambiguityId: string, answer: string) {
+    setAiAmbiguities((current) => answerAmbiguity(current, ambiguityId, answer));
+    invalidateReview();
+  }
+
   function updatePreparationUseIntent(preparationId: string, value: string) {
     const intendedUse = normalizePreparationUseIntent(value);
     setPreparations((current) =>
@@ -350,6 +428,10 @@ export default function AhuvaKitchen() {
 
   function reset() {
     setMealDescription("");
+    setAiMessage("");
+    setAiAmbiguities([]);
+    setAiError(null);
+    setAiConsent(false);
     setPreparations([]);
     setStage("entry");
     invalidateReview();
@@ -403,13 +485,25 @@ export default function AhuvaKitchen() {
               placeholder="For example: Jollof rice, vegetable soup and grilled chicken."
               className="mt-4 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none transition placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10"
             />
+            <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+              <input
+                type="checkbox"
+                checked={aiConsent}
+                onChange={(event) => setAiConsent(event.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                I agree to send only this meal description to DeepSeek for meal understanding. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
+              </span>
+            </label>
+            {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
             <div className="mt-5 flex justify-end">
               <button
                 type="submit"
-                disabled={!canContinue}
+                disabled={!canContinue || !aiConsent || isInterpreting}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Review my meal <span aria-hidden="true">→</span>
+                {isInterpreting ? "Ahuva is understanding…" : "Understand my meal"} <span aria-hidden="true">→</span>
               </button>
             </div>
           </form>
@@ -432,8 +526,10 @@ export default function AhuvaKitchen() {
                   Does this look right?
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-[#718477]">
-                  Clear dish boundaries are separated automatically. If two
-                  dishes were kept together, you can separate them here.
+                  {aiMessage || "Ahuva has interpreted your meal. Check the preparations below and correct anything that is not right."}
+                </p>
+                <p className="mt-2 text-xs leading-5 text-[#87958A]">
+                  This is Ahuva’s proposed interpretation, not a confirmed record. You can rename, add, remove or split preparations.
                 </p>
               </div>
               <button
@@ -444,6 +540,57 @@ export default function AhuvaKitchen() {
                 Edit meal description
               </button>
             </div>
+            {aiAmbiguities.length > 0 && (
+              <div className="mt-5 space-y-4 rounded-2xl border border-[#E8DCC5] bg-[#FFFBF3] p-4">
+                <div>
+                  <p className="text-sm font-semibold text-[#6E5632]">Ahuva needs your help with a detail</p>
+                  <p className="mt-1 text-xs leading-5 text-[#79694F]">Choose the interpretation that best matches what you mean, or review the preparation list yourself. Your answer does not automatically merge, split or rename dishes.</p>
+                </div>
+                {aiAmbiguities.map((item, index) => (
+                  <fieldset key={item.id} className="rounded-xl border border-[#E8DCC5] bg-white p-3">
+                    <legend className="px-1 text-xs font-semibold text-[#6E5632]">Question {index + 1}</legend>
+                    <p className="text-sm leading-5 text-[#79694F]">{item.description}</p>
+                    <p className="mt-2 text-sm font-medium text-[#6E5632]">{item.question}</p>
+                    <div className="mt-3 space-y-2">
+                      {item.options.map((option) => (
+                        <label key={option} className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#E8ECE5] px-3 py-2 text-sm text-[#526B5A]">
+                          <input
+                            type="radio"
+                            name={item.id}
+                            value={option}
+                            checked={item.answer === option}
+                            onChange={() => updateAmbiguityAnswer(item.id, option)}
+                            className="mt-1"
+                          />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                      <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-dashed border-[#C9D5C8] px-3 py-2 text-sm text-[#526B5A]">
+                        <input
+                          type="radio"
+                          name={item.id}
+                          value={MANUAL_AMBIGUITY_REVIEW}
+                          checked={item.answer === MANUAL_AMBIGUITY_REVIEW}
+                          onChange={() => updateAmbiguityAnswer(item.id, MANUAL_AMBIGUITY_REVIEW)}
+                          className="mt-1"
+                        />
+                        <span>I’ll correct the preparation list myself</span>
+                      </label>
+                    </div>
+                    {item.answer && (
+                      <p className="mt-3 text-xs leading-5 text-[#526B5A]" role="status">
+                        {item.answer === MANUAL_AMBIGUITY_REVIEW
+                          ? "Manual review selected. Check and correct the preparation list below."
+                          : "Your interpretation is recorded for this review. Check the preparation list below and make any needed corrections."}
+                      </p>
+                    )}
+                  </fieldset>
+                ))}
+                {!allAmbiguitiesResolved && (
+                  <p className="text-xs font-medium text-[#8A6540]" role="status">Answer each question or choose manual review before continuing.</p>
+                )}
+              </div>
+            )}
             <div className="mt-5 space-y-3">
               {preparations.map((preparation, index) => (
                 <div
@@ -529,7 +676,7 @@ export default function AhuvaKitchen() {
               </button>
               <button
                 type="button"
-                disabled={!allPreparationsNamed}
+                disabled={!allPreparationsNamed || !allAmbiguitiesResolved}
                 onClick={() => setStage("ingredients")}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
               >
@@ -796,35 +943,57 @@ export default function AhuvaKitchen() {
             </p>
 
             <section className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F5F8F2] p-4" aria-labelledby="preparation-use-title">
-              <h4 id="preparation-use-title" className="text-sm font-semibold">How do you intend to use each preparation?</h4>
+              <h4 id="preparation-use-title" className="text-sm font-semibold">How will you use each preparation?</h4>
               <p className="mt-1 text-xs leading-5 text-[#68796E]">
-                This helps Ahuva understand which preparations are for one occasion and which are being made to last across several days. You can choose “Not sure yet”.
+                Ahuva uses clear details you have already provided. Only preparations whose intended use is still unclear need an answer here.
               </p>
-              <div className="mt-4 space-y-4">
-                {preparations.map((preparation) => (
-                  <fieldset key={preparation.id} className="rounded-xl border border-[#E1E7DE] bg-white p-3">
-                    <legend className="px-1 text-sm font-semibold">{preparation.name}</legend>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                      {[
-                        { value: "single_occasion", label: "One meal or occasion" },
-                        { value: "extended_use", label: "Across several days" },
-                        { value: "undecided", label: "Not sure yet" },
-                      ].map((option) => (
-                        <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5EAE2] px-3 py-2 text-xs text-[#526B5A]">
-                          <input
-                            type="radio"
-                            name={`use-${preparation.id}`}
-                            value={option.value}
-                            checked={preparation.intendedUse === option.value}
-                            onChange={(event) => updatePreparationUseIntent(preparation.id, event.target.value)}
-                          />
-                          <span>{option.label}</span>
-                        </label>
-                      ))}
+              {preparations.some((preparation) => preparation.intendedUse !== null) && (
+                <div className="mt-3 space-y-2">
+                  {preparations.filter((preparation) => preparation.intendedUse !== null).map((preparation) => (
+                    <div key={preparation.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E1E7DE] bg-white px-3 py-2">
+                      <span className="text-sm font-medium">{preparation.name}</span>
+                      <span className="text-xs text-[#526B5A]">
+                        {preparation.intendedUse === "single_occasion" ? "One occasion" : preparation.intendedUse === "extended_use" ? "Across several days" : "Not sure yet"}
+                      </span>
+                      <button type="button" onClick={() => updatePreparationUseIntent(preparation.id, "")} className="text-xs font-semibold text-[#315B49] underline underline-offset-2">
+                        Change
+                      </button>
                     </div>
-                  </fieldset>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
+              {preparationsNeedingUseClarification.length > 0 && (
+                <div className="mt-4 space-y-4">
+                  {preparationsNeedingUseClarification.map((preparation) => (
+                    <fieldset key={preparation.id} className="rounded-xl border border-[#E1E7DE] bg-white p-3">
+                      <legend className="px-1 text-sm font-semibold">{preparation.name}</legend>
+                      <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                        {[
+                          { value: "single_occasion", label: "One meal or occasion" },
+                          { value: "extended_use", label: "Across several days" },
+                          { value: "undecided", label: "Not sure yet" },
+                        ].map((option) => (
+                          <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5EAE2] px-3 py-2 text-xs text-[#526B5A]">
+                            <input
+                              type="radio"
+                              name={`use-${preparation.id}`}
+                              value={option.value}
+                              checked={preparation.intendedUse === option.value}
+                              onChange={(event) => updatePreparationUseIntent(preparation.id, event.target.value)}
+                            />
+                            <span>{option.label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
+              )}
+              {preparationsNeedingUseClarification.length === 0 && (
+                <p className="mt-3 text-xs leading-5 text-[#68796E]">
+                  No further intended-use clarification is needed. You can change any classification above.
+                </p>
+              )}
             </section>
 
             {preparationsNeedingClarification.length === 0 ? (

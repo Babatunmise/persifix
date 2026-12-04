@@ -1,0 +1,34 @@
+name: USDA Foundation Foods 2026 profile — source coverage review
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ahuva-deepseek-meal-understanding-preview
+    paths:
+      - ".github/workflows/fdc-foundation-profile.yml"
+      - "scripts/profile_fdc_foundation_2026.py"
+
+permissions:
+  contents: read
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 11
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and profile Foundation Foods April 2026
+        run: python scripts/profile_fdc_foundation_2026.py
+      - name: Upload profile report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fdc-foundation-2026-profile
+          path: /tmp/fdc-foundation-2026-profile.json
+          if-no-files-found: error
+          retention-days: 7
