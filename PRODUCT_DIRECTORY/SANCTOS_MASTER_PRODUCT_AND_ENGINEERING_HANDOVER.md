@@ -1,3 +1,55 @@
+## DeepSeek readiness and full-scope audit — 4 December 2026
+
+### Founder-approved product direction
+
+DeepSeek remains the selected provider for Ahuva. The founder's direction is the **full AI-enabled Cooking experience**, not a meal-decomposition-only product. Do not reopen provider selection or substitute another provider. Build the full Cooking journey in staged, testable increments: meal understanding, preparation structure, targeted clarification, ingredient identity and variants, quantities and servings, practical meal improvement, guided cooking and contextual follow-up.
+
+### Current code scope (important limitation)
+
+The current `POST /api/kitchen` route on `feat/ahuva-kitchen-studio-completion` is still a narrow first increment. It sends the consented, bounded meal description to DeepSeek and asks only for preparation boundaries and selective ambiguity questions. It does **not** yet implement the full conversational Cooking journey, ingredient-level intelligence, meal improvement, quantities/servings, guided cooking or contextual follow-up. Do not describe the current integration as full Ahuva functionality.
+
+The route currently:
+- authenticates the request and applies the kitchen rate limit;
+- requires a meal description and explicit per-request AI consent;
+- redacts direct identifiers and rejects text matching its sensitive-context guard;
+- sends only the meal description plus a fixed system prompt to DeepSeek;
+- requires `VERCEL_ENV=preview`, `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true` and a server-side `DEEPSEEK_API_KEY`;
+- validates the response through `validateMealDecomposition`;
+- fails closed when the gate or key is unavailable.
+
+The request must continue to exclude health profiles, BP readings, diagnoses, medications, allergies, health records, account identifiers and unrelated conversation history. Free-text detection is not a complete privacy guarantee; keep the outbound schema narrow and test adversarial/sensitive input cases.
+
+### Vercel Preview configuration audit (values not decrypted)
+
+- A Preview-scoped `DEEPSEEK_API_KEY` exists as an encrypted shared Preview variable. Its value was not decrypted or exposed. No Production DeepSeek key was found in the returned environment inventory.
+- The current implementation branch `feat/ahuva-kitchen-studio-completion` has **no branch-specific Preview variables** in the Vercel inventory.
+- Other branches have branch-specific disposable Supabase Preview URL/anon-key settings and the cooking-specific gate set to `false`; those settings are not automatically inherited by the current branch.
+- The active gate in the current route is `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED`. It is absent for the current implementation branch, which means the route remains closed. Do not confuse it with the legacy `SANCTOS_EXTERNAL_AI_APPROVED` flag or copy unrelated branch approvals.
+- The current route also depends on Supabase authentication/rate limiting. Before authenticated Preview acceptance, configure only the approved isolated disposable Supabase Preview values for this branch. Never copy Preview credentials into Production.
+
+### Provider due diligence — official policy review
+
+The DeepSeek Open Platform Terms effective 29 April 2026 apply to developer API use. They place downstream privacy disclosures, legal basis/consent, end-user rights handling and security measures on the developer (sections 3.2–3.4). The terms state that end-user processing in downstream developer applications is not covered by DeepSeek's general Privacy Policy (section 5.5). The general Privacy Policy therefore cannot be treated as a complete API data-processing agreement for Sanctos. The public materials reviewed do not settle the API's exact retention period, processing region/residency commitment, or a Sanctos-specific no-training arrangement. Obtain written API-specific answers and applicable contractual terms from DeepSeek before any real user data is transmitted.
+
+Official references:
+- [DeepSeek Open Platform Terms of Service](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html)
+- [DeepSeek Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
+
+### Approval and execution boundary
+
+No DeepSeek provider request was made in this audit. The previous one-request test window remains closed unused; it is not current authorisation. Keep the branch gate closed until API-specific privacy/contractual review, exact outbound payload review and consent wording are completed. Then present the synthetic Preview test request for fresh explicit founder approval. Production remains a separate approval gate.
+
+### Next execution steps
+
+1. Complete written DeepSeek API due diligence: retention/deletion, processing/storage region, training/service-improvement use and opt-out, subprocessors, security controls, incident notice, data-processing terms and cross-border transfer terms.
+2. Minimise and document the exact outbound request schema; ensure the app does not send user conversation history or health/diet/allergy/medication context.
+3. Prepare branch-scoped isolated Supabase Preview configuration and keep the cooking-specific AI gate false.
+4. Restore a READY Preview when Vercel permits; verify authenticated manual Cooking first.
+5. Request fresh approval for one synthetic meal test; verify the actual provider request and safe response handling.
+6. Expand DeepSeek across the complete Cooking journey in vertical slices, with deterministic food/nutrition references and user confirmation.
+7. Complete end-to-end acceptance before any Production activation request.
+
+
 ## Current execution status correction — 4 December 2026
 
 This section supersedes any earlier status statements in this document that conflict with the evidence below.
