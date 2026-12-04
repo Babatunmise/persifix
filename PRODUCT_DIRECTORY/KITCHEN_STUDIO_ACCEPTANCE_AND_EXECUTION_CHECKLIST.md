@@ -247,3 +247,21 @@ New-chat prompt: `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md`.
 - Phase 3 source research has read-only CNF, SR Legacy and Foundation Foods profiles. No source merge/import or migration.
 - Phases 4–7 remain incomplete: full Cooking integration and acceptance, connected Pantry/Grocery/Saved workflows, persistence/recovery and final product acceptance.
 - Next: revalidate exact branch head, CI, Preview and provider gate; resolve branch/PR strategy; then complete the full vertical slice. Do not treat CI or Preview READY as product acceptance.
+
+
+## 15. Latest engineering checkpoint — 4 December 2026
+
+- **Implemented:** CNF nutrient-source description normalization now collapses repeated whitespace before exact source-type lookup.
+- **Regression coverage:** Added a test for mixed case and repeated/leading/trailing whitespace.
+- **CI:** GitHub Actions run #309 (`47342579080`) passed tests, lint, TypeScript and full application build on commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`.
+- **Preview:** READY for that exact commit at https://persifix-1x1vlmw36-babatunmises-projects.vercel.app (deployment `dpl_2aE26yvyAZUVAfxgPKngEGs7sKxh`).
+- **Branch:** 98 commits ahead, 0 behind `ahuva/unified-cooking-route`; PR #15 remains separate and unmerged.
+- **Acceptance status:** This focused code correction is verified at CI/Preview level only. Full authenticated Cooking and connected Kitchen Studio acceptance remain outstanding. DeepSeek remains fail-closed; no provider request, dataset ingestion, migration, merge, Production write or release occurred.
+
+### Next engineering actions
+
+1. Continue the Cooking vertical slice without changing branch ancestry or PR targets.
+2. Inspect and close the remaining functional gaps in ingredient identity/variants, deterministic nutrition integration, user-facing Guidance and cooking-stage support.
+3. Keep nutrition totals unavailable where validated source records, food state or quantities are missing.
+4. Keep DeepSeek disabled until the documented API data-handling review and exact-scope approval are satisfied.
+5. Do not start database persistence or migrations until the v1.2 data model and disposable-project approval gates are resolved.
