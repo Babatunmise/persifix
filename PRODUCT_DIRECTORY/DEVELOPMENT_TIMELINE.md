@@ -459,3 +459,34 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Next action:** Continue with ambiguity-resolution UX, robust failure/fallback handling, and session continuity/recovery, then exercise the complete Cooking journey against its acceptance criteria.
 
 **Validation workflow refinement — 4 December 2026:** After run #220 passed, Argus identified that the workflow's ESLint command did not explicitly include the newly added lifecycle helper and test file. The workflow was updated to lint both files. Current implementation head: `c3de5cf4ff171a8d268551b465e5fabc557e5d51`. GitHub Actions run [#223](https://github.com/Babatunmise/persifix/actions/runs/47313848365) completed successfully: 94/94 Ahuva tests, expanded ESLint coverage including the new lifecycle helper and test file, TypeScript, full Next.js production build, and npm audit (zero vulnerabilities) all passed.
+
+## 4 December 2026 — Actionable ambiguity review and recoverable errors implemented
+
+**Scope:** Continued authorised Ahuva unified Cooking implementation on `feat/ahuva-deepseek-meal-understanding-preview`.
+
+**Actionable ambiguity review:**
+- Added stable IDs and validated answer state for each AI-generated ambiguity.
+- Replaced passive interpretation text with selectable options.
+- Added an explicit manual-review path so users can choose to correct the preparation list themselves.
+- Requires every ambiguity to be answered or assigned to manual review before the user continues to ingredients.
+- Clarifies that a selected interpretation does not automatically merge, split, or rename preparations. The user remains in control of the proposed list.
+
+**Recoverable request errors:**
+- Added specific user-facing messages for network failures, timeout-shaped errors, unreadable responses, and unknown failures.
+- Preserves the original meal description after failure so the user can retry.
+- DeepSeek request scope, provider, and safeguards were not changed.
+
+**Files:** `src/components/AhuvaKitchen.tsx`, `src/lib/ahuva/ambiguity-review.mjs`, `src/lib/ahuva/ambiguity-review.test.mjs`, `src/lib/ahuva/meal-understanding-errors.mjs`, `src/lib/ahuva/meal-understanding-errors.test.mjs`, and `.github/workflows/ahuva-phase-1-validation.yml`.
+
+**Verification:** GitHub Actions run [#237](https://github.com/Babatunmise/persifix/actions/runs/47315241321) passed on commit `66cfafea563adab8f3ca26e52bb580a9f26b6373`:
+- 103/103 Ahuva tests passed.
+- ESLint passed, including the new helpers and tests.
+- TypeScript passed.
+- Full Next.js production build passed.
+- npm audit: zero vulnerabilities.
+
+**Deployment and approval boundary:** Vercel automatically generated Preview deployments from branch pushes; latest is READY on this commit. No manual deployment action or DeepSeek request was made. This does not establish authenticated journey acceptance. PR #15 remains draft and unmerged.
+
+**Session continuity:** No browser or database persistence was introduced. Meal and ingredient data require a privacy, consent, retention, and recovery design before storage or cross-device continuity is implemented.
+
+**Next action:** Exercise ambiguity review and retry behaviour in a non-provider authenticated journey; define the privacy-safe session recovery design; continue full Cooking acceptance. Any live DeepSeek request requires fresh, specific founder approval.
