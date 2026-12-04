@@ -48,6 +48,37 @@ TABLE_SIGNATURES = {
 }
 
 
+CNF_SOURCE_CLASS = {
+    "nutrient analyzed in a canadian government lab": "analytical",
+    "nutrient analyzed in canadian product (non-government lab). documentation complete.": "analytical",
+    "nutrient imputed from a similar usda food": "imputed",
+    "nutrient value imputed from data other than usda": "imputed",
+    "nutrient calculated from usda data": "calculated",
+    "nutrient calculated from data other than usda": "calculated",
+    "calculated from analytical canadian data": "calculated",
+    "calculated field": "calculated",
+    "nutrient value is an assumed zero": "assumed_zero",
+    "calculated using a recipe": "calculated_from_recipe",
+    "provisional data": "provisional",
+    "no change from usda": "external_reference",
+    "nutrient from the label declaration": "label_declared",
+    "nutrient from canadian industry. documentation incomplete.": "industry_unverified",
+    "nutrient value of food created for the nutrition canada survey": "survey_legacy",
+    "calculated from literature for surveys only": "survey_legacy",
+    "nutrient levels changed to meet the canadian regulations": "regulatory_adjusted",
+    "nutrient derived from scientific literature": "literature_derived",
+    "danish food composition databank (revision 5.0) danish institute for food and veterinary research (revision 5)": "external_reference",
+    "fineli. finnish food composition database. national public health institute.": "external_reference",
+    "international database": "external_reference",
+}
+BLOCKED_SOURCE_CLASSES = {"assumed_zero", "provisional", "industry_unverified", "survey_legacy"}
+
+
+def canonical_source_class(description: str) -> str | None:
+    normalized = re.sub(r"\s+", " ", description.strip().lower())
+    return CNF_SOURCE_CLASS.get(normalized)
+
+
 def download_snapshot() -> tuple[bytes, str]:
     request = urllib.request.Request(
         DATA_URL,
@@ -153,7 +184,12 @@ def main() -> int:
         source_distribution: dict[str, Counter[str]] = {
             nutrient: Counter() for nutrient in REQUIRED_TAGS
         }
+        quality_distribution: dict[str, Counter[str]] = {
+            nutrient: Counter() for nutrient in REQUIRED_TAGS
+        }
+        eligible_covered: dict[str, set[str]] = defaultdict(set)
         all_source_distribution: Counter[str] = Counter()
+        all_quality_distribution: Counter[str] = Counter()
         nutrient_row_counts: Counter[str] = Counter()
         missing_amount_rows = 0
         unknown_source_rows = 0
@@ -170,10 +206,12 @@ def main() -> int:
                 amount = clean(row.get("Nutrient_Amount"))
                 source_code = clean(row.get("Nutrient_Source_Code"))
                 source_type = source_by_code.get(source_code, "")
-                if not source_type:
+                canonical_type = canonical_source_class(source_type) if source_type else None
+                if not source_type or canonical_type is None:
                     unknown_source_rows += 1
                 else:
                     all_source_distribution[source_type] += 1
+                    all_quality_distribution[canonical_type] += 1
                 updated = clean(row.get("Nutrient_Last_Updated_Date"))
                 if updated:
                     date_values.append(updated)
@@ -186,19 +224,27 @@ def main() -> int:
                     if nutrient_code in codes:
                         covered[nutrient].add(food_code)
                         source_distribution[nutrient][source_type or "UNKNOWN"] += 1
+                        quality_distribution[nutrient][canonical_type or "UNKNOWN"] += 1
+                        if canonical_type and canonical_type not in BLOCKED_SOURCE_CLASSES:
+                            eligible_covered[nutrient].add(food_code)
                         nutrient_row_counts[nutrient] += 1
 
         coverage = {}
         for nutrient, codes in selected_codes.items():
             food_count = len(covered[nutrient])
+            eligible_count = len(eligible_covered[nutrient])
             coverage[nutrient] = {
                 "matched_tagname": selected_tags[nutrient],
                 "matched_nutrient_codes": sorted(codes),
                 "foods_with_value": food_count,
                 "foods_without_value_or_record": max(0, len(food_ids) - food_count),
-                "coverage_percent": round((food_count / len(food_ids)) * 100, 2) if food_ids else 0,
+                "coverage_percent_all_nonempty_values": round((food_count / len(food_ids)) * 100, 2) if food_ids else 0,
+                "foods_with_nonblocked_source_value": eligible_count,
+                "foods_without_nonblocked_source_value": max(0, len(food_ids) - eligible_count),
+                "coverage_percent_excluding_blocked_source_classes": round((eligible_count / len(food_ids)) * 100, 2) if food_ids else 0,
                 "nutrient_rows_with_value": nutrient_row_counts[nutrient],
                 "source_type_distribution": dict(source_distribution[nutrient]),
+                "canonical_quality_distribution": dict(quality_distribution[nutrient]),
             }
 
         report = {
@@ -242,6 +288,8 @@ def main() -> int:
             },
             "required_nutrient_coverage": coverage,
             "nutrient_source_distribution_all_rows": dict(all_source_distribution),
+            "canonical_nutrient_quality_distribution_all_rows": dict(all_quality_distribution),
+            "distinct_nutrient_source_descriptions": len(all_source_distribution),
             "unknown_nutrient_source_rows": unknown_source_rows,
             "rows_with_missing_nutrient_amount": missing_amount_rows,
             "nutrient_record_update_date_range": {
