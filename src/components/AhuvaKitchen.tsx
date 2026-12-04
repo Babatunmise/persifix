@@ -65,6 +65,7 @@ function makePreparation(name: string, id: string, intendedUse: Preparation["int
 
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
+  const [servings, setServings] = useState("");
   const [aiConsent, setAiConsent] = useState(false);
   const [isInterpreting, setIsInterpreting] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -210,6 +211,10 @@ export default function AhuvaKitchen() {
 
   async function askCookingAssistant(action: CookingAction, followUpText = "") {
     if (!assistantEnabled || !assistantConsent || assistantLoading || !reviewedInSession) return;
+    if (servings.trim() && !/^(?:[1-9]|1[0-9]|20|8\+)$/.test(servings.trim())) {
+      setAssistantError("Enter a serving count from 1 to 20, or 8+, or leave it blank.");
+      return;
+    }
     if (action === "follow_up" && !followUpText.trim()) return;
 
     if (preparations.length > 8 || preparations.some((preparation) => preparation.ingredients.length > 30)) {
@@ -244,7 +249,7 @@ export default function AhuvaKitchen() {
           consent: true,
           description: mealDescription.trim(),
           mode: assistantMode,
-          servings: null,
+          servings: servings.trim() || null,
           action,
           preparations: preparations.map((preparation) => ({
             name: preparation.name,
@@ -546,6 +551,7 @@ export default function AhuvaKitchen() {
 
   function reset() {
     setMealDescription("");
+    setServings("");
     setAiMessage("");
     setAiAmbiguities([]);
     setAiError(null);
@@ -1029,6 +1035,11 @@ export default function AhuvaKitchen() {
             <p className="mt-2 text-sm leading-6 text-[#718477]">
               You do not need to count servings or measure everything. Add a detail only if it helps explain the meal; otherwise, continue.
             </p>
+            <div className="mt-5 rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
+              <label htmlFor="ahuva-serving-count" className="block text-sm font-semibold">How many people is this meal for?</label>
+              <p className="mt-1 text-xs leading-5 text-[#718477]">Optional. Ahuva will keep the number you provide and will not guess if you leave it blank.</p>
+              <input id="ahuva-serving-count" type="text" inputMode="numeric" maxLength={3} value={servings} onChange={(event) => setServings(event.target.value.replace(/[^0-9+]/g, ""))} placeholder="For example, 4 or 8+" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780] sm:max-w-xs" />
+            </div>
             <div className="mt-5 space-y-4">
               {preparations.map((preparation) => (
                 <label key={preparation.id} className="block rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
