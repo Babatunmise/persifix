@@ -200,4 +200,4 @@ The founder has directed execution of the full Kitchen Studio objective. The acc
 - **Phase 3 — Food intelligence:** Not started in this execution branch. Dataset licensing, provenance, regional coverage and nutrient mapping remain unresolved.
 - **Phases 4–7:** Not yet accepted. Cooking workspace integration, Guidance, connected Kitchen Studio modules, persistence, and final end-to-end verification remain outstanding.
 
-Latest code evidence: Preview for `d284ed623a6d89e19d3c5426057bdabbe870e791` is READY. GitHub Actions run #254 had passed tests, lint, audit and TypeScript; final CI build remained in progress at the time of the update. This does not constitute user-journey acceptance.
+Latest code evidence: Preview for `d284ed623a6d89e19d3c5426057bdabbe870e791` is READY. GitHub Actions run #254 completed successfully: tests, lint, audit, TypeScript and full Next.js build all passed. This does not constitute user-journey acceptance.
