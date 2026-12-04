@@ -81,7 +81,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   if (body.servings !== undefined && body.servings !== null && body.servings !== "") {
     if (typeof body.servings === "number" && Number.isInteger(body.servings) && body.servings >= 1 && body.servings <= 20) {
       servings = String(body.servings);
-    } else if (typeof body.servings === "string" && (/^(?:[1-9]|1\\d|20)$/.test(body.servings) || body.servings === "8+")) {
+    } else if (typeof body.servings === "string" && (/^(?:[1-9]|1\d|20)$/.test(body.servings) || body.servings === "8+")) {
       servings = body.servings;
     } else {
       return { ok: false };
@@ -180,7 +180,10 @@ export async function POST(req: NextRequest) {
     request.description,
     ...request.preparations.flatMap((preparation) => [
       preparation.name,
-      preparation.portionContext,\n      preparation.sodiumUse,\n      preparation.cookingFat,\n      ...preparation.ingredients.flatMap((ingredient) => [ingredient.name, ingredient.amount, ingredient.preparationState ?? ""]),
+      preparation.portionContext,
+      preparation.sodiumUse,
+      preparation.cookingFat,
+      ...preparation.ingredients.flatMap((ingredient) => [ingredient.name, ingredient.amount, ingredient.preparationState ?? ""]),
     ]),
     ...request.conversation.map((turn) => turn.content),
   ].join("\n");
