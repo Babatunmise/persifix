@@ -211,7 +211,7 @@ export default function AhuvaKitchen() {
       return;
     }
 
-    const nextConversation = action === "follow_up"
+    const nextConversation: AssistantTurn[] = action === "follow_up"
       ? [...assistantConversation, { role: "user" as const, content: followUpText.trim() }]
       : assistantConversation;
 
@@ -283,7 +283,7 @@ export default function AhuvaKitchen() {
 
       const result = payload as AssistantResponse;
       setAssistantResponse(result);
-      setAssistantConversation([...nextConversation, { role: "assistant", content: result.assistantMessage }].slice(-8));
+      setAssistantConversation([...nextConversation, { role: "assistant" as const, content: result.assistantMessage }].slice(-8));
       if (action === "follow_up") setAssistantFollowUp("");
     } catch (error) {
       setAssistantError(error instanceof Error ? error.message : "Ahuva is temporarily unavailable. Your meal details are still here.");
