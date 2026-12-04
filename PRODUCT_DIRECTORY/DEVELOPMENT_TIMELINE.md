@@ -740,3 +740,22 @@ The current implementation branch now has an isolated, branch-scoped Vercel Prev
 The shared encrypted Preview `DEEPSEEK_API_KEY` already exists and was not decrypted. Configuration applies only to `feat/ahuva-kitchen-studio-completion`. No Production variables were created or changed. Both provider routes remain disabled and the full assistant UI remains disabled. No DeepSeek request was made.
 
 **Remaining deployment blocker:** Vercel has not produced a deployment for the current reviewed commit; the Vercel status check reports the build-rate limit. The last READY Preview is an older commit and cannot validate the current code or this new branch-scoped configuration. Once Vercel permits a new build, verify authentication and manual Cooking first; keep the AI gates false until provider due diligence and fresh test approval are complete.
+
+
+## DeepSeek contractual clarification required — 4 December 2026
+
+A further issue was identified in the official policy review:
+
+- DeepSeek's general Terms of Use, last updated 27 March 2026, section 4.3 says it may use Inputs and Outputs, subject to encryption and strict de-identification, to provide, maintain, operate, develop or improve services/underlying technologies. It describes an opt-out through the account setting “Improve the model for everyone”.
+- The Open Platform Terms specifically govern API/developer use and section 5.5 says downstream end-user personal-data processing in developer applications is not covered by the general Privacy Policy.
+- The public documents do not clearly establish whether the general Terms' section 4.3 applies to downstream API prompts, whether the account opt-out applies to API traffic, or how a developer can obtain and verify an API-level no-training/no-improvement commitment.
+
+**Required before activation:** Obtain written confirmation from DeepSeek's API support that explicitly addresses whether Ahuva's API prompts and outputs may be used for model/service improvement, the exact opt-out mechanism and whether it covers all API requests, plus retention/deletion, processing region, subprocessors and security/incident commitments. Do not infer API protections from the consumer-app setting or general privacy policy.
+
+The Open Platform Terms also require clear disclosure that outputs are AI-generated and may contain errors, and disclaim professional advice. Ahuva must continue to label AI suggestions, keep them as proposals, prevent unreviewed clinical/nutrition/food-safety claims and retain deterministic safeguards.
+
+Official sources:
+- [DeepSeek Open Platform Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html)
+- [DeepSeek Terms of Use](https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html)
+- [DeepSeek Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)
+
