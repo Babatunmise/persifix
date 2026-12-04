@@ -1,5 +1,5 @@
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
-const VALUE_TYPES = new Set(["analytical", "imputed", "calculated", "assumed_zero", "calculated_from_recipe", "provisional", "estimated"]);
+const VALUE_TYPES = new Set(["analytical", "imputed", "calculated", "assumed_zero", "calculated_from_recipe", "provisional", "estimated", "external_reference", "label_declared", "industry_unverified", "survey_legacy", "regulatory_adjusted", "literature_derived"]);
 const NUTRIENT_DIMENSIONS = new Set(["mass", "energy"]);
 
 /**
