@@ -212,3 +212,15 @@ The proposed Preview payload is limited to meal description; preparation names; 
 The official DeepSeek Open Platform Terms require downstream developers to disclose processing and obtain consent or another valid legal basis; the first-party DeepSeek Privacy Policy does not cover end-user data processed in downstream applications. Public materials reviewed do not clearly settle API-specific prompt retention, processing location, training use or no-training guarantees. See Master Handover Section 21 for the source links and detailed findings.
 
 **Exit gate before activation:** written API-specific clarification from DeepSeek, appropriate privacy/legal review for applicable jurisdictions, and explicit founder approval of this exact Preview-only data flow. No provider request has been made. A checkbox or founder product directive does not replace legal obligations.
+
+
+## 11. Food-composition source update — 4 December 2026
+
+Phase 3 has started with source and provenance work:
+- CNF 2026 commercial reuse conditions are verified, with required attribution and no modification of source nutrient values.
+- CNF 2026 is Canada-specific (5,993 foods, up to 173 nutrients); coverage for sodium, potassium, saturated fat, fibre, energy and other required nutrients is not yet profiled.
+- A global multi-source register is maintained at `PRODUCT_DIRECTORY/FOOD_COMPOSITION_SOURCE_REGISTER.md`. USDA FDC is a CC0 candidate; FAO/INFOODS is a directory only, not a blanket licence.
+- Ahuva code now maps CNF nutrient-source types and preserves observations, standard error, source code and update date. Pot Math refuses exact totals for provisional and assumed-zero values.
+- The CNF 2026 dataset has not been ingested. No database migration or Production write has occurred.
+
+Current code verification: GitHub Actions run #270 passed tests, lint, dependency audit and TypeScript; full build was still in progress at the time of update.
