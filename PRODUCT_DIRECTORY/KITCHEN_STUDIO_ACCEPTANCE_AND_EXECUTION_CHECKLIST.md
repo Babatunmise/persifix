@@ -196,7 +196,7 @@ The founder has directed execution of the full Kitchen Studio objective. The acc
 
 - **Phase 0 — State recovery:** Complete for the inspected Ahuva branches and PRs. PR #15 remains the preferred unified-Cooking foundation. The divergent definitive-cooking branch was not merged. The legacy cooking-intelligence branch is under selective-reuse audit.
 - **Phase 1 — Acceptance contract:** Established in this checklist and accepted as the execution standard by the founder's directive to proceed.
-- **Phase 2 — AI intelligence:** Partial foundation implemented on `feat/ahuva-kitchen-studio-completion`: strict response contract, tests, and separate fail-closed Preview endpoint. Not wired into UI; gate disabled; no provider request made.
+- **Phase 2 — AI intelligence:** Partial foundation implemented on `feat/ahuva-kitchen-studio-completion`: strict response contract, tests, and separate fail-closed Preview endpoint. The Cooking UI is now wired for Your Way/Ahuva's Way, meal review, improvement, guided cooking and follow-up, with per-request consent for the expanded cooking payload. Gate disabled; no provider request made; latest-head CI/Preview verification pending.
 - **Phase 3 — Food intelligence:** Not started in this execution branch. Dataset licensing, provenance, regional coverage and nutrient mapping remain unresolved.
 - **Phases 4–7:** Not yet accepted. Cooking workspace integration, Guidance, connected Kitchen Studio modules, persistence, and final end-to-end verification remain outstanding.
 
