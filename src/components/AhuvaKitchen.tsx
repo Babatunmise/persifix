@@ -37,7 +37,17 @@ type Preparation = {
 };
 
 type AiAmbiguity = { id: string; description: string; question: string; options: string[]; answer: string | null };
-type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
+type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
+type AssistantTurn = { role: "user" | "assistant"; content: string };
+type AssistantResponse = {
+  status: "ready" | "needs_clarification";
+  assistantMessage: string;
+  interpretation: string;
+  questions: string[];
+  recommendations: { title: string; detail: string }[];
+  plan: null | { servings: string; preparation: string[]; ingredients: { name: string; amount: string; availability: "available" | "missing" | "optional" }[] };
+};
+type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification" | "assistant";
 
 function makePreparation(name: string, id: string, intendedUse: Preparation["intendedUse"] = null): Preparation {
   return {
@@ -64,6 +74,13 @@ export default function AhuvaKitchen() {
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [assistantMode, setAssistantMode] = useState<"your-way" | "ahuvas-way">("your-way");
+  const [assistantConsent, setAssistantConsent] = useState(false);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [assistantError, setAssistantError] = useState<string | null>(null);
+  const [assistantResponse, setAssistantResponse] = useState<AssistantResponse | null>(null);
+  const [assistantConversation, setAssistantConversation] = useState<AssistantTurn[]>([]);
+  const [assistantFollowUp, setAssistantFollowUp] = useState("");
   const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
@@ -182,6 +199,97 @@ export default function AhuvaKitchen() {
       setAiError(mealUnderstandingErrorMessage(error));
     } finally {
       setIsInterpreting(false);
+    }
+  }
+
+  async function askCookingAssistant(action: CookingAction, followUpText = "") {
+    if (!assistantConsent || assistantLoading || !reviewedInSession) return;
+    if (action === "follow_up" && !followUpText.trim()) return;
+
+    if (preparations.length > 8 || preparations.some((preparation) => preparation.ingredients.length > 30)) {
+      setAssistantError("This meal contains more preparation or ingredient detail than Ahuva can send in one request. Reduce the list or split the work.");
+      return;
+    }
+
+    const nextConversation = action === "follow_up"
+      ? [...assistantConversation, { role: "user" as const, content: followUpText.trim() }]
+      : assistantConversation;
+
+    if (nextConversation.length > 8) {
+      setAssistantError("This conversation has reached its context limit. Start a new Cooking session to continue.");
+      return;
+    }
+
+    setAssistantLoading(true);
+    setAssistantError(null);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !data.session?.access_token) {
+        throw new Error("Please sign in again before continuing with Ahuva. Your meal details are still here.");
+      }
+
+      const response = await fetch("/api/kitchen/assist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          consent: true,
+          description: mealDescription.trim(),
+          mode: assistantMode,
+          servings: null,
+          action,
+          preparations: preparations.map((preparation) => ({
+            name: preparation.name,
+            intendedUse: preparation.intendedUse,
+            ingredients: preparation.ingredients.map((ingredient) => ({
+              name: ingredient.name,
+              amount: ingredient.amount,
+            })),
+          })),
+          conversation: nextConversation,
+        }),
+      });
+
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error("Ahuva returned an unreadable response. Your meal is still here; please try again.");
+      }
+
+      if (!response.ok) {
+        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "Ahuva could not complete that cooking response. Please try again.";
+        throw new Error(message);
+      }
+
+      if (
+        !payload ||
+        typeof payload !== "object" ||
+        !("status" in payload) ||
+        (payload.status !== "ready" && payload.status !== "needs_clarification") ||
+        !("assistantMessage" in payload) ||
+        typeof payload.assistantMessage !== "string" ||
+        !("questions" in payload) ||
+        !Array.isArray(payload.questions) ||
+        !("recommendations" in payload) ||
+        !Array.isArray(payload.recommendations)
+      ) {
+        throw new Error("Ahuva could not validate the cooking response. Please try again.");
+      }
+
+      const result = payload as AssistantResponse;
+      setAssistantResponse(result);
+      setAssistantConversation([...nextConversation, { role: "assistant", content: result.assistantMessage }].slice(-8));
+      if (action === "follow_up") setAssistantFollowUp("");
+    } catch (error) {
+      setAssistantError(error instanceof Error ? error.message : "Ahuva is temporarily unavailable. Your meal details are still here.");
+    } finally {
+      setAssistantConsent(false);
+      setAssistantLoading(false);
     }
   }
 
@@ -432,6 +540,12 @@ export default function AhuvaKitchen() {
     setAiAmbiguities([]);
     setAiError(null);
     setAiConsent(false);
+    setAssistantConsent(false);
+    setAssistantError(null);
+    setAssistantResponse(null);
+    setAssistantConversation([]);
+    setAssistantFollowUp("");
+    setAssistantMode("your-way");
     setPreparations([]);
     setStage("entry");
     invalidateReview();
@@ -480,6 +594,7 @@ export default function AhuvaKitchen() {
               id="ahuva-meal"
               autoFocus
               rows={4}
+              maxLength={1_200}
               value={mealDescription}
               onChange={(event) => setMealDescription(event.target.value)}
               placeholder="For example: Jollof rice, vegetable soup and grilled chicken."
@@ -1108,8 +1223,116 @@ export default function AhuvaKitchen() {
                   are not connected yet. No nutrient estimates or cardiovascular
                   conclusions have been generated.
                 </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAssistantError(null);
+                    setAssistantResponse(null);
+                    setAssistantConversation([]);
+                    setAssistantConsent(false);
+                    setStage("assistant");
+                  }}
+                  className="mt-4 rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+                >
+                  Continue with Ahuva →
+                </button>
               </div>
             )}
+          </section>
+        )}
+
+        {stage === "assistant" && (
+          <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="ahuva-assistant-title">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Cooking companion</p>
+                <h3 id="ahuva-assistant-title" className="mt-2 font-serif text-2xl">Let’s work on this meal together.</h3>
+                <p className="mt-2 text-sm leading-6 text-[#718477]">Your preparations and ingredient details stay separate. Choose how you want Ahuva to help.</p>
+              </div>
+              <button type="button" onClick={() => setStage("clarification")} className="text-sm font-semibold text-[#315B49] underline underline-offset-4">Back to meal details</button>
+            </div>
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button type="button" onClick={() => setAssistantMode("your-way")} aria-pressed={assistantMode === "your-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "your-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+                <span className="block text-sm font-semibold">Your Way</span>
+                <span className="mt-1 block text-xs leading-5 text-[#718477]">Keep your method. Ahuva helps with useful choices and refinements.</span>
+              </button>
+              <button type="button" onClick={() => setAssistantMode("ahuvas-way")} aria-pressed={assistantMode === "ahuvas-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "ahuvas-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+                <span className="block text-sm font-semibold">Ahuva’s Way</span>
+                <span className="mt-1 block text-xs leading-5 text-[#718477]">Explore an optional alternative approach and guided preparation.</span>
+              </button>
+            </div>
+
+            {assistantResponse && (
+              <div className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F7F9F5] p-4" aria-live="polite">
+                <p className="text-sm leading-6">{assistantResponse.assistantMessage}</p>
+                {assistantResponse.interpretation && <p className="mt-2 text-xs leading-5 text-[#718477]">{assistantResponse.interpretation}</p>}
+                {assistantResponse.questions.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-[#E8DCC5] bg-[#FFFBF3] p-3">
+                    <p className="text-xs font-semibold text-[#6E5632]">Ahuva needs one detail</p>
+                    <p className="mt-1 text-sm leading-5 text-[#79694F]">{assistantResponse.questions[0]}</p>
+                  </div>
+                )}
+                {assistantResponse.recommendations.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {assistantResponse.recommendations.map((item, index) => (
+                      <div key={`${item.title}-${index}`} className="rounded-xl bg-white p-3">
+                        <p className="text-sm font-semibold">{item.title}</p>
+                        <p className="mt-1 text-sm leading-6 text-[#68796E]">{item.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {assistantResponse.plan && (
+                  <div className="mt-4 space-y-4">
+                    {assistantResponse.plan.ingredients.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718477]">Ingredients in this proposal</p>
+                        <ul className="mt-2 space-y-2">
+                          {assistantResponse.plan.ingredients.map((item, index) => (
+                            <li key={`${item.name}-${index}`} className="flex flex-wrap justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+                              <span>{item.name}{item.amount ? ` · ${item.amount}` : ""}</span>
+                              <span className="text-xs text-[#718477]">{item.availability === "optional" ? "Optional" : "Not confirmed available"}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {assistantResponse.plan.preparation.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718477]">Preparation</p>
+                        <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6">
+                          {assistantResponse.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("meal_review")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Understand this meal</button>
+              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("improve")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">How can we improve it?</button>
+              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("guided_cooking")} className="rounded-full bg-[#183D30] px-4 py-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Guide me through cooking</button>
+            </div>
+
+            <form onSubmit={(event) => { event.preventDefault(); askCookingAssistant("follow_up", assistantFollowUp); }} className="mt-4">
+              <label htmlFor="ahuva-follow-up" className="block text-sm font-semibold">Ask Ahuva a follow-up</label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input id="ahuva-follow-up" value={assistantFollowUp} onChange={(event) => setAssistantFollowUp(event.target.value)} maxLength={1_200} placeholder="Ask about this meal…" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]" />
+                <button type="submit" disabled={!assistantFollowUp.trim() || !assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{assistantLoading ? "Ahuva is thinking…" : "Send"}</button>
+              </div>
+            </form>
+
+            <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+              <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
+              <span>I agree to send this meal description, each preparation name, the ingredient names and amounts I entered, intended-use choices, my selected Cooking mode and this follow-up conversation to DeepSeek for Cooking assistance. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and redacts direct identifiers. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include personal, medical, allergy or medication details.</span>
+            </label>
+
+            {assistantLoading && <p className="mt-3 text-sm text-[#718477]" role="status">Ahuva is working through your meal…</p>}
+            {assistantError && <p className="mt-3 text-sm text-red-700" role="alert">{assistantError}</p>}
+            <p className="mt-3 text-xs leading-5 text-[#87958A]">AI suggestions remain proposals. Ingredient availability, nutrient calculations, cardiovascular Guidance and food-safety decisions must be confirmed by their separate product systems.</p>
           </section>
         )}
 
