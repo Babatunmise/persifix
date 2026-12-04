@@ -1,3 +1,15 @@
+# Preview configuration prepared — 4 December 2026
+
+For `feat/ahuva-kitchen-studio-completion`, branch-scoped Preview variables were created and verified:
+- Isolated disposable Ahuva Gate B Supabase Preview URL and anon key (encrypted; not printed).
+- `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`.
+- `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=false`.
+- `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=false`.
+
+A shared encrypted Preview `DEEPSEEK_API_KEY` exists. No Production environment variables were changed. Both DeepSeek routes and the full assistant UI remain disabled; no provider request was made. A new READY Preview is still blocked by Vercel's build-rate limit. The last READY Preview is on older code and does not validate this configuration.
+
+---
+
 # Implementation scope clarification — 4 December 2026
 
 The current Ahuva implementation contains two separate DeepSeek endpoints, not only the meal-decomposition route:
