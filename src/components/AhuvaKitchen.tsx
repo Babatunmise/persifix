@@ -81,6 +81,7 @@ export default function AhuvaKitchen() {
   const [assistantResponse, setAssistantResponse] = useState<AssistantResponse | null>(null);
   const [assistantConversation, setAssistantConversation] = useState<AssistantTurn[]>([]);
   const [assistantFollowUp, setAssistantFollowUp] = useState("");
+  const assistantEnabled = process.env.NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED === "true";
   const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
@@ -94,6 +95,11 @@ export default function AhuvaKitchen() {
   function invalidateReview() {
     setReviewedInSession(false);
     setReviewError(null);
+    setAssistantConsent(false);
+    setAssistantResponse(null);
+    setAssistantConversation([]);
+    setAssistantFollowUp("");
+    setAssistantError(null);
   }
 
   function reviewMealDetails() {
@@ -203,7 +209,7 @@ export default function AhuvaKitchen() {
   }
 
   async function askCookingAssistant(action: CookingAction, followUpText = "") {
-    if (!assistantConsent || assistantLoading || !reviewedInSession) return;
+    if (!assistantEnabled || !assistantConsent || assistantLoading || !reviewedInSession) return;
     if (action === "follow_up" && !followUpText.trim()) return;
 
     if (preparations.length > 8 || preparations.some((preparation) => preparation.ingredients.length > 30)) {
@@ -1256,12 +1262,18 @@ export default function AhuvaKitchen() {
               <button type="button" onClick={() => setStage("clarification")} className="text-sm font-semibold text-[#315B49] underline underline-offset-4">Back to meal details</button>
             </div>
 
+            {!assistantEnabled && (
+              <p className="mt-4 rounded-xl border border-[#E8DCC5] bg-[#FFFBF3] p-3 text-xs leading-5 text-[#79694F]" role="status">
+                Full Cooking assistance is not enabled in this Preview yet. The assistant actions are disabled, and no meal or cooking details will be sent to DeepSeek until the separate Preview approval gate is enabled.
+              </p>
+            )}
+
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button type="button" onClick={() => setAssistantMode("your-way")} aria-pressed={assistantMode === "your-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "your-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+              <button type="button" onClick={() => { setAssistantMode("your-way"); setAssistantConsent(false); setAssistantResponse(null); setAssistantConversation([]); }} aria-pressed={assistantMode === "your-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "your-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
                 <span className="block text-sm font-semibold">Your Way</span>
                 <span className="mt-1 block text-xs leading-5 text-[#718477]">Keep your method. Ahuva helps with useful choices and refinements.</span>
               </button>
-              <button type="button" onClick={() => setAssistantMode("ahuvas-way")} aria-pressed={assistantMode === "ahuvas-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "ahuvas-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+              <button type="button" onClick={() => { setAssistantMode("ahuvas-way"); setAssistantConsent(false); setAssistantResponse(null); setAssistantConversation([]); }} aria-pressed={assistantMode === "ahuvas-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "ahuvas-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
                 <span className="block text-sm font-semibold">Ahuva’s Way</span>
                 <span className="mt-1 block text-xs leading-5 text-[#718477]">Explore an optional alternative approach and guided preparation.</span>
               </button>
@@ -1316,7 +1328,7 @@ export default function AhuvaKitchen() {
             )}
 
             <div className="mt-5 grid gap-2 sm:grid-cols-3">
-              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("meal_review")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Understand this meal</button>
+              <button type="button" disabled={!assistantEnabled || !assistantConsent || assistantLoading} onClick={() => askCookingAssistant("meal_review")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Understand this meal</button>
               <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("improve")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">How can we improve it?</button>
               <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("guided_cooking")} className="rounded-full bg-[#183D30] px-4 py-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Guide me through cooking</button>
             </div>
@@ -1325,12 +1337,12 @@ export default function AhuvaKitchen() {
               <label htmlFor="ahuva-follow-up" className="block text-sm font-semibold">Ask Ahuva a follow-up</label>
               <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input id="ahuva-follow-up" value={assistantFollowUp} onChange={(event) => setAssistantFollowUp(event.target.value)} maxLength={1_200} placeholder="Ask about this meal…" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]" />
-                <button type="submit" disabled={!assistantFollowUp.trim() || !assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{assistantLoading ? "Ahuva is thinking…" : "Send"}</button>
+                <button type="submit" disabled={!assistantEnabled || !assistantFollowUp.trim() || !assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{assistantLoading ? "Ahuva is thinking…" : "Send"}</button>
               </div>
             </form>
 
             <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
-              <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
+              <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} disabled={!assistantEnabled} className="mt-1" />
               <span>I agree to send this meal description, each preparation name, the ingredient names, amounts and preparation states I entered, portion context, cooking-fat and sodium-source clarifications, intended-use choices, my selected Cooking mode and this follow-up conversation to DeepSeek for Cooking assistance. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and removes some common identifiers such as email addresses, phone numbers and standard ID/date patterns. It does not guarantee removal of names or addresses. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include names, addresses, personal, medical, allergy or medication details.</span>
             </label>
 
