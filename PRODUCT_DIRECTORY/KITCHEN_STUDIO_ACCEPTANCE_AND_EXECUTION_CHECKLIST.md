@@ -224,3 +224,8 @@ Phase 3 has started with source and provenance work:
 - The CNF 2026 dataset has not been ingested. The read-only profile confirms all nine CSV tables and 4,798 foods with USDA NDB codes (4,622 distinct), enabling a potential SR Legacy match. No database migration or Production write has occurred.
 
 Current code verification: GitHub Actions run #270 completed successfully: tests, lint, dependency audit, TypeScript and full Next.js build all passed. Latest Preview for commit `2d1ef2243b52273a4324b2d9b32cbedc47d564b9` is READY.
+
+
+## 12. USDA SR Legacy lineage review — 4 December 2026
+
+A read-only comparison found 4,448 distinct CNF NDB codes matching USDA SR Legacy, covering 4,615 CNF food records. The matched source has candidate nutrient values for 1,067 CNF fibre records and 137 saturated-fat records currently missing or blocked. These are not approved replacements; validate food identity, food form, preparation state and source lineage first. SR Legacy is a final 2018 dataset and must be treated as historical. No data merge or ingestion has occurred. See `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`.
