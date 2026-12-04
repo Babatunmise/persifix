@@ -433,3 +433,27 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Evidence:** Master Handover update commit `4befe33fb29059237745592f11a4ef4d0120d3f5`; PR #15 comment ID `7370747517`; Vercel deployment history inspected 3 December 2026.
 
 **Next action:** Hephaestus continues implementation against real Cooking user outcomes. Recheck current feature-branch deployment status before any deployment. Obtain fresh, narrowly scoped founder approval before a live provider request; do not allow that approval boundary to block independent product work. Record implementation and test evidence as it becomes available.
+
+## 4 December 2026 — Preparation-specific lifecycle clarification implemented and CI-verified
+
+**Scope:** Hephaestus continued the authorised Ahuva unified Cooking work on `feat/ahuva-deepseek-meal-understanding-preview`.
+
+**Implementation:**
+- Added deterministic recognition of explicit preparation-local lifecycle wording in the user's original meal description.
+- The helper recognises only unambiguous explicit phrases such as “for one meal” or “for several days” when clearly associated with one named preparation.
+- It does not infer lifecycle from dish identity, cuisine, customary practice, quantity, or a generic meal-prep phrase. Missing, repeated, conflicting, vague, or unmatched wording remains unknown.
+- Updated the UI to show recognised classifications, ask lifecycle questions only for preparations whose intended use remains unclear, and let users reopen a classification to change it.
+- DeepSeek's prompt, request payload, provider, and privacy/safety gates were not changed.
+
+**Files:** `src/lib/ahuva/preparation-lifecycle-understanding.mjs`, `src/lib/ahuva/preparation-lifecycle-understanding.test.mjs`, and `src/components/AhuvaKitchen.tsx`.
+
+**Verification:** GitHub Actions run [#220](https://github.com/Babatunmise/persifix/actions/runs/47313429152) passed on implementation commit `2231c0e9e3338f4896ef75b9537e8f63297566af`:
+- 94/94 Ahuva tests passed.
+- ESLint passed.
+- TypeScript passed.
+- Full Next.js production build passed.
+- npm audit reported zero vulnerabilities.
+
+**Status and boundaries:** Implemented and automated-test verified; not yet validated in an authenticated user journey or accepted by the founder. No deployment, provider request, merge, database change, or Production action occurred. PR #15 remains draft and unmerged.
+
+**Next action:** Continue with ambiguity-resolution UX, robust failure/fallback handling, and session continuity/recovery, then exercise the complete Cooking journey against its acceptance criteria.
