@@ -9,6 +9,7 @@ import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
 import { supabase } from "@/supabase";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
+import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -34,6 +35,7 @@ type Preparation = {
   portionContext: string;
 };
 
+type AiAmbiguity = { id: string; description: string; question: string; options: string[]; answer: string | null };
 type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
 
 function makePreparation(name: string, id: string, intendedUse: Preparation["intendedUse"] = null): Preparation {
@@ -56,7 +58,7 @@ export default function AhuvaKitchen() {
   const [isInterpreting, setIsInterpreting] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiMessage, setAiMessage] = useState("");
-  const [aiAmbiguities, setAiAmbiguities] = useState<Array<{ description: string; question: string; options: string[] }>>([]);
+  const [aiAmbiguities, setAiAmbiguities] = useState<AiAmbiguity[]>([]);
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
@@ -77,6 +79,11 @@ export default function AhuvaKitchen() {
   }
 
   function reviewMealDetails() {
+    if (!allAmbiguitiesResolved) {
+      invalidateReview();
+      setReviewError("Please answer each Ahuva clarification or choose to review the preparation list yourself.");
+      return;
+    }
     const validation = validateCookingSession(preparations);
     if (!validation.valid) {
       invalidateReview();
@@ -102,6 +109,7 @@ export default function AhuvaKitchen() {
     preparations.every((preparation) => preparation.name.trim().length > 0);
 
   const preparationsNeedingUseClarification = preparations.filter((preparation) => preparation.intendedUse === null);
+  const allAmbiguitiesResolved = areAmbiguitiesResolved(aiAmbiguities);
 
   const preparationsNeedingClarification = preparations.filter(
     (preparation) =>
@@ -159,10 +167,7 @@ export default function AhuvaKitchen() {
         return makePreparation(name, newId(), intendedUse);
       }));
       setAiMessage(typeof payload.message === "string" ? payload.message : "Here is how I understood your meal.");
-      setAiAmbiguities(Array.isArray(payload.ambiguities) ? payload.ambiguities.flatMap((item) => {
-        if (!item || typeof item.description !== "string" || typeof item.question !== "string" || !Array.isArray(item.options)) return [];
-        return [{ description: item.description, question: item.question, options: item.options.filter((option): option is string => typeof option === "string") }];
-      }) : []);
+      setAiAmbiguities(createAmbiguityReview(payload.ambiguities));
       setSharedIngredientDraft("");
       setSharedPreparationIds([]);
       invalidateReview();
@@ -389,6 +394,11 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  function updateAmbiguityAnswer(ambiguityId: string, answer: string) {
+    setAiAmbiguities((current) => answerAmbiguity(current, ambiguityId, answer));
+    invalidateReview();
+  }
+
   function updatePreparationUseIntent(preparationId: string, value: string) {
     const intendedUse = normalizePreparationUseIntent(value);
     setPreparations((current) =>
@@ -525,15 +535,54 @@ export default function AhuvaKitchen() {
               </button>
             </div>
             {aiAmbiguities.length > 0 && (
-              <div className="mt-5 space-y-2 rounded-2xl border border-[#E8DCC5] bg-[#FFFBF3] p-4">
-                <p className="text-sm font-semibold text-[#6E5632]">Ahuva needs your help with a detail</p>
+              <div className="mt-5 space-y-4 rounded-2xl border border-[#E8DCC5] bg-[#FFFBF3] p-4">
+                <div>
+                  <p className="text-sm font-semibold text-[#6E5632]">Ahuva needs your help with a detail</p>
+                  <p className="mt-1 text-xs leading-5 text-[#79694F]">Choose the interpretation that best matches what you mean, or review the preparation list yourself. Your answer does not automatically merge, split or rename dishes.</p>
+                </div>
                 {aiAmbiguities.map((item, index) => (
-                  <div key={`${item.description}-${index}`} className="text-sm leading-6 text-[#79694F]">
-                    <p>{item.description}</p>
-                    <p className="font-medium">{item.question}</p>
-                    {item.options.length > 0 && <p className="text-xs">Possible interpretations: {item.options.join(" · ")}</p>}
-                  </div>
+                  <fieldset key={item.id} className="rounded-xl border border-[#E8DCC5] bg-white p-3">
+                    <legend className="px-1 text-xs font-semibold text-[#6E5632]">Question {index + 1}</legend>
+                    <p className="text-sm leading-5 text-[#79694F]">{item.description}</p>
+                    <p className="mt-2 text-sm font-medium text-[#6E5632]">{item.question}</p>
+                    <div className="mt-3 space-y-2">
+                      {item.options.map((option) => (
+                        <label key={option} className="flex cursor-pointer items-start gap-2 rounded-lg border border-[#E8ECE5] px-3 py-2 text-sm text-[#526B5A]">
+                          <input
+                            type="radio"
+                            name={item.id}
+                            value={option}
+                            checked={item.answer === option}
+                            onChange={() => updateAmbiguityAnswer(item.id, option)}
+                            className="mt-1"
+                          />
+                          <span>{option}</span>
+                        </label>
+                      ))}
+                      <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-dashed border-[#C9D5C8] px-3 py-2 text-sm text-[#526B5A]">
+                        <input
+                          type="radio"
+                          name={item.id}
+                          value={MANUAL_AMBIGUITY_REVIEW}
+                          checked={item.answer === MANUAL_AMBIGUITY_REVIEW}
+                          onChange={() => updateAmbiguityAnswer(item.id, MANUAL_AMBIGUITY_REVIEW)}
+                          className="mt-1"
+                        />
+                        <span>I’ll correct the preparation list myself</span>
+                      </label>
+                    </div>
+                    {item.answer && (
+                      <p className="mt-3 text-xs leading-5 text-[#526B5A]" role="status">
+                        {item.answer === MANUAL_AMBIGUITY_REVIEW
+                          ? "Manual review selected. Check and correct the preparation list below."
+                          : "Your interpretation is recorded for this review. Check the preparation list below and make any needed corrections."}
+                      </p>
+                    )}
+                  </fieldset>
                 ))}
+                {!allAmbiguitiesResolved && (
+                  <p className="text-xs font-medium text-[#8A6540]" role="status">Answer each question or choose manual review before continuing.</p>
+                )}
               </div>
             )}
             <div className="mt-5 space-y-3">
@@ -621,7 +670,7 @@ export default function AhuvaKitchen() {
               </button>
               <button
                 type="button"
-                disabled={!allPreparationsNamed}
+                disabled={!allPreparationsNamed || !allAmbiguitiesResolved}
                 onClick={() => setStage("ingredients")}
                 className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40"
               >
