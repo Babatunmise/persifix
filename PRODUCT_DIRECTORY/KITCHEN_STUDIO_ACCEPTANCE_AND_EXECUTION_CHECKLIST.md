@@ -434,3 +434,9 @@ A review of the full Cooking-assistant response contract found that it rejected 
 
 **Verification boundary:** A direct regex smoke check confirmed all five new examples are blocked. The code and test commits are `b7990b9b5a9d3e9aa8203e353589a1216eaa2103` and `404b8a2e8e92f1e07c005de3b5c778c1dd6203a3`. No GitHub Actions run has yet been found for the new test commit; do not report the new guard as CI-verified until a full run passes. Vercel still reports the build-rate limit, and no current READY Preview exists. Both DeepSeek gates remain false.
 
+
+
+## Output-guard CI correction — 4 December 2026
+
+The first attempt to expand the qualitative-claim guard used a multi-line JavaScript regex literal, which is invalid syntax. GitHub Actions run #325 (`47356331431`) correctly caught this at the Ahuva test step with `SyntaxError: Invalid regular expression: missing /`; lint, TypeScript and build were skipped. The guard was corrected to a valid single-line regex in commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`. GitHub Actions run #326 (`47356454258`) has started against that corrected PR head and is still in progress. The five qualitative-claim examples pass a direct regex smoke check, but the full test suite and application build are not yet verified for the corrected commit. Do not mark the hardening complete until run #326 passes.
+
