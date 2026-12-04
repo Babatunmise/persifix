@@ -563,3 +563,31 @@ This is the milestone summary for quick orientation. The full append-only eviden
 **Acceptance boundary:** Implemented and CI-verified, but not yet independently exercised in an authenticated user session or accepted by the founder. PR #15 remains open, draft, and unmerged. No Production change, migration, or release occurred.
 
 **Next action:** Review the new ambiguity interaction and retry experience in a non-provider authenticated journey; define the privacy-safe session recovery design; then continue full Cooking acceptance. Any live DeepSeek request requires fresh, specific founder approval.
+
+
+## 18. Founder product standard — full Ahuva intelligence and Kitchen Studio completion (4 December 2026)
+
+**Founder decision and delivery standard:** Ahuva is to be delivered as a complete, genuinely working AI-powered cooking companion. DeepSeek is the settled AI engine. Its purpose is to add intelligence throughout the product experience alongside the structured product systems already designed. The product must not be reduced to a meal-decomposition demonstration, a narrow AI preview, or a collection of attractive but incomplete screens.
+
+**Required experience across the Cooking journey:**
+- Understand natural-language meal intentions and the user's actual cooking context.
+- Identify and link distinct preparations within one meal; support correction without forcing re-entry.
+- Ask concise, context-sensitive clarifying questions only when the answer changes the next useful action.
+- Understand ingredients, ingredient variants, quantities, preparation roles, cooking methods, and preparation-specific intended use.
+- Provide useful, adaptive cooking-stage assistance and practical alternatives.
+- Explain heart-health relevance and offer proportionate improvements that preserve flavour, cuisine, affordability, and user choice.
+- Use structured domain services, reliable food-composition sources, deterministic calculations, explicit provenance, and verified safety rules alongside AI reasoning.
+- Preserve user confirmation and correction for structured facts and consequential decisions; AI suggestions must not silently become confirmed records.
+- Handle incomplete input, ambiguity, provider failure, retries, and session continuity as part of the real journey.
+
+**Architecture standard:** DeepSeek supplies language understanding and contextual reasoning throughout the Ahuva experience, not only the first decomposition step. Structured product logic remains the system of record for validated facts, calculations, state transitions, nutrition values, and safety decisions. This is a complementary architecture: AI intelligence plus the product's structured foundations. It is not permission to invent nutrition values, clinical conclusions, or food-safety guarantees.
+
+**No artificial product limitation:** Do not design Ahuva as a permanently restricted single-capability preview. Build the complete intended Cooking functionality and test realistic, varied user scenarios. Privacy, transparent consent, security, clinical integrity, and provider obligations must be implemented as product requirements, not used as a reason to defer unrelated safe functionality indefinitely. Do not transmit direct identifiers or sensitive health, medication, allergy, or other restricted records to DeepSeek without an explicitly reviewed and authorised data flow. This boundary does not prevent building the full experience with ordinary meal and cooking context, verified data, and appropriate safeguards.
+
+**Acceptance standard:** Engineering progress is measured by complete, useful, reliable user journeys—not UI previews, isolated helper tests, CI success, or deployment status alone. A feature is not accepted until the founder can exercise the intended workflow with realistic inputs and observe the expected behaviour, including correction and failure recovery.
+
+**Kitchen Studio delivery objective:** Founder expects to complete and move on from Kitchen Studio on 4 December 2026. Hephaestus must therefore prioritise the smallest coherent set of remaining work required to deliver the complete Cooking experience, close genuine blockers, and demonstrate end-to-end acceptance. Do not expand scope or reopen settled product decisions. Once Cooking and its Kitchen Studio dependencies meet the acceptance standard, record the verified outcome and move the roadmap to the next Ahuva destination rather than continuing indefinite preview iterations.
+
+**Current status — not to be misrepresented:** This is an approved product direction and delivery standard. It does not mean the full functionality is already implemented or verified. The previously recorded implementation branch, draft PR #15, gate state, and provider-request history remain as last verified until rechecked. No DeepSeek request, gate change, merge, Production action, or release is claimed by this decision record. Any external data flow must still follow the exact consent, privacy, security, and approval requirements applicable to that flow.
+
+**Immediate execution direction:** Reconcile the current implementation against the complete Cooking acceptance criteria; identify only the remaining user-visible gaps; implement the full AI-assisted journey with DeepSeek as the intelligence layer; validate it using realistic meal/cooking scenarios; then present one coherent acceptance result and an honest list of any residual blockers. Keep the Master Handover and this timeline synchronised.
