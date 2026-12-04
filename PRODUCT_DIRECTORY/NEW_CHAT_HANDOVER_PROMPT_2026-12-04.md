@@ -206,3 +206,14 @@ The Notion companion Master Handover is page `42cacb0c-9e2c-817b-a5ea-cbbbc90b7d
 - Vercel rate-limited the latest commit; no READY Preview exists for it. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, so it does not include the latest calendar-validation changes.
 - DeepSeek remains fail-closed. No provider request, dataset ingestion, migration, Production write, PR retarget, merge or release.
 - Continue the Cooking vertical slice; do not treat CI success as user-journey acceptance.
+
+
+## Latest execution checkpoint — 4 December 2026
+
+- Current implementation branch: `feat/ahuva-kitchen-studio-completion`; 108 commits ahead, 0 behind `ahuva/unified-cooking-route`.
+- Latest commit: `2600fb0a96bb8e019127e20bb85829b64bfb5eb8`.
+- Latest CI: run #316 (`47343946550`) passed meal/preparation tests, lint, TypeScript and full Next.js build.
+- Manual Cooking fallback implemented: users can continue without AI consent; the full meal description is retained as one editable preparation draft and no automatic dish-boundary guesses are made. Users can split/add preparations. The fallback is also available after AI errors without another request.
+- Latest Preview is blocked by Vercel's build rate limit. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, which predates the fallback. Do not claim the latest code has been Preview-tested.
+- DeepSeek remains fail-closed. No provider request, dataset import, migration, Production write, PR retarget, merge or release.
+- Continue the Cooking vertical slice; manual fallback code and CI success do not constitute authenticated user-journey acceptance.
