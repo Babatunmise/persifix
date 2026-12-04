@@ -669,3 +669,19 @@ This is the milestone summary for quick orientation. The full append-only eviden
 **Verification:** GitHub Actions run #270 completed successfully: tests, lint, dependency audit, TypeScript and full Next.js build all passed. Vercel Preview for the latest date-validation fix is READY.
 
 **Current status:** Source licence is verified for CNF 2026. Data coverage, import, regional source selection and full nutrition assessment remain outstanding.
+
+
+## 23. CNF-to-USDA SR Legacy lineage comparison — 4 December 2026
+
+**Report:** `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`.
+
+A read-only GitHub Actions workflow downloaded the official CNF 2026 and USDA FoodData Central SR Legacy April 2018 archives and completed a deterministic NDB-number comparison.
+
+- CNF has 4,798 raw non-empty USDA NDB fields (4,622 distinct raw values); normalization produced 4,619 valid numeric NDB codes.
+- 4,448 distinct normalized codes matched SR Legacy, covering 4,615 CNF food records.
+- Candidate SR Legacy nutrient values exist for CNF foods missing or blocked in CNF: sodium 4, potassium 5, total fat 2, saturated fat 137, dietary fibre 1,067, energy 2, protein 2.
+- The 1,067 possible fibre matches are a promising source supplement, but not approved replacement values. They require food identity, food form, preparation-state, nutrient-basis and provenance validation.
+- SR Legacy is the final April 2018 release and is no longer updated. It is a lineage reference/supplement, not the current source of truth. USDA Foundation Foods April 2026 is a newer analytical candidate for separate review.
+- The profile is not permission to overwrite CNF values. Keep source records separate and preserve provenance.
+
+**Status:** Lineage profile workflow run #4 succeeded. No source values were merged or substituted; no dataset import, database migration or Production write occurred. Next step is to validate the fibre and saturated-fat candidate matches and evaluate Foundation Foods.
