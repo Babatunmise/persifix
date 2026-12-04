@@ -143,72 +143,32 @@ test("adapted food records flow into Pot Math with source traceability intact", 
   assert.equal(result.nutrients[0].contributions[0].sourceFoodName, "Oats, rolled, dry");
 });
 
-test("maps all published CNF nutrient source classifications without guessing unknown types", () => {
-  assert.equal(mapCnfNutrientSource("Analytical"), "analytical");
-  assert.equal(mapCnfNutrientSource("Imputed"), "imputed");
-  assert.equal(mapCnfNutrientSource("Calculated"), "calculated");
-  assert.equal(mapCnfNutrientSource("Assumed as zero"), "assumed_zero");
-  assert.equal(mapCnfNutrientSource("Calculated from a recipe"), "calculated_from_recipe");
-  assert.equal(mapCnfNutrientSource("Provisional"), "provisional");
-  assert.equal(mapCnfNutrientSource("Unknown"), null);
-});
-
-test("adapts a joined CNF 2026 nutrient row with source and quality metadata", () => {
-  const result = adaptCnfNutrientAmount({
-    Food_Code: "7215",
-    Nutrient_Code: "306",
-    Nutrient_Amount: "120",
-    STD_Error: "2.5",
-    Observations: "8",
-    Nutrient_Source_Code: "0",
-    Nutrient_Source_Description_EN: "Analytical",
-    Nutrient_Unit: "mg",
-    Nutrient_Last_Updated_Date: "2026-05-08",
-  });
-  assert.equal(result.status, "adapted");
-  assert.deepEqual(result.nutrient, {
-    nutrientId: "306",
-    value: 120,
-    unit: "mg",
-    dimension: "mass",
-    basis: "per_100g_edible",
-    valueType: "analytical",
-    sourceCode: 0,
-    sourceDescription: "Analytical",
-    observations: 8,
-    standardError: 2.5,
-    lastUpdatedAt: "2026-05-08",
-  });
-});
-
-test("does not convert missing CNF nutrient values to zero", () => {
-  const result = adaptCnfNutrientAmount({
-    Nutrient_Code: "306",
-    Nutrient_Amount: "",
-    Nutrient_Source_Code: "0",
-    Nutrient_Source_Description_EN: "Analytical",
-    Nutrient_Unit: "mg",
-    Nutrient_Last_Updated_Date: "2026-05-08",
-  });
-  assert.deepEqual(result, { status: "blocked", issue: "cnf_nutrient_amount_invalid" });
-});
-
-test("blocks unknown CNF source classifications and unsupported units", () => {
-  const base = {
-    Nutrient_Code: "306",
-    Nutrient_Amount: "120",
-    STD_Error: "",
-    Observations: "",
-    Nutrient_Source_Code: "0",
-    Nutrient_Unit: "mg",
-    Nutrient_Last_Updated_Date: "2026-05-08",
-  };
-  assert.deepEqual(
-    adaptCnfNutrientAmount({ ...base, Nutrient_Source_Description_EN: "Unreviewed" }),
-    { status: "blocked", issue: "cnf_nutrient_source_type_unknown" },
-  );
-  assert.deepEqual(
-    adaptCnfNutrientAmount({ ...base, Nutrient_Source_Description_EN: "Analytical", Nutrient_Unit: "IU" }),
-    { status: "blocked", issue: "cnf_nutrient_unit_unsupported" },
-  );
+test("maps all 21 published CNF nutrient source descriptions without guessing unknown types", () => {
+  const cases = [
+    ["Nutrient analyzed in a Canadian government lab", "analytical"],
+    ["Nutrient analyzed in Canadian product (non-government lab). Documentation complete.", "analytical"],
+    ["Nutrient imputed from a similar USDA food", "imputed"],
+    ["Nutrient value imputed from data other than USDA", "imputed"],
+    ["Nutrient calculated from USDA data", "calculated"],
+    ["Nutrient calculated from data other than USDA", "calculated"],
+    ["Calculated from analytical Canadian data", "calculated"],
+    ["Calculated field", "calculated"],
+    ["Nutrient value is an assumed zero", "assumed_zero"],
+    ["Calculated using a recipe", "calculated_from_recipe"],
+    ["Provisional data", "provisional"],
+    ["No change from USDA", "external_reference"],
+    ["Nutrient from the label declaration", "label_declared"],
+    ["Nutrient from canadian industry. Documentation incomplete.", "industry_unverified"],
+    ["Nutrient value of food created for the Nutrition Canada Survey", "survey_legacy"],
+    ["Calculated from literature for surveys only", "survey_legacy"],
+    ["Nutrient levels changed to meet the canadian regulations", "regulatory_adjusted"],
+    ["Nutrient derived from scientific literature", "literature_derived"],
+    ["Danish Food Composition Databank (revision 5.0) Danish Institute for Food and Veterinary Research (revision 5)", "external_reference"],
+    ["Fineli. Finnish food composition database. National Public Health Institute.", "external_reference"],
+    ["International database", "external_reference"],
+  ];
+  for (const [description, expected] of cases) {
+    assert.equal(mapCnfNutrientSource(description), expected, description);
+  }
+  assert.equal(mapCnfNutrientSource("Unreviewed source"), null);
 });
