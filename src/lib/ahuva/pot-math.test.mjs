@@ -219,3 +219,57 @@ test("does not convert volume units into nutrient mass", () => {
   assert.equal(result.nutrients[0].total, null);
   assert.deepEqual(result.nutrients[0].unsupportedUnitIngredientUseIds, ["rice"]);
 });
+
+test("preserves CNF source metadata and refuses provisional nutrient totals", () => {
+  const provisional = foodRecord("provisional-food", {
+    sodium: 15,
+    valueType: "provisional",
+  });
+  provisional.nutrients[0].sourceCode = 5;
+  provisional.nutrients[0].sourceDescription = "Provisional";
+  provisional.nutrients[0].observations = 4;
+  provisional.nutrients[0].standardError = 1.2;
+  provisional.nutrients[0].lastUpdatedAt = "2026-05-08";
+
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", provisional, 100)],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review");
+  assert.deepEqual(result.nutrients[0].qualityReviewIngredientUseIds, ["food"]);
+  assert.equal(result.nutrients[0].contributions[0].sourceCode, 5);
+  assert.equal(result.nutrients[0].contributions[0].observations, 4);
+  assert.equal(result.nutrients[0].contributions[0].standardError, 1.2);
+  assert.equal(result.nutrients[0].contributions[0].lastUpdatedAt, "2026-05-08");
+});
+
+test("does not treat an assumed-zero nutrient as a verified zero in meal totals", () => {
+  const assumedZero = foodRecord("assumed-zero-food", {
+    sodium: 0,
+    valueType: "assumed_zero",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", assumedZero, 100)],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review");
+});
+
+test("rejects an assumed-zero source record if the published value is not zero", () => {
+  const invalid = foodRecord("invalid-assumed-zero", {
+    sodium: 5,
+    valueType: "assumed_zero",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", invalid, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(result.status, "blocked");
+  assert.ok(result.details.some((item) => item.issue === "assumed_zero_source_must_have_zero_value"));
+});
