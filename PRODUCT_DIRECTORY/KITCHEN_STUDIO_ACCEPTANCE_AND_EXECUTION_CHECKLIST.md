@@ -234,3 +234,16 @@ A read-only comparison found 4,448 distinct CNF NDB codes matching USDA SR Legac
 ## 13. USDA Foundation Foods source review — 4 December 2026
 
 The April 2026 Foundation Foods archive has 469 core food records; 87,990 total records include sample, sub-sample and acquisition metadata. Core nutrient coverage is sodium 85.93%, potassium 93.60%, total fat 88.06%, saturated fat 32.41%, fibre 51.39%, energy 28.78%, protein 90.62%. Use it only as a supplementary analytical source. No data import or migration occurred. See `PRODUCT_DIRECTORY/FDC_FOUNDATION_FOODS_2026_PROFILE_2026-12-04.md`.
+
+
+## 14. New-chat checkpoint and current phase reconciliation — 4 December 2026
+
+New-chat prompt: `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md`.
+
+- Current broader implementation branch: `feat/ahuva-kitchen-studio-completion`; 96 commits ahead and 0 behind `ahuva/unified-cooking-route`.
+- PR #15 is a separate open draft on the older DeepSeek meal-understanding branch. Do not treat it as the current broader branch.
+- Latest verified Preview: READY on commit `5c283c2015b844fd59fcdfe7d844fd17845b6f51`. Exact-head CI is not confirmed by the queried run endpoints; recheck it. Project `persifix` remains not Live.
+- Phase 2 is partially implemented; DeepSeek endpoint remains fail-closed and no provider request has been made.
+- Phase 3 source research has read-only CNF, SR Legacy and Foundation Foods profiles. No source merge/import or migration.
+- Phases 4–7 remain incomplete: full Cooking integration and acceptance, connected Pantry/Grocery/Saved workflows, persistence/recovery and final product acceptance.
+- Next: revalidate exact branch head, CI, Preview and provider gate; resolve branch/PR strategy; then complete the full vertical slice. Do not treat CI or Preview READY as product acceptance.
