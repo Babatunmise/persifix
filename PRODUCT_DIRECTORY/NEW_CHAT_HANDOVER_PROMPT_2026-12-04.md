@@ -1,3 +1,12 @@
+## Vercel deployment quota diagnosis — 4 December 2026, 15:45 WAT
+
+Vercel returned **100 deployment records in the preceding 24 hours**, matching the documented Hobby allowance of 100 deployments per day. The oldest record in that rolling window was created at **10:15:05 UTC on 4 December** (11:15:05 WAT). The last-hour query returned only 4 deployments, below the documented 32 builds/hour limit. No deployment is currently stuck in BUILDING. Official limit: https://vercel.com/docs/limits
+
+**Expected earliest recovery:** approximately **11:15 WAT on 5 December 2026**, when the oldest deployment reaches 24 hours. This should release the first deployment slot; capacity returns gradually as older records age out. This is an estimate because Vercel does not expose the exact quota reset timestamp in the project API.
+
+Do not trigger more deployment attempts. After the first slot should have returned, make one controlled Preview deployment of the latest validated commit. If still blocked, escalate to Vercel support rather than repeatedly retrying or upgrading without founder approval.
+
+
 ## Founder-side confirmations required before live AI or health-data deployment
 
 No account-owner action is needed to continue code and documentation work. Before the next gated stages, the founder will need to:
