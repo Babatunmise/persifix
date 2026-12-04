@@ -3,7 +3,7 @@ const isText = (value, max) => typeof value === "string" && value.trim().length 
 const isTextArray = (value, maxItems, maxLength) =>
   Array.isArray(value) && value.length <= maxItems && value.every((item) => isText(item, maxLength));
 
-const TOP_LEVEL_KEYS = new Set([
+const RESTRICTED_OUTPUT = /\\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\\b|\\b\\d+(?:\\.\\d+)?\\s?(?:mg|mcg|µg|mmol|kcal)\\b|\\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\\b/i;\n\nconst TOP_LEVEL_KEYS = new Set([
   "status",
   "assistantMessage",
   "interpretation",
