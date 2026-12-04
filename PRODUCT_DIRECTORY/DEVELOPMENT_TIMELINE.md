@@ -548,4 +548,4 @@ Recorded the exact Preview payload and boundaries in Master Handover Section 21.
 - Identified USDA FoodData Central as a CC0 candidate and FAO/INFOODS as a discovery directory, not a blanket licence. Global source selection remains source-by-source.
 - Extended Ahuva's food-composition contract to preserve source classifications and metadata; added explicit CNF source-type mapping and a joined-row adapter.
 - Hardened Pot Math: provisional and assumed-zero values cannot produce exact meal totals; imputed/calculated provenance is retained in outputs. Added tests for these cases.
-- GitHub Actions run #270 passed tests, lint, audit and TypeScript; full build was still in progress at the time of entry. No dataset import or database migration has occurred.
+- GitHub Actions run #270 completed successfully: tests, lint, audit, TypeScript and full Next.js build all passed. The latest Vercel Preview is rebuilding after the date-validation fix. No dataset import or database migration has occurred.
