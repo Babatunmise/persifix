@@ -1134,3 +1134,25 @@ The founder has reinforced the standing direction:
 - **No premature spend:** No OpenAI account creation, API-key configuration, provider activation, paid test, or engineering implementation is authorised by this clarification. Continue the current DeepSeek development plan.
 
 **Pricing note:** API prices are changeable and depend on model, processing tier, context length, cached input, tools and other usage. Any launch budget must be recalculated from the official pricing page at the time of selection. Token-volume examples are estimates, not a spending commitment.
+
+
+## AI provider operating decision — DeepSeek during build, selective delegation at launch — 4 December 2026
+
+**Founder-confirmed operating direction**
+
+- **Current build phase:** DeepSeek is the provider to use for getting Sanctos AI functionality working and validating the current product. Do not switch the active development effort to OpenAI or make OpenAI a build dependency.
+- **Current credit position:** The founder reports approximately **US$5 of DeepSeek API credit currently loaded** and intends this to cover controlled development/validation through the launch preparation period. Treat this as the available existing balance, not a guaranteed runway: monitor actual usage, keep requests bounded, and do not purchase/top up additional credit without explicit founder approval.
+- **At launch:** Sanctos is not DeepSeek-exclusive. Plan for selective workload delegation across providers. OpenAI remains the proposed candidate for approved sensitive-health-data workloads, subject to separate privacy, legal, contractual, security, jurisdictional and clinical approval. DeepSeek may continue for approved non-sensitive workloads if its API due diligence is satisfactory.
+- **Provider-independent architecture:** Keep the AI Gateway and provider adapters independent of any one vendor. Guardians must not call provider-specific APIs directly or assume DeepSeek is permanent. OpenAI integration and workload reassignment should be possible without rebuilding guardian experiences.
+- **Model selection:** Do not choose providers or models by brand, headline benchmark or price alone. Before launch, benchmark representative Sanctos tasks for factual accuracy, reasoning, safety-rule adherence, consistency, latency, reliability and total cost. Include Ahuva meal/ingredient reasoning, cardiovascular education, medication/substance safety, clinical navigation and simple classification. Use synthetic/non-sensitive test data unless a specific data flow has separately passed its privacy and approval gates.
+- **Cost controls:** Bound input/context and output, minimise unnecessary history, set retry limits, quotas and rate limits, meter usage by feature and user, and establish budget alerts and hard spending controls. Track total input, output, cached-token, reasoning/tool and retry costs; output-token limits alone do not cap spend. Measure AI cost per active and paid user against subscription revenue and gross margin.
+- **Clinical safeguards:** Provider models are assistive components, not clinical authorities. Keep deterministic nutrition calculations, clinical rules, safety checks, escalation behaviour and appropriate professional review independent of the model provider.
+
+**Approval and pause boundaries**
+
+This decision confirms DeepSeek as the current build provider and records the founder-reported existing credit balance. It does not authorise a credit top-up, OpenAI account/key creation, paid provider substitution, Production activation, use of real sensitive health data, hosting changes or any previously gated action. Existing AI endpoint flags remain fail-closed until their documented conditions are met and the required test approval is given. The engineering pause and Vercel deployment-rate-limit restriction remain in force unless separately lifted by the founder; documentation updates do not resume engineering or deployment work.
+
+**Decision rationale**
+
+Use the existing low-cost DeepSeek allocation to complete and validate the product foundation while preserving the option to route higher-stakes or otherwise better-suited workloads to another approved provider at launch. Optimise for user value, clinical safety, privacy, reliability and sustainable unit economics—not provider loyalty.
+
