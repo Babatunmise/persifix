@@ -69,12 +69,14 @@ def main() -> None:
             if row.get("nutrient_nbr", "").strip() == number
         }
         food_ids = {row.get("fdc_id", "").strip() for row in foods if row.get("fdc_id", "").strip()}
-        data_type_counts = Counter(row.get("data_type", "").strip() or "not_recorded" for row in foods)
+        data_type_by_food_id = {row.get("fdc_id", "").strip(): row.get("data_type", "").strip() or "not_recorded" for row in foods if row.get("fdc_id", "").strip()}
+        data_type_counts = Counter(data_type_by_food_id.values())
         unique_descriptions = {row.get("description", "").strip() for row in foods if row.get("description", "").strip()}
         covered: dict[str, set[str]] = defaultdict(set)
         row_counts: Counter[str] = Counter()
         data_points: dict[str, Counter[str]] = {key: Counter() for key in NUTRIENTS}
         derivations: dict[str, Counter[str]] = {key: Counter() for key in NUTRIENTS}
+        covered_by_type: dict[str, dict[str, set[str]]] = {key: defaultdict(set) for key in NUTRIENTS}
         with zf.open(files["food_nutrient"]) as raw:
             text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
             for row in csv.DictReader(text):
@@ -83,6 +85,7 @@ def main() -> None:
                 amount = row.get("amount", "").strip()
                 if key and food_id and amount:
                     covered[key].add(food_id)
+                    covered_by_type[key][data_type_by_food_id.get(food_id, "not_recorded")].add(food_id)
                     row_counts[key] += 1
                     points = row.get("data_points", "").strip() or "not_recorded"
                     data_points[key][points] += 1
@@ -99,6 +102,14 @@ def main() -> None:
                 "nutrient_rows_with_value": row_counts[key],
                 "data_points_distribution": dict(data_points[key]),
                 "derivation_id_distribution": dict(derivations[key]),
+                "coverage_by_data_type": {
+                    data_type: {
+                        "food_records": data_type_counts.get(data_type, 0),
+                        "foods_with_value": len(type_food_ids),
+                        "coverage_percent": round(len(type_food_ids) / data_type_counts[data_type] * 100, 2) if data_type_counts.get(data_type) else 0,
+                    }
+                    for data_type, type_food_ids in covered_by_type[key].items()
+                },
             }
 
         report = {
