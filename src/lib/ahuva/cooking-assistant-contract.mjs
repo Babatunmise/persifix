@@ -3,7 +3,13 @@ const isText = (value, max) => typeof value === "string" && value.trim().length 
 const isTextArray = (value, maxItems, maxLength) =>
   Array.isArray(value) && value.length <= maxItems && value.every((item) => isText(item, maxLength));
 
-const RESTRICTED_OUTPUT = /\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\b|\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|mmol|kcal)\b|\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\b/i;
+const RESTRICTED_OUTPUT =
+  /\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\b
+  |\b(?:heart[- ]healthy|blood[- ]pressure[- ]friendly|bp[- ]friendly|low[- ]sodium|low[- ]salt)\b
+  |\b(?:supports?|improves?|benefits?|promotes?)\s+(?:your\s+)?(?:heart|cardiovascular)\s+health\b
+  |\b(?:good|better|best|healthier|safe|suitable|beneficial)\s+for\s+(?:(?:people|someone|those)\s+with\s+)?(?:your\s+)?(?:blood pressure|hypertension|cholesterol|heart health|cardiovascular health)\b
+  |\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|mmol|kcal)\b
+  |\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\b/i;
 
 const TOP_LEVEL_KEYS = new Set([
   "status",
