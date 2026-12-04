@@ -2,6 +2,12 @@ const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const VALUE_TYPES = new Set(["analytical", "imputed", "calculated", "assumed_zero", "calculated_from_recipe", "provisional", "estimated", "external_reference", "label_declared", "industry_unverified", "survey_legacy", "regulatory_adjusted", "literature_derived"]);
 const NUTRIENT_DIMENSIONS = new Set(["mass", "energy"]);
 
+export function isValidIsoDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /**
  * Validate a source-attributed food-composition record.
  * This is a data contract only; it does not import or approve any dataset.
