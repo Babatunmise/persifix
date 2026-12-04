@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adaptFoodCompositionRecord, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
+import { adaptFoodCompositionRecord, mapCnfNutrientSource, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
 import { calculateMealNutrients } from "./pot-math.mjs";
 
 const source = {
@@ -141,4 +141,14 @@ test("adapted food records flow into Pot Math with source traceability intact", 
   assert.equal(result.nutrients[0].total, 1);
   assert.equal(result.nutrients[0].contributions[0].sourceFoodId, "oats-123");
   assert.equal(result.nutrients[0].contributions[0].sourceFoodName, "Oats, rolled, dry");
+});
+
+test("maps all published CNF nutrient source classifications without guessing unknown types", () => {
+  assert.equal(mapCnfNutrientSource("Analytical"), "analytical");
+  assert.equal(mapCnfNutrientSource("Imputed"), "imputed");
+  assert.equal(mapCnfNutrientSource("Calculated"), "calculated");
+  assert.equal(mapCnfNutrientSource("Assumed as zero"), "assumed_zero");
+  assert.equal(mapCnfNutrientSource("Calculated from a recipe"), "calculated_from_recipe");
+  assert.equal(mapCnfNutrientSource("Provisional"), "provisional");
+  assert.equal(mapCnfNutrientSource("Unknown"), null);
 });
