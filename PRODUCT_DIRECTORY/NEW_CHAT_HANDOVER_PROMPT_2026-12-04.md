@@ -1,3 +1,23 @@
+## Vercel commercial-plan and data-use review — 4 December 2026
+
+The Vercel team plan has not been confirmed through the available project metadata. Do not assume it is Hobby or Pro.
+
+Official Vercel materials reviewed:
+- The Hobby plan is restricted to personal/non-commercial use; Vercel says commercial platform usage requires Pro or Enterprise. Sanctos is intended to be a commercial SaaS, so if the connected team is on Hobby, it must not be used for Sanctos commercial production.
+- Vercel's Terms of Service (last updated 19 October 2026) state that, on Hobby or trial Pro, Vercel may use “Your Content” to train its AI/ML models and share it with third parties for product development. The scope and interaction with the DPA must be reviewed before processing any real user health data or relying on this hosting arrangement for production.
+- The official limits documentation lists Hobby limits of 32 builds per hour and 100 deployments per day. The current GitHub Vercel status is `upgradeToPro=build-rate-limit`, but the status alone does not identify which counter was reached or its reset time.
+
+**Governance:** Do not upgrade, add a payment method, start a trial, or move hosting providers without founder approval. First inspect the Vercel team's actual plan and Usage dashboard. If it is Hobby, the founder must decide between an appropriate commercial plan and a separately assessed hosting alternative before commercial production. Do not circumvent rate limits or create alternate accounts to bypass them.
+
+The current work remains Preview-only with synthetic/disposable data. No Production variables or deployments were changed.
+
+Official references:
+- [Vercel Terms of Service](https://vercel.com/legal/terms)
+- [Vercel Fair Use Guidelines](https://vercel.com/docs/limits/fair-use-guidelines)
+- [Vercel Limits](https://vercel.com/docs/limits)
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa)
+
+
 ## Output-guard validation completed — 4 December 2026
 
 The syntax issue from the first output-guard attempt was corrected in implementation commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`. GitHub Actions run #326 (`47356454258`) has now completed successfully on the current PR head.
