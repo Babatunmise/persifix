@@ -10,6 +10,7 @@ import { supabase } from "@/supabase";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
+import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -137,7 +138,12 @@ export default function AhuvaKitchen() {
         },
         body: JSON.stringify({ description: mealDescription.trim(), consent: true }),
       });
-      const result: unknown = await response.json();
+      let result: unknown;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Ahuva received an unreadable response. Your meal description is still here; please try again.");
+      }
       if (!response.ok || !result || typeof result !== "object") {
         const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
           ? result.error
@@ -173,7 +179,7 @@ export default function AhuvaKitchen() {
       invalidateReview();
       setStage("review");
     } catch (error) {
-      setAiError(error instanceof Error ? error.message : "Ahuva is temporarily unavailable. Please try again.");
+      setAiError(mealUnderstandingErrorMessage(error));
     } finally {
       setIsInterpreting(false);
     }
