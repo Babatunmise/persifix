@@ -3,7 +3,9 @@ const isText = (value, max) => typeof value === "string" && value.trim().length 
 const isTextArray = (value, maxItems, maxLength) =>
   Array.isArray(value) && value.length <= maxItems && value.every((item) => isText(item, maxLength));
 
-const RESTRICTED_OUTPUT = /\\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\\b|\\b\\d+(?:\\.\\d+)?\\s?(?:mg|mcg|µg|mmol|kcal)\\b|\\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\\b/i;\n\nconst TOP_LEVEL_KEYS = new Set([
+const RESTRICTED_OUTPUT = /\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\b|\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|mmol|kcal)\b|\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\b/i;
+
+const TOP_LEVEL_KEYS = new Set([
   "status",
   "assistantMessage",
   "interpretation",
@@ -122,12 +124,26 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     if (expectedText !== null && servings !== expectedText) {
       return { ok: false, reason: "serving_count_drift" };
     }
+    if (expectedText === null && servings !== "") {
+      return { ok: false, reason: "serving_count_not_supplied" };
+    }
 
     plan = {
       servings: expectedText ?? servings,
       preparation: preparation.map((step) => step.trim()),
       ingredients,
     };
+  }
+
+  const responseText = [
+    value.assistantMessage,
+    interpretation,
+    ...questions,
+    ...recommendations.flatMap((item) => [item.title, item.detail]),
+    ...(plan ? [plan.servings, ...plan.preparation, ...plan.ingredients.flatMap((item) => [item.name, item.amount])] : []),
+  ].join(" ");
+  if (RESTRICTED_OUTPUT.test(responseText)) {
+    return { ok: false, reason: "unreviewed_health_or_safety_claim" };
   }
 
   if (value.status === "needs_clarification" && plan !== null) {
