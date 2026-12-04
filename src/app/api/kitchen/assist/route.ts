@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import {
   authenticateRequest,
@@ -234,6 +235,8 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: "deepseek-flash",
+        // One-time opaque ID isolates this request cache without sending a Sanctos account identifier.
+        user_id: randomUUID(),
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: JSON.stringify(userPayload) },
