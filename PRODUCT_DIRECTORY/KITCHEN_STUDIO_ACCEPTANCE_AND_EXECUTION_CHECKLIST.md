@@ -201,3 +201,14 @@ The founder has directed execution of the full Kitchen Studio objective. The acc
 - **Phases 4–7:** Not yet accepted. Cooking workspace integration, Guidance, connected Kitchen Studio modules, persistence, and final end-to-end verification remain outstanding.
 
 Latest code evidence: Preview for `d284ed623a6d89e19d3c5426057bdabbe870e791` is READY. GitHub Actions run #254 completed successfully: tests, lint, audit, TypeScript and full Next.js build all passed. This does not constitute user-journey acceptance.
+
+
+## 10. DeepSeek provider approval gate — 4 December 2026
+
+The new Cooking-assistance UI and endpoint are integrated in code, but are deliberately fail-closed. Both `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED` and `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED` remain disabled/unset. The user-facing controls are disabled until approval.
+
+The proposed Preview payload is limited to meal description; preparation names; entered ingredient names, amounts and preparation states; portion context; sodium-source and cooking-fat clarifications; intended-use choices; Cooking mode; and up to eight conversation turns. No Sanctos account ID, user profile, BP readings, medication list, diagnoses or stored health records are included. Pattern-based checks and partial identifier removal reduce risk but do not guarantee detection/removal of names or addresses. The UI explicitly tells users not to submit personal identifiers or sensitive health details.
+
+The official DeepSeek Open Platform Terms require downstream developers to disclose processing and obtain consent or another valid legal basis; the first-party DeepSeek Privacy Policy does not cover end-user data processed in downstream applications. Public materials reviewed do not clearly settle API-specific prompt retention, processing location, training use or no-training guarantees. See Master Handover Section 21 for the source links and detailed findings.
+
+**Exit gate before activation:** written API-specific clarification from DeepSeek, appropriate privacy/legal review for applicable jurisdictions, and explicit founder approval of this exact Preview-only data flow. No provider request has been made. A checkbox or founder product directive does not replace legal obligations.
