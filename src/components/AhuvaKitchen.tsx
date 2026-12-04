@@ -212,9 +212,10 @@ export default function AhuvaKitchen() {
 
   function continueManually() {
     const draft = createManualPreparationDraft(mealDescription);
-    if (!draft.ok) return;
+    const manualPreparations = draft.value?.preparations;
+    if (!draft.ok || !manualPreparations) return;
 
-    setPreparations(draft.value.preparations.map(({ name }) => makePreparation(name, newId())));
+    setPreparations(manualPreparations.map(({ name }) => makePreparation(name, newId())));
     setAiMessage("Let's organise your meal together. You can split this description into separate preparations or add them yourself.");
     setAiAmbiguities([]);
     setSharedIngredientDraft("");
