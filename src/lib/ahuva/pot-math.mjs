@@ -92,7 +92,7 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       dimensions.add(nutrient.dimension);
       units.add(normalized.unit);
       valueTypes.add(nutrient.valueType);
-      if (nutrient.valueType === "assumed_zero" || nutrient.valueType === "provisional") {
+      if (["assumed_zero", "provisional", "industry_unverified", "survey_legacy"].includes(nutrient.valueType)) {
         qualityReviewIngredientUseIds.push(use.id);
       }
       contributions.push({
@@ -174,9 +174,9 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       valueTypes: [...valueTypes],
       quality: valueTypes.size === 1 && valueTypes.has("analytical")
         ? "analytical"
-        : [...valueTypes].every((type) => type === "analytical")
-          ? "analytical"
-          : [...valueTypes].some((type) => ["imputed", "calculated", "calculated_from_recipe", "estimated"].includes(type))
+        : valueTypes.has("external_reference")
+          ? "external_reference"
+          : [...valueTypes].some((type) => ["imputed", "calculated", "calculated_from_recipe", "estimated", "label_declared", "regulatory_adjusted", "literature_derived"].includes(type))
             ? "derived_or_estimated"
             : "mixed",
       contributions,
