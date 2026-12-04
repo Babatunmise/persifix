@@ -57,7 +57,7 @@ export function adaptCnfNutrientAmount(row) {
     return { status: "blocked", issue: "cnf_nutrient_quality_metadata_invalid" };
   }
   if (!valueType) return { status: "blocked", issue: "cnf_nutrient_source_type_unknown" };
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(lastUpdatedAt)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lastUpdatedAt)) {
     return { status: "blocked", issue: "cnf_nutrient_update_date_invalid" };
   }
 
