@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Download and profile Health Canada's public CNF 2026 snapshot.
+
+This is a read-only source-quality assessment. It does not import data into
+Sanctos, modify source values, write to Supabase, or commit the dataset.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import re
+import sys
+import tempfile
+import urllib.request
+import zipfile
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+DATA_URL = (
+    "https://open.canada.ca/data/dataset/"
+    "1b6139bd-ed7e-4043-bc28-ff00e10f3109/resource/"
+    "019f2a90-e3a9-489d-b6e1-f74f4ba1d006/download/"
+    "cnf_fcen_all-files-data_2026.zip"
+)
+OUTPUT = Path("/tmp/cnf-2026-profile.json")
+
+REQUIRED_TAGS = {
+    "sodium": ["NA"],
+    "potassium": ["K"],
+    "total_fat": ["FAT"],
+    "saturated_fat": ["FASAT"],
+    "dietary_fibre": ["FIBTG"],
+    "energy_kcal": ["ENERC_KCAL"],
+    "protein": ["PROCNT"],
+}
+
+TABLE_SIGNATURES = {
+    "food_name": {"Food_Code", "Food_Description_EN"},
+    "nutrient_amount": {"Food_Code", "Nutrient_Code", "Nutrient_Amount", "Nutrient_Source_Code"},
+    "nutrient_name": {"Nutrient_Code", "Nutrient_Unit", "Nutrient_Name_EN", "Tagname"},
+    "nutrient_source": {"Nutrient_Source_Code", "Nutrient_Source_Description_EN"},
+    "food_group": {"CNF_Food_Group_Code", "CNF_Food_Group_Description_EN"},
+    "food_source": {"Food_Source_Code", "Food_Source_Description_EN"},
+    "measure_weight": {"Food_Code", "Measure_Weight_Conversion"},
+}
+
+
+def download_snapshot() -> tuple[bytes, str]:
+    request = urllib.request.Request(
+        DATA_URL,
+        headers={"User-Agent": "Sanctos-CNF-Source-Profile/1.0"},
+    )
+    with urllib.request.urlopen(request, timeout=120) as response:
+        payload = response.read()
+    return payload, hashlib.sha256(payload).hexdigest()
+
+
+def csv_header(zf: zipfile.ZipFile, name: str) -> set[str]:
+    with zf.open(name) as raw:
+        text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+        reader = csv.reader(text)
+        try:
+            return {cell.strip() for cell in next(reader)}
+        except StopIteration:
+            return set()
+
+
+def discover_tables(zf: zipfile.ZipFile) -> dict[str, str]:
+    csv_files = [name for name in zf.namelist() if name.lower().endswith(".csv")]
+    found: dict[str, str] = {}
+    for name in csv_files:
+        header = csv_header(zf, name)
+        for table, signature in TABLE_SIGNATURES.items():
+            if signature.issubset(header):
+                if table in found:
+                    raise RuntimeError(f"Multiple CSVs match table {table}: {found[table]}, {name}")
+                found[table] = name
+    missing = sorted(set(TABLE_SIGNATURES) - set(found))
+    if missing:
+        raise RuntimeError(f"Required CNF tables not found: {missing}; CSV files={csv_files}")
+    return found
+
+
+def read_small_table(zf: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
+    with zf.open(name) as raw:
+        text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+        return list(csv.DictReader(text))
+
+
+def clean(value: str | None) -> str:
+    return (value or "").strip()
+
+
+def main() -> int:
+    started = datetime.now(timezone.utc).isoformat()
+    payload, sha256 = download_snapshot()
+
+    with zipfile.ZipFile(io.BytesIO(payload)) as zf:
+        tables = discover_tables(zf)
+        foods = read_small_table(zf, tables["food_name"])
+        nutrient_names = read_small_table(zf, tables["nutrient_name"])
+        nutrient_sources = read_small_table(zf, tables["nutrient_source"])
+        food_groups = read_small_table(zf, tables["food_group"])
+        food_sources = read_small_table(zf, tables["food_source"])
+        measures = read_small_table(zf, tables["measure_weight"])
+
+        food_ids = {clean(row.get("Food_Code")) for row in foods if clean(row.get("Food_Code"))}
+        group_counts = Counter(clean(row.get("CNF_Food_Group_Code")) for row in foods)
+        source_counts = Counter(clean(row.get("Food_Source_Code")) for row in foods)
+        food_group_names = {
+            clean(row.get("CNF_Food_Group_Code")): clean(row.get("CNF_Food_Group_Description_EN"))
+            for row in food_groups
+        }
+        food_source_names = {
+            clean(row.get("Food_Source_Code")): clean(row.get("Food_Source_Description_EN"))
+            for row in food_sources
+        }
+
+        nutrient_by_code = {
+            clean(row.get("Nutrient_Code")): {
+                "name": clean(row.get("Nutrient_Name_EN")),
+                "unit": clean(row.get("Nutrient_Unit")),
+                "tagname": clean(row.get("Tagname")).upper(),
+            }
+            for row in nutrient_names
+        }
+        source_by_code = {
+            clean(row.get("Nutrient_Source_Code")): clean(row.get("Nutrient_Source_Description_EN"))
+            for row in nutrient_sources
+        }
+
+        selected_codes: dict[str, set[str]] = {}
+        selected_tags: dict[str, str | None] = {}
+        for nutrient, candidates in REQUIRED_TAGS.items():
+            matches = [
+                code for code, record in nutrient_by_code.items()
+                if record["tagname"] in candidates
+            ]
+            if nutrient == "energy_kcal" and not matches:
+                matches = [
+                    code for code, record in nutrient_by_code.items()
+                    if record["tagname"] in {"ENERC", "ENERC_KJ"}
+                ]
+            selected_codes[nutrient] = set(matches)
+            selected_tags[nutrient] = (
+                nutrient_by_code[matches[0]]["tagname"] if matches else None
+            )
+
+        covered: dict[str, set[str]] = defaultdict(set)
+        source_distribution: dict[str, Counter[str]] = {
+            nutrient: Counter() for nutrient in REQUIRED_TAGS
+        }
+        all_source_distribution: Counter[str] = Counter()
+        nutrient_row_counts: Counter[str] = Counter()
+        missing_amount_rows = 0
+        unknown_source_rows = 0
+        total_nutrient_rows = 0
+        date_values: list[str] = []
+
+        with zf.open(tables["nutrient_amount"]) as raw:
+            text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+            reader = csv.DictReader(text)
+            for row in reader:
+                total_nutrient_rows += 1
+                food_code = clean(row.get("Food_Code"))
+                nutrient_code = clean(row.get("Nutrient_Code"))
+                amount = clean(row.get("Nutrient_Amount"))
+                source_code = clean(row.get("Nutrient_Source_Code"))
+                source_type = source_by_code.get(source_code, "")
+                if not source_type:
+                    unknown_source_rows += 1
+                else:
+                    all_source_distribution[source_type] += 1
+                updated = clean(row.get("Nutrient_Last_Updated_Date"))
+                if updated:
+                    date_values.append(updated)
+                if not amount:
+                    missing_amount_rows += 1
+                    continue
+                nutrient_meta = nutrient_by_code.get(nutrient_code, {})
+                tag = nutrient_meta.get("tagname", "")
+                for nutrient, codes in selected_codes.items():
+                    if nutrient_code in codes:
+                        covered[nutrient].add(food_code)
+                        source_distribution[nutrient][source_type or "UNKNOWN"] += 1
+                        nutrient_row_counts[nutrient] += 1
+
+        coverage = {}
+        for nutrient, codes in selected_codes.items():
+            food_count = len(covered[nutrient])
+            coverage[nutrient] = {
+                "matched_tagname": selected_tags[nutrient],
+                "matched_nutrient_codes": sorted(codes),
+                "foods_with_value": food_count,
+                "foods_without_value_or_record": max(0, len(food_ids) - food_count),
+                "coverage_percent": round((food_count / len(food_ids)) * 100, 2) if food_ids else 0,
+                "nutrient_rows_with_value": nutrient_row_counts[nutrient],
+                "source_type_distribution": dict(source_distribution[nutrient]),
+            }
+
+        report = {
+            "dataset": "Canadian Nutrient File 2026",
+            "publisher": "Health Canada",
+            "dataset_url": "https://open.canada.ca/data/en/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109",
+            "download_url": DATA_URL,
+            "license": "Open Government Licence - Canada; CNF copyright guidance applies",
+            "download_sha256": sha256,
+            "profiled_at_utc": datetime.now(timezone.utc).isoformat(),
+            "profile_started_at_utc": started,
+            "archive_bytes": len(payload),
+            "csv_tables": tables,
+            "counts": {
+                "food_records": len(food_ids),
+                "nutrient_definitions": len(nutrient_names),
+                "nutrient_amount_rows": total_nutrient_rows,
+                "measure_weight_rows": len(measures),
+                "food_group_records": len(food_groups),
+                "food_source_records": len(food_sources),
+                "food_groups_used": {
+                    food_group_names.get(code, code): count
+                    for code, count in group_counts.items()
+                },
+                "food_sources_used": {
+                    food_source_names.get(code, code): count
+                    for code, count in source_counts.items()
+                },
+                "english_alternate_description_coverage": sum(
+                    1 for row in foods if clean(row.get("Alternate_Description_EN"))
+                ),
+                "french_alternate_description_coverage": sum(
+                    1 for row in foods if clean(row.get("Alternate_Description_FR"))
+                ),
+                "food_records_with_french_name": sum(
+                    1 for row in foods if clean(row.get("Food_Description_FR"))
+                ),
+                "food_records_with_scientific_name": sum(
+                    1 for row in foods if clean(row.get("Scientific_Name"))
+                ),
+            },
+            "required_nutrient_coverage": coverage,
+            "nutrient_source_distribution_all_rows": dict(all_source_distribution),
+            "unknown_nutrient_source_rows": unknown_source_rows,
+            "rows_with_missing_nutrient_amount": missing_amount_rows,
+            "nutrient_record_update_date_range": {
+                "earliest": min(date_values) if date_values else None,
+                "latest": max(date_values) if date_values else None,
+            },
+            "warnings": [
+                "Coverage is measured by unique food records with a non-empty nutrient amount.",
+                "A missing value is not treated as zero.",
+                "This profile does not establish global coverage or clinical suitability.",
+                "Energy tag fallback must be reviewed if ENERC_KCAL is absent.",
+                "Source-type counts preserve the dataset's published descriptions.",
+            ],
+        }
+
+    OUTPUT.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    print(f"CNF_PROFILE_OUTPUT={OUTPUT}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as error:
+        print(f"CNF 2026 profile failed: {error}", file=sys.stderr)
+        raise
