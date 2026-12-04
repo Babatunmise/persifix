@@ -1,3 +1,11 @@
+# Output-guard validation completed — 4 December 2026
+
+Corrected the JavaScript regex syntax in commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`. GitHub Actions run #326 (`47356454258`) passed the full Ahuva unified Cooking checks: meal/preparation tests (including the five new qualitative cardiovascular/dietary-claim regression cases), lint, TypeScript checking and full Next.js build. The prior run #325 syntax failure is retained as historical evidence and was corrected.
+
+Vercel still reports `upgradeToPro=build-rate-limit`; no READY Preview exists for the corrected commit. Branch-scoped isolated Supabase Preview configuration is prepared, and both server gates plus the client assistant flag remain false. No provider request or Production action occurred.
+
+---
+
 ## Verified DeepSeek Preview configuration and provider due diligence — 4 December 2026
 
 This entry is the current verified configuration and provider-policy record.
