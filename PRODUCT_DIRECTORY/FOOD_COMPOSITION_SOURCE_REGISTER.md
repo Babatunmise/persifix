@@ -108,7 +108,9 @@ FDC contains several distinct data types with different provenance and update pa
 
 The API requires a data.gov key and has a published default limit of 1,000 requests/hour/IP. Bulk downloads are preferable for a versioned nutrition engine; runtime API calls should not be a dependency for calculating a user's meal.
 
-**Initial evaluation direction:** Prioritise Foundation Foods and FNDDS for review. Use SR Legacy only with its historical status visible. Defer Branded Foods until its provenance, data freshness and intended use are separately assessed. CC0 status does not remove the need to preserve source type and data quality.
+**Initial evaluation direction:** Prioritise Foundation Foods and FNDDS for review. Use SR Legacy as a historical lineage reference and possible supplement only with its 2018 final-release status visible. Defer Branded Foods until its provenance, data freshness and intended use are separately assessed. CC0 status does not remove the need to preserve source type and data quality.
+
+**CNF lineage profile:** A read-only comparison matched 4,448 distinct normalized CNF NDB codes to SR Legacy, covering 4,615 CNF food records. Potential missing/blocked CNF nutrient matches include 1,067 dietary-fibre values and 137 saturated-fat values. These are candidates only; they require food identity, form, preparation-state and provenance validation before any use. Full results: `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`.
 
 ## 4. FAO/INFOODS — regional source discovery
 
