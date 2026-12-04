@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateMealDecomposition } from "./meal-decomposition.mjs";
+import { createManualPreparationDraft, validateMealDecomposition } from "./meal-decomposition.mjs";
 
 const valid = {
   message: "I understand three separate preparations.",
@@ -55,4 +55,24 @@ test("accepts bounded ambiguity options", () => {
   });
   assert.equal(result.ok, true);
   assert.equal(result.value.ambiguities.length, 1);
+});
+
+
+test("creates a manual preparation draft without guessing meal boundaries", () => {
+  const result = createManualPreparationDraft("  Rice with vegetable soup and grilled chicken  ");
+  assert.deepEqual(result, {
+    ok: true,
+    value: { preparations: [{ name: "Rice with vegetable soup and grilled chicken" }] },
+  });
+});
+
+test("rejects empty and oversized manual meal descriptions", () => {
+  assert.deepEqual(createManualPreparationDraft("   "), {
+    ok: false,
+    error: "invalid_description",
+  });
+  assert.deepEqual(createManualPreparationDraft("x".repeat(1_201)), {
+    ok: false,
+    error: "invalid_description",
+  });
 });
