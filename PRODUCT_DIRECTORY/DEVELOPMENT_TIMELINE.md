@@ -490,3 +490,22 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Session continuity:** No browser or database persistence was introduced. Meal and ingredient data require a privacy, consent, retention, and recovery design before storage or cross-device continuity is implemented.
 
 **Next action:** Exercise ambiguity review and retry behaviour in a non-provider authenticated journey; define the privacy-safe session recovery design; continue full Cooking acceptance. Any live DeepSeek request requires fresh, specific founder approval.
+
+
+## 4 December 2026 — Founder sets full Ahuva AI standard and Kitchen Studio completion objective
+
+**Decision:** Founder confirmed that Ahuva must be a complete, genuinely working AI-powered cooking companion. DeepSeek is to add intelligence throughout the experience alongside the structured product systems already designed. The product must not be limited to a meal-decomposition demo or narrow preview.
+
+**Required capability:** Natural-language meal understanding; preparation decomposition and correction; intelligent clarification; ingredient and method understanding; preparation-specific lifecycle handling; cooking-stage assistance; practical heart-health improvements; and contextual reasoning throughout the Cooking journey. AI works alongside structured domain services, verified food-composition data, deterministic calculations, provenance, user confirmation, and safety rules.
+
+**Product and delivery standard:**
+- Do not artificially restrict the product to one AI capability. Build the complete intended Cooking experience and test realistic scenarios end to end.
+- DeepSeek is the settled AI engine; do not reopen provider selection.
+- AI supports interpretation and contextual reasoning. Structured systems remain authoritative for confirmed facts, nutrition calculations, validated rules, state transitions, and consequential safety decisions.
+- Privacy, transparent consent, security, clinical integrity, and provider obligations are product requirements. Sensitive health, medication, allergy, direct-identifier, or other restricted records are not to be transmitted without a separately reviewed and authorised data flow.
+- Engineering acceptance is based on working, reliable user journeys, not preview screens, isolated tests, CI, or deployment status alone.
+- Founder expects Kitchen Studio to be completed and the roadmap to move on today. Hephaestus is to focus on the minimum coherent remaining work, close genuine blockers, demonstrate end-to-end acceptance, and then move to the next Ahuva destination. Do not reopen settled decisions or expand scope unnecessarily.
+
+**Status boundary:** This is an approved product direction and delivery standard, not evidence that the full functionality is already implemented or verified. Existing branch, PR, DeepSeek gate, provider-request, and Production states remain unchanged until separately inspected and acted upon. No provider request, gate change, merge, deployment, or release is recorded by this decision.
+
+**Immediate next action:** Compare the current Cooking implementation with the complete acceptance criteria, isolate the remaining user-visible gaps, implement the complete DeepSeek-assisted journey, test realistic meal/cooking scenarios including corrections and failures, and report verified acceptance plus any genuine residual blockers.
