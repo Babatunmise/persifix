@@ -217,3 +217,18 @@ The Notion companion Master Handover is page `42cacb0c-9e2c-817b-a5ea-cbbbc90b7d
 - Latest Preview is blocked by Vercel's build rate limit. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, which predates the fallback. Do not claim the latest code has been Preview-tested.
 - DeepSeek remains fail-closed. No provider request, dataset import, migration, Production write, PR retarget, merge or release.
 - Continue the Cooking vertical slice; manual fallback code and CI success do not constitute authenticated user-journey acceptance.
+
+
+## Latest execution checkpoint — deterministic food-alias integrity — 4 December 2026
+
+**Implementation branch:** `feat/ahuva-kitchen-studio-completion`. Compared with `ahuva/unified-cooking-route`: 112 commits ahead, 0 behind. Latest code commit: `d4337bb5b698decb916bc35c6b912251d25a2a14`.
+
+**Defect corrected:** The global food resolver previously allowed a verified alias whose synonym scope was missing, and did not verify that the alias's source-record ID matched a source record retained by the canonical food identity. This could promote an unproven alternate name into an exact identity match.
+
+**Change:** Added `src/lib/ahuva/food-reference-matching.mjs` and integrated it into `src/lib/kitchen/food-reference.ts`. A verified alias now resolves only when its synonym scope is explicitly `exact`, its source is approved for use, and its source ID plus source-record ID exactly match a provenance record on the canonical food. Missing scope, broad/narrow/related/unknown scope, unapproved source, pending alias or mismatched provenance is rejected. Canonical-name matching and ambiguity behaviour are unchanged. No fuzzy matching, translation, nutrient calculation, dataset ingestion or regional defaults were added.
+
+**Tests:** Added `src/lib/ahuva/food-reference-matching.test.mjs`; five focused Node tests passed locally, covering positive exact match and rejection of missing/non-exact scope, mismatched provenance, unapproved sources, pending and malformed aliases. This is local helper-test evidence only; a full GitHub Actions run and integrated TypeScript/build validation have not yet been confirmed for this commit.
+
+**Deployment / CI:** No READY Preview exists for this commit. The only reported commit status is Vercel failure due to the account build-rate limit; the queried GitHub Actions run endpoint returned no workflow run for this commit. Do not treat the Vercel quota failure as an application build failure, and do not claim full CI verification.
+
+**Governance:** DeepSeek remains fail-closed. No provider request, data import, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. PR #15 and PR #17 were not changed. Authenticated Cooking/Kitchen Studio acceptance remains outstanding.
