@@ -539,3 +539,13 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 Reviewed the official Open Platform Terms (effective 29 April 2026), first-party Privacy Policy (10 February 2026) and model-mechanism disclosure. The Open Platform Terms require downstream developers to disclose data processing and obtain consent or another legal basis. They state that first-party Privacy Policy rules do not cover end-user data processed in downstream apps; Sanctos remains responsible for its own downstream processing. The first-party policy and model-mechanism page describe input collection, training/improvement, opt-out and China processing for DeepSeek's own services, but the reviewed materials do not clearly establish API-specific retention, processing location or no-training commitments for downstream end-user prompts.
 
 Recorded the exact Preview payload and boundaries in Master Handover Section 21. Both the UI and server-side Cooking-assistance flags remain disabled. The UI is wired but actions remain disabled; no provider request has been made. Next gate: written API-specific clarification from DeepSeek, jurisdictional privacy review and explicit founder approval of the exact Preview-only data flow.
+
+
+## 4 December 2026 — CNF 2026 and nutrient provenance foundation
+
+- Created `PRODUCT_DIRECTORY/FOOD_COMPOSITION_SOURCE_REGISTER.md` to govern source licences, regional coverage, nutrient quality, ingestion and global expansion.
+- Verified CNF 2026 commercial reuse conditions: commercial/non-commercial use allowed without further permission, with attribution, due diligence, no modification of source nutrient values and no implied Health Canada endorsement. CNF 2026 contains 5,993 foods and up to 173 nutrients but covers foods commonly consumed in Canada; its required-nutrient coverage remains unprofiled.
+- Identified USDA FoodData Central as a CC0 candidate and FAO/INFOODS as a discovery directory, not a blanket licence. Global source selection remains source-by-source.
+- Extended Ahuva's food-composition contract to preserve source classifications and metadata; added explicit CNF source-type mapping and a joined-row adapter.
+- Hardened Pot Math: provisional and assumed-zero values cannot produce exact meal totals; imputed/calculated provenance is retained in outputs. Added tests for these cases.
+- GitHub Actions run #270 passed tests, lint, audit and TypeScript; full build was still in progress at the time of entry. No dataset import or database migration has occurred.
