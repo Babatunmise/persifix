@@ -108,9 +108,14 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
       if (!isRecord(ingredient) || typeof ingredient.name !== "string" || !safeString(ingredient.name, 100)) return { ok: false };
       const amount = ingredient.amount === undefined ? "" : ingredient.amount;
       if (typeof amount !== "string" || amount.length > 80) return { ok: false };
-      const safeIngredientName = redactDirectIdentifiers(ingredient.name.trim());\n      const safeAmount = redactDirectIdentifiers(amount.trim());\n      if (!safeString(safeIngredientName, 100) || safeAmount.length > 80) return { ok: false };\n      ingredients.push({ name: safeIngredientName, amount: safeAmount });
+      const safeIngredientName = redactDirectIdentifiers(ingredient.name.trim());
+      const safeAmount = redactDirectIdentifiers(amount.trim());
+      if (!safeString(safeIngredientName, 100) || safeAmount.length > 80) return { ok: false };
+      ingredients.push({ name: safeIngredientName, amount: safeAmount });
     }
-    const safePreparationName = redactDirectIdentifiers(preparation.name.trim());\n    if (!safeString(safePreparationName, 100)) return { ok: false };\n    preparations.push({ name: safePreparationName, intendedUse, ingredients });
+    const safePreparationName = redactDirectIdentifiers(preparation.name.trim());
+    if (!safeString(safePreparationName, 100)) return { ok: false };
+    preparations.push({ name: safePreparationName, intendedUse, ingredients });
   }
 
   if (!Array.isArray(body.conversation) || body.conversation.length > 8) return { ok: false };
