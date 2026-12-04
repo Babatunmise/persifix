@@ -1,3 +1,8 @@
+## Output-guard CI correction — 4 December 2026
+
+The first attempt to expand the qualitative-claim guard used a multi-line JavaScript regex literal, which is invalid syntax. GitHub Actions run #325 (`47356331431`) correctly caught this at the Ahuva test step with `SyntaxError: Invalid regular expression: missing /`; lint, TypeScript and build were skipped. The guard was corrected to a valid single-line regex in commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`. GitHub Actions run #326 (`47356454258`) has started against that corrected PR head and is still in progress. The five qualitative-claim examples pass a direct regex smoke check, but the full test suite and application build are not yet verified for the corrected commit. Do not mark the hardening complete until run #326 passes.
+
+
 ## Clinical-output guard hardening — 4 December 2026
 
 A review of the full Cooking-assistant response contract found that it rejected explicit clinical outcome claims and numeric nutrient figures, but did not explicitly reject several qualitative cardiovascular suitability claims (for example, “heart-healthy”, “blood-pressure-friendly”, “supports cardiovascular health”, “suitable for people with hypertension”, or “low-sodium”). These could be mistaken for clinically validated advice while the deterministic nutrition layer is still separate.
