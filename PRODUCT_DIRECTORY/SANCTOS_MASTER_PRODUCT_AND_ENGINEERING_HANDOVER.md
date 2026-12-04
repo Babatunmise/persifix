@@ -591,3 +591,24 @@ This is the milestone summary for quick orientation. The full append-only eviden
 **Current status — not to be misrepresented:** This is an approved product direction and delivery standard. It does not mean the full functionality is already implemented or verified. The previously recorded implementation branch, draft PR #15, gate state, and provider-request history remain as last verified until rechecked. No DeepSeek request, gate change, merge, Production action, or release is claimed by this decision record. Any external data flow must still follow the exact consent, privacy, security, and approval requirements applicable to that flow.
 
 **Immediate execution direction:** Reconcile the current implementation against the complete Cooking acceptance criteria; identify only the remaining user-visible gaps; implement the full AI-assisted journey with DeepSeek as the intelligence layer; validate it using realistic meal/cooking scenarios; then present one coherent acceptance result and an honest list of any residual blockers. Keep the Master Handover and this timeline synchronised.
+
+
+## 19. Kitchen Studio acceptance contract and branch reconciliation — 4 December 2026
+
+**Acceptance contract:** The phase-by-phase delivery checklist is maintained at `PRODUCT_DIRECTORY/KITCHEN_STUDIO_ACCEPTANCE_AND_EXECUTION_CHECKLIST.md` on `product-directory`. It defines the complete user journey, capability-level acceptance matrix, nine representative end-to-end scenarios, phase exit gates, current evidence gaps, and approval boundaries. It is the working execution checklist; the detailed Cooking and Kitchen Studio specifications remain authoritative for domain behaviour.
+
+**Branch reconciliation evidence:**
+- PR #15 is open and draft: [Ahuva: add DeepSeek meal understanding in Preview](https://github.com/Babatunmise/persifix/pull/15).
+- PR #15 targets `ahuva/unified-cooking-route` and its head is `feat/ahuva-deepseek-meal-understanding-preview`.
+- GitHub comparison confirms the PR head contains 33 commits beyond the unified-route base; its merge base is the unified-route base commit `6dc524afe3a72f3109b21c8ba9232dfd85aae968`.
+- `feat/ahuva-definitive-cooking` is a separate divergent line: compared with the PR head, it contains five commits not present in PR #15, while PR #15 contains 18 commits not present in that branch. The two branches share ancestry but have different changes in `src/app/api/kitchen/route.ts` and `src/components/AhuvaKitchen.tsx`, plus additional helper/workflow differences.
+- The inspected `feat/ahuva-definitive-cooking` interface still explicitly says verified nutrition assessment and Ahuva Guidance are not connected.
+- `ahuva/unified-cooking-route` Pantry/Grocery/Saved destination component explicitly says those areas are not connected to persistent records.
+
+**Decision:** Do not merge either branch into the other or treat the divergent branch as a drop-in replacement. PR #15 remains the current unified-route integration candidate because it is based directly on the unified Cooking route and adds the DeepSeek meal-understanding increment. The five commits unique to `feat/ahuva-definitive-cooking` require a file/commit-level review to decide whether any non-conflicting, still-valid work should be ported. No merge or cherry-pick has been performed.
+
+**Delivery baseline:** The complete acceptance checklist classifies Guidance/nutrition, functional Pantry/Grocery/Saved workflows, durable recovery and integrated end-to-end acceptance as not implemented or not verified in the inspected code. Food dataset licensing/coverage and expanded DeepSeek data-flow approval remain blockers for the relevant functions. This is a code inspection status, not a claim that every branch/file has been exhaustively audited.
+
+**Operations:** Created Todoist project `Sanctos — Kitchen Studio Completion` with six phase/workstream tasks. Phase 0 branch reconciliation is P1. The project is a task tracker, not an authorisation to perform gated actions.
+
+**Immediate next action:** Review the five commits unique to `feat/ahuva-definitive-cooking` against PR #15, inspect their exact diffs and current specifications, then prepare a conflict-aware reconciliation plan. Continue safe implementation on the established unified-route line only after this review. Do not activate DeepSeek, perform migrations, merge, deploy Production, or release without the applicable separate approval.
