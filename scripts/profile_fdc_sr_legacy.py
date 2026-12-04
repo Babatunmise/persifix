@@ -155,8 +155,8 @@ def main() -> int:
             "nutrient": find_csv(fdc_zip, {"id", "name", "unit_name", "nutrient_nbr"}),
             "food_nutrient": find_csv(fdc_zip, {"fdc_id", "nutrient_id", "amount"}),
         }
-        sr_foods = read_rows(fdc_zip, fdc_files["sr_legacy_food"])
-        fdc_nutrients = read_rows(fdc_zip, fdc_files["nutrient"])
+        sr_foods = read_rows_lower(fdc_zip, fdc_files["sr_legacy_food"])
+        fdc_nutrients = read_rows_lower(fdc_zip, fdc_files["nutrient"])
         ndb_by_fdc = {
             norm(row.get("fdc_id")): ndb_code(row.get("ndb_number"))
             for row in sr_foods if ndb_code(row.get("ndb_number"))
