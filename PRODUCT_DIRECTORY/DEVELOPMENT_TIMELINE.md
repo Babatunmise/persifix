@@ -509,3 +509,16 @@ Rebuilt `src/components/AhuvaKitchen.tsx` from the complete governing engineerin
 **Status boundary:** This is an approved product direction and delivery standard, not evidence that the full functionality is already implemented or verified. Existing branch, PR, DeepSeek gate, provider-request, and Production states remain unchanged until separately inspected and acted upon. No provider request, gate change, merge, deployment, or release is recorded by this decision.
 
 **Immediate next action:** Compare the current Cooking implementation with the complete acceptance criteria, isolate the remaining user-visible gaps, implement the complete DeepSeek-assisted journey, test realistic meal/cooking scenarios including corrections and failures, and report verified acceptance plus any genuine residual blockers.
+
+
+## 4 December 2026 — Kitchen Studio acceptance contract and branch reconciliation
+
+**Acceptance contract:** Added `PRODUCT_DIRECTORY/KITCHEN_STUDIO_ACCEPTANCE_AND_EXECUTION_CHECKLIST.md` on `product-directory`. It defines the complete Kitchen Studio journey, a capability-level implementation/verification matrix, nine representative scenarios, seven delivery phases after state recovery, exit gates, and current blockers. The detailed Cooking and Kitchen Studio specifications remain authoritative.
+
+**Branch evidence:** PR #15 is open/draft and targets `ahuva/unified-cooking-route`; its head is `feat/ahuva-deepseek-meal-understanding-preview`. The PR branch contains 33 commits beyond its unified-route base (merge base `6dc524afe3a72f3109b21c8ba9232dfd85aae968`). `feat/ahuva-definitive-cooking` is a separate divergent line: five commits unique to that branch and 18 unique to the PR line when compared. Both have different edits in the Cooking API route and Ahuva component. The inspected definitive-cooking component still states that verified nutrition and Guidance are not connected. The unified-route Kitchen Studio destinations still state that Pantry, Grocery Intelligence and Saved Preparations are not connected to persistent records.
+
+**Decision:** No blind merge, branch reset, cherry-pick or replacement. PR #15 remains the integration candidate based on the approved unified route. Review the five commits unique to `feat/ahuva-definitive-cooking` individually before deciding whether any valid, non-conflicting work should be ported. No merge or cherry-pick has occurred.
+
+**Operational tracking:** Created Todoist project `Sanctos — Kitchen Studio Completion` and six tasks covering branch reconciliation, food data validation, DeepSeek data contract/consent, complete Cooking, connected Kitchen Studio, and final integrated acceptance. Phase 0 reconciliation is P1.
+
+**Current status:** Acceptance contract drafted; branch relationship established but unique commits not yet reconciled. No new product implementation, external AI request, gate change, migration, merge, Production deployment or release was performed in this step.
