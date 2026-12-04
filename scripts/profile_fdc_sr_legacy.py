@@ -62,8 +62,18 @@ def norm(value: object) -> str:
 
 
 def ndb_code(value: object) -> str:
-    digits = re.sub(r"\D", "", norm(value))
-    return digits.zfill(5) if digits else ""
+    raw = norm(value)
+    if re.fullmatch(r"\d+\.0+", raw):
+        raw = raw.split(".", 1)[0]
+    if not raw.isdigit():
+        return ""
+    return raw.zfill(5)
+
+
+def read_rows_lower(zf: zipfile.ZipFile, path: str) -> list[dict[str, str]]:
+    with zf.open(path) as raw:
+        text = io.TextIOWrapper(raw, encoding="utf-8-sig", newline="")
+        return [{key.lower(): value for key, value in row.items()} for row in csv.DictReader(text)]
 
 
 def read_rows(zf: zipfile.ZipFile, path: str) -> list[dict[str, str]]:
@@ -212,7 +222,7 @@ def main() -> int:
                     "archive_bytes": len(cnf_bytes),
                     "food_records": len(cnf_food_by_code),
                     "foods_with_usda_ndb_code": len(cnf_ndb_codes),
-                    "distinct_usda_ndb_codes": len(cnf_ndb_codes),
+                    "distinct_usda_ndb_codes": len(cnf_ndb_codes),\n                    "sample_usda_ndb_codes": sorted(cnf_ndb_codes)[:10],
                     "matched_ndb_codes_in_sr_legacy": len(matched_ndb_codes),
                     "matched_cnf_food_records": len(matched_foods),
                     "tables": cnf_tables,
@@ -222,7 +232,7 @@ def main() -> int:
                     "sha256": fdc_sha,
                     "archive_bytes": len(fdc_bytes),
                     "food_records_with_ndb_number": len(ndb_by_fdc),
-                    "distinct_ndb_numbers": len(set(ndb_by_fdc.values())),
+                    "distinct_ndb_numbers": len(set(ndb_by_fdc.values())),\n                    "sample_ndb_numbers": sorted(set(ndb_by_fdc.values()))[:10],
                     "tables": fdc_files,
                     "release_status": "final release April 2018; no longer updated",
                     "license": "CC0 1.0 Universal / public domain",
