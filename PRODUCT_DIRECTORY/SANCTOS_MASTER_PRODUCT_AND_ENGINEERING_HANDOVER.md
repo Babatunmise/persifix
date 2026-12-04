@@ -1119,3 +1119,18 @@ A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECT
 **Status and approval boundary:** This records the founder's proposed launch direction; it is not authorisation to integrate or activate OpenAI, send health data to any provider, create an API account, incur spend, change hosting, enable fallback, or alter current engineering scope. No provider migration or implementation is authorised by this decision. Before launch, benchmark candidate models against representative Sanctos workloads and obtain documented privacy, security, legal and clinical approval. Keep existing AI request gates closed until their separately stated conditions and approvals are met.
 
 **Rationale:** Avoid single-provider concentration risk while retaining cost discipline during bootstrapped development. Sanctos owns its clinical safeguards and user experience independently of any model provider.
+
+
+## AI strategy clarification — DeepSeek is a development choice, not a lock-in — 4 December 2026
+
+The founder has reinforced the standing direction:
+
+- **Now:** Use DeepSeek for current development to conserve cash, within existing approval gates and synthetic/non-sensitive payload restrictions.
+- **At launch:** Plan for workload delegation across approved providers. OpenAI integration must be anticipated in the architecture and launch plan; it must not be treated as an optional afterthought requiring a product rebuild.
+- **Provider flexibility:** Do not hard-code DeepSeek as the permanent default or make guardians dependent on DeepSeek-specific behaviour. The provider-independent AI Gateway and adapters must make OpenAI integration and workload reassignment practical.
+- **Launch allocation:** OpenAI is the proposed provider for approved sensitive health-data workloads, subject to data-protection, contractual, security, clinical and jurisdictional review. DeepSeek may continue handling approved miscellaneous/non-sensitive workloads if its due diligence is satisfactory. Final routing is a launch gate, not a pre-authorised provider activation.
+- **Commercial discipline:** Design bounded prompts and outputs, input/context limits, retry limits, per-user and per-feature quotas, rate limits, usage metering, budget alerts and hard spending controls. Measure actual cost per active/paid user and protect gross margin. Output-token limits alone do not cap total cost.
+- **Model choice:** Benchmark appropriate mid- and higher-capability OpenAI models against representative Sanctos tasks. Do not select a model solely by its name or headline price; validate clinical quality, latency, reliability, privacy eligibility and total cost.
+- **No premature spend:** No OpenAI account creation, API-key configuration, provider activation, paid test, or engineering implementation is authorised by this clarification. Continue the current DeepSeek development plan.
+
+**Pricing note:** API prices are changeable and depend on model, processing tier, context length, cached input, tools and other usage. Any launch budget must be recalculated from the official pricing page at the time of selection. Token-volume examples are estimates, not a spending commitment.
