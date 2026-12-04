@@ -20,19 +20,18 @@ The product is organised around **My Sanctos**, a connected companion ecosystem 
 
 **Current engineering focus:** Ahuva's unified Cooking experience and its first AI meal-understanding increment using **DeepSeek only**, under narrow Preview-only controls.
 
-**Current delivery status (4 December 2026):**
-- DeepSeek meal-understanding code is implemented on `feat/ahuva-deepseek-meal-understanding-preview`.
-- Latest implementation commit: `66cfafea563adab8f3ca26e52bb580a9f26b6373`.
-- Draft PR #15 is open and unmerged.
-- GitHub Actions run [#237](https://github.com/Babatunmise/persifix/actions/runs/47315241321) passed on current head `66cfafea563adab8f3ca26e52bb580a9f26b6373`: 103/103 Ahuva tests, ESLint (including all new helpers and tests), TypeScript, full Next.js production build, and npm audit with zero vulnerabilities.
-- Vercel automatically generated Preview deployments from implementation-branch pushes. The latest deployment is READY on current head `66cfafea563adab8f3ca26e52bb580a9f26b6373`: [open Preview](https://persifix-8ut99zaw4-babatunmises-projects.vercel.app) · [deployment details](https://vercel.com/babatunmises-projects/persifix/EWixrMxPutEw5JCoasJyBM8CvVJU). This is deployment-state evidence only, not authenticated user-journey acceptance or a successful provider request. No manual deployment action was issued.
-- No DeepSeek API request has been sent.
-- A one-request synthetic connectivity-test window was approved on 2 December but was subsequently **closed unused** after no authenticated request was sent. The Vercel environment record explicitly says to keep the gate disabled until an authenticated synthetic session is available and explicitly approved. Treat the previous approval as historical; fresh explicit approval is required before any provider request.
-- The project has a Preview-only DeepSeek credential configured; it was not decrypted or exposed during this audit. The feature branch's `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` value is currently `false`.
-- The scoped Preview gate was last recorded as `false`. The current automatically generated Preview deployment was not used to invoke the provider; verify the environment snapshot and gate state before any future authenticated AI test. Do not assume a READY deployment means DeepSeek is enabled.
-- No Production change, merge, database migration, production data write, or release has occurred.
+**Current delivery status (revalidated 4 December 2026, 13:57 WAT):**
+- Current broader Kitchen Studio implementation branch: `feat/ahuva-kitchen-studio-completion`.
+- Its latest verified Vercel Preview is READY on commit `5c283c2015b844fd59fcdfe7d844fd17845b6f51`: [open Preview](https://persifix-a0yhvdfi2-babatunmises-projects.vercel.app) · [deployment details](https://vercel.com/babatunmises-projects/persifix/B2djEFBmjRAiAD3pnDYavo2xyQiL).
+- Vercel project `persifix` reports `live: false`; this is Preview, not Production. The exact current branch-head CI result was not returned in the checks queried and must be revalidated before reporting it as passed.
+- Branch comparison reports `feat/ahuva-kitchen-studio-completion` is 96 commits ahead and 0 behind `ahuva/unified-cooking-route`. The integration/PR strategy is not yet resolved.
+- PR #15 remains a separate open, draft, unmerged PR on the older branch `feat/ahuva-deepseek-meal-understanding-preview`, head `9eacbe63fb82ab85cd9c0505e1a84ce5c37e3274`. It is not the current broader branch.
+- The broader branch contains expanded Cooking UI stages, a separate fail-closed DeepSeek Cooking-assistance endpoint and a strict response contract. This is partial implementation, not a completed or accepted Cooking journey.
+- Food-composition source research has progressed: CNF 2026, SR Legacy lineage and Foundation Foods 2026 have been profiled read-only. No nutrient source has been merged or imported.
+- Pantry, Grocery Intelligence and Saved Preparations remain incomplete; verified nutrition/Guidance, connected shared records, durable persistence and full authenticated acceptance remain outstanding.
+- No DeepSeek provider request has been made in the inspected work. Do not enable the provider gate without fresh, exact-scope approval after provider data-handling review. No database migration, Production write, merge or release has occurred.
 
-**Do not describe this increment as complete, accepted, launch-ready, or live with DeepSeek.** The provider request and full user-journey verification remain outstanding.
+**Do not describe Kitchen Studio as complete, accepted, launch-ready or live with DeepSeek.**
 
 ## 2. How every new session must use this handover
 
@@ -713,3 +712,16 @@ A read-only inspection recovered the existing AHUVA-002 v1.1.0 schema from the d
 **Decision proposed:** Reuse v1.1.0 as the base; add an additive v1.2 model for preparation-local Cooking, Grocery lists/items, prepared batches, consumption events and source provenance; implement trusted compare-and-set session mutations, atomic pantry consent withdrawal, timer transitions, deletion processing and retention. Preserve owner-only SELECT/RLS and service-role-only trusted writes.
 
 **Approval boundary:** The founder has not yet approved the v1.2 design or disposable migration. No schema changes, SQL execution, migration, seed data, or writes were made during this inspection. The requested approval is limited to the existing disposable project with synthetic data; `sanctoss` Production, production credentials/migrations, merge/release and external AI activation remain excluded.
+
+
+## 25. New-chat handover and current execution checkpoint — 4 December 2026
+
+A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md`. It contains the current product standard, branch/PR distinctions, Preview evidence, source research, approval boundaries, phase status, representative acceptance scenarios and the exact first instruction for the next session.
+
+**Current branch reconciliation:** `feat/ahuva-kitchen-studio-completion` is the broader implementation branch, 96 commits ahead of `ahuva/unified-cooking-route`. PR #15 is a separate older draft PR and must not be treated as the broader branch's PR. No merge or PR replacement has been performed.
+
+**Current Preview:** READY on commit `5c283c2015b844fd59fcdfe7d844fd17845b6f51`. Vercel project `persifix` remains not Live. Exact-head CI must be rechecked.
+
+**Data work:** CNF 2026, USDA SR Legacy lineage and USDA Foundation Foods April 2026 have read-only profiles. Foundation Foods is supplementary only; candidate SR Legacy nutrient values are not approved replacements. No data ingestion or migration has occurred.
+
+**Immediate resume point:** Revalidate the implementation branch head, CI and Preview; reconcile PR/branch strategy; complete the functional acceptance map; then continue the full Cooking vertical slice and connected Kitchen Studio modules. Do not restart discovery or claim completion from a READY Preview.
