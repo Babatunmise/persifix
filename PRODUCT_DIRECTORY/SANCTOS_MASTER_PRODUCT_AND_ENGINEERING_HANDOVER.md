@@ -698,3 +698,18 @@ Core Foundation Foods coverage across the 469 entries: sodium 85.93%, potassium 
 **Decision:** Use Foundation Foods only as a supplementary analytical source for matched foods. Keep SR Legacy as a historical 2018 lineage/supplement reference. Do not merge unqualified values or infer broad coverage from the 87,990 mixed record count.
 
 **Status:** Profile succeeded; no data import, merge, migration or Production write occurred. Next: validate derivation lookup and matched food-state records, then evaluate FNDDS only if prepared-food coverage needs it.
+
+
+## 25. Existing Ahuva schema recovery and v1.2 data-model proposal — 4 December 2026
+
+**Proposal:** `PRODUCT_DIRECTORY/KITCHEN_STUDIO_DATA_MODEL_V1.2_PROPOSAL.md`.
+
+A read-only inspection recovered the existing AHUVA-002 v1.1.0 schema from the dedicated disposable Supabase project. It contains 31 Ahuva tables, 31 RLS policies, 86 indexes, 389 constraints, 56 foreign keys, three Ahuva consent functions and one trigger. The existing Sanctos `sanctoss` project was not modified and does not have this Ahuva schema applied.
+
+**Gate B remains NOT PASSED.** The authoritative 25 November report records two failures: pantry-storage consent withdrawal left existing Pantry rows; a stale session mutation was accepted without parent-session revision compare-and-set. Trusted session/pantry/timer/deletion operations and retention processing were also missing. Core ownership/RLS, FK, idempotency uniqueness, timer-shape, consent revision and deletion-cascade checks passed. No remediation has been made.
+
+**Additional product gaps against the current Kitchen Studio requirements:** v1.1.0 does not structurally model multiple preparations within one meal, preparation-local ingredient/step ownership, Grocery lists and purchase confirmation, saved prepared batches separate from recipe templates, or optional consumption events separate from preparation. Its nutrition record does not have dedicated fields for all CNF source-code/description/observations/standard-error/update-date metadata.
+
+**Decision proposed:** Reuse v1.1.0 as the base; add an additive v1.2 model for preparation-local Cooking, Grocery lists/items, prepared batches, consumption events and source provenance; implement trusted compare-and-set session mutations, atomic pantry consent withdrawal, timer transitions, deletion processing and retention. Preserve owner-only SELECT/RLS and service-role-only trusted writes.
+
+**Approval boundary:** The founder has not yet approved the v1.2 design or disposable migration. No schema changes, SQL execution, migration, seed data, or writes were made during this inspection. The requested approval is limited to the existing disposable project with synthetic data; `sanctoss` Production, production credentials/migrations, merge/release and external AI activation remain excluded.
