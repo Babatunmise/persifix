@@ -9,7 +9,6 @@ const ready = (overrides = {}) => ({
   questions: [],
   recommendations: [{ title: "Keep your method", detail: "We can work with the meal you described." }],
   plan: null,
-  safetyNotes: [],
   ...overrides,
 });
 
@@ -32,6 +31,7 @@ test("accepts a validated Ahuva's Way plan with explicit ingredient availability
   }), { requirePlan: true, expectedServings: 4 });
   assert.equal(result.ok, true);
   assert.equal(result.value.plan.servings, "4");
+  assert.equal(result.value.plan.ingredients[0].availability, "missing");
 });
 
 test("requires one question and no plan when clarification is needed", () => {
