@@ -558,3 +558,12 @@ Recorded the exact Preview payload and boundaries in Master Handover Section 21.
 - Potential missing/blocked CNF nutrient matches with an SR Legacy value: sodium 4, potassium 5, total fat 2, saturated fat 137, dietary fibre 1,067, energy 2, protein 2.
 - The fibre candidates may materially improve the current 70.23% nonblocked CNF fibre coverage, but no substitution is accepted until identity, form, preparation state and source lineage are validated.
 - Report recorded at `PRODUCT_DIRECTORY/CNF_USDA_SR_LEGACY_LINEAGE_PROFILE_2026-12-04.md`. Workflow run #4 succeeded. No data merge, import or migration occurred.
+
+
+## 4 December 2026 — USDA Foundation Foods April 2026 profile
+
+- Profiled the official FDC Foundation Foods archive read-only (workflow run #7).
+- The archive has 87,990 mixed records but only 469 core `foundation_food` entries; sample/sub-sample/acquisition records are not separate user-facing foods.
+- Core Foundation Foods coverage: sodium 85.93%, potassium 93.60%, total fat 88.06%, saturated fat 32.41%, fibre 51.39%, energy 28.78%, protein 90.62%.
+- Decision: supplementary analytical source only, not a broad primary catalogue. Derivation ID lookup and food-state mapping require validation before use.
+- Report: `PRODUCT_DIRECTORY/FDC_FOUNDATION_FOODS_2026_PROFILE_2026-12-04.md`. No data import or migration occurred.
