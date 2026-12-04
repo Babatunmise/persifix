@@ -610,3 +610,16 @@ Created `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md` as the copy-r
 **Deployment:** Latest commit has no READY Preview because Vercel is rate-limited. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`; it does not contain the later calendar-validation changes.
 
 **Restrictions:** No provider request, dataset import, migration, Production write, PR retarget, merge or release. DeepSeek remains fail-closed; full user-journey acceptance remains outstanding.
+
+
+### 4 December 2026 — Manual Cooking fallback implemented
+
+**Change:** Added a user-controlled manual preparation path to the Cooking entry screen. It is available whether or not the user grants AI-processing consent. The user's full meal description is preserved as one editable preparation draft; the system does not guess preparation boundaries. The existing review workspace lets the user split or add preparations. After an automatic interpretation error, the user can continue without another AI request.
+
+**Tests:** Added pure-helper tests for trimming, preserving the complete description without guessing boundaries, and rejecting empty/oversized descriptions.
+
+**Verification:** Intermediate CI run #314 failed TypeScript because the optional helper result was not narrowed before use. Added an explicit guard. Latest commit `2600fb0a96bb8e019127e20bb85829b64bfb5eb8`; GitHub Actions run #316 (`47343946550`) passed meal/preparation tests, lint, TypeScript and full application build.
+
+**Deployment:** Vercel rate limit remains active. No READY Preview for latest commit; last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, which predates this fallback.
+
+**Status:** Code and CI verified; authenticated user-journey acceptance pending. No provider request, migration, Production write, merge or release. DeepSeek remains fail-closed.
