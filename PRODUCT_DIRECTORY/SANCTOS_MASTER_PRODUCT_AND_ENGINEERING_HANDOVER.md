@@ -685,3 +685,16 @@ A read-only GitHub Actions workflow downloaded the official CNF 2026 and USDA Fo
 - The profile is not permission to overwrite CNF values. Keep source records separate and preserve provenance.
 
 **Status:** Lineage profile workflow run #4 succeeded. No source values were merged or substituted; no dataset import, database migration or Production write occurred. Next step is to validate the fibre and saturated-fat candidate matches and evaluate Foundation Foods.
+
+
+## 24. USDA Foundation Foods April 2026 profile — 4 December 2026
+
+**Report:** `PRODUCT_DIRECTORY/FDC_FOUNDATION_FOODS_2026_PROFILE_2026-12-04.md`.
+
+The official April 2026 FDC Foundation Foods archive was profiled read-only (GitHub Actions run #7). It contains 87,990 mixed records but only 469 core `foundation_food` records; the remainder includes sample, sub-sample and acquisition records. Do not present those analytical records as separate user-facing ingredients.
+
+Core Foundation Foods coverage across the 469 entries: sodium 85.93%, potassium 93.60%, total fat 88.06%, saturated fat 32.41%, dietary fibre 51.39%, energy 28.78%, protein 90.62%. This is a useful newer analytical supplement for selected foods, not a broad primary catalogue. Most target nutrient rows have one data point; derivation ID 1 still requires lookup validation before assigning source-quality meaning.
+
+**Decision:** Use Foundation Foods only as a supplementary analytical source for matched foods. Keep SR Legacy as a historical 2018 lineage/supplement reference. Do not merge unqualified values or infer broad coverage from the 87,990 mixed record count.
+
+**Status:** Profile succeeded; no data import, merge, migration or Production write occurred. Next: validate derivation lookup and matched food-state records, then evaluate FNDDS only if prepared-food coverage needs it.
