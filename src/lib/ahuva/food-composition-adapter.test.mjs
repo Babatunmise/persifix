@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adaptFoodCompositionRecord, mapCnfNutrientSource, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
+import { adaptCnfNutrientAmount, adaptFoodCompositionRecord, mapCnfNutrientSource, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
 import { calculateMealNutrients } from "./pot-math.mjs";
 
 const source = {
@@ -151,4 +151,64 @@ test("maps all published CNF nutrient source classifications without guessing un
   assert.equal(mapCnfNutrientSource("Calculated from a recipe"), "calculated_from_recipe");
   assert.equal(mapCnfNutrientSource("Provisional"), "provisional");
   assert.equal(mapCnfNutrientSource("Unknown"), null);
+});
+
+test("adapts a joined CNF 2026 nutrient row with source and quality metadata", () => {
+  const result = adaptCnfNutrientAmount({
+    Food_Code: "7215",
+    Nutrient_Code: "306",
+    Nutrient_Amount: "120",
+    STD_Error: "2.5",
+    Observations: "8",
+    Nutrient_Source_Code: "0",
+    Nutrient_Source_Description_EN: "Analytical",
+    Nutrient_Unit: "mg",
+    Nutrient_Last_Updated_Date: "2026-05-08",
+  });
+  assert.equal(result.status, "adapted");
+  assert.deepEqual(result.nutrient, {
+    nutrientId: "306",
+    value: 120,
+    unit: "mg",
+    dimension: "mass",
+    basis: "per_100g_edible",
+    valueType: "analytical",
+    sourceCode: 0,
+    sourceDescription: "Analytical",
+    observations: 8,
+    standardError: 2.5,
+    lastUpdatedAt: "2026-05-08",
+  });
+});
+
+test("does not convert missing CNF nutrient values to zero", () => {
+  const result = adaptCnfNutrientAmount({
+    Nutrient_Code: "306",
+    Nutrient_Amount: "",
+    Nutrient_Source_Code: "0",
+    Nutrient_Source_Description_EN: "Analytical",
+    Nutrient_Unit: "mg",
+    Nutrient_Last_Updated_Date: "2026-05-08",
+  });
+  assert.deepEqual(result, { status: "blocked", issue: "cnf_nutrient_amount_invalid" });
+});
+
+test("blocks unknown CNF source classifications and unsupported units", () => {
+  const base = {
+    Nutrient_Code: "306",
+    Nutrient_Amount: "120",
+    STD_Error: "",
+    Observations: "",
+    Nutrient_Source_Code: "0",
+    Nutrient_Unit: "mg",
+    Nutrient_Last_Updated_Date: "2026-05-08",
+  };
+  assert.deepEqual(
+    adaptCnfNutrientAmount({ ...base, Nutrient_Source_Description_EN: "Unreviewed" }),
+    { status: "blocked", issue: "cnf_nutrient_source_type_unknown" },
+  );
+  assert.deepEqual(
+    adaptCnfNutrientAmount({ ...base, Nutrient_Source_Description_EN: "Analytical", Nutrient_Unit: "IU" }),
+    { status: "blocked", issue: "cnf_nutrient_unit_unsupported" },
+  );
 });
