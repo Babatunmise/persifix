@@ -755,3 +755,16 @@ A dedicated copy-ready new-chat handover prompt is maintained at `PRODUCT_DIRECT
 **Deployment:** Vercel did not create a Preview for the latest commit because the project hit its build rate limit. The most recent verified READY Preview remains on commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c` at https://persifix-1x1vlmw36-babatunmises-projects.vercel.app. Do not present that deployment as containing the later calendar-validation changes.
 
 **Unchanged restrictions:** DeepSeek remains fail-closed; no provider request, dataset ingestion, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. Full authenticated Cooking and Kitchen Studio acceptance remains outstanding.
+
+
+## 28. Manual Cooking fallback — 4 December 2026
+
+**User-facing improvement:** Added a manual preparation path at the Cooking entry screen. Users can now continue without granting AI-processing consent or relying on DeepSeek. The fallback preserves the user's full meal description as one editable preparation draft and does not guess dish boundaries. Users can split or add preparations themselves in the existing review workspace. If automatic interpretation fails, the same manual path remains available without making another AI request.
+
+**Code:** `src/lib/ahuva/meal-decomposition.mjs`, `src/lib/ahuva/meal-decomposition.test.mjs`, and `src/components/AhuvaKitchen.tsx`.
+
+**Verification:** The helper has tests for whitespace trimming, preserving the full meal description without automatic splitting, and rejecting empty/oversized input. GitHub Actions run #316 (`47343946550`) passed meal/preparation tests, lint, TypeScript and full Next.js build on commit `2600fb0a96bb8e019127e20bb85829b64bfb5eb8`. Intermediate run #314 failed TypeScript because the manual-draft helper's optional value was not narrowed before use; the guard was corrected in the latest commit and run #316 passed.
+
+**Deployment:** Vercel still rate-limits the latest branch commit. No READY Preview exists for commit `2600fb0a96bb8e019127e20bb85829b64bfb5eb8`. The last READY Preview remains on commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c` and does not contain the manual fallback.
+
+**Status boundary:** Manual fallback is implemented in code and CI-verified, but not yet exercised in an authenticated running Preview. DeepSeek remains fail-closed. No provider request, dataset import, migration, Production write, PR retarget, merge or release occurred.
