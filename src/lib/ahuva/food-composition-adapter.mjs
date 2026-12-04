@@ -2,12 +2,27 @@ import { validateFoodCompositionRecord } from "./food-composition.mjs";
 import { validateFoodIdentity } from "./food-identity.mjs";
 
 const CNF_NUTRIENT_SOURCE_TYPES = new Map([
-  ["analytical", "analytical"],
-  ["imputed", "imputed"],
-  ["calculated", "calculated"],
-  ["assumed as zero", "assumed_zero"],
-  ["calculated from a recipe", "calculated_from_recipe"],
-  ["provisional", "provisional"],
+  ["nutrient analyzed in a canadian government lab", "analytical"],
+  ["nutrient analyzed in canadian product (non-government lab). documentation complete.", "analytical"],
+  ["nutrient imputed from a similar usda food", "imputed"],
+  ["nutrient value imputed from data other than usda", "imputed"],
+  ["nutrient calculated from usda data", "calculated"],
+  ["nutrient calculated from data other than usda", "calculated"],
+  ["calculated from analytical canadian data", "calculated"],
+  ["calculated field", "calculated"],
+  ["nutrient value is an assumed zero", "assumed_zero"],
+  ["calculated using a recipe", "calculated_from_recipe"],
+  ["provisional data", "provisional"],
+  ["no change from usda", "external_reference"],
+  ["nutrient from the label declaration", "label_declared"],
+  ["nutrient from canadian industry. documentation incomplete.", "industry_unverified"],
+  ["nutrient value of food created for the nutrition canada survey", "survey_legacy"],
+  ["calculated from literature for surveys only", "survey_legacy"],
+  ["nutrient levels changed to meet the canadian regulations", "regulatory_adjusted"],
+  ["nutrient derived from scientific literature", "literature_derived"],
+  ["danish food composition databank (revision 5.0) danish institute for food and veterinary research (revision 5)", "external_reference"],
+  ["fineli. finnish food composition database. national public health institute.", "external_reference"],
+  ["international database", "external_reference"],
 ]);
 
 /**
@@ -16,7 +31,7 @@ const CNF_NUTRIENT_SOURCE_TYPES = new Map([
  */
 export function mapCnfNutrientSource(description) {
   if (typeof description !== "string") return null;
-  return CNF_NUTRIENT_SOURCE_TYPES.get(description.trim().toLocaleLowerCase()) ?? null;
+  const normalized = description.trim().toLocaleLowerCase().replace(/\\s+/g, " ");\n  return CNF_NUTRIENT_SOURCE_TYPES.get(normalized) ?? null;
 }
 
 function parseOptionalNumber(value, integer = false) {
