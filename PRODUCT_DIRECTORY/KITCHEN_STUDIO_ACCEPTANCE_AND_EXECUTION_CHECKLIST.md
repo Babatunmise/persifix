@@ -372,3 +372,22 @@ No DeepSeek provider request was made in this audit. The previous one-request te
 6. Expand DeepSeek across the complete Cooking journey in vertical slices, with deterministic food/nutrition references and user confirmation.
 7. Complete end-to-end acceptance before any Production activation request.
 
+
+
+## Implementation scope clarification — 4 December 2026
+
+This clarification supersedes the earlier wording that described the current Ahuva AI implementation as only meal decomposition. Two distinct DeepSeek endpoints are present in the implementation branch:
+
+1. **Meal understanding:** `POST /api/kitchen`, gated by `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`. It identifies preparations and asks selective boundary questions.
+2. **Full Cooking assistance:** `POST /api/kitchen/assist`, gated separately by `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=true`, with the client experience additionally controlled by `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=true`.
+
+The full Cooking assistant endpoint and UI are implemented in code. It supports `meal_review`, `improve`, `guided_cooking` and `follow_up`, plus Your Way/Ahuva's Way modes. The request includes the user's meal description; preparation names; intended-use choices; portion context; sodium-source and cooking-fat clarifications; ingredient names, amounts and preparation states; servings; selected mode/action; and bounded conversation turns. The UI consent text describes these categories. The endpoint authenticates and rate-limits, validates bounded inputs, redacts direct identifiers, blocks a broad set of detected sensitive medical context, validates the model's structured response, rejects unreviewed clinical/nutrient/food-safety/storage claims, and prevents model-generated pantry availability from being treated as confirmed.
+
+**Privacy limitation:** This is a broader payload than meal decomposition. Identifier redaction is not guaranteed to remove names or addresses; the UI warns users not to submit personal details. Free-text pattern blocking is a safeguard, not proof that all sensitive context is removed. The full request schema must be reviewed as a whole before enabling it.
+
+**Current Preview configuration:** The Vercel inventory contains an encrypted shared Preview `DEEPSEEK_API_KEY`, not decrypted. The current implementation branch has no branch-specific Supabase Preview settings, no meal-understanding gate, no full-assistance gate and no client enable flag. Missing gates keep the endpoints closed. Other branches contain separate disposable Supabase settings and false gates; do not assume they carry over or copy unrelated approvals. No Production DeepSeek key was found in the returned inventory.
+
+**Current status:** Full Cooking assistance is implemented in source but remains unverified in an authenticated running Preview. GitHub Actions #318 passed on commit `d4337bb5b698decb916bc35c6b912251d25a2a14`; Vercel currently reports the build-rate limit and no READY Preview exists for that commit. No provider request has been made.
+
+**Next:** Prepare the isolated branch-scoped Supabase Preview configuration and keep both server gates false; restore a READY Preview; verify the manual path and authenticated flow; complete API-specific privacy/contractual review; then request fresh explicit founder approval for a synthetic full-Cooking test. Production remains separate.
+
