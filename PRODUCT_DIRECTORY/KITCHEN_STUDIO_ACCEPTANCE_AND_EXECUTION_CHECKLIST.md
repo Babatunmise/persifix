@@ -277,3 +277,14 @@ New-chat prompt: `PRODUCT_DIRECTORY/NEW_CHAT_HANDOVER_PROMPT_2026-12-04.md`.
 - **Branch:** 103 commits ahead, 0 behind `ahuva/unified-cooking-route`. Legacy Short-term and Long-term routes redirect to the unified Cooking route.
 - **Acceptance:** Data-integrity helper work is CI-verified only. Full Cooking/Kitchen Studio user-journey acceptance remains outstanding.
 
+
+
+## 17. Manual Cooking fallback — 4 December 2026
+
+- **Implemented:** Users can choose manual preparation setup directly from the Cooking entry screen, without AI-processing consent. The complete meal description is retained as one editable preparation; the system does not guess how to split dishes. Users can split or add preparations in the existing review workspace.
+- **Failure recovery:** If automatic meal understanding fails, the user can continue manually without another AI request.
+- **Tests:** Manual draft helper tests cover trimming, no automatic dish-boundary assumptions, empty input and oversized input.
+- **CI:** Intermediate run #314 failed TypeScript due optional result narrowing; corrected. Latest run #316 (`47343946550`) passed tests, lint, TypeScript and full application build on commit `2600fb0a96bb8e019127e20bb85829b64bfb5eb8`.
+- **Preview:** Vercel rate-limited the latest commit. No Preview exists for it. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c` and does not contain this feature.
+- **Acceptance:** Code and CI verified; authenticated running-app journey still pending. DeepSeek remains fail-closed; no provider request, migration, Production write, merge or release.
+
