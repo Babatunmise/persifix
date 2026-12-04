@@ -1,3 +1,19 @@
+# Founder direction update — 4 December 2026
+
+**Provider decision:** DeepSeek remains the selected provider for Ahuva. Do not reopen provider selection or substitute another provider.
+
+**Product scope:** The founder wants the full AI-enabled Cooking experience, not a meal-decomposition-only integration. Extend the implementation in vertical slices across natural-language meal understanding, preparation structure, targeted clarifications, ingredient identity/variants, quantities and servings, practical meal improvement, guided cooking and contextual follow-up. Preserve deterministic food/nutrition references, user confirmation and clinical safeguards.
+
+**Current implementation boundary:** The current `POST /api/kitchen` route only asks DeepSeek to identify distinct preparations and selective ambiguity questions. It does not yet provide the full Cooking journey. Treat it as the first increment, not product completion.
+
+**Preview readiness:** The current route is Preview-only and fail-closed behind `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`, with a server-side `DEEPSEEK_API_KEY` and authenticated Supabase request. The current implementation branch has no branch-specific Preview Supabase configuration or cooking-specific gate. A shared encrypted Preview DeepSeek key exists; it was not decrypted. Do not send a provider request until API-specific due diligence is complete and the founder explicitly authorises a synthetic Preview test.
+
+**Provider due diligence:** DeepSeek's Open Platform Terms (effective 29 April 2026) place downstream privacy disclosures, legal basis/consent, rights handling and security measures on the developer (sections 3.2–3.4). Section 5.5 states that end-user processing in downstream developer apps is not covered by the general Privacy Policy. Written API-specific answers are required for retention/deletion, processing region, training/service-improvement use, subprocessors, security/incident commitments and applicable data-processing/cross-border terms. Official sources: [Open Platform Terms](https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html) and [Privacy Policy](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html).
+
+This update supersedes earlier references in this document that describe provider selection as open or imply the narrow decomposition route is the complete Ahuva AI scope. It does not authorise real-user data transmission, Production activation, migration, merge or release.
+
+---
+
 # Ahuva Cooking Intelligence — Implementation Plan v1
 
 Status: Implementation contract updated 2 December 2026. Founder has approved a narrow Ahuva Cooking DeepSeek Preview integration subject to safeguards; external transmission remains disabled until provider due diligence and Preview credential configuration are complete.
