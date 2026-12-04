@@ -129,17 +129,14 @@ export function resolveFoodTerm(
   }
 
   for (const alias of index.aliases) {
-    if (
-      alias.status !== "verified" ||
-      (alias.synonymScope !== undefined && alias.synonymScope !== "exact") ||
-      normalizeFoodTerm(alias.value) !== normalizedQuery ||
-      sourcesById.get(alias.sourceId)?.useStatus !== "approved"
-    ) {
-      continue;
-    }
+    if (normalizeFoodTerm(alias.value) !== normalizedQuery) continue;
 
     const food = foodsById.get(alias.foodId);
-    if (!food || !isEligibleFood(food, sourcesById)) continue;
+    if (
+      !food ||
+      !isEligibleFood(food, sourcesById) ||
+      !isEligibleFoodAlias(alias, food, sourcesById)
+    ) continue;
 
     if (!candidatesByFoodId.has(food.id)) {
       candidatesByFoodId.set(food.id, {
