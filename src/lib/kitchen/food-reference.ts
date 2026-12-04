@@ -1,3 +1,5 @@
+import { isEligibleFoodAlias } from "@/lib/ahuva/food-reference-matching.mjs";
+
 /**
  * Global food-reference identity and exact-match layer.
  *
