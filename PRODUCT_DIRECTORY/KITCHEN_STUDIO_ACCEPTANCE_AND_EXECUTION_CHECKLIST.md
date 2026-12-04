@@ -188,3 +188,16 @@ A phase can be marked complete only when:
 - The founder can exercise the user-visible behaviour for the relevant product journey.
 
 **Current phase status:** Phase 1 contract drafted from the existing approved specifications and initial code inspection. Founder sign-off is pending. Phase 0 branch reconciliation remains a prerequisite to assigning reliable implementation status. No implementation or release is declared complete by this document.
+
+
+## 9. Execution status update — 4 December 2026
+
+The founder has directed execution of the full Kitchen Studio objective. The acceptance contract is now the active delivery baseline.
+
+- **Phase 0 — State recovery:** Complete for the inspected Ahuva branches and PRs. PR #15 remains the preferred unified-Cooking foundation. The divergent definitive-cooking branch was not merged. The legacy cooking-intelligence branch is under selective-reuse audit.
+- **Phase 1 — Acceptance contract:** Established in this checklist and accepted as the execution standard by the founder's directive to proceed.
+- **Phase 2 — AI intelligence:** Partial foundation implemented on `feat/ahuva-kitchen-studio-completion`: strict response contract, tests, and separate fail-closed Preview endpoint. Not wired into UI; gate disabled; no provider request made.
+- **Phase 3 — Food intelligence:** Not started in this execution branch. Dataset licensing, provenance, regional coverage and nutrient mapping remain unresolved.
+- **Phases 4–7:** Not yet accepted. Cooking workspace integration, Guidance, connected Kitchen Studio modules, persistence, and final end-to-end verification remain outstanding.
+
+Latest code evidence: Preview for `d284ed623a6d89e19d3c5426057bdabbe870e791` is READY. GitHub Actions run #254 had passed tests, lint, audit and TypeScript; final CI build remained in progress at the time of the update. This does not constitute user-journey acceptance.
