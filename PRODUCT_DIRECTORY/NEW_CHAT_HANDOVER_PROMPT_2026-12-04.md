@@ -194,3 +194,15 @@ The Notion companion Master Handover is page `42cacb0c-9e2c-817b-a5ea-cbbbc90b7d
 ## 12. First instruction for the new chat
 
 **Start by revalidating Section 5 and Section 8 against live GitHub, CI, Supabase and Vercel records. Then continue Phase 0/1 reconciliation and execute the approved build sequence. Do not spend the session rewriting this plan, reopening settled decisions or creating another preview-only milestone. Build the complete Kitchen Studio, verify it with real user journeys, and report only what the evidence supports.**
+
+
+## Latest verified execution checkpoint — 4 December 2026
+
+- Current implementation branch: `feat/ahuva-kitchen-studio-completion`; 103 commits ahead, 0 behind `ahuva/unified-cooking-route`.
+- Latest commit: `5a0cc5e2a361a9a8667c82a8e269e2f2957d7965`.
+- Latest CI: run #312 (`47343125935`) passed tests, lint, TypeScript and full application build.
+- Latest code changes: CNF source-description whitespace normalisation and strict calendar-date validation for nutrient provenance, with regression coverage.
+- Legacy Short-term and Long-term Cooking URLs both redirect to `/kitchen/cooking`.
+- Vercel rate-limited the latest commit; no READY Preview exists for it. Last READY Preview is commit `49ef194ffc9da2faf11376d3938bf54c941bdb3c`, so it does not include the latest calendar-validation changes.
+- DeepSeek remains fail-closed. No provider request, dataset ingestion, migration, Production write, PR retarget, merge or release.
+- Continue the Cooking vertical slice; do not treat CI success as user-journey acceptance.
