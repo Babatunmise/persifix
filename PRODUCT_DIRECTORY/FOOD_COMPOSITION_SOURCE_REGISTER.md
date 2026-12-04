@@ -27,7 +27,7 @@ No source is globally exhaustive. Food identity, regional naming, preparation st
 **Coverage:** Canada; foods commonly consumed in Canada  
 **Size:** 5,993 foods; up to 173 nutrients  
 **Languages:** English and French, including alternate descriptions  
-**Format:** Nine related CSV tables plus documentation  
+**Format:** Seven related CSV tables plus documentation  
 **Licence:** Open Government Licence — Canada, with CNF-specific copyright guidance
 
 ### Reuse conditions
@@ -47,13 +47,22 @@ The 2026 files expose:
 - Standard error, number of observations, nutrient-source code and nutrient last-updated date.
 - Food-specific measure weights, refuse and yield information.
 
-CNF nutrient-source classifications include:
-- **Analytical** — chemical analysis of representative samples.
-- **Imputed** — compiler assumptions informed by scientific experts or literature.
-- **Calculated** — calculated rather than directly analysed.
-- **Assumed as zero** — value is zero because the compiler made an assumption.
-- **Calculated from a recipe** — ingredient proportions with retention and moisture-loss factors.
-- **Provisional** — sampling or analytical-method questions remain unresolved.
+The CNF 2026 nutrient-source lookup contains **21 distinct detailed descriptions**. Ahuva maps them into canonical provenance classes while retaining the exact original description and source code:
+
+- **Analytical:** Canadian government-lab analysis; documented non-government Canadian product analysis.
+- **Imputed:** imputed from a similar USDA food; imputed from other data.
+- **Calculated:** calculated from USDA data, other data, analytical Canadian data, or a calculated field.
+- **Assumed zero:** the source explicitly states that zero is an assumption.
+- **Calculated from recipe:** calculated using a recipe.
+- **Provisional:** source sampling or analytical-method questions remain unresolved.
+- **External reference:** no change from USDA; Danish, Finnish/Fineli or other international database.
+- **Label declared:** value from a product label declaration.
+- **Industry unverified:** Canadian industry-supplied value with incomplete documentation.
+- **Survey legacy:** Nutrition Canada Survey legacy value or literature calculation intended for surveys only.
+- **Regulatory adjusted:** value changed to meet Canadian regulations.
+- **Literature derived:** value derived from scientific literature.
+
+The detailed source descriptions are not interchangeable. The original description, code, observations, standard error and last-updated date must be preserved. Current Pot Math blocks exact totals for assumed-zero, provisional, industry-undocumented and survey-only values. External-reference values are labelled `external_reference`; label-declared, literature-derived and regulatory-adjusted values are labelled `derived_or_estimated`.
 
 Missing nutrient values mean **no value is available**, not zero. The database provides average values, not the exact composition of an individual apple, packaged product or local cultivar. CNF is a Canadian reference and cannot be represented as a global food catalogue.
 
@@ -66,6 +75,24 @@ Therefore:
 - Do not infer cooked nutrient values from raw values using yield alone.
 - Use a matching cooked record or a separately validated recipe/retention method.
 - Do not treat assumed-zero or provisional values as verified exact contributions.
+
+
+
+## 2A. Initial CNF 2026 profile — 4 December 2026
+
+The official bulk archive was downloaded and profiled read-only through GitHub Actions run #3. Full results and methodology are recorded at `PRODUCT_DIRECTORY/CNF_2026_COVERAGE_PROFILE_2026-12-04.md`.
+
+- 5,993 foods; 173 nutrient definitions; 565,409 nutrient amount rows; 29,868 measure-weight rows; 23 food groups; 16 food-source descriptions.
+- Seven CSV tables were detected and profiled.
+- 21 nutrient-source descriptions mapped; zero unknown source rows.
+- Nutrient record update dates range from 1997-05-01 to 2026-02-11.
+- “No change from USDA” accounts for 313,311 nutrient rows (55.43%); assumed-zero values account for 65,887 rows (11.65%).
+- Coverage with any non-empty value: sodium 99.28%, potassium 97.36%, total fat 100%, saturated fat 96.23%, dietary fibre 96.35%, energy 100%, protein 100%.
+- Coverage excluding assumed-zero, provisional, industry-undocumented and survey-only source classes: sodium 97.26%, potassium 95.46%, total fat 97.68%, saturated fat 91.57%, dietary fibre 70.23%, energy 98.83%, protein 97.83%.
+
+The nonblocked-source measure still includes external references, label declarations, literature-derived and regulatory-adjusted values. It is a screening measure, not clinical acceptance. Dietary fibre is a material gap; CNF 2026 cannot be the sole nutrition source. The large “No change from USDA” share requires underlying USDA source/version lineage review.
+
+**Profile provenance:** archive SHA-256 `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`. The archive was not committed or imported. No database migration or production data write occurred.
 
 ## 3. USDA FoodData Central — candidate supplementary source
 
