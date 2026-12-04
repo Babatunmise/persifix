@@ -45,6 +45,8 @@ TABLE_SIGNATURES = {
     "food_group": {"CNF_Food_Group_Code", "CNF_Food_Group_Description_EN"},
     "food_source": {"Food_Source_Code", "Food_Source_Description_EN"},
     "measure_weight": {"Food_Code", "Measure_Weight_Conversion"},
+    "measure_type": {"Measure_Type_Code", "Measure_Type_Description_EN"},
+    "measure_name": {"Measure_Code", "Measure_Description_&_Unit_EN"},
 }
 
 
@@ -137,10 +139,14 @@ def main() -> int:
         food_groups = read_small_table(zf, tables["food_group"])
         food_sources = read_small_table(zf, tables["food_source"])
         measures = read_small_table(zf, tables["measure_weight"])
+        measure_types = read_small_table(zf, tables["measure_type"])
+        measure_names = read_small_table(zf, tables["measure_name"])
 
         food_ids = {clean(row.get("Food_Code")) for row in foods if clean(row.get("Food_Code"))}
         group_counts = Counter(clean(row.get("CNF_Food_Group_Code")) for row in foods)
         source_counts = Counter(clean(row.get("Food_Source_Code")) for row in foods)
+        usda_ndb_codes = {clean(row.get("USDA_NDB_Code")) for row in foods if clean(row.get("USDA_NDB_Code"))}
+        usda_ndb_by_source = Counter(clean(row.get("Food_Source_Code")) for row in foods if clean(row.get("USDA_NDB_Code")))
         food_group_names = {
             clean(row.get("CNF_Food_Group_Code")): clean(row.get("CNF_Food_Group_Description_EN"))
             for row in food_groups
@@ -263,6 +269,13 @@ def main() -> int:
                 "nutrient_definitions": len(nutrient_names),
                 "nutrient_amount_rows": total_nutrient_rows,
                 "measure_weight_rows": len(measures),
+                "measure_type_records": len(measure_types),
+                "measure_name_records": len(measure_names),
+                "food_records_with_usda_ndb_code": sum(1 for row in foods if clean(row.get("USDA_NDB_Code"))),
+                "distinct_usda_ndb_codes": len(usda_ndb_codes),
+                "food_records_with_usda_ndb_code_by_food_source": {
+                    food_source_names.get(code, code): count for code, count in usda_ndb_by_source.items()
+                },
                 "food_group_records": len(food_groups),
                 "food_source_records": len(food_sources),
                 "food_groups_used": {
