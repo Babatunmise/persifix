@@ -647,3 +647,25 @@ This is the milestone summary for quick orientation. The full append-only eviden
 **Sanctos payload boundary:** The proposed Preview endpoint sends only the user's meal description; preparation names; entered ingredient names, amounts and preparation states; preparation-specific portion context, sodium-source and cooking-fat clarifications; intended-use selections; selected Cooking mode; and up to eight conversation turns. It does not attach a Sanctos account ID, user profile, BP readings, medication list, diagnoses or stored health records. Pattern-based checks block detected medical/allergy/medication context; selected common identifier patterns are removed. These controls are not a guarantee that all names, addresses or personal details are detected, so the UI tells users not to submit them. The endpoint is not a suitable channel for sensitive health information.
 
 **Decision / approval status:** Keep both Preview flags disabled until the API-specific data handling questions are resolved and the founder gives explicit approval for the exact Preview-only payload. Seek written clarification from DeepSeek on API prompt retention, processing location, training use/opt-out, subprocessors, deletion and contractual data-processing terms. Obtain privacy/legal review for the jurisdictions in which Sanctos will operate. A founder's product directive or checkbox does not replace applicable legal obligations. No DeepSeek request has been made through the new endpoint.
+
+
+## 22. Food-composition source and provenance update — 4 December 2026
+
+**Source register:** `PRODUCT_DIRECTORY/FOOD_COMPOSITION_SOURCE_REGISTER.md` is now the working source-selection and quality record.
+
+**CNF 2026 finding:** Health Canada's CNF 2026 may be used for commercial and non-commercial purposes without further permission, subject to attribution, due diligence, no modification of source nutrient values, and no representation of Health Canada endorsement. It contains 5,993 foods and up to 173 nutrients, but represents foods commonly consumed in Canada, not global coverage. CNF 2026 nutrient coverage for Sanctos' required nutrients has not yet been profiled. Do not reuse prior CNF 2015 coverage percentages.
+
+**Global source strategy:** CNF 2026 is one regional source. USDA FoodData Central is a CC0 candidate with distinct source types and API limits; Foundation Foods and FNDDS are the initial data types to evaluate. FAO/INFOODS is a directory of national/regional tables, not a blanket licence or endorsement; each table requires its own quality and licence assessment.
+
+**Code foundations added on `feat/ahuva-kitchen-studio-completion`:**
+- Food-composition records now preserve CNF nutrient source types, source codes/descriptions, observations, standard error and source update date.
+- CNF nutrient-source descriptions map explicitly to analytical, imputed, calculated, assumed-zero, calculated-from-recipe and provisional.
+- Pot Math refuses exact nutrient totals where any contribution is provisional or assumed-zero; imputed/calculated provenance remains visible in derived totals.
+- Added a CNF 2026 joined-row adapter that blocks missing nutrient amounts, unknown source types, invalid metadata and unsupported units.
+- No CNF file has been ingested. No database migration or production data write has occurred.
+
+**Cooking-state rule:** CNF yield values must not be used alone to convert raw-food nutrient values into cooked-food values. The guide identifies moisture and nutrient-retention factors as separate considerations. Continue requiring an exact preparation-state match or a separately validated cooking/retention method.
+
+**Verification:** GitHub Actions run #270 has passed tests, lint, dependency audit and TypeScript checks; the full Next.js build was still running at the time of this entry.
+
+**Current status:** Source licence is verified for CNF 2026. Data coverage, import, regional source selection and full nutrition assessment remain outstanding.
