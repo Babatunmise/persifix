@@ -915,3 +915,19 @@ Official sources:
 - [Vercel HIPAA compliance guide](https://vercel.com/kb/guide/hipaa-compliance-guide-vercel)
 - [Vercel pricing](https://vercel.com/pricing)
 
+
+
+## Validation result — DeepSeek cache-isolation change — 4 December 2026
+
+GitHub Actions **run #329 (`47356850036`) completed successfully** for implementation commit `b93908200a8767830844523148600ac094e4d9ae`. The Ahuva unified Cooking job passed:
+- meal and preparation recognition tests;
+- Ahuva lint;
+- TypeScript type-check;
+- full Next.js production build.
+
+The workflow's compatible dependency security update step completed; its optional lockfile auto-commit step was skipped, so no CI-generated lockfile commit was made.
+
+The Vercel status check remains failed specifically because of the account build-rate limit. This is separate from GitHub CI and does not invalidate the passing source checks. No READY Preview exists for the updated commit. All three branch-scoped Preview flags remain false. No DeepSeek request was made.
+
+**Next:** Wait for the Vercel build-rate limit to clear before creating a Preview; do not create repeated failed deployments. In parallel, complete the provider privacy/contractual inquiry and full Cooking endpoint review. Keep Production closed.
+
