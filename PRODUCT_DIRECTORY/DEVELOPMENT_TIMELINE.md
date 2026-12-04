@@ -931,3 +931,11 @@ The Vercel status check remains failed specifically because of the account build
 
 **Next:** Wait for the Vercel build-rate limit to clear before creating a Preview; do not create repeated failed deployments. In parallel, complete the provider privacy/contractual inquiry and full Cooking endpoint review. Keep Production closed.
 
+
+
+## Latest implementation validation — 4 December 2026
+
+GitHub Actions run #328 (`47356780718`) has completed successfully on the current PR #17 head `5c00396c90170359860ad5ab54298267bb6b1467`. The run passed the Ahuva meal/preparation test suite, lint, TypeScript checking and the full Next.js build. It includes the qualitative cardiovascular/dietary-claim output guard and its five regression cases. The underlying code fix is commit `b4d9f8930f75c7c0cedb676000cd7c3f0da545de`.
+
+Vercel remains the deployment blocker: the current status check reports `upgradeToPro=build-rate-limit`; no READY Preview for the current code is available. The Preview environment is prepared branch-scoped with the isolated disposable Supabase configuration and all DeepSeek gates/client flag false. No provider request or Production action has occurred.
+
