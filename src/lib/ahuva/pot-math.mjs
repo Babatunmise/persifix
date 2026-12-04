@@ -74,6 +74,7 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
     const dimensions = new Set();
     const units = new Set();
     const valueTypes = new Set();
+    const qualityReviewIngredientUseIds = [];
 
     for (const use of ingredientUses) {
       const nutrient = use.foodRecord.nutrients.find((item) => item.nutrientId === nutrientId);
@@ -91,6 +92,9 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       dimensions.add(nutrient.dimension);
       units.add(normalized.unit);
       valueTypes.add(nutrient.valueType);
+      if (nutrient.valueType === "assumed_zero" || nutrient.valueType === "provisional") {
+        qualityReviewIngredientUseIds.push(use.id);
+      }
       contributions.push({
         ingredientUseId: use.id,
         foodId: use.foodRecord.foodId,
@@ -109,6 +113,11 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         dimension: nutrient.dimension,
         unit: normalized.unit,
         valueType: nutrient.valueType,
+        sourceCode: nutrient.sourceCode ?? null,
+        sourceDescription: nutrient.sourceDescription ?? null,
+        observations: nutrient.observations ?? null,
+        standardError: nutrient.standardError ?? null,
+        lastUpdatedAt: nutrient.lastUpdatedAt ?? null,
       });
     }
 
@@ -122,6 +131,20 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         missingIngredientUseIds,
         unsupportedUnitIngredientUseIds,
         issue: "unsupported_or_incompatible_nutrient_unit",
+        contributions,
+      };
+    }
+
+    if (qualityReviewIngredientUseIds.length > 0) {
+      return {
+        nutrientId,
+        status: "incomplete",
+        total: null,
+        unit: units.size === 1 ? [...units][0] : null,
+        knownSubtotal: null,
+        qualityReviewIngredientUseIds,
+        valueTypes: [...valueTypes],
+        issue: "nutrient_source_quality_requires_review",
         contributions,
       };
     }
@@ -149,6 +172,13 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       total: knownSubtotal,
       unit,
       valueTypes: [...valueTypes],
+      quality: valueTypes.size === 1 && valueTypes.has("analytical")
+        ? "analytical"
+        : [...valueTypes].every((type) => type === "analytical")
+          ? "analytical"
+          : [...valueTypes].some((type) => ["imputed", "calculated", "calculated_from_recipe", "estimated"].includes(type))
+            ? "derived_or_estimated"
+            : "mixed",
       contributions,
     };
   });
