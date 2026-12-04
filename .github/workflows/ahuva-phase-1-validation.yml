@@ -2,7 +2,7 @@ name: Ahuva Phase 1 validation
 
 on:
   push:
-    branches: [ahuva/phase-1-short-term-cooking, feat/ahuva-deepseek-meal-understanding-preview]
+    branches: [ahuva/phase-1-short-term-cooking, feat/ahuva-deepseek-meal-understanding-preview, feat/ahuva-kitchen-studio-completion]
     paths:
       - "src/components/AhuvaKitchen.tsx"
       - "src/app/api/kitchen/route.ts"
@@ -52,7 +52,7 @@ jobs:
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
-        run: npx eslint src/app/api/kitchen/route.ts src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/meal-decomposition.test.mjs src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/preparation-lifecycle.mjs src/lib/ahuva/preparation-lifecycle-understanding.mjs src/lib/ahuva/preparation-lifecycle-understanding.test.mjs src/lib/ahuva/ambiguity-review.mjs src/lib/ahuva/ambiguity-review.test.mjs src/lib/ahuva/meal-understanding-errors.mjs src/lib/ahuva/meal-understanding-errors.test.mjs
+        run: npx eslint src/app/api/kitchen/route.ts src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/meal-decomposition.test.mjs src/lib/ahuva/cooking-assistant-contract.mjs src/lib/ahuva/cooking-assistant-contract.test.mjs src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/preparation-lifecycle.mjs src/lib/ahuva/preparation-lifecycle-understanding.mjs src/lib/ahuva/preparation-lifecycle-understanding.test.mjs src/lib/ahuva/ambiguity-review.mjs src/lib/ahuva/ambiguity-review.test.mjs src/lib/ahuva/meal-understanding-errors.mjs src/lib/ahuva/meal-understanding-errors.test.mjs
       - name: Type-check the application
         run: npx tsc --noEmit
       - name: Build the application
@@ -61,7 +61,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key-not-a-secret
       - name: Commit verified lockfile security updates
-        if: success() && github.event_name == 'push' && github.ref_name != 'feat/ahuva-deepseek-meal-understanding-preview'
+        if: success() && github.event_name == 'push' && github.ref_name != 'feat/ahuva-deepseek-meal-understanding-preview' && github.ref_name != 'feat/ahuva-kitchen-studio-completion'
         run: |
           if git diff --quiet -- package-lock.json; then
             echo "No lockfile changes were required."
