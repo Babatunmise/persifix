@@ -894,3 +894,24 @@ On `feat/ahuva-kitchen-studio-completion`:
 5. Verify authenticated manual Cooking and consent UX without provider calls.
 6. Request fresh explicit approval for a synthetic DeepSeek Preview test. Production remains separately gated.
 
+
+
+## Vercel health-data restriction — production gate — 4 December 2026
+
+The Vercel legal review identified a material health-data constraint that must be resolved before Sanctos production:
+
+- Vercel's current DPA says it applies to customers on Pro and Enterprise plans, not Hobby, and Schedule 1 §6 states that customers are prohibited from including sensitive data or special categories of data in Customer Data.
+- Vercel's Terms of Service §10.3 says customers must not host Protected Health Information or HIPAA-subject information unless Vercel has first given written approval.
+- Vercel offers a HIPAA BAA add-on for Pro at $350/month. This does **not** by itself establish that all global health-data categories (including non-HIPAA special-category health data) are permitted or that the DPA restriction is modified for Sanctos. The exact contract/approval scope must be confirmed in writing.
+- Vercel's Terms §3 state that Hobby and trial-Pro users agree to model training and third-party sharing of “Your Content”; paid Pro has Model Training off by default unless opted in. The actual team plan and any opt-in state are not confirmed.
+
+**Decision boundary:** Do not send real user health data, BP readings, medication records, diagnoses, or other sensitive health data through Vercel-hosted functions/logging or store it in Vercel Customer Data until the founder has approved a written Vercel response/contractual arrangement that explicitly covers Sanctos's data categories and global processing. Do not assume Pro alone or a HIPAA BAA automatically resolves non-HIPAA health-data requirements.
+
+Before Production, map the actual data flow through Vercel (frontend, API routes, functions, logs, telemetry and support), ask Vercel Privacy/Sales for written confirmation of permitted data categories and the applicable DPA/BAA, and if the arrangement is insufficient, propose a separately assessed architecture that keeps sensitive processing on an approved backend. No provider or hosting substitution is authorised by this note.
+
+Official sources:
+- [Vercel Terms of Service](https://vercel.com/legal/terms), §§3, 4, 10.3
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa), Introduction and Schedule 1 §6
+- [Vercel HIPAA compliance guide](https://vercel.com/kb/guide/hipaa-compliance-guide-vercel)
+- [Vercel pricing](https://vercel.com/pricing)
+
