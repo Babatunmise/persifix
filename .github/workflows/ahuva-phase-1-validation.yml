@@ -11,10 +11,11 @@ on:
       - "package-lock.json"
       - ".github/workflows/ahuva-phase-1-validation.yml"
   pull_request:
-    branches: [main, product-directory, ahuva/phase-1-short-term-cooking, ahuva/global-food-alias-foundation, ahuva/unified-cooking-route]
+    branches: [main, product-directory, ahuva/phase-1-short-term-cooking, ahuva/global-food-alias-foundation, ahuva/unified-cooking-route, feat/ahuva-deepseek-meal-understanding-preview]
     paths:
       - "src/components/AhuvaKitchen.tsx"
       - "src/app/api/kitchen/route.ts"
+      - "src/app/api/kitchen/assist/**"
       - "src/lib/ahuva/**"
       - "package.json"
       - "package-lock.json"
@@ -52,7 +53,7 @@ jobs:
       - name: Test meal and preparation recognition
         run: npm run test:ahuva
       - name: Lint Ahuva experience and recognition helpers
-        run: npx eslint src/app/api/kitchen/route.ts src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/meal-decomposition.test.mjs src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/preparation-lifecycle.mjs src/lib/ahuva/preparation-lifecycle-understanding.mjs src/lib/ahuva/preparation-lifecycle-understanding.test.mjs src/lib/ahuva/ambiguity-review.mjs src/lib/ahuva/ambiguity-review.test.mjs src/lib/ahuva/meal-understanding-errors.mjs src/lib/ahuva/meal-understanding-errors.test.mjs
+        run: npx eslint src/app/api/kitchen/route.ts src/app/api/kitchen/assist/route.ts src/components/AhuvaKitchen.tsx src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/meal-decomposition.test.mjs src/lib/ahuva/meal-understanding.mjs src/lib/ahuva/clinical-clarification.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-identity.mjs src/lib/ahuva/nutrient-units.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/cooking-session.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/preparation-lifecycle.mjs src/lib/ahuva/preparation-lifecycle-understanding.mjs src/lib/ahuva/preparation-lifecycle-understanding.test.mjs src/lib/ahuva/ambiguity-review.mjs src/lib/ahuva/ambiguity-review.test.mjs src/lib/ahuva/meal-understanding-errors.mjs src/lib/ahuva/meal-understanding-errors.test.mjs
       - name: Type-check the application
         run: npx tsc --noEmit
       - name: Build the application
