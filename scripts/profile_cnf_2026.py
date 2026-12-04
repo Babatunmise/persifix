@@ -269,7 +269,8 @@ def main() -> int:
             "profiled_at_utc": datetime.now(timezone.utc).isoformat(),
             "profile_started_at_utc": started,
             "archive_bytes": len(payload),
-            "csv_tables": tables,\n            "archive_csv_files": [name for name in zf.namelist() if name.lower().endswith(".csv")],
+            "csv_tables": tables,
+            "archive_csv_files": [name for name in zf.namelist() if name.lower().endswith(".csv")],
             "counts": {
                 "food_records": len(food_ids),
                 "nutrient_definitions": len(nutrient_names),
