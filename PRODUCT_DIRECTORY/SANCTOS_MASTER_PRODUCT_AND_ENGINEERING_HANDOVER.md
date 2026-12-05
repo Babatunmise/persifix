@@ -1415,3 +1415,37 @@ CNF 2026 also has 1,384 English alternate-description records and 2,259 French a
 2. Re-run and independently verify CNF User-defined measure profiling; import only valid, unique, positive-weight rows with source provenance. Exclude Refuse and Yield.
 3. Decide and implement controlled alias ingestion/search with region/language tags.
 4. Complete remaining Pantry and Grocery Intelligence requirements, then founder acceptance. No Production changes, merge/release, sensitive-health-data testing or additional spend.
+
+
+## Verified executive revalidation — 5 December 2026 (evening)
+
+### Implementation and Preview
+- Implementation branch: `feat/ahuva-kitchen-studio-completion`.
+- Latest verified READY Preview deployment: `dpl_h43mGetGnQRLWqQYLmiLYsUssNPt`, resolving to commit `c44ced870b392176b7859dc7df9e95f7c720cbea` (`fix(ahuva): correct provider failure helper module syntax`). The branch alias used by the Preview E2E workflow resolves to this same READY deployment.
+- The preceding deployment failed because TypeScript's `export type` syntax had been placed in `deepseek-failure.mjs`. The current module uses a JSDoc typedef; Vercel's subsequent build completed successfully. The build output includes the Cooking, Pantry, Grocery Intelligence and Saved Preparations routes. This is build evidence, not authenticated acceptance.
+- GitHub combined status reports Vercel success for the current deployed commit. No full Ahuva CI run was found for this exact commit. The latest full Ahuva run, #47515977261, passed on earlier app commit `b531aa39396062d7d0208a5c67ce83862c38b135`; the current branch is five commits beyond that point. The current `ahuva-phase-1-validation.yml` push trigger does not include `feat/ahuva-kitchen-studio-completion`.
+- A targeted local Node test of the exact current `deepseek-failure.mjs` and its test file passed 4/4 cases. This verifies the provider-failure classification helper only; it does not replace full CI.
+- Runtime logs for the current Preview returned no entries in the inspected 50-minute window. No authenticated end-to-end DeepSeek success is recorded.
+
+### Branch and PR integration
+- Current implementation branch compared with `ahuva/unified-cooking-route`: 152 commits ahead, 0 behind.
+- Compared with `feat/ahuva-deepseek-meal-understanding-preview`: diverged, 119 ahead and 20 behind. The 20 base-side commits touch seven files; five files are byte-identical across both branches, while the two differing files are additive in the current implementation branch (CNF profile workflow branch filter and the expanded CNF measure/alternate-description profile). This is not proof of PR mergeability.
+- PR #15 and PR #17 remain open, draft and unmerged. PR #17 is documented as stacked on the DeepSeek/PR #15 work. The available GitHub issue response did not expose PR #17's actual base ref or mergeability.
+- Integration recommendation: the unified Cooking branch is the cleanest candidate base because the current implementation is already 152 commits ahead of it with no commits missing. If PR #17 still targets the divergent DeepSeek branch, review its actual base and mergeability, then seek approval before retargeting. No retarget, merge or release was performed.
+
+### DeepSeek gate and test boundary
+- All three branch-scoped Preview flags are confirmed `true` for `feat/ahuva-kitchen-studio-completion`. A project-level encrypted Preview `DEEPSEEK_API_KEY` exists; its value was not decrypted. These settings do not enable Production.
+- The two server endpoints remain scoped to Vercel Preview, require authenticated requests and explicit in-product consent, reject detected sensitive medical/allergy/medication context, redact detected direct identifiers, use a fresh random request ID, disable provider-side hidden reasoning, request structured JSON with the provider safety check, and use no-store/timeout handling. These controls do not resolve outstanding provider retention, processing-region, training-use or contractual questions.
+- The existing authenticated E2E script sends two consented requests to DeepSeek using the synthetic meal description `Rice with vegetable soup and grilled chicken`, then checks deterministic nutrition, Grocery-to-Pantry handoff, Cooking-session save/restore and Saved Meal reopening. It creates a disposable Gate B test identity and attempts cleanup. Running it is an external provider test and requires fresh explicit founder approval for this exact synthetic Preview flow. No such request was made in this checkpoint.
+- Production AI, Production data and Production deployment remain separately closed.
+
+### CNF household-measure profile
+- GitHub Actions CNF profile run #47516236457 completed successfully.
+- The read-only profile found 21,206 eligible User-defined measure rows across 5,890 foods and 1,184 measure codes; zero duplicate key groups; one row rejected for a missing/unknown measure label. Refuse and Yield rows were excluded.
+- Gate B tables `ahuva_food_portions` and `ahuva_food_aliases` both exist and currently contain zero rows. No portion or alias import, schema migration or Production write was performed. The acceptance checklist requires separate explicit approval before source import.
+
+### Immediate next engineering actions
+1. Obtain fresh explicit approval for the defined synthetic DeepSeek Preview E2E test; then run the existing authenticated flow against the verified branch alias and review the result.
+2. Close the exact-head CI gap for `feat/ahuva-kitchen-studio-completion` without creating unnecessary Preview deployments.
+3. Complete the remaining Cooking acceptance scenarios, then verify Pantry, Grocery and Saved Preparations together. Do not import CNF portions or aliases until separately authorised.
+4. Update this record with exact run, deployment and acceptance evidence. No merge, retarget, Production action, migration or additional spend is authorised by this checkpoint.
