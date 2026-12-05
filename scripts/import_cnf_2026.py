@@ -211,7 +211,7 @@ def main() -> int:
                     "internalNutrientCode": internal_code,
                     "sourceNutrientCode": clean(row.get("Nutrient_Code")),
                     "value": amount,
-                    "unit": nutrient_meta["unit"],
+                    "unit": {"gram":"g","grams":"g","milligram":"mg","milligrams":"mg","microgram":"ug","micrograms":"ug","kilocalorie":"kcal","kilocalories":"kcal","kilojoule":"kJ","kilojoules":"kJ"}.get(str(nutrient_meta["unit"]).strip().lower(), str(nutrient_meta["unit"]).strip()),
                     "sourceCode": source_code,
                     "sourceDescription": source_description,
                     "qualityClass": quality,
