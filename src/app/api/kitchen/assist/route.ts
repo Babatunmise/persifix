@@ -68,7 +68,7 @@ type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type IntendedUse = "single_occasion" | "extended_use" | "undecided";
 type IngredientState = "raw" | "cooked" | "processed" | "prepared";
 
-function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; servings: string | null; action: CookingAction; preparations: Array<{ name: string; intendedUse: IntendedUse | null; portionContext: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
+function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; servings: string | null; action: CookingAction; preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; portionContext: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
   if (!isRecord(body) || body.consent !== true) return { ok: false };
   if (typeof body.description !== "string" || !safeString(body.description, 1_200)) return { ok: false };
   const description = body.description.trim();
@@ -98,7 +98,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   if (!Array.isArray(body.preparations) || body.preparations.length < 1 || body.preparations.length > 8) return { ok: false };
   const preparations: Array<{ name: string; intendedUse: IntendedUse | null; portionContext: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }> = [];
   for (const preparation of body.preparations) {
-    if (!isRecord(preparation) || typeof preparation.name !== "string" || !safeString(preparation.name, 100)) return { ok: false };
+    if (!isRecord(preparation) || typeof preparation.id !== "string" || !safeString(preparation.id, 100) || typeof preparation.name !== "string" || !safeString(preparation.name, 100)) return { ok: false };
 
     let intendedUse: IntendedUse | null = null;
     if (preparation.intendedUse !== undefined && preparation.intendedUse !== null) {
@@ -143,7 +143,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     }
     const safePreparationName = redactDirectIdentifiers(preparation.name.trim());
     if (!safeString(safePreparationName, 100)) return { ok: false };
-    preparations.push({ name: safePreparationName, intendedUse, portionContext, sodiumUse, cookingFat, ingredients });
+    preparations.push({ id: preparation.id.trim(), name: safePreparationName, intendedUse, portionContext, sodiumUse, cookingFat, ingredients });
   }
 
   if (!Array.isArray(body.conversation) || body.conversation.length > 8) return { ok: false };
