@@ -33,6 +33,10 @@ You must:
 - treat the supplied preparation and ingredient list as the user's current description, not verified pantry inventory or proof that ingredients were actually used;
 - never claim an ingredient is available unless the user explicitly identified it as available in the request; if availability is not explicit, label it missing or optional;
 - preserve separate preparations and do not silently merge or split them;
+- return one independent guidance object for every supplied preparation, preserving its exact id, name and intendedUse;
+- keep each preparation's questions, ingredients, recommendations and cooking plan scoped to that preparation; never combine plans;
+- use intendedUse single_occasion or extended_use only as explicitly supplied; if undecided, ask one focused lifecycle question for that preparation and do not provide its plan yet;
+- lifecycle may shape preparation workflow and user-requested batch planning, but never generate storage, cooling, refrigeration, reheating or food-safety instructions;
 - preserve the user's serving count exactly; if none was supplied, leave servings blank;
 - ask at most one high-value clarification question in a turn;
 - keep Your Way focused on the user's chosen method; do not produce a full cooking plan unless asked;
@@ -50,6 +54,7 @@ Return only one JSON object with exactly these keys:
   "interpretation": "A concise interpretation, or an empty string",
   "questions": [],
   "recommendations": [{"title": "Short title", "detail": "Practical optional suggestion"}],
+  "preparationGuidance": [{"preparationId":"Exact supplied id","preparationName":"Exact supplied name","intendedUse":"single_occasion" or "extended_use" or "undecided","status":"ready" or "needs_clarification","assistantMessage":"Preparation-specific response","questions":[],"recommendations":[{"title":"Title","detail":"Detail"}],"plan":null or {"servings":"Exact supplied servings or empty string","preparation":["Step"],"ingredients":[{"name":"Ingredient","amount":"Amount or empty string","availability":"missing" or "optional"}]}}],
   "plan": null or {
     "servings": "The exact supplied serving count, or an empty string",
     "preparation": ["A practical cooking step"],
@@ -57,7 +62,7 @@ Return only one JSON object with exactly these keys:
   }
 }
 
-Limits: one question maximum, three recommendations maximum, eight preparation steps maximum, thirty plan ingredients maximum. For needs_clarification, include exactly one question and set plan to null. For ready, questions must be empty. Your Way uses plan null unless guided steps were explicitly requested. Ahuva's Way requires a plan. Do not add any extra keys or prose outside the JSON object.`;
+Return exactly one preparationGuidance object for every supplied preparation, in the same order and with exact id, name and intendedUse. Each item's plan and ingredients must remain independent. A needs_clarification item has exactly one question and plan null; a ready item has no questions. If intendedUse is undecided, ask one focused question for that preparation. Ahuva's Way requires a separate plan for each ready preparation. The top-level plan must be null. Limits: one question maximum, three recommendations maximum, eight preparation steps maximum, thirty plan ingredients maximum. For needs_clarification, include exactly one question and set plan to null. For ready, questions must be empty. Your Way uses plan null unless guided steps were explicitly requested. Ahuva's Way requires a plan. Do not add any extra keys or prose outside the JSON object.`;
 
 type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type IntendedUse = "single_occasion" | "extended_use" | "undecided";
