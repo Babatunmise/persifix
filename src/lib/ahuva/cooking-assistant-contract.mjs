@@ -136,19 +136,21 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     };
   }
 
-  const preparationGuidance = value.preparationGuidance;
+  const rawPreparationGuidance = value.preparationGuidance;
   const expectedPreparations = Array.isArray(options.expectedPreparations) ? options.expectedPreparations : null;
-  if (!Array.isArray(preparationGuidance) || preparationGuidance.length < 1 || preparationGuidance.length > 8 || plan !== null) {
+  if (!Array.isArray(rawPreparationGuidance) || rawPreparationGuidance.length < 1 || rawPreparationGuidance.length > 8 || plan !== null) {
     return { ok: false, reason: "invalid_preparation_guidance" };
   }
-  if (expectedPreparations && preparationGuidance.length !== expectedPreparations.length) {
+  if (expectedPreparations && rawPreparationGuidance.length !== expectedPreparations.length) {
     return { ok: false, reason: "preparation_guidance_count_mismatch" };
   }
   const seenPreparationIds = new Set();
-  for (let index = 0; index < preparationGuidance.length; index += 1) {
-    const item = preparationGuidance[index];
+  const preparationGuidance = [];
+  for (let index = 0; index < rawPreparationGuidance.length; index += 1) {
+    const item = rawPreparationGuidance[index];
     const expectedItem = expectedPreparations?.[index];
-    if (!isRecord(item) || !isText(item.preparationId, 100) || !isText(item.preparationName, 100) ||
+    if (!isRecord(item) || Object.keys(item).some((key) => !["preparationId", "preparationName", "intendedUse", "status", "assistantMessage", "interpretation", "questions", "recommendations", "plan"].includes(key)) ||
+        !isText(item.preparationId, 100) || !isText(item.preparationName, 100) ||
         !["single_occasion", "extended_use", "undecided"].includes(item.intendedUse) ||
         !["ready", "needs_clarification"].includes(item.status) || !isText(item.assistantMessage, 600) ||
         seenPreparationIds.has(item.preparationId)) return { ok: false, reason: "invalid_preparation_guidance_item" };
@@ -156,36 +158,51 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
         item.intendedUse !== (expectedItem.intendedUse ?? "undecided"))) {
       return { ok: false, reason: "preparation_guidance_context_drift" };
     }
+    const itemInterpretation = item.interpretation === undefined ? "" : item.interpretation;
+    if (typeof itemInterpretation !== "string" || itemInterpretation.length > 600) return { ok: false, reason: "invalid_preparation_guidance_interpretation" };
     const itemQuestions = item.questions === undefined ? [] : item.questions;
     if (!isTextArray(itemQuestions, 1, 300) ||
         (item.status === "needs_clarification" && itemQuestions.length !== 1) ||
         (item.status === "ready" && itemQuestions.length !== 0)) {
       return { ok: false, reason: "invalid_preparation_guidance_questions" };
     }
-    const itemRecommendations = item.recommendations === undefined ? [] : item.recommendations;
-    if (!Array.isArray(itemRecommendations) || itemRecommendations.length > 3 || itemRecommendations.some((entry) =>
-      !isRecord(entry) || !isText(entry.title, 120) || !isText(entry.detail, 400))) {
-      return { ok: false, reason: "invalid_preparation_guidance_recommendations" };
+    const rawRecommendations = item.recommendations === undefined ? [] : item.recommendations;
+    if (!Array.isArray(rawRecommendations) || rawRecommendations.length > 3) return { ok: false, reason: "invalid_preparation_guidance_recommendations" };
+    const itemRecommendations = [];
+    for (const entry of rawRecommendations) {
+      if (!isRecord(entry) || Object.keys(entry).some((key) => !["title", "detail"].includes(key)) || !isText(entry.title, 120) || !isText(entry.detail, 400)) {
+        return { ok: false, reason: "invalid_preparation_guidance_recommendation" };
+      }
+      itemRecommendations.push({ title: entry.title.trim(), detail: entry.detail.trim() });
     }
-    if (item.status === "needs_clarification" && item.plan !== null) {
-      return { ok: false, reason: "preparation_guidance_clarification_has_plan" };
-    }
-    if (item.plan !== null && item.plan !== undefined) {
-      if (!isRecord(item.plan) || !isTextArray(item.plan.preparation, 8, 500) || !Array.isArray(item.plan.ingredients) || item.plan.ingredients.length > 30) {
+    let itemPlan = item.plan === undefined ? null : item.plan;
+    if (item.status === "needs_clarification" && itemPlan !== null) return { ok: false, reason: "preparation_guidance_clarification_has_plan" };
+    if (itemPlan !== null) {
+      if (!isRecord(itemPlan) || Object.keys(itemPlan).some((key) => !["servings", "preparation", "ingredients"].includes(key)) ||
+          !isTextArray(itemPlan.preparation, 8, 500) || !Array.isArray(itemPlan.ingredients) || itemPlan.ingredients.length > 30 ||
+          typeof itemPlan.servings !== "string" || itemPlan.servings !== (expectedServings ?? "")) {
         return { ok: false, reason: "invalid_preparation_guidance_plan" };
       }
-      if (typeof item.plan.servings !== "string" || item.plan.servings !== (expectedServings ?? "")) {
-        return { ok: false, reason: "preparation_guidance_serving_count_drift" };
+      const itemIngredients = [];
+      for (const ingredient of itemPlan.ingredients) {
+        if (!isRecord(ingredient) || Object.keys(ingredient).some((key) => !["name", "amount", "availability"].includes(key)) ||
+            !isText(ingredient.name, 100) || (ingredient.amount !== undefined && (typeof ingredient.amount !== "string" || ingredient.amount.length > 60)) ||
+            !["available", "missing", "optional"].includes(ingredient.availability)) {
+          return { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" };
+        }
+        itemIngredients.push({ name: ingredient.name.trim(), amount: typeof ingredient.amount === "string" ? ingredient.amount.trim() : "",
+          availability: ingredient.availability === "available" ? "missing" : ingredient.availability });
       }
-      if (item.plan.ingredients.some((ingredient) => !isRecord(ingredient) || !isText(ingredient.name, 100) ||
-          (ingredient.amount !== undefined && typeof ingredient.amount !== "string") ||
-          !["available", "missing", "optional"].includes(ingredient.availability))) {
-        return { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" };
-      }
+      itemPlan = { servings: itemPlan.servings, preparation: itemPlan.preparation.map((step) => step.trim()), ingredients: itemIngredients };
     } else if (item.status === "ready" && options.requirePlan === true) {
       return { ok: false, reason: "preparation_guidance_plan_missing" };
     }
     seenPreparationIds.add(item.preparationId);
+    preparationGuidance.push({
+      preparationId: item.preparationId, preparationName: item.preparationName.trim(), intendedUse: item.intendedUse,
+      status: item.status, assistantMessage: item.assistantMessage.trim(), interpretation: itemInterpretation.trim(),
+      questions: itemQuestions.map((question) => question.trim()), recommendations: itemRecommendations, plan: itemPlan,
+    });
   }
   if (expectedPreparations && expectedPreparations.some((item) => !seenPreparationIds.has(item.id))) {
     return { ok: false, reason: "preparation_guidance_missing_preparation" };
@@ -196,7 +213,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     ...questions,
     ...recommendations.flatMap((item) => [item.title, item.detail]),
     ...(plan ? [plan.servings, ...plan.preparation, ...plan.ingredients.flatMap((item) => [item.name, item.amount])] : []),
-    ...preparationGuidance.flatMap((item) => [item.assistantMessage, ...(item.questions ?? []), ...(item.recommendations ?? []).flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation, ...item.plan.ingredients.flatMap((entry) => [entry.name, entry.amount])] : [])]),
+    ...preparationGuidance.flatMap((item) => [item.assistantMessage, item.interpretation, ...item.questions, ...item.recommendations.flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation, ...item.plan.ingredients.flatMap((entry) => [entry.name, entry.amount])] : [])]),
   ].join(" ");
   if (RESTRICTED_OUTPUT.test(responseText)) {
     return { ok: false, reason: "unreviewed_health_or_safety_claim" };
