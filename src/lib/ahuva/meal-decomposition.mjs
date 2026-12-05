@@ -70,3 +70,17 @@ export function validateMealDecomposition(value) {
     },
   };
 }
+
+/**
+ * Create a user-owned manual preparation draft when automatic interpretation
+ * is unavailable. Preserve the full description; never guess dish boundaries.
+ */
+export function createManualPreparationDraft(description) {
+  if (!text(description, 1_200)) {
+    return { ok: false, error: "invalid_description" };
+  }
+  return {
+    ok: true,
+    value: { preparations: [{ name: description.trim() }] },
+  };
+}

@@ -1,0 +1,5 @@
+[functions.cnf-2026-import]
+verify_jwt = false
+
+[functions.ahuva-e2e-auth]
+verify_jwt = false

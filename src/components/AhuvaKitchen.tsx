@@ -1,16 +1,18 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createSharedIngredientAssignments,
   splitPreparationName,
 } from "@/lib/ahuva/meal-understanding.mjs";
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
 import { supabase } from "@/supabase";
+import { restoreSavedMealSnapshot } from "@/lib/ahuva/saved-meal.mjs";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
 import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
+import { createManualPreparationDraft } from "@/lib/ahuva/meal-decomposition.mjs";
 import {
   hasGenericCookingFat,
   hasUnquantifiedSodiumSource,
@@ -22,6 +24,8 @@ type Ingredient = {
   name: string;
   amount: string;
   preparationState?: "raw" | "cooked" | "processed" | "prepared";
+  foodRecordId?: string;
+  foodRecordName?: string;
 };
 
 type Preparation = {
@@ -37,7 +41,25 @@ type Preparation = {
 };
 
 type AiAmbiguity = { id: string; description: string; question: string; options: string[]; answer: string | null };
-type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification";
+type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
+type AssistantTurn = { role: "user" | "assistant"; content: string };
+type AssistantResponse = {
+  status: "ready" | "needs_clarification";
+  assistantMessage: string;
+  interpretation: string;
+  questions: string[];
+  recommendations: { title: string; detail: string }[];
+  plan: null | { servings: string; preparation: string[]; ingredients: { name: string; amount: string; availability: "available" | "missing" | "optional" }[] };
+};
+type FoodCandidate = { id: string; canonicalName: string; preparationState: "raw" | "cooked" | "processed" | "prepared"; foodGroup: string | null; sourceRecordId: string };
+type NutritionAssessment = {
+  status: string;
+  servings: number | null;
+  source: { name: string; version: string; attribution: string };
+  nutrients: Array<{ nutrientName: string; total: number | null; unit: string | null; perServing: number | null; status: string; issue?: string }>;
+  matchedFoods: Array<{ ingredientId: string; canonicalName: string; preparationState: string }>;
+};
+type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification" | "assistant";
 
 function makePreparation(name: string, id: string, intendedUse: Preparation["intendedUse"] = null): Preparation {
   return {
@@ -55,6 +77,7 @@ function makePreparation(name: string, id: string, intendedUse: Preparation["int
 
 export default function AhuvaKitchen() {
   const [mealDescription, setMealDescription] = useState("");
+  const [servings, setServings] = useState("");
   const [aiConsent, setAiConsent] = useState(false);
   const [isInterpreting, setIsInterpreting] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -64,10 +87,229 @@ export default function AhuvaKitchen() {
   const [stage, setStage] = useState<Stage>("entry");
   const [reviewedInSession, setReviewedInSession] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [assistantMode, setAssistantMode] = useState<"your-way" | "ahuvas-way">("your-way");
+  const [assistantConsent, setAssistantConsent] = useState(false);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [assistantError, setAssistantError] = useState<string | null>(null);
+  const [assistantResponse, setAssistantResponse] = useState<AssistantResponse | null>(null);
+  const [assistantConversation, setAssistantConversation] = useState<AssistantTurn[]>([]);
+  const [assistantFollowUp, setAssistantFollowUp] = useState("");
+  const assistantEnabled = process.env.NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED === "true";
   const [sharedIngredientDraft, setSharedIngredientDraft] = useState("");
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
   const idCounter = useRef(0);
+  const nutritionRequestVersion = useRef(0);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessionRevision, setSessionRevision] = useState<number | null>(null);
+  const [isSavingSession, setIsSavingSession] = useState(false);
+  const [sessionSaveMessage, setSessionSaveMessage] = useState<string | null>(null);
+  const [sessionSaveError, setSessionSaveError] = useState<string | null>(null);
+  const [pendingResume, setPendingResume] = useState<{
+    id: string;
+    revision: number;
+    plan_snapshot: Record<string, unknown>;
+  } | null>(null);
+  const [foodSearchResults, setFoodSearchResults] = useState<Record<string, FoodCandidate[]>>({});
+  const [foodSearchErrors, setFoodSearchErrors] = useState<Record<string, string>>({});
+  const [foodSearchLoadingId, setFoodSearchLoadingId] = useState<string | null>(null);
+  const [nutritionAssessment, setNutritionAssessment] = useState<NutritionAssessment | null>(null);
+  const [nutritionLoading, setNutritionLoading] = useState(false);
+  const [nutritionError, setNutritionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function findResumableSession() {
+      const savedRecipeId = new URLSearchParams(window.location.search).get("recipeId");
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error || !data.session?.access_token) return;
+
+        const endpoint = savedRecipeId
+          ? "/api/kitchen/session?recipeId=" + encodeURIComponent(savedRecipeId)
+          : "/api/kitchen/session";
+        const response = await fetch(endpoint, {
+          headers: { Authorization: "Bearer " + data.session.access_token },
+        });
+        if (!response.ok) {
+          if (active && savedRecipeId) setSessionSaveError("This saved meal could not be loaded. It may have been removed.");
+          return;
+        }
+        const payload = await response.json();
+
+        if (savedRecipeId) {
+          const snapshot = payload?.savedRecipe?.recipe_snapshot;
+          const preparationsToRestore = snapshot?.preparations;
+          if (
+            !snapshot ||
+            snapshot.schemaVersion !== 1 ||
+            typeof snapshot.mealDescription !== "string" ||
+            !Array.isArray(preparationsToRestore) ||
+            !validateCookingSession(preparationsToRestore).valid
+          ) {
+            if (active) setSessionSaveError("This saved meal needs review before it can be reused.");
+            return;
+          }
+          const restored = restoreSavedMealSnapshot(snapshot, payload.savedRecipe.title);
+          if (!restored || !active) {
+            if (active) setSessionSaveError("This saved meal could not be restored safely.");
+            return;
+          }
+
+          setMealDescription(restored.mealDescription);
+          setServings(restored.servings);
+          setPreparations(restored.preparations as Preparation[]);
+          setStage("review");
+          setReviewedInSession(false);
+          setPendingResume(null);
+          setSessionId(null);
+          setSessionRevision(null);
+          setAiConsent(false);
+          setAssistantConsent(false);
+          setAiError(null);
+          setAiMessage("");
+          setAiAmbiguities([]);
+          setAssistantMode("your-way");
+          setAssistantResponse(null);
+          setAssistantConversation([]);
+          setAssistantFollowUp("");
+          setAssistantError(null);
+          setNutritionLoading(false);
+          setNutritionAssessment(null);
+          setNutritionError(null);
+          setFoodSearchResults({});
+          setFoodSearchErrors({});
+          setFoodSearchLoadingId(null);
+          setReviewError(null);
+          setSessionSaveError(null);
+          setSessionSaveMessage("Saved meal loaded as a new Cooking session. Review the ingredients and amounts before continuing.");
+          window.history.replaceState({}, "", window.location.pathname);
+          idCounter.current = 1000;
+          return;
+        }
+
+        const saved = payload?.session;
+        if (
+          active &&
+          saved &&
+          typeof saved.id === "string" &&
+          Number.isInteger(saved.revision) &&
+          saved.plan_snapshot &&
+          typeof saved.plan_snapshot === "object" &&
+          saved.plan_snapshot.schemaVersion === 1 &&
+          typeof saved.plan_snapshot.mealDescription === "string" &&
+          Array.isArray(saved.plan_snapshot.preparations)
+        ) {
+          setPendingResume({
+            id: saved.id,
+            revision: saved.revision,
+            plan_snapshot: saved.plan_snapshot as Record<string, unknown>,
+          });
+        }
+      } catch {
+        if (active && savedRecipeId) {
+          setSessionSaveError("This saved meal could not be loaded. Please try again.");
+        }
+        // Session recovery is optional; never block a new cooking session.
+      }
+    }
+    void findResumableSession();
+    return () => { active = false; };
+  }, []);
+
+  function restoreCookingSession() {
+    if (!pendingResume) return;
+    const snapshot = pendingResume.plan_snapshot;
+    const restoredPreparations = snapshot.preparations;
+    if (!Array.isArray(restoredPreparations) || restoredPreparations.length === 0) return;
+    setMealDescription(String(snapshot.mealDescription ?? ""));
+    setServings(String(snapshot.servings ?? ""));
+    setPreparations(restoredPreparations as Preparation[]);
+    setAiMessage(typeof snapshot.aiMessage === "string" ? snapshot.aiMessage : "");
+    setAiAmbiguities(Array.isArray(snapshot.aiAmbiguities) ? snapshot.aiAmbiguities as AiAmbiguity[] : []);
+    setAssistantMode(snapshot.assistantMode === "ahuvas-way" ? "ahuvas-way" : "your-way");
+    setAssistantResponse(snapshot.assistantResponse && typeof snapshot.assistantResponse === "object"
+      ? snapshot.assistantResponse as AssistantResponse
+      : null);
+    const restoredStage = snapshot.stage;
+    setStage(["review", "ingredients", "proportions", "clarification", "assistant"].includes(String(restoredStage))
+      ? restoredStage as Stage
+      : "review");
+    setReviewedInSession(snapshot.reviewedInSession === true);
+    setSessionId(pendingResume.id);
+    setSessionRevision(pendingResume.revision);
+    setPendingResume(null);
+    setSessionSaveMessage("Your previous Cooking session has been restored.");
+    idCounter.current = 1000;
+  }
+
+  async function saveCookingSession(saveRecipe: boolean) {
+    if (!mealDescription.trim() || preparations.length === 0 || isSavingSession) return;
+    setIsSavingSession(true);
+    setSessionSaveError(null);
+    setSessionSaveMessage(null);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) {
+        throw new Error("Please sign in again before saving this Cooking session.");
+      }
+      const activeScreen = stage === "assistant"
+        ? "cook"
+        : stage === "entry"
+          ? "home"
+          : stage === "review"
+            ? "conversation"
+            : "plan";
+      const planSnapshot = {
+        schemaVersion: 1,
+        mealDescription: mealDescription.trim(),
+        servings: servings.trim(),
+        preparations: preparations.map(({ ingredientDraft, amountDraft, ...preparation }) => ({
+          ...preparation,
+          ingredientDraft: "",
+          amountDraft: "",
+        })),
+        stage,
+        reviewedInSession,
+        aiMessage,
+        aiAmbiguities,
+        assistantMode,
+        assistantResponse,
+      };
+      const response = await fetch("/api/kitchen/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          sessionId,
+          expectedRevision: sessionRevision,
+          mealDescription: mealDescription.trim(),
+          mealName: preparations.length === 1 ? preparations[0].name : mealDescription.trim().slice(0, 160),
+          servings: /^(?:[1-9]|1[0-9]|20)$/.test(servings.trim()) ? Number(servings.trim()) : null,
+          activeScreen,
+          planSnapshot,
+          contextPayload: { schemaVersion: 1, stage },
+          saveRecipe,
+          recipeTitle: saveRecipe
+            ? (preparations.length === 1 ? preparations[0].name : mealDescription.trim().slice(0, 120))
+            : null,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true || typeof result.session_id !== "string") {
+        throw new Error(typeof result?.error === "string" ? result.error : "Ahuva could not save this session. Your work remains on screen.");
+      }
+      setSessionId(result.session_id);
+      setSessionRevision(Number.isInteger(result.revision) ? result.revision : null);
+      setSessionSaveMessage(saveRecipe ? "Your meal is saved in Saved Meals." : "Your Cooking session is saved. You can resume it later.");
+    } catch (error) {
+      setSessionSaveError(error instanceof Error ? error.message : "Ahuva could not save this session.");
+    } finally {
+      setIsSavingSession(false);
+    }
+  }
 
   const newId = () => {
     idCounter.current += 1;
@@ -77,6 +319,15 @@ export default function AhuvaKitchen() {
   function invalidateReview() {
     setReviewedInSession(false);
     setReviewError(null);
+    setAssistantConsent(false);
+    setAssistantResponse(null);
+    setAssistantConversation([]);
+    setAssistantFollowUp("");
+    setAssistantError(null);
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
+    setNutritionAssessment(null);
+    setNutritionError(null);
   }
 
   function reviewMealDetails() {
@@ -182,6 +433,120 @@ export default function AhuvaKitchen() {
       setAiError(mealUnderstandingErrorMessage(error));
     } finally {
       setIsInterpreting(false);
+    }
+  }
+
+  function continueManually() {
+    const draft = createManualPreparationDraft(mealDescription);
+    const manualPreparations = draft.value?.preparations;
+    if (!draft.ok || !manualPreparations) return;
+
+    setPreparations(manualPreparations.map(({ name }) => makePreparation(name, newId())));
+    setAiMessage("Let's organise your meal together. You can split this description into separate preparations or add them yourself.");
+    setAiAmbiguities([]);
+    setSharedIngredientDraft("");
+    setSharedPreparationIds([]);
+    setAiError(null);
+    invalidateReview();
+    setStage("review");
+  }
+
+  async function askCookingAssistant(action: CookingAction, followUpText = "") {
+    if (!assistantEnabled || !assistantConsent || assistantLoading || !reviewedInSession) return;
+    if (servings.trim() && !/^(?:[1-9]|1[0-9]|20|8\+)$/.test(servings.trim())) {
+      setAssistantError("Enter a serving count from 1 to 20, or 8+, or leave it blank.");
+      return;
+    }
+    if (action === "follow_up" && !followUpText.trim()) return;
+
+    if (preparations.length > 8 || preparations.some((preparation) => preparation.ingredients.length > 30)) {
+      setAssistantError("This meal contains more preparation or ingredient detail than Ahuva can send in one request. Reduce the list or split the work.");
+      return;
+    }
+
+    const nextConversation: AssistantTurn[] = action === "follow_up"
+      ? [...assistantConversation, { role: "user" as const, content: followUpText.trim() }]
+      : assistantConversation;
+
+    if (nextConversation.length > 8) {
+      setAssistantError("This conversation has reached its context limit. Start a new Cooking session to continue.");
+      return;
+    }
+
+    setAssistantLoading(true);
+    setAssistantError(null);
+    try {
+      const { data, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !data.session?.access_token) {
+        throw new Error("Please sign in again before continuing with Ahuva. Your meal details are still here.");
+      }
+
+      const response = await fetch("/api/kitchen/assist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          consent: true,
+          description: mealDescription.trim(),
+          mode: assistantMode,
+          servings: servings.trim() || null,
+          action,
+          preparations: preparations.map((preparation) => ({
+            name: preparation.name,
+            intendedUse: preparation.intendedUse,
+            portionContext: preparation.portionContext,
+            sodiumUse: preparation.sodiumUse,
+            cookingFat: preparation.cookingFat,
+            ingredients: preparation.ingredients.map((ingredient) => ({
+              name: ingredient.name,
+              amount: ingredient.amount,
+              preparationState: ingredient.preparationState,
+            })),
+          })),
+          conversation: nextConversation,
+        }),
+      });
+
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        throw new Error("Ahuva returned an unreadable response. Your meal is still here; please try again.");
+      }
+
+      if (!response.ok) {
+        const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "Ahuva could not complete that cooking response. Please try again.";
+        throw new Error(message);
+      }
+
+      if (
+        !payload ||
+        typeof payload !== "object" ||
+        !("status" in payload) ||
+        (payload.status !== "ready" && payload.status !== "needs_clarification") ||
+        !("assistantMessage" in payload) ||
+        typeof payload.assistantMessage !== "string" ||
+        !("questions" in payload) ||
+        !Array.isArray(payload.questions) ||
+        !("recommendations" in payload) ||
+        !Array.isArray(payload.recommendations)
+      ) {
+        throw new Error("Ahuva could not validate the cooking response. Please try again.");
+      }
+
+      const result = payload as AssistantResponse;
+      setAssistantResponse(result);
+      setAssistantConversation([...nextConversation, { role: "assistant" as const, content: result.assistantMessage }].slice(-8));
+      if (action === "follow_up") setAssistantFollowUp("");
+    } catch (error) {
+      setAssistantError(error instanceof Error ? error.message : "Ahuva is temporarily unavailable. Your meal details are still here.");
+    } finally {
+      setAssistantConsent(false);
+      setAssistantLoading(false);
     }
   }
 
@@ -327,6 +692,29 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  function updateIngredientName(preparationId: string, ingredientId: string, name: string) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId
+                  ? { ...ingredient, name, foodRecordId: undefined, foodRecordName: undefined }
+                  : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    setFoodSearchResults((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    invalidateReview();
+  }
+
   function updateIngredientAmount(
     preparationId: string,
     ingredientId: string,
@@ -359,13 +747,15 @@ export default function AhuvaKitchen() {
               ...preparation,
               ingredients: preparation.ingredients.map((ingredient) =>
                 ingredient.id === ingredientId
-                  ? { ...ingredient, preparationState }
+                  ? { ...ingredient, preparationState, foodRecordId: undefined, foodRecordName: undefined }
                   : ingredient,
               ),
             }
           : preparation,
       ),
     );
+    setFoodSearchResults((current) => { const next = { ...current }; delete next[ingredientId]; return next; });
+    setFoodSearchErrors((current) => { const next = { ...current }; delete next[ingredientId]; return next; });
     invalidateReview();
   }
 
@@ -426,17 +816,161 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  async function findFoodMatches(preparationId: string, ingredientId: string) {
+    const preparation = preparations.find((item) => item.id === preparationId);
+    const ingredient = preparation?.ingredients.find((item) => item.id === ingredientId);
+    if (!ingredient) return;
+    if (!ingredient.preparationState) {
+      setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "Choose a preparation state before matching this ingredient." }));
+      return;
+    }
+    if (ingredient.name.trim().length < 2) {
+      setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "Enter a more specific ingredient name." }));
+      return;
+    }
+
+    setFoodSearchLoadingId(ingredientId);
+    setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "" }));
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Please sign in again to search verified food records.");
+      const params = new URLSearchParams({ name: ingredient.name.trim(), preparationState: ingredient.preparationState });
+      const response = await fetch("/api/kitchen/food-search?" + params.toString(), {
+        headers: { Authorization: "Bearer " + data.session.access_token },
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload?.error === "string" ? payload.error : "Verified food records could not be searched.");
+      const candidates = Array.isArray(payload?.candidates) ? payload.candidates as FoodCandidate[] : [];
+      setFoodSearchResults((current) => ({ ...current, [ingredientId]: candidates }));
+      if (candidates.length === 0) {
+        setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "No matching verified food record was found. Try a more specific ingredient name." }));
+      }
+    } catch (error) {
+      setFoodSearchErrors((current) => ({
+        ...current,
+        [ingredientId]: error instanceof Error ? error.message : "Food search is temporarily unavailable.",
+      }));
+    } finally {
+      setFoodSearchLoadingId(null);
+    }
+  }
+
+  function selectFoodMatch(preparationId: string, ingredientId: string, candidate: FoodCandidate) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId
+                  ? { ...ingredient, foodRecordId: candidate.id, foodRecordName: candidate.canonicalName }
+                  : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    setFoodSearchResults((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    setFoodSearchErrors((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
+    setNutritionAssessment(null);
+    setNutritionError(null);
+  }
+
+  async function calculateNutrition() {
+    const ingredients = preparations.flatMap((preparation) =>
+      preparation.ingredients.map((ingredient) => ({ ...ingredient, preparationName: preparation.name })),
+    );
+    if (ingredients.length === 0) {
+      setNutritionError("Add ingredients before calculating nutrition.");
+      return;
+    }
+    if (ingredients.some((ingredient) => !ingredient.foodRecordId || !ingredient.preparationState)) {
+      setNutritionError("Select a verified food record and preparation state for every ingredient first.");
+      return;
+    }
+    if (ingredients.some((ingredient) => !ingredient.amount.trim())) {
+      setNutritionError("Add an edible weight for every ingredient, such as 120 g.");
+      return;
+    }
+
+    const requestVersion = nutritionRequestVersion.current + 1;
+    nutritionRequestVersion.current = requestVersion;
+    setNutritionLoading(true);
+    setNutritionError(null);
+    setNutritionAssessment(null);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Please sign in again before calculating nutrition.");
+      const response = await fetch("/api/kitchen/nutrition/calculate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + data.session.access_token,
+        },
+        body: JSON.stringify({
+          servings: servings.trim(),
+          ingredientUses: ingredients.map((ingredient) => ({
+            id: ingredient.id,
+            foodRecordId: ingredient.foodRecordId,
+            amount: ingredient.amount,
+            preparationState: ingredient.preparationState,
+          })),
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload?.assessment) {
+        throw new Error(typeof payload?.error === "string" ? payload.error : "Nutrition could not be calculated from the selected records.");
+      }
+      if (requestVersion === nutritionRequestVersion.current) setNutritionAssessment(payload.assessment as NutritionAssessment);
+    } catch (error) {
+      if (requestVersion === nutritionRequestVersion.current) {
+        setNutritionError(error instanceof Error ? error.message : "Nutrition calculation is temporarily unavailable.");
+      }
+    } finally {
+      if (requestVersion === nutritionRequestVersion.current) setNutritionLoading(false);
+    }
+  }
+
   function reset() {
+    setSessionId(null);
+    setSessionRevision(null);
+    setSessionSaveMessage(null);
+    setSessionSaveError(null);
+    setPendingResume(null);
     setMealDescription("");
+    setServings("");
     setAiMessage("");
     setAiAmbiguities([]);
     setAiError(null);
     setAiConsent(false);
+    setAssistantConsent(false);
+    setAssistantError(null);
+    setAssistantResponse(null);
+    setAssistantConversation([]);
+    setAssistantFollowUp("");
+    setAssistantMode("your-way");
     setPreparations([]);
     setStage("entry");
     invalidateReview();
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
+    setFoodSearchResults({});
+    setFoodSearchErrors({});
+    setFoodSearchLoadingId(null);
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
+    setNutritionAssessment(null);
+    setNutritionError(null);
     idCounter.current = 0;
   }
 
@@ -464,6 +998,20 @@ export default function AhuvaKitchen() {
           review each one separately. You stay in control.
         </p>
 
+        {stage === "entry" && pendingResume && (
+          <section className="mt-6 rounded-2xl border border-[#DCE4DA] bg-white p-4" aria-label="Resume previous Cooking session">
+            <p className="text-sm font-semibold">You have a saved Cooking session.</p>
+            <p className="mt-1 text-xs leading-5 text-[#718477]">Continue where you left off, or start a new meal.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={restoreCookingSession} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white">Resume session</button>
+              <button type="button" onClick={() => setPendingResume(null)} className="rounded-full border border-[#DCE4DA] px-4 py-2.5 text-xs font-semibold text-[#526B5A]">Start fresh</button>
+            </div>
+          </section>
+        )}
+
+        {sessionSaveMessage && <p className="mt-4 text-sm text-[#315B49]" role="status">{sessionSaveMessage}</p>}
+        {sessionSaveError && <p className="mt-4 text-sm text-red-700" role="alert">{sessionSaveError}</p>}
+
         {stage === "entry" && (
           <form
             onSubmit={beginMeal}
@@ -480,6 +1028,7 @@ export default function AhuvaKitchen() {
               id="ahuva-meal"
               autoFocus
               rows={4}
+              maxLength={1_200}
               value={mealDescription}
               onChange={(event) => setMealDescription(event.target.value)}
               placeholder="For example: Jollof rice, vegetable soup and grilled chicken."
@@ -493,11 +1042,19 @@ export default function AhuvaKitchen() {
                 className="mt-1"
               />
               <span>
-                I agree to send only this meal description to DeepSeek for meal understanding. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
+                I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request’s provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.
               </span>
             </label>
             {aiError && <p role="alert" className="mt-3 text-sm text-red-700">{aiError}</p>}
-            <div className="mt-5 flex justify-end">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={continueManually}
+                disabled={!canContinue || isInterpreting}
+                className="rounded-full border border-[#183D30]/20 px-5 py-3 text-sm font-semibold text-[#183D30] transition hover:bg-[#F1F5EF] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Set up preparations manually
+              </button>
               <button
                 type="submit"
                 disabled={!canContinue || !aiConsent || isInterpreting}
@@ -763,54 +1320,83 @@ export default function AhuvaKitchen() {
                   {preparation.ingredients.length > 0 ? (
                     <ul className="mt-3 space-y-2">
                       {preparation.ingredients.map((ingredient) => (
-                        <li
-                          key={ingredient.id}
-                          className="flex items-center justify-between gap-3 rounded-xl bg-[#E8EFE5] px-3 py-2 text-xs text-[#315B49]"
-                        >
-                          <span>
-                            <span className="font-medium">{ingredient.name}</span>
-                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <li key={ingredient.id} className="rounded-xl bg-[#E8EFE5] px-3 py-3 text-xs text-[#315B49]">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
                               <input
-                              aria-label={`Amount of ${ingredient.name} in ${preparation.name}`}
-                              value={ingredient.amount}
-                              onChange={(event) =>
-                                updateIngredientAmount(
-                                  preparation.id,
-                                  ingredient.id,
-                                  event.target.value,
-                                )
-                              }
-                              placeholder="Amount (optional)"
-                              className="w-36 rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                aria-label={"Ingredient name in " + preparation.name}
+                                value={ingredient.name}
+                                onChange={(event) => updateIngredientName(preparation.id, ingredient.id, event.target.value)}
+                                className="w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs font-medium text-[#315B49] outline-none focus:border-[#789780]"
                               />
-                              <select
-                                aria-label={`Preparation state of ${ingredient.name} in ${preparation.name}`}
-                                value={ingredient.preparationState ?? ""}
-                                onChange={(event) => updateIngredientPreparationState(
-                                  preparation.id,
-                                  ingredient.id,
-                                  event.target.value === "" ? undefined : event.target.value as Ingredient["preparationState"],
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <input
+                                  aria-label={"Amount of " + ingredient.name + " in " + preparation.name}
+                                  value={ingredient.amount}
+                                  onChange={(event) => updateIngredientAmount(preparation.id, ingredient.id, event.target.value)}
+                                  placeholder="Weight (e.g. 120 g or 4 oz)"
+                                  className="w-44 rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                />
+                                <select
+                                  aria-label={"Preparation state of " + ingredient.name + " in " + preparation.name}
+                                  value={ingredient.preparationState ?? ""}
+                                  onChange={(event) => updateIngredientPreparationState(
+                                    preparation.id,
+                                    ingredient.id,
+                                    event.target.value === "" ? undefined : event.target.value as Ingredient["preparationState"],
+                                  )}
+                                  className="max-w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                >
+                                  <option value="">Preparation state (not specified)</option>
+                                  <option value="raw">Raw</option>
+                                  <option value="cooked">Cooked</option>
+                                  <option value="processed">Processed</option>
+                                  <option value="prepared">Prepared</option>
+                                </select>
+                              </div>
+                              <div className="mt-3 rounded-lg border border-white/80 bg-white/70 p-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[11px] font-semibold text-[#315B49]">
+                                    {ingredient.foodRecordName ? "Matched: " + ingredient.foodRecordName : "Verified food record not selected"}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => void findFoodMatches(preparation.id, ingredient.id)}
+                                    disabled={foodSearchLoadingId === ingredient.id}
+                                    className="rounded-full border border-[#A9BBA8] px-3 py-1.5 text-[11px] font-semibold text-[#315B49] disabled:opacity-40"
+                                  >
+                                    {foodSearchLoadingId === ingredient.id ? "Searching…" : "Find verified food"}
+                                  </button>
+                                </div>
+                                {foodSearchResults[ingredient.id]?.length > 0 && (
+                                  <div className="mt-2 space-y-1">
+                                    {foodSearchResults[ingredient.id].map((candidate) => (
+                                      <button
+                                        key={candidate.id}
+                                        type="button"
+                                        onClick={() => selectFoodMatch(preparation.id, ingredient.id, candidate)}
+                                        className="flex w-full items-center justify-between gap-2 rounded-lg bg-[#F5F8F3] px-2 py-2 text-left text-[11px] text-[#315B49] hover:bg-[#E8EFE5]"
+                                      >
+                                        <span>{candidate.canonicalName}</span>
+                                        <span className="shrink-0 text-[#718477]">{candidate.preparationState}</span>
+                                      </button>
+                                    ))}
+                                  </div>
                                 )}
-                                className="max-w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
-                              >
-                                <option value="">Preparation state (not specified)</option>
-                                <option value="raw">Raw</option>
-                                <option value="cooked">Cooked</option>
-                                <option value="processed">Processed</option>
-                                <option value="prepared">Prepared</option>
-                              </select>
+                                {foodSearchErrors[ingredient.id] && (
+                                  <p className="mt-2 text-[11px] leading-4 text-[#8A5B3D]" role="status">{foodSearchErrors[ingredient.id]}</p>
+                                )}
+                              </div>
                             </div>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              removeIngredient(preparation.id, ingredient.id)
-                            }
-                            aria-label={`Remove ${ingredient.name} from ${preparation.name}`}
-                            className="shrink-0 px-1 font-bold"
-                          >
-                            ×
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => removeIngredient(preparation.id, ingredient.id)}
+                              aria-label={"Remove " + ingredient.name + " from " + preparation.name}
+                              className="shrink-0 px-1 font-bold text-[#718477]"
+                            >
+                              ×
+                            </button>
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -904,6 +1490,11 @@ export default function AhuvaKitchen() {
             <p className="mt-2 text-sm leading-6 text-[#718477]">
               You do not need to count servings or measure everything. Add a detail only if it helps explain the meal; otherwise, continue.
             </p>
+            <div className="mt-5 rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
+              <label htmlFor="ahuva-serving-count" className="block text-sm font-semibold">How many people is this meal for?</label>
+              <p className="mt-1 text-xs leading-5 text-[#718477]">Optional. Ahuva will keep the number you provide and will not guess if you leave it blank.</p>
+              <input id="ahuva-serving-count" type="text" inputMode="numeric" maxLength={3} value={servings} onChange={(event) => setServings(event.target.value.replace(/[^0-9+]/g, ""))} placeholder="For example, 4 or 8+" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780] sm:max-w-xs" />
+            </div>
             <div className="mt-5 space-y-4">
               {preparations.map((preparation) => (
                 <label key={preparation.id} className="block rounded-2xl border border-[#E5EAE2] bg-[#FBFCF9] p-4">
@@ -1103,13 +1694,189 @@ export default function AhuvaKitchen() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs leading-5 text-[#87958A]">
-                  Verified nutrition assessment and Ahuva’s two Guidance areas
-                  are not connected yet. No nutrient estimates or cardiovascular
-                  conclusions have been generated.
-                </p>
+                <div className="mt-4 rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-[#315B49]">Verified nutrition</p>
+                      <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718477]">
+                        Select an exact food record for each ingredient and enter its edible weight. Grams, ounces and pounds are supported; volume-to-weight conversion is not guessed. Pot Math calculates from source-backed values only.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void calculateNutrition()}
+                      disabled={nutritionLoading}
+                      className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#315B49] disabled:opacity-40"
+                    >
+                      {nutritionLoading ? "Calculating…" : "Calculate nutrition"}
+                    </button>
+                  </div>
+                  {nutritionError && <p className="mt-3 text-xs leading-5 text-[#8A5B3D]" role="alert">{nutritionError}</p>}
+                  {nutritionAssessment && (
+                    <div className="mt-4">
+                      <p className="text-xs font-semibold text-[#315B49]">
+                        {nutritionAssessment.status === "complete"
+                          ? "All requested nutrient totals are complete."
+                          : nutritionAssessment.status === "blocked"
+                            ? "This calculation was blocked because a source or ingredient did not pass validation."
+                            : "Some nutrient totals are incomplete. Missing values have not been estimated."}
+                      </p>
+                      <ul className="mt-2 divide-y divide-[#E5EAE2]">
+                        {nutritionAssessment.nutrients.map((item) => (
+                          <li key={item.nutrientName} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                            <span className="font-medium text-[#526B5A]">{item.nutrientName}</span>
+                            <span className="text-right text-[#315B49]">
+                              {item.status === "complete" && item.total !== null
+                                ? item.total.toFixed(1) + " " + (item.unit ?? "")
+                                : "Incomplete source coverage"}
+                              {item.perServing !== null && item.perServing !== undefined && (
+                                <span className="block text-[10px] text-[#718477]">Per person: {item.perServing.toFixed(1)} {item.unit ?? ""}</span>
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-[10px] leading-4 text-[#87958A]">
+                        Source: {nutritionAssessment.source.name}, {nutritionAssessment.source.version}. {nutritionAssessment.servings ? "Per-person values use the serving count you entered." : "Per-person values are not shown because a numeric serving count was not provided."}
+                      </p>
+                      <p className="mt-1 text-[10px] leading-4 text-[#87958A]">{nutritionAssessment.source.attribution}</p>
+                    </div>
+                  )}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void saveCookingSession(false)}
+                    disabled={isSavingSession}
+                    className="rounded-full border border-[#315B49] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-40"
+                  >
+                    {isSavingSession ? "Saving…" : "Save progress"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void saveCookingSession(true)}
+                    disabled={isSavingSession}
+                    className="rounded-full border border-[#315B49] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-40"
+                  >
+                    Save to Saved Meals
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssistantError(null);
+                      setAssistantResponse(null);
+                      setAssistantConversation([]);
+                      setAssistantConsent(false);
+                      setStage("assistant");
+                    }}
+                    className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+                  >
+                    Continue with Ahuva →
+                  </button>
+                </div>
               </div>
             )}
+          </section>
+        )}
+
+        {stage === "assistant" && (
+          <section className="mt-6 rounded-[1.75rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7" aria-labelledby="ahuva-assistant-title">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Cooking companion</p>
+                <h3 id="ahuva-assistant-title" className="mt-2 font-serif text-2xl">Let’s work on this meal together.</h3>
+                <p className="mt-2 text-sm leading-6 text-[#718477]">Your preparations and ingredient details stay separate. Choose how you want Ahuva to help.</p>
+              </div>
+              <button type="button" onClick={() => setStage("clarification")} className="text-sm font-semibold text-[#315B49] underline underline-offset-4">Back to meal details</button>
+            </div>
+
+            {!assistantEnabled && (
+              <p className="mt-4 rounded-xl border border-[#E8DCC5] bg-[#FFFBF3] p-3 text-xs leading-5 text-[#79694F]" role="status">
+                Full Cooking assistance is not enabled in this Preview yet. The assistant actions are disabled, and no meal or cooking details will be sent to DeepSeek until the separate Preview approval gate is enabled.
+              </p>
+            )}
+
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button type="button" onClick={() => { setAssistantMode("your-way"); setAssistantConsent(false); setAssistantResponse(null); setAssistantConversation([]); }} aria-pressed={assistantMode === "your-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "your-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+                <span className="block text-sm font-semibold">Your Way</span>
+                <span className="mt-1 block text-xs leading-5 text-[#718477]">Keep your method. Ahuva helps with useful choices and refinements.</span>
+              </button>
+              <button type="button" onClick={() => { setAssistantMode("ahuvas-way"); setAssistantConsent(false); setAssistantResponse(null); setAssistantConversation([]); }} aria-pressed={assistantMode === "ahuvas-way"} className={`rounded-2xl border p-4 text-left transition ${assistantMode === "ahuvas-way" ? "border-[#315B49] bg-[#F2F7F0]" : "border-[#E5EAE2] bg-white"}`}>
+                <span className="block text-sm font-semibold">Ahuva’s Way</span>
+                <span className="mt-1 block text-xs leading-5 text-[#718477]">Explore an optional alternative approach and guided preparation.</span>
+              </button>
+            </div>
+
+            {assistantResponse && (
+              <div className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F7F9F5] p-4" aria-live="polite">
+                <p className="text-sm leading-6">{assistantResponse.assistantMessage}</p>
+                {assistantResponse.interpretation && <p className="mt-2 text-xs leading-5 text-[#718477]">{assistantResponse.interpretation}</p>}
+                {assistantResponse.questions.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-[#E8DCC5] bg-[#FFFBF3] p-3">
+                    <p className="text-xs font-semibold text-[#6E5632]">Ahuva needs one detail</p>
+                    <p className="mt-1 text-sm leading-5 text-[#79694F]">{assistantResponse.questions[0]}</p>
+                  </div>
+                )}
+                {assistantResponse.recommendations.length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    {assistantResponse.recommendations.map((item, index) => (
+                      <div key={`${item.title}-${index}`} className="rounded-xl bg-white p-3">
+                        <p className="text-sm font-semibold">{item.title}</p>
+                        <p className="mt-1 text-sm leading-6 text-[#68796E]">{item.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {assistantResponse.plan && (
+                  <div className="mt-4 space-y-4">
+                    {assistantResponse.plan.ingredients.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718477]">Ingredients in this proposal</p>
+                        <ul className="mt-2 space-y-2">
+                          {assistantResponse.plan.ingredients.map((item, index) => (
+                            <li key={`${item.name}-${index}`} className="flex flex-wrap justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm">
+                              <span>{item.name}{item.amount ? ` · ${item.amount}` : ""}</span>
+                              <span className="text-xs text-[#718477]">{item.availability === "optional" ? "Optional" : "Not confirmed available"}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {assistantResponse.plan.preparation.length > 0 && (
+                      <div>
+                        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718477]">Preparation</p>
+                        <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm leading-6">
+                          {assistantResponse.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="mt-5 grid gap-2 sm:grid-cols-3">
+              <button type="button" disabled={!assistantEnabled || !assistantConsent || assistantLoading} onClick={() => askCookingAssistant("meal_review")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Understand this meal</button>
+              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("improve")} className="rounded-full border border-[#315B49] px-4 py-3 text-xs font-semibold text-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">How can we improve it?</button>
+              <button type="button" disabled={!assistantConsent || assistantLoading} onClick={() => askCookingAssistant("guided_cooking")} className="rounded-full bg-[#183D30] px-4 py-3 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">Guide me through cooking</button>
+            </div>
+
+            <form onSubmit={(event) => { event.preventDefault(); askCookingAssistant("follow_up", assistantFollowUp); }} className="mt-4">
+              <label htmlFor="ahuva-follow-up" className="block text-sm font-semibold">Ask Ahuva a follow-up</label>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                <input id="ahuva-follow-up" value={assistantFollowUp} onChange={(event) => setAssistantFollowUp(event.target.value)} maxLength={1_200} placeholder="Ask about this meal…" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]" />
+                <button type="submit" disabled={!assistantEnabled || !assistantFollowUp.trim() || !assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40">{assistantLoading ? "Ahuva is thinking…" : "Send"}</button>
+              </div>
+            </form>
+
+            <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+              <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} disabled={!assistantEnabled} className="mt-1" />
+              <span>I agree to send this meal description, each preparation name, the ingredient names, amounts and preparation states I entered, portion context, cooking-fat and sodium-source clarifications, intended-use choices, my selected Cooking mode, this follow-up conversation and a temporary random request ID to DeepSeek for Cooking assistance. The ID is not linked to my Sanctos account and is used to isolate this request’s provider cache. No Sanctos profile, blood-pressure records, medications, allergies, diagnoses or stored health records are included. Sanctos blocks detected sensitive medical context and removes some common identifiers such as email addresses, phone numbers and standard ID/date patterns. It does not guarantee removal of names or addresses. DeepSeek’s API-specific processing region, retention and training-use terms have not yet been fully resolved. Do not include names, addresses, personal, medical, allergy or medication details.</span>
+            </label>
+
+            {assistantLoading && <p className="mt-3 text-sm text-[#718477]" role="status">Ahuva is working through your meal…</p>}
+            {assistantError && <p className="mt-3 text-sm text-red-700" role="alert">{assistantError}</p>}
+            <p className="mt-3 text-xs leading-5 text-[#87958A]">AI suggestions remain proposals. Ingredient availability, nutrient calculations, cardiovascular Guidance and food-safety decisions must be confirmed by their separate product systems.</p>
           </section>
         )}
 

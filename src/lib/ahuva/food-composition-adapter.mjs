@@ -1,5 +1,107 @@
-import { validateFoodCompositionRecord } from "./food-composition.mjs";
+import { isValidIsoDate, validateFoodCompositionRecord } from "./food-composition.mjs";
 import { validateFoodIdentity } from "./food-identity.mjs";
+
+const CNF_NUTRIENT_SOURCE_TYPES = new Map([
+  ["nutrient analyzed in a canadian government lab", "analytical"],
+  ["nutrient analyzed in canadian product (non-government lab). documentation complete.", "analytical"],
+  ["nutrient imputed from a similar usda food", "imputed"],
+  ["nutrient value imputed from data other than usda", "imputed"],
+  ["nutrient calculated from usda data", "calculated"],
+  ["nutrient calculated from data other than usda", "calculated"],
+  ["calculated from analytical canadian data", "calculated"],
+  ["calculated field", "calculated"],
+  ["nutrient value is an assumed zero", "assumed_zero"],
+  ["calculated using a recipe", "calculated_from_recipe"],
+  ["provisional data", "provisional"],
+  ["no change from usda", "external_reference"],
+  ["nutrient from the label declaration", "label_declared"],
+  ["nutrient from canadian industry. documentation incomplete.", "industry_unverified"],
+  ["nutrient value of food created for the nutrition canada survey", "survey_legacy"],
+  ["calculated from literature for surveys only", "survey_legacy"],
+  ["nutrient levels changed to meet the canadian regulations", "regulatory_adjusted"],
+  ["nutrient derived from scientific literature", "literature_derived"],
+  ["danish food composition databank (revision 5.0) danish institute for food and veterinary research (revision 5)", "external_reference"],
+  ["fineli. finnish food composition database. national public health institute.", "external_reference"],
+  ["international database", "external_reference"],
+]);
+
+/**
+ * Map the published CNF 2026 nutrient-source description to Ahuva's
+ * canonical provenance type. Unknown source descriptions are rejected.
+ */
+export function mapCnfNutrientSource(description) {
+  if (typeof description !== "string") return null;
+  const normalized = description.trim().toLocaleLowerCase().replace(/\s+/g, " ");
+  return CNF_NUTRIENT_SOURCE_TYPES.get(normalized) ?? null;
+}
+
+function parseOptionalNumber(value, integer = false) {
+  if (value === undefined || value === null || value === "") return null;
+  const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value.trim()) : Number.NaN;
+  if (!Number.isFinite(parsed) || parsed < 0 || (integer && !Number.isInteger(parsed))) return Number.NaN;
+  return parsed;
+}
+
+/**
+ * Adapt one joined CNF 2026 Nutrient Amount row into Ahuva's nutrient record.
+ * Food, nutrient-name and nutrient-source tables must be joined by their
+ * published codes before this function is called.
+ */
+export function adaptCnfNutrientAmount(row) {
+  if (!row || typeof row !== "object") return { status: "blocked", issue: "cnf_nutrient_row_required" };
+
+  const nutrientId = row.Nutrient_Code === undefined || row.Nutrient_Code === null
+    ? ""
+    : String(row.Nutrient_Code).trim();
+  const value = parseOptionalNumber(row.Nutrient_Amount);
+  const sourceCode = parseOptionalNumber(row.Nutrient_Source_Code, true);
+  const observations = parseOptionalNumber(row.Observations, true);
+  const standardError = parseOptionalNumber(row.STD_Error);
+  const unit = typeof row.Nutrient_Unit === "string" ? row.Nutrient_Unit.trim() : "";
+  const sourceDescription = typeof row.Nutrient_Source_Description_EN === "string"
+    ? row.Nutrient_Source_Description_EN.trim()
+    : "";
+  const valueType = mapCnfNutrientSource(sourceDescription);
+  const lastUpdatedAt = typeof row.Nutrient_Last_Updated_Date === "string"
+    ? row.Nutrient_Last_Updated_Date.trim()
+    : "";
+
+  if (!nutrientId) return { status: "blocked", issue: "cnf_nutrient_code_required" };
+  if (Number.isNaN(value) || value === null) return { status: "blocked", issue: "cnf_nutrient_amount_invalid" };
+  if (Number.isNaN(sourceCode) || sourceCode === null) return { status: "blocked", issue: "cnf_nutrient_source_code_invalid" };
+  if (Number.isNaN(observations) || Number.isNaN(standardError)) {
+    return { status: "blocked", issue: "cnf_nutrient_quality_metadata_invalid" };
+  }
+  if (!valueType) return { status: "blocked", issue: "cnf_nutrient_source_type_unknown" };
+  if (!isValidIsoDate(lastUpdatedAt)) {
+    return { status: "blocked", issue: "cnf_nutrient_update_date_invalid" };
+  }
+
+  const normalizedUnit = unit.toLocaleLowerCase();
+  const dimension = ["g", "mg", "ug", "µg", "mcg"].includes(normalizedUnit)
+    ? "mass"
+    : ["kcal", "kj"].includes(normalizedUnit)
+      ? "energy"
+      : null;
+  if (!dimension) return { status: "blocked", issue: "cnf_nutrient_unit_unsupported" };
+
+  return {
+    status: "adapted",
+    nutrient: {
+      nutrientId,
+      value,
+      unit,
+      dimension,
+      basis: "per_100g_edible",
+      valueType,
+      sourceCode,
+      sourceDescription,
+      observations,
+      standardError,
+      lastUpdatedAt,
+    },
+  };
+}
 
 /**
  * Validate a food-composition source manifest. A source can be described

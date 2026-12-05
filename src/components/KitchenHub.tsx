@@ -19,10 +19,17 @@ const destinations = [
   },
   {
     title: "Grocery Intelligence",
-    description: "Identify useful heart-supportive foods to include in your regular groceries.",
+    description: "Make informed choices about the food you bring home.",
     href: "/kitchen/grocery-intelligence",
     symbol: "⌕",
     tone: "bg-[#E9EAF2]",
+  },
+  {
+    title: "Saved Meals",
+    description: "Return to meals you have reviewed and deliberately saved.",
+    href: "/kitchen/saved-preparations",
+    symbol: "♡",
+    tone: "bg-[#F1E9E4]",
   },
 ];
 
@@ -75,8 +82,8 @@ export default function KitchenHub() {
 
         <section className="mt-10" aria-labelledby="kitchen-destinations">
           <h3 id="kitchen-destinations" className="font-serif text-2xl sm:text-3xl">Your Kitchen Studio</h3>
-          <p className="mt-2 text-sm text-[#718477]">Three connected spaces, each with a clear purpose.</p>
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <p className="mt-2 text-sm text-[#718477]">Four connected spaces, each with a clear purpose.</p>
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
             {destinations.map((destination, index) => (
               <Link key={destination.title} href={destination.href} className="group flex min-h-52 flex-col rounded-[1.5rem] border border-[#183D30]/10 bg-white/90 p-5 shadow-[0_12px_36px_rgba(24,61,48,0.04)] transition hover:-translate-y-0.5 hover:border-[#6F927B]/50 hover:shadow-[0_18px_42px_rgba(24,61,48,0.08)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6F927B] focus-visible:ring-offset-2">
                 <div className="flex items-start justify-between">
@@ -98,15 +105,15 @@ export default function KitchenHub() {
         <section className="mt-10" aria-labelledby="available-food">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Prepared and saved by you</p>
-              <h3 id="available-food" className="mt-1 font-serif text-2xl sm:text-3xl">Available Food</h3>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Reviewed and saved by you</p>
+              <h3 id="available-food" className="mt-1 font-serif text-2xl sm:text-3xl">Saved Meals</h3>
             </div>
             <Link href="/kitchen/saved-preparations" className="text-xs font-semibold text-[#315B49] underline underline-offset-4">View all</Link>
           </div>
           <div className="mt-4 rounded-[1.5rem] border border-dashed border-[#B8C5B8] bg-white/55 px-5 py-7 text-center">
-            <p className="font-serif text-xl text-[#315B49]">Your saved preparations will appear here.</p>
+            <p className="font-serif text-xl text-[#315B49]">Your saved meals will appear here.</p>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#87958A]">
-              Only food you confirm has been prepared and saved will appear. A planned meal will never be treated as food already available.
+              Only meals you explicitly save from Cooking will appear here. Saving a meal does not mark it as cooked or add its ingredients to Pantry.
             </p>
             <Link href="/kitchen/cooking" className="mt-4 inline-flex rounded-full bg-[#183D30] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#315B49]">Go to Cooking</Link>
           </div>
