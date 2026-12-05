@@ -81,18 +81,18 @@ test("rejects a plan attached to a clarification response", () => {
       plan: { servings: "2", preparation: [], ingredients: [] },
     }],
   }), { expectedServings: 2 });
-  assert.deepEqual(result, { ok: false, reason: "clarification_response_has_plan" });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_clarification_has_plan" });
 });
 
 test("rejects invented or malformed availability labels", () => {
   const result = normalizeCookingAssistantResponse(ready({
-    plan: {
-      servings: "2",
-      preparation: [],
-      ingredients: [{ name: "Rice", amount: "2 cups", availability: "in_pantry" }],
-    },
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
+      plan: { servings: "", preparation: [], ingredients: [{ name: "Rice", amount: "2 cups", availability: "in_pantry" }] },
+    }],
   }));
-  assert.deepEqual(result, { ok: false, reason: "invalid_plan_ingredient_availability" });
+  assert.deepEqual(result, { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" });
 });
 
 test("rejects serving-count drift instead of accepting model output", () => {
@@ -103,12 +103,12 @@ test("rejects serving-count drift instead of accepting model output", () => {
       plan: { servings: "6", preparation: [], ingredients: [] },
     }],
   }), { expectedServings: 4 });
-  assert.deepEqual(result, { ok: false, reason: "serving_count_drift" });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_serving_count_drift" });
 });
 
 test("requires a plan when the user explicitly requested guided cooking", () => {
   const result = normalizeCookingAssistantResponse(ready(), { requirePlan: true });
-  assert.deepEqual(result, { ok: false, reason: "guided_cooking_plan_missing" });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_plan_missing" });
 });
 
 test("rejects unknown top-level fields rather than rendering unvalidated provider data", () => {
@@ -133,7 +133,7 @@ test("does not allow the model to invent a serving count when none was supplied"
       plan: { servings: "4", preparation: ["Cook gently."], ingredients: [] },
     }],
   }), { requirePlan: true, expectedServings: null });
-  assert.deepEqual(result, { ok: false, reason: "serving_count_not_supplied" });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_serving_count_drift" });
 });
 
 test("rejects unreviewed nutrient figures and clinical outcome claims", () => {
