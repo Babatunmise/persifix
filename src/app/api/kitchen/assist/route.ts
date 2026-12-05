@@ -10,12 +10,12 @@ import {
   redactDirectIdentifiers,
 } from "@/lib/api-security";
 import { normalizeCookingAssistantResponse } from "@/lib/ahuva/cooking-assistant-contract.mjs";
+import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
 
 export const runtime = "nodejs";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-const SENSITIVE_CONTEXT = /\b(?:allerg\w*|intoleran\w*|hypertension|high blood pressure|low blood pressure|blood pressure|diabet\w*|kidney disease|renal disease|dialysis|heart failure|cardiac condition|heart disease|cholesterol|medicat\w*|prescription|prescribed|diagnos\w*|pregnan\w*|breastfeed\w*|doctor|physician|clinician|dietitian|nurse|hospital|clinic|symptom\w*|disease|disorder|treatment|therapy|surgery|chronic|acute|medical condition|medical history|health condition|low[- ]sodium|low[- ]salt|gluten[- ]free|renal diet)\b/i;
 
 const SYSTEM_PROMPT = `You are Ahuva, the thoughtful Cooking companion inside Sanctos.
 
@@ -189,7 +189,7 @@ export async function POST(req: NextRequest) {
     ...request.conversation.map((turn) => turn.content),
   ].join("\n");
 
-  if (!request.description || SENSITIVE_CONTEXT.test(userText)) {
+  if (!request.description || containsSensitiveCookingContext(userText)) {
     return jsonError("This Preview can only process ordinary meal and cooking context. Do not include personal, medical, allergy or medication details.", 422);
   }
 
