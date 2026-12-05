@@ -122,11 +122,57 @@ export default function AhuvaKitchen() {
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error || !data.session?.access_token) return;
-        const response = await fetch("/api/kitchen/session", {
+        const savedRecipeId = new URLSearchParams(window.location.search).get("recipeId");
+        const endpoint = savedRecipeId
+          ? `/api/kitchen/session?recipeId=${encodeURIComponent(savedRecipeId)}`
+          : "/api/kitchen/session";
+        const response = await fetch(endpoint, {
           headers: { Authorization: `Bearer ${data.session.access_token}` },
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (active && savedRecipeId) setSessionSaveError("This saved meal could not be loaded. It may have been removed.");
+          return;
+        }
         const payload = await response.json();
+
+        if (savedRecipeId) {
+          const snapshot = payload?.savedRecipe?.recipe_snapshot;
+          const preparationsToRestore = snapshot?.preparations;
+          if (
+            !active ||
+            !snapshot ||
+            snapshot.schemaVersion !== 1 ||
+            typeof snapshot.mealDescription !== "string" ||
+            !Array.isArray(preparationsToRestore) ||
+            !validateCookingSession(preparationsToRestore).valid
+          ) {
+            if (active) setSessionSaveError("This saved meal needs review before it can be reused.");
+            return;
+          }
+          setMealDescription(snapshot.mealDescription);
+          setServings(String(snapshot.servings ?? ""));
+          setPreparations(preparationsToRestore as Preparation[]);
+          setAiMessage(typeof snapshot.aiMessage === "string" ? snapshot.aiMessage : "");
+          setAiAmbiguities(Array.isArray(snapshot.aiAmbiguities) ? snapshot.aiAmbiguities as AiAmbiguity[] : []);
+          setAssistantMode(snapshot.assistantMode === "ahuvas-way" ? "ahuvas-way" : "your-way");
+          setAssistantResponse(snapshot.assistantResponse && typeof snapshot.assistantResponse === "object"
+            ? snapshot.assistantResponse as AssistantResponse
+            : null);
+          const restoredStage = snapshot.stage;
+          setStage(["review", "ingredients", "proportions", "clarification", "assistant"].includes(String(restoredStage))
+            ? restoredStage as Stage
+            : "review");
+          setReviewedInSession(snapshot.reviewedInSession === true);
+          setSessionId(null);
+          setSessionRevision(null);
+          setPendingResume(null);
+          setSessionSaveError(null);
+          setSessionSaveMessage("Saved meal loaded. Your original remains saved; save progress to start a new Cooking session.");
+          window.history.replaceState({}, "", "/kitchen/cooking");
+          idCounter.current = 1000;
+          return;
+        }
+
         const saved = payload?.session;
         if (
           active &&

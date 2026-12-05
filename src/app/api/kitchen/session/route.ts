@@ -14,6 +14,23 @@ export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
   const auth = await authenticateRequest(req);
   if (auth instanceof Response) return auth;
+  const recipeId = req.nextUrl.searchParams.get("recipeId");
+  if (recipeId !== null) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recipeId)) {
+      return jsonError("Invalid saved meal identifier.", 400);
+    }
+    const { data: savedRecipe, error: recipeError } = await auth.supabase
+      .from("ahuva_saved_recipes")
+      .select("id,title,recipe_snapshot,updated_at")
+      .eq("id", recipeId)
+      .eq("user_id", auth.user.id)
+      .is("archived_at", null)
+      .maybeSingle();
+    if (recipeError) return jsonError("This saved meal is temporarily unavailable.", 503);
+    if (!savedRecipe) return jsonError("This saved meal could not be found.", 404);
+    return Response.json({ savedRecipe }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   const { data: session, error } = await auth.supabase
     .from("ahuva_cooking_sessions")
     .select("id,revision,task_brief,meal_name,servings,active_screen,plan_snapshot,last_activity_at")

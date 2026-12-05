@@ -354,6 +354,12 @@ export default function KitchenStudioSection({ section }: { section: keyof typeo
                         </ul>
                       )}
                       <p className="mt-3 text-xs text-[#87958A]">Saved as a meal plan. It is not marked as cooked or added to Pantry.</p>
+                      <Link
+                        href={`/kitchen/cooking?recipeId=${encodeURIComponent(recipe.id)}`}
+                        className="mt-4 inline-flex rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white"
+                      >
+                        Use this meal
+                      </Link>
                     </li>
                   );
                 })}
