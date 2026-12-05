@@ -713,3 +713,22 @@ The three Ahuva AI flags are true on this Preview branch only. An encrypted proj
 6. Founder acceptance of the Preview. No Production deployment, merge/release or additional spend without separate approval.
 
 Grocery Intelligence currently means a personal shopping list and Pantry handoff, not verified product/brand/price/store recommendations.
+
+
+## Kitchen Studio status update — 5 December 2026
+
+Current branch head: [b8d415bda3e2cccfe308731f97c6c6c799065b0e](https://github.com/Babatunmise/persifix/commit/b8d415bda3e2cccfe308731f97c6c6c799065b0e), PR #17 remains open/draft/unmerged. App CI run [#47515977261](https://github.com/Babatunmise/persifix/actions/runs/47515977261) passed on app commit `b531aa39396062d7d0208a5c67ce83862c38b135`. Latest Vercel Preview for branch head is READY: https://persifix-kt50xhsha-babatunmises-projects.vercel.app (deployment `dpl_G1Sy7EuyDK1PB2t7PUo7EcjZeCT3`).
+
+### New workflows
+- Pantry: basic owner-scoped add/remove UI/API in Gate B.
+- Grocery: basic list CRUD; marking purchased adds the item to Pantry through owner-scoped SECURITY INVOKER RPC. This is not full Grocery Intelligence (no price/stock/brand/product comparison or nutrition-aware basket suggestions yet).
+- Saved Meals: “Use this meal in Cooking” loads the user's saved snapshot through authenticated `GET /api/kitchen/session?recipeId=...`, validates and normalises it, clears stale AI/nutrition state and opens a new editable session. Original remains saved; in-place editing is not supported.
+- Nutrition: source-backed deterministic calculation via Pot Math; explicit mass only until household portions are verified.
+
+### CNF measure status
+
+First profile found 21,207 User-defined measure rows, 7,193 Refuse and 1,468 Yield. Measure Name header mapping failed, so no portions were imported. A dynamic source-header mapping has been committed but has not yet been successfully rerun. Only User-defined measures are eligible; Refuse and Yield are not household portions. Health Canada guide: https://publications.gc.ca/collections/collection_2026/sc-hc/H164-189-1-2026-eng.pdf (pp. 16–19). CNF alternate descriptions cover 1,384 English and 2,259 French records; they remain unimported.
+
+### Acceptance still open
+
+No authenticated end-to-end user journey or successful DeepSeek request is verified. Founder must test the current Preview with ordinary synthetic cooking data: food search/selection, nutrition, DeepSeek, save/reopen and interrupted-session recovery. Do not send personal identifiers, diagnoses, medication details, allergies or other sensitive health data through this Preview path. Production, merge/release and additional spend remain separately gated.

@@ -1377,3 +1377,41 @@ Only disposable Supabase Gate B project `ebozlidprmsvbcsepzpz` was changed. Prod
 2. Confirm grocery-to-Pantry handoff and Pantry CRUD with an authenticated account.
 3. Profile source-defined CNF portions and add only defensible, provenance-backed portions and exact aliases.
 4. Resolve any issues found in the authenticated journey, then present the Preview for founder acceptance.
+
+
+## Kitchen Studio integration update — 5 December 2026
+
+This update supersedes the prior status that Pantry/Grocery/Saved Meals were only placeholders. The current implementation branch now has working foundations for these flows, but the full Grocery Intelligence experience is not yet accepted.
+
+### Newly implemented and verified in code
+
+- **Pantry:** authenticated owner-scoped add/remove API and UI. Gate B RLS and grants constrain writes to the signed-in owner.
+- **Grocery List:** Gate B table `ahuva_grocery_items`, owner-scoped RLS, authenticated CRUD route and UI. A purchased item is moved into Pantry through the atomic `ahuva_complete_grocery_item` RPC; the function runs as SECURITY INVOKER and is executable by authenticated users only. The table, policies, grants and RPC are present in Gate B.
+- **Saved Meals:** the Saved Meals list now has a “Use this meal in Cooking” action. The authenticated, rate-limited `GET /api/kitchen/session?recipeId=...` route returns only the current user's saved recipe. Cooking validates and normalises the snapshot, opens it as a new editable session, clears stale AI/nutrition state and leaves the original saved meal unchanged.
+- **Nutrition:** authenticated food search and deterministic Pot Math calculation endpoints remain connected to the Cooking UI. Food identity and preparation state require explicit user selection. Only explicit edible mass is accepted until source-defined portions are available.
+
+### Current verification state
+
+- Latest branch head: [b8d415bda3e2cccfe308731f97c6c6c799065b0e](https://github.com/Babatunmise/persifix/commit/b8d415bda3e2cccfe308731f97c6c6c799065b0e). This latest commit changes the CNF profiling script; the Cooking app code is included in the preceding app checkpoint.
+- Full Ahuva CI run [#47515977261](https://github.com/Babatunmise/persifix/actions/runs/47515977261) passed for app commit `b531aa39396062d7d0208a5c67ce83862c38b135`, including tests, lint, TypeScript and build.
+- Vercel Preview for the exact latest branch head is READY: https://persifix-kt50xhsha-babatunmises-projects.vercel.app (deployment `dpl_G1Sy7EuyDK1PB2t7PUo7EcjZeCT3`).
+- PR #17 remains open/draft/unmerged. No authenticated end-to-end user journey or successful DeepSeek request has been verified. The three Ahuva AI Preview gates are enabled on this implementation branch only; Production AI remains off.
+
+### Grocery and Saved Meals acceptance limits
+
+The Grocery screen currently provides a basic list: add, remove, and mark purchased (which adds to Pantry). It does not yet provide price/stock comparison, brand/product intelligence, store availability, nutrition-aware basket suggestions or other market data. Do not market this as full Grocery Intelligence. Pantry currently supports basic item management; advanced expiry, stock and household workflows remain outstanding. Saved Meals can now reopen as a new Cooking session, but editing an existing saved recipe in place is not supported; saving a changed version creates a new saved plan.
+
+### CNF household-measure investigation — no import yet
+
+The first source-profile attempt found 21,207 CNF User-defined measure rows, 7,193 Refuse rows and 1,468 Yield rows. The profile's Measure Name header mapping did not resolve, so it reported zero eligible portion rows. **No portion rows were imported.** A dynamic source-header mapping has been added to the profile script, but a successful rerun has not yet been verified.
+
+The official Health Canada CNF 2026 structure guide distinguishes Refuse (inedible material), User-defined (common household measures such as 250 ml or one medium fruit) and Yield. Only User-defined records are candidates for household portion conversion; Refuse and Yield must not be treated as portions. CNF 2026 measure weights are direct gram weights, and nutrient-per-portion calculation is per-100g nutrient value multiplied by measure weight and divided by 100. Source: [Health Canada, Canadian Nutrient File 2026 — database structure and file content description](https://publications.gc.ca/collections/collection_2026/sc-hc/H164-189-1-2026-eng.pdf), pages 16–19.
+
+CNF 2026 also has 1,384 English alternate-description records and 2,259 French alternate-description records. They are not yet imported as aliases. Any future alias use must preserve Canadian source/region and language provenance and remain a user-confirmed candidate, not an automatic food match.
+
+### Next execution
+
+1. Founder-authenticated Preview test using ordinary synthetic meals: food search, explicit selection, nutrition, DeepSeek interpretation, save, reopen and interrupted-session recovery.
+2. Re-run and independently verify CNF User-defined measure profiling; import only valid, unique, positive-weight rows with source provenance. Exclude Refuse and Yield.
+3. Decide and implement controlled alias ingestion/search with region/language tags.
+4. Complete remaining Pantry and Grocery Intelligence requirements, then founder acceptance. No Production changes, merge/release, sensitive-health-data testing or additional spend.

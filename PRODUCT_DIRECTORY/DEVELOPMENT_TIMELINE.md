@@ -1075,3 +1075,14 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - Vercel Preview for commit 0b9ba870 is READY: https://persifix-29r8c56dq-babatunmises-projects.vercel.app (deployment `dpl_DQoJYVycjBFhQoTTLCwBjR8ZGZ7N`).
 - PR #17 remains open/draft/unmerged. Preview AI flags are true only on the authorised implementation branch; the encrypted project-level Preview DeepSeek key remains configured and was not decrypted.
 - No authenticated DeepSeek request is verified. The next acceptance step must cover AI interpretation, deterministic nutrition, saving/reuse/recovery and grocery-to-Pantry with ordinary synthetic cooking data only.
+
+
+## 5 December 2026 — Kitchen Studio Pantry, Grocery List and Saved Meals
+
+- Added Gate B `ahuva_grocery_items` table, owner RLS, authenticated CRUD route/UI and `ahuva_complete_grocery_item` SECURITY INVOKER RPC. Marking a grocery item purchased adds it to the user's Pantry in one transaction. Gate B table, policies, grants and RPC verified present.
+- Pantry has basic owner-scoped add/remove UI/API. Grocery currently is a list, not full Grocery Intelligence (no prices, stock, brand/product or nutrition-aware basket comparison).
+- Saved Meals now includes “Use this meal in Cooking”. The authenticated, rate-limited session API returns only the current user's saved recipe; Cooking validates/normalises the snapshot, loads it as a new editable session, clears stale AI/nutrition state and preserves the original.
+- Ahuva CI run [#47515977261](https://github.com/Babatunmise/persifix/actions/runs/47515977261) passed on app commit `b531aa39396062d7d0208a5c67ce83862c38b135`. Latest branch head [b8d415bda3e2cccfe308731f97c6c6c799065b0e](https://github.com/Babatunmise/persifix/commit/b8d415bda3e2cccfe308731f97c6c6c799065b0e) has a profiling-script-only change; its Vercel Preview is READY at https://persifix-kt50xhsha-babatunmises-projects.vercel.app, deployment `dpl_G1Sy7EuyDK1PB2t7PUo7EcjZeCT3`.
+- No authenticated end-to-end user journey or successful DeepSeek request is verified. Preview AI flags remain branch-scoped; Production remains off.
+- CNF measure profile attempt: 21,207 User-defined, 7,193 Refuse and 1,468 Yield rows. Measure Name header mapping unresolved in first run; zero portions imported. Dynamic header mapping added to profile script but not yet successfully rerun. Only User-defined measures may be imported; Refuse and Yield excluded. Official guide: https://publications.gc.ca/collections/collection_2026/sc-hc/H164-189-1-2026-eng.pdf (pp. 16–19).
+- CNF alternate descriptions: 1,384 English and 2,259 French records, not imported. Preserve source region/language and require user confirmation before using aliases.

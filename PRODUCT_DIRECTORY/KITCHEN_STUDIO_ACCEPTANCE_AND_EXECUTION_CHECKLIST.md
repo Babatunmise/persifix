@@ -787,3 +787,26 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - Preview AI flags are enabled only on the authorised implementation branch; encrypted project-level Preview DeepSeek key exists and was not decrypted.
 - No authenticated DeepSeek request is verified. CI and READY deployment are not substitutes for product acceptance.
 - Production Supabase, Production AI, Production deployment, merge/release and additional spend remain outside this approval.
+
+
+## Kitchen Studio workflow update — 5 December 2026
+
+### Implemented in Gate B / Preview
+- [x] Basic Pantry add/remove UI and authenticated owner-scoped API.
+- [x] Grocery list table, owner RLS, CRUD UI/API and purchased-to-Pantry RPC. Gate B table, policies, grants and SECURITY INVOKER function verified.
+- [x] Saved Meals can reopen in Cooking as a new editable session through an authenticated, rate-limited owner-scoped API. Snapshot is validated; stale AI/nutrition state is cleared; original saved plan remains unchanged.
+- [x] Cooking food search and deterministic Pot Math API are connected; explicit source-backed food selection and preparation state are required.
+- [x] App CI run #47515977261 passed; latest Vercel Preview for branch head b8d415b is READY.
+
+### Still required before full Kitchen Studio acceptance
+- [ ] Founder-authenticated synthetic Preview journey covering DeepSeek, food search, nutrition, save/reopen and interrupted-session recovery.
+- [ ] Complete Grocery Intelligence beyond a basic list: approved user requirements, market/product data strategy, price/stock and nutrition-aware decision support where reliable.
+- [ ] Complete Pantry beyond basic add/remove (edit, expiry, stock and household workflows as approved).
+- [ ] Support editing/updating an existing Saved Meal; current “Use this meal” opens a new session and saving a changed version creates a new saved plan.
+- [ ] Re-run and verify CNF User-defined measure profile. First profile showed 21,207 User-defined, 7,193 Refuse, 1,468 Yield; Measure Name field mapping failed and no portions were imported.
+- [ ] Import only valid, unique, positive User-defined measure weights; exclude Refuse and Yield. Use official guide's direct gram weights and per-100g calculation method.
+- [ ] Review and import CNF alternate descriptions only with source/region/language provenance and explicit candidate selection; current aliases table remains empty.
+- [ ] Final founder acceptance. No Production, merge/release, additional spend or sensitive-health-data testing.
+
+### Important distinction
+Grocery List CRUD is not full Grocery Intelligence. Pantry CRUD is not full pantry intelligence. Saved Meals reopen works as a new editable session, not in-place recipe editing. CI and READY deployment do not substitute for authenticated user acceptance.
