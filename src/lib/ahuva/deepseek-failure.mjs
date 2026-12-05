@@ -1,17 +1,11 @@
-export type DeepSeekFailureCategory =
-  | "authentication"
-  | "billing"
-  | "rate_limit"
-  | "content_review"
-  | "provider_unavailable"
-  | "provider_rejected";
+/** @typedef {"authentication"|"billing"|"rate_limit"|"content_review"|"provider_unavailable"|"provider_rejected"} DeepSeekFailureCategory */
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value) {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Classifies provider failures without retaining or exposing request content. */
-export function classifyDeepSeekFailure(status: number, payload: unknown): DeepSeekFailureCategory {
+export function classifyDeepSeekFailure(status, payload) {
   const error = isRecord(payload) && isRecord(payload.error) ? payload.error : null;
   const code = typeof error?.code === "string" ? error.code.toLowerCase() : "";
   const message = typeof error?.message === "string" ? error.message.toLowerCase() : "";
@@ -25,7 +19,8 @@ export function classifyDeepSeekFailure(status: number, payload: unknown): DeepS
   return "provider_rejected";
 }
 
-export function deepSeekFailureMessage(category: DeepSeekFailureCategory): string {
+/** @param {DeepSeekFailureCategory} category */
+export function deepSeekFailureMessage(category) {
   switch (category) {
     case "authentication":
       return "Ahuva's AI connection needs attention. Please try again later.";
