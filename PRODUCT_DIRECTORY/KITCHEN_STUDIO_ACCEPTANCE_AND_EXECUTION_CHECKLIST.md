@@ -886,3 +886,22 @@ Grocery List CRUD is not full Grocery Intelligence. Pantry CRUD is not full pant
 - Run #47515977261 on `b531aa39396062d7d0208a5c67ce83862c38b135` also passed, but it is an earlier run and should not be described as the latest.
 - The current deployed PR head `c44ced870b392176b7859dc7df9e95f7c720cbea` has no matching full Ahuva Phase 1 validation run. The targeted `deepseek-failure.mjs` unit test passed 4/4 locally.
 - E2E runs #47516112038 and #47521090207 both failed before entering the test's provider-request sequence, as documented above.
+
+
+## Founder acceptance addition — semantic multi-preparation meals and per-preparation lifecycle — 5 December 2026
+
+This is a required Cooking acceptance scenario, not an optional enhancement.
+
+- [ ] Input “Jollof rice and tomato chicken soup” resolves into two distinct preparations: Jollof rice and Tomato chicken soup.
+- [ ] Tomato and chicken remain components of the soup; the parser does not split natural dish ingredients into separate preparations.
+- [ ] Each preparation has independently editable ingredients, amounts, method, serving/portion context and lifecycle.
+- [ ] Ahuva clarifies one-occasion versus multi-day intended usage separately for each preparation when missing.
+- [ ] Different lifecycle states can coexist in one meal and persist correctly through save, navigation and restore.
+- [ ] Resultant guidance is scoped to the correct preparation; lifecycle does not alter deterministic nutrient calculations or generate unsupported clinical claims.
+- [ ] Storage/cooling/reheating guidance is limited to validated food-safety rules; no invented durations or safety guarantees.
+- [ ] Ambiguous dish boundaries prompt a focused clarification.
+- [ ] Provider errors, invalid JSON, contract rejection and timeout are distinguishable in sanitised diagnostics; generic fallback does not conceal the internal failure category.
+
+**Observed defect:** founder's test input returned “Ahuva couldn't process this meal just now. Please try again.” Preview runtime log at 19:21:41 UTC on 5 December records HTTP 400 from DeepSeek, category provider_rejected. Exact provider rejection detail is not yet known. This scenario is not accepted until the failure is diagnosed, corrected and the full acceptance flow is verified with authorised Preview testing.
+
+**Handover instruction:** next chat must read the Master Handover and New Chat Handover Prompt, inspect current source/runtime/CI evidence, continue from the current branch without rebuilding, and respect all provider, data, deployment and merge approval gates.
