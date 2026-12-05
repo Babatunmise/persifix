@@ -98,6 +98,7 @@ export default function AhuvaKitchen() {
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
   const idCounter = useRef(0);
+  const nutritionRequestVersion = useRef(0);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [sessionRevision, setSessionRevision] = useState<number | null>(null);
   const [isSavingSession, setIsSavingSession] = useState(false);
@@ -259,6 +260,8 @@ export default function AhuvaKitchen() {
     setAssistantConversation([]);
     setAssistantFollowUp("");
     setAssistantError(null);
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
     setNutritionAssessment(null);
     setNutritionError(null);
   }
@@ -813,6 +816,8 @@ export default function AhuvaKitchen() {
       delete next[ingredientId];
       return next;
     });
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
     setNutritionAssessment(null);
     setNutritionError(null);
   }
@@ -834,6 +839,8 @@ export default function AhuvaKitchen() {
       return;
     }
 
+    const requestVersion = nutritionRequestVersion.current + 1;
+    nutritionRequestVersion.current = requestVersion;
     setNutritionLoading(true);
     setNutritionError(null);
     setNutritionAssessment(null);
@@ -860,11 +867,13 @@ export default function AhuvaKitchen() {
       if (!response.ok || !payload?.assessment) {
         throw new Error(typeof payload?.error === "string" ? payload.error : "Nutrition could not be calculated from the selected records.");
       }
-      setNutritionAssessment(payload.assessment as NutritionAssessment);
+      if (requestVersion === nutritionRequestVersion.current) setNutritionAssessment(payload.assessment as NutritionAssessment);
     } catch (error) {
-      setNutritionError(error instanceof Error ? error.message : "Nutrition calculation is temporarily unavailable.");
+      if (requestVersion === nutritionRequestVersion.current) {
+        setNutritionError(error instanceof Error ? error.message : "Nutrition calculation is temporarily unavailable.");
+      }
     } finally {
-      setNutritionLoading(false);
+      if (requestVersion === nutritionRequestVersion.current) setNutritionLoading(false);
     }
   }
 
@@ -894,6 +903,8 @@ export default function AhuvaKitchen() {
     setFoodSearchResults({});
     setFoodSearchErrors({});
     setFoodSearchLoadingId(null);
+    nutritionRequestVersion.current += 1;
+    setNutritionLoading(false);
     setNutritionAssessment(null);
     setNutritionError(null);
     idCounter.current = 0;
