@@ -1,0 +1,44 @@
+name: Ahuva Preview end-to-end validation
+
+on:
+  push:
+    branches:
+      - feat/ahuva-kitchen-studio-completion
+    paths:
+      - ".github/workflows/ahuva-preview-e2e.yml"
+      - "scripts/ahuva_preview_e2e.py"
+      - "supabase/functions/ahuva-e2e-auth/**"
+      - "supabase/migrations/**"
+      - "src/app/api/kitchen/**"
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/components/KitchenStudioSection.tsx"
+      - "src/lib/ahuva/nutrition-input.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ahuva-preview-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Authenticated Cooking and Kitchen Studio journey
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the implementation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Exercise the non-production Ahuva product
+        env:
+          PREVIEW_BASE_URL: https://persifix-git-feat-ahuva-kitchen-st-bd0b5e-babatunmises-projects.vercel.app
+          SUPABASE_E2E_AUTH_URL: https://ebozlidprmsvbcsepzpz.supabase.co/functions/v1/ahuva-e2e-auth
+        run: python scripts/ahuva_preview_e2e.py
