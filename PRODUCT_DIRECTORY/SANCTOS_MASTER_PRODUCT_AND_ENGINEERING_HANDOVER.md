@@ -1238,3 +1238,49 @@ Work in one focused sprint, batch related changes, and commit coherent checkpoin
 
 ### Current known starting point
 Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft and unmerged. Latest recorded implementation commit: `32b246e09076c3d34792cd6e5fe0bc55e684be57`. GitHub Actions run #332 passed tests, lint, TypeScript and Next.js build. A Git-linked Preview for that commit reached READY, but no authenticated end-to-end user journey was accepted. All three Preview AI flags were recorded false at the last inspection; founder authorisation now permits enabling the branch Preview gates for the scoped workflow. Revalidate actual state before changing them. No DeepSeek request has yet been recorded.
+
+
+## Executive checkpoint — 5 December 2026: Gate B data import and Preview configuration
+
+### Verified Gate B work
+
+The founder approved the necessary non-production Gate B persistence/security changes and import of CNF 2026 records that pass the existing source and quality checks. Work was confined to disposable Supabase project `ebozlidprmsvbcsepzpz`; Production Supabase was not changed.
+
+- CNF 2026 import completed successfully in GitHub Actions run [#47513953790](https://github.com/Babatunmise/persifix/actions/runs/47513953790).
+- Imported **5,993 food records and 38,887 nutrient records** for seven nutrients: protein, total fat, energy, dietary fibre, potassium, sodium and saturated fat.
+- Imported nutrient units are canonicalised to g, mg and kcal. No duplicate source/food/nutrient/preparation groups were found.
+- No blocked source-quality classes were imported. Current imported provenance classes: external reference 27,465; analytical 5,366; calculated 3,424; calculated from recipe 1,104; literature-derived 737; imputed 594; label-declared 190; regulatory-adjusted 7.
+- The approved Health Canada CNF 2026 source row reports `import_status=completed`, 5,993 foods, 38,887 nutrient records and no import error.
+
+### Persistence and owner-scoped access
+
+Gate B now has the Ahuva cooking persistence and provenance schema, plus the owner-scoped write migration. The Cooking UI contains save-progress, save-to-Saved-Meals and resumable-session flows through `/api/kitchen/session` and the `ahuva_save_cooking_session` RPC. Pantry CRUD endpoints and RPCs are present. The relevant RPCs run as SECURITY INVOKER; authenticated writes are constrained by owner RLS. These changes have not been applied to Production.
+
+### Preview and CI state
+
+- Latest implementation commit: [05e40aced57e83028a214f4e0d871fd5c4912600](https://github.com/Babatunmise/persifix/commit/05e40aced57e83028a214f4e0d871fd5c4912600) — normalises CNF nutrient units before import.
+- PR #17 remains open/draft and unmerged.
+- GitHub Actions PR validation run [#47513957831](https://github.com/Babatunmise/persifix/actions/runs/47513957831) passed the unified Ahuva Cooking checks.
+- Git-linked Vercel Preview for the latest commit reached READY: https://persifix-apz3nefo2-babatunmises-projects.vercel.app (deployment `dpl_5JnY6pgi25TdoCv8zfCYkfsbupUG`). This confirms deployment readiness only, not product acceptance.
+- All three Ahuva AI Preview gates/client flag are now `true` on `feat/ahuva-kitchen-studio-completion` only. A project-level encrypted `DEEPSEEK_API_KEY` exists for Preview; its value was not decrypted. No Production AI flag/key was enabled.
+- No authenticated end-to-end user journey or successful DeepSeek request has yet been verified. Vercel runtime logs returned no entries in the checked 30-minute window. Do not claim the provider path is tested until an authenticated synthetic meal request succeeds.
+
+### Outstanding product gaps — do not call Kitchen Studio complete
+
+- `pot-math.mjs`, food-reference matching and source-backed composition data remain foundations; the deterministic nutrition calculator is **not yet connected to the Cooking UI or API**.
+- `ahuva_food_portions` and `ahuva_food_aliases` remain empty. There are no imported source-defined household portions, and no curated aliases for everyday food names.
+- Only 3,312 of the 5,993 CNF food records have an explicit preparation state; the rest must remain unavailable for state-specific calculation unless the user can select a supported preparation state with a defensible source match.
+- Pot Math requires known edible mass in grams and matching preparation state. Do not convert cups, spoons, pieces or servings to grams without a verified food-specific portion record. Missing nutrients and unsupported measures must remain unknown.
+- The Pantry API and persistence path exist, but full user-facing Pantry/Grocery Intelligence/Saved Meals integration and acceptance remain outstanding. Do not represent placeholder modules as complete.
+- No authenticated save/reopen/recovery test has been completed. Automated checks and READY deployment are not substitutes for this test.
+
+### Security and governance notes
+
+Supabase security advisors currently report: (1) an informational RLS-enabled table with no policy on `private.api_rate_limits` (deny-all behaviour; retain unless a reviewed access requirement exists), and (2) leaked-password protection disabled. Do not change Auth security settings without the appropriate founder decision. Vercel/DeepSeek privacy and contractual due diligence remains a Production gate. Continue to use synthetic, ordinary cooking examples only; do not send personal identifiers, diagnoses, medications, allergies or other sensitive health data through this Preview path.
+
+### Next execution
+
+1. Run one authenticated Preview journey with synthetic meal data: natural entry, DeepSeek decomposition, clarification, corrections, manual fallback, save, reopen and recovery. Capture actual provider-call and persistence evidence.
+2. Connect deterministic nutrition to Cooking using explicit food selection, approved provenance, explicit preparation state and known edible mass. Keep unsupported volume/household measures visibly unknown until source-defined portions are profiled and imported.
+3. Profile and implement source-defined portions and controlled aliases only with source/quality checks; never fuzzy-match silently.
+4. Finish user-facing module connections and acceptance tests. Keep Production, merge/release and additional spend separately gated.

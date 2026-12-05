@@ -1037,3 +1037,16 @@ Work in one focused sprint, batch related changes, and commit coherent checkpoin
 
 ### Current known starting point
 Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft and unmerged. Latest recorded implementation commit: `32b246e09076c3d34792cd6e5fe0bc55e684be57`. GitHub Actions run #332 passed tests, lint, TypeScript and Next.js build. A Git-linked Preview for that commit reached READY, but no authenticated end-to-end user journey was accepted. All three Preview AI flags were recorded false at the last inspection; founder authorisation now permits enabling the branch Preview gates for the scoped workflow. Revalidate actual state before changing them. No DeepSeek request has yet been recorded.
+
+
+## 5 December 2026 — Gate B CNF import and Preview configuration
+
+- Founder approved non-production Gate B owner-scoped persistence changes and import of CNF 2026 records passing existing source/quality checks. Production Supabase remained untouched.
+- CNF import workflow [#47513953790](https://github.com/Babatunmise/persifix/actions/runs/47513953790) succeeded: 5,993 foods and 38,887 nutrient records across protein, total fat, energy, dietary fibre, potassium, sodium and saturated fat. Unit normalisation was corrected after the initial failure on source unit label “Gram”.
+- Provenance classes imported: external reference 27,465; analytical 5,366; calculated 3,424; calculated from recipe 1,104; literature-derived 737; imputed 594; label-declared 190; regulatory-adjusted 7. Blocked source classes excluded; no duplicate groups found.
+- Gate B persistence schema and owner-scoped RLS/write paths are applied. UI save/resume and Saved Meals session RPCs are present; Pantry API/RPCs are present. No authenticated save/recovery acceptance test yet.
+- Implementation commit [05e40aced57e83028a214f4e0d871fd5c4912600](https://github.com/Babatunmise/persifix/commit/05e40aced57e83028a214f4e0d871fd5c4912600). PR #17 remains open/draft/unmerged. GitHub Actions PR run [#47513957831](https://github.com/Babatunmise/persifix/actions/runs/47513957831) passed unified Ahuva checks.
+- Latest Git-linked Preview reached READY: https://persifix-apz3nefo2-babatunmises-projects.vercel.app, deployment `dpl_5JnY6pgi25TdoCv8zfCYkfsbupUG`. This is not authenticated product acceptance.
+- Branch Preview AI gates/client flag are true; project-level encrypted Preview DeepSeek key exists. No authenticated DeepSeek request is verified; Production remains off.
+- Outstanding: deterministic Pot Math is not connected to UI/API; portions and aliases are empty; 2,681 foods lack explicit preparation state; household measures cannot be converted without verified portion records; Pantry/Grocery/Saved Meals full integration and end-to-end acceptance remain incomplete.
+- Supabase advisor notes: `private.api_rate_limits` has RLS enabled and no policies (deny-all); leaked-password protection is disabled. No Auth security setting was changed.

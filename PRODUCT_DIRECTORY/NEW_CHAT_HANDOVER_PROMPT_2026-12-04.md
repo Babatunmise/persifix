@@ -635,3 +635,33 @@ Work in one focused sprint, batch related changes, and commit coherent checkpoin
 
 ### Current known starting point
 Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft and unmerged. Latest recorded implementation commit: `32b246e09076c3d34792cd6e5fe0bc55e684be57`. GitHub Actions run #332 passed tests, lint, TypeScript and Next.js build. A Git-linked Preview for that commit reached READY, but no authenticated end-to-end user journey was accepted. All three Preview AI flags were recorded false at the last inspection; founder authorisation now permits enabling the branch Preview gates for the scoped workflow. Revalidate actual state before changing them. No DeepSeek request has yet been recorded.
+
+
+## Current verified handover — 5 December 2026
+
+Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft/unmerged. Latest commit: [05e40aced57e83028a214f4e0d871fd5c4912600](https://github.com/Babatunmise/persifix/commit/05e40aced57e83028a214f4e0d871fd5c4912600). GitHub Actions PR validation [#47513957831](https://github.com/Babatunmise/persifix/actions/runs/47513957831) passed. Latest Vercel Preview is READY at https://persifix-apz3nefo2-babatunmises-projects.vercel.app (deployment `dpl_5JnY6pgi25TdoCv8zfCYkfsbupUG`).
+
+### Gate B data and persistence
+
+The founder approved non-production Gate B owner-scoped persistence changes and CNF 2026 import under existing source/quality checks. Only Gate B Supabase project `ebozlidprmsvbcsepzpz` was changed. CNF import run [#47513953790](https://github.com/Babatunmise/persifix/actions/runs/47513953790) completed with 5,993 foods and 38,887 nutrient records (protein, total fat, energy, fibre, potassium, sodium, saturated fat). Blocked provenance classes were excluded; no duplicate groups were found; units are canonicalised to g, mg and kcal.
+
+Owner-scoped Cooking session, session-context, Saved Meals and Pantry write paths are applied in Gate B. The Cooking UI now includes save-progress, save-to-Saved-Meals and resumable-session retrieval. These paths still need an authenticated user acceptance test.
+
+### AI Preview state
+
+The three Ahuva AI Preview gates/client flag are true for this implementation branch only. An encrypted project-level Preview `DEEPSEEK_API_KEY` exists; it was not decrypted. Production AI remains disabled. No authenticated DeepSeek request has been verified. Use synthetic ordinary cooking examples only; do not send personal identifiers, diagnoses, medications, allergies or other sensitive health data through this Preview path.
+
+### Critical gaps — do not report completion
+
+- Deterministic Pot Math and food-reference matching are not connected to Cooking UI/API.
+- CNF portions and food aliases tables are empty. Only 3,312/5,993 foods have an explicit preparation state; other records cannot be used for state-specific calculation without a defensible match.
+- Current Pot Math requires explicit preparation state and known edible mass in grams. Do not infer cup/spoon/piece/serving weights.
+- Pantry API exists, but full Pantry/Grocery Intelligence/Saved Meals workflows remain incomplete; no authenticated save/reopen/recovery test has passed.
+- Supabase advisors: private.api_rate_limits has RLS enabled with no policies (deny-all), and leaked-password protection is disabled. Do not change Auth controls without a separate decision.
+
+### Next work
+
+1. Authenticated synthetic Preview journey: DeepSeek meal interpretation, follow-up, corrections, safe errors/manual fallback, save and recovery.
+2. Connect source-backed deterministic nutrition to Cooking, with explicit food confirmation, preparation state and known edible mass.
+3. Profile and import source-defined CNF portions and controlled exact aliases before supporting household measures.
+4. Complete the connected Kitchen Studio modules and founder acceptance. No Production, merge/release, additional spend or sensitive-health-data testing is authorised.

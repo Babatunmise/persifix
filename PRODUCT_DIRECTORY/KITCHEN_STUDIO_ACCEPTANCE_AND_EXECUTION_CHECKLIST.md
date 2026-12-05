@@ -697,3 +697,32 @@ Work in one focused sprint, batch related changes, and commit coherent checkpoin
 
 ### Current known starting point
 Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft and unmerged. Latest recorded implementation commit: `32b246e09076c3d34792cd6e5fe0bc55e684be57`. GitHub Actions run #332 passed tests, lint, TypeScript and Next.js build. A Git-linked Preview for that commit reached READY, but no authenticated end-to-end user journey was accepted. All three Preview AI flags were recorded false at the last inspection; founder authorisation now permits enabling the branch Preview gates for the scoped workflow. Revalidate actual state before changing them. No DeepSeek request has yet been recorded.
+
+
+## Verified checkpoint — 5 December 2026
+
+### Completed in Gate B / Preview
+- [x] CNF 2026 source import completed: 5,993 food records and 38,887 nutrient records across seven selected nutrients.
+- [x] Canonical nutrient units verified: g, mg and kcal.
+- [x] Blocked provenance classes excluded; zero duplicate source/food/nutrient/preparation groups found.
+- [x] Gate B persistence/provenance schema and owner-scoped RLS write paths applied.
+- [x] Cooking UI save-progress and save-to-Saved-Meals actions call the session API; resumable-session lookup is present.
+- [x] Branch Preview flags enabled for the founder-authorised synthetic/non-sensitive workflow only.
+- [x] GitHub PR validation run #47513957831 passed; latest Git-linked Preview reached READY.
+
+### Still required before functional acceptance
+- [ ] Authenticated synthetic Preview journey proving actual DeepSeek requests, decomposition, clarification, corrections, safe errors and manual fallback.
+- [ ] Authenticated save, Saved Meals reopen and interrupted-session recovery test.
+- [ ] Connect approved food-reference lookup and deterministic Pot Math to Cooking UI/API.
+- [ ] Require explicit food identity, preparation-state match and known edible mass; never infer volume-to-mass.
+- [ ] Profile/import verified CNF source-defined portions and curate exact aliases; current portion and alias tables are empty.
+- [ ] Keep unknown nutrient values and unsupported food measures explicit.
+- [ ] Complete user-facing Pantry/Grocery Intelligence/Saved Meals integration and validate each supported workflow.
+- [ ] Re-run security review and resolve/accept documented advisor findings.
+- [ ] Founder product acceptance of the Preview.
+
+### Current constraints
+- 2,681 of 5,993 imported foods have no explicit preparation state; state-specific calculations must not guess.
+- The nutrition helper remains disconnected from the UI/API. No meal-level nutrient total is currently delivered by Cooking.
+- No authenticated user journey or DeepSeek call has been verified. READY and CI success do not equal product acceptance.
+- Production Supabase, Production AI flags, Production deployment, PR merge/release and additional spend remain outside this approval.
