@@ -205,9 +205,6 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   if (value.status === "needs_clarification" && plan !== null) {
     return { ok: false, reason: "clarification_response_has_plan" };
   }
-  if (value.status === "ready" && options.requirePlan === true && plan === null) {
-    return { ok: false, reason: "guided_cooking_plan_missing" };
-  }
 
   return {
     ok: true,
