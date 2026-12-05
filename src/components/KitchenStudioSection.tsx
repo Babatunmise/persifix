@@ -13,6 +13,7 @@ type PantryItem = {
   expires_on: string | null;
 };
 type UnitOption = { unit_code: string; unit_name: string; dimension: string };
+type GroceryItem = { id: string; display_name: string; quantity: number | null; unit_code: string | null; is_purchased: boolean; pantry_item_id: string | null; purchased_at: string | null };
 type SavedRecipe = {
   id: string;
   title: string;
@@ -30,8 +31,8 @@ const sections = {
   "grocery-intelligence": {
     title: "Grocery Intelligence",
     eyebrow: "What you may obtain",
-    description: "Make more informed choices about the food you bring home.",
-    detail: "Grocery guidance will be connected to verified food information, your chosen preferences and practical availability. We will not invent products, prices or local stock.",
+    description: "Keep track of the ingredients you intend to buy.",
+    detail: "Add what you need. When you mark an item purchased, Ahuva adds it to your Pantry. We do not invent brands, prices, store availability or local stock.",
   },
   "saved-preparations": {
     title: "Saved Meals",
@@ -46,6 +47,7 @@ export default function KitchenStudioSection({ section }: { section: keyof typeo
   const [pantryItems, setPantryItems] = useState<PantryItem[]>([]);
   const [units, setUnits] = useState<UnitOption[]>([]);
   const [savedRecipes, setSavedRecipes] = useState<SavedRecipe[]>([]);
+  const [groceryItems, setGroceryItems] = useState<GroceryItem[]>([]);
   const [displayName, setDisplayName] = useState("");
   const [quantity, setQuantity] = useState("");
   const [unitCode, setUnitCode] = useState("");
@@ -76,6 +78,16 @@ export default function KitchenStudioSection({ section }: { section: keyof typeo
         if (!itemsResponse.ok) throw new Error(itemsPayload?.error ?? "Pantry could not be loaded.");
         if (unitResult.error) throw new Error("Measurement units could not be loaded.");
         setPantryItems(Array.isArray(itemsPayload.items) ? itemsPayload.items : []);
+        setUnits((unitResult.data ?? []) as UnitOption[]);
+      } else if (section === "grocery-intelligence") {
+        const [itemsResponse, unitResult] = await Promise.all([
+          fetch("/api/kitchen/grocery", { headers: { Authorization: "Bearer " + token } }),
+          supabase.from("ahuva_unit_definitions").select("unit_code,unit_name,dimension").order("unit_name"),
+        ]);
+        const itemsPayload = await itemsResponse.json();
+        if (!itemsResponse.ok) throw new Error(itemsPayload?.error ?? "Your grocery list could not be loaded.");
+        if (unitResult.error) throw new Error("Measurement units could not be loaded.");
+        setGroceryItems((Array.isArray(itemsPayload.items) ? itemsPayload.items : []) as GroceryItem[]);
         setUnits((unitResult.data ?? []) as UnitOption[]);
       } else if (section === "saved-preparations") {
         const { data, error: queryError } = await supabase
@@ -151,6 +163,78 @@ export default function KitchenStudioSection({ section }: { section: keyof typeo
       setNotice("Ingredient removed from your Pantry.");
     } catch (removeError) {
       setError(removeError instanceof Error ? removeError.message : "This ingredient could not be removed.");
+    }
+  }
+
+  async function addGroceryItem(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!displayName.trim() || saving) return;
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await accessToken();
+      const response = await fetch("/api/kitchen/grocery", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({
+          displayName: displayName.trim(),
+          quantity: quantity.trim() ? Number(quantity) : null,
+          unitCode: unitCode || null,
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok || payload?.ok !== true) throw new Error(payload?.error ?? "This item could not be added.");
+      setDisplayName("");
+      setQuantity("");
+      setUnitCode("");
+      setNotice("Added to your grocery list.");
+      await loadSection();
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "This item could not be added.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function markGroceryPurchased(itemId: string) {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await accessToken();
+      const response = await fetch("/api/kitchen/grocery", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ itemId }),
+      });
+      const payload = await response.json();
+      if (!response.ok || payload?.ok !== true) throw new Error(payload?.error ?? "This item could not be moved to your Pantry.");
+      setNotice("Marked purchased and added to your Pantry.");
+      await loadSection();
+    } catch (purchaseError) {
+      setError(purchaseError instanceof Error ? purchaseError.message : "This item could not be moved to your Pantry.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function removeGroceryItem(itemId: string) {
+    setError(null);
+    setNotice(null);
+    try {
+      const token = await accessToken();
+      const response = await fetch("/api/kitchen/grocery", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ itemId }),
+      });
+      const payload = await response.json();
+      if (!response.ok || payload?.ok !== true) throw new Error(payload?.error ?? "This item could not be removed.");
+      setGroceryItems((current) => current.filter((entry) => entry.id !== itemId));
+      setNotice("Item removed from your grocery list.");
+    } catch (removeError) {
+      setError(removeError instanceof Error ? removeError.message : "This item could not be removed.");
     }
   }
 
@@ -279,15 +363,102 @@ export default function KitchenStudioSection({ section }: { section: keyof typeo
         )}
 
         {section === "grocery-intelligence" && (
-          <section className="mt-8 rounded-[1.5rem] border border-[#183D30]/10 bg-white p-6">
-            <h3 className="font-serif text-2xl">Build from what you need</h3>
-            <p className="mt-3 text-sm leading-6 text-[#68796E]">Grocery Intelligence will use verified ingredient and nutrition records before making specific food recommendations. It will not invent brands, prices, store availability or regional stock.</p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link href="/kitchen/pantry" className="rounded-full border border-[#183D30]/15 px-5 py-3 text-sm font-semibold text-[#315B49]">Review Pantry</Link>
-              <Link href="/kitchen/cooking" className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white">Plan a meal</Link>
-            </div>
-            <p className="mt-5 text-xs leading-5 text-[#87958A]">Specific grocery recommendations remain unavailable until the approved food-reference dataset is populated and validated.</p>
-          </section>
+          <div className="mt-8 space-y-6">
+            <form onSubmit={addGroceryItem} className="rounded-[1.5rem] border border-[#183D30]/10 bg-white p-5 sm:p-6">
+              <h3 className="font-serif text-2xl">Add to your grocery list</h3>
+              <label className="mt-4 block text-sm font-medium">
+                Ingredient or item
+                <input
+                  value={displayName}
+                  onChange={(event) => setDisplayName(event.target.value)}
+                  maxLength={120}
+                  required
+                  placeholder="e.g. tomatoes, oats or olive oil"
+                  className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                />
+              </label>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block text-sm font-medium">
+                  Quantity (optional)
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    value={quantity}
+                    onChange={(event) => setQuantity(event.target.value)}
+                    placeholder="e.g. 2"
+                    className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Unit
+                  <select
+                    value={unitCode}
+                    onChange={(event) => setUnitCode(event.target.value)}
+                    className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]"
+                  >
+                    <option value="">Choose a unit</option>
+                    {units.map((unit) => <option key={unit.unit_code} value={unit.unit_code}>{unit.unit_name}</option>)}
+                  </select>
+                </label>
+              </div>
+              <button
+                type="submit"
+                disabled={saving || !displayName.trim()}
+                className="mt-4 rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
+              >
+                {saving ? "Adding…" : "Add to list"}
+              </button>
+            </form>
+
+            <section aria-labelledby="grocery-todo-title">
+              <div className="flex items-center justify-between gap-3">
+                <h3 id="grocery-todo-title" className="font-serif text-2xl">To buy</h3>
+                <span className="text-xs text-[#718477]">{groceryItems.filter((entry) => !entry.is_purchased).length} items</span>
+              </div>
+              {loading ? <p className="mt-4 text-sm text-[#718477]">Loading your grocery list…</p> : groceryItems.filter((entry) => !entry.is_purchased).length === 0 ? (
+                <div className="mt-4 rounded-2xl border border-dashed border-[#B8C5B8] bg-white/60 p-6 text-center">
+                  <p className="font-serif text-xl">Your list is clear.</p>
+                  <p className="mt-2 text-sm text-[#718477]">Add ingredients you want to pick up.</p>
+                </div>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {groceryItems.filter((entry) => !entry.is_purchased).map((entry) => (
+                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5EAE2] bg-white p-4">
+                      <div>
+                        <p className="text-sm font-semibold">{entry.display_name}</p>
+                        <p className="mt-1 text-xs text-[#718477]">{entry.quantity !== null ? entry.quantity + " " + (entry.unit_code ?? "") : "Quantity not specified"}</p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button type="button" disabled={saving} onClick={() => void markGroceryPurchased(entry.id)} className="rounded-full bg-[#E8EFE5] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Mark purchased</button>
+                        <button type="button" onClick={() => void removeGroceryItem(entry.id)} className="text-xs font-semibold text-[#8A4B3B] underline underline-offset-4">Remove</button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section aria-labelledby="grocery-purchased-title">
+              <h3 id="grocery-purchased-title" className="font-serif text-2xl">Purchased</h3>
+              {groceryItems.filter((entry) => entry.is_purchased).length === 0 ? (
+                <p className="mt-3 text-sm text-[#718477]">Items you mark purchased will be added to your Pantry and appear here.</p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {groceryItems.filter((entry) => entry.is_purchased).map((entry) => (
+                    <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5EAE2] bg-white p-4">
+                      <div>
+                        <p className="text-sm font-semibold">{entry.display_name}</p>
+                        <p className="mt-1 text-xs text-[#718477]">{entry.quantity !== null ? entry.quantity + " " + (entry.unit_code ?? "") : "Quantity not specified"} · Added to Pantry</p>
+                      </div>
+                      <button type="button" onClick={() => void removeGroceryItem(entry.id)} className="text-xs font-semibold text-[#8A4B3B] underline underline-offset-4">Remove from list</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-3 text-[11px] leading-5 text-[#87958A]">Removing an item from this list does not remove its Pantry entry.</p>
+            </section>
+          </div>
         )}
 
         <div className="mt-8">
