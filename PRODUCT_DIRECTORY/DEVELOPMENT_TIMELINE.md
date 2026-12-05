@@ -990,3 +990,13 @@ A code review found that the meal-understanding endpoint and full Cooking-assist
 **Governance:** Both DeepSeek gates and the client enable flag remain false. No provider request, migration, data import, Production action, merge, release or spend occurred.
 
 **Founder-confirmed cadence:** Batch related work; reduce small commits; commit coherent milestones; use Preview only at major checkpoints. Keep GitHub and Notion continuity records synchronised.
+
+## Verification addendum — 5 December 2026
+
+Run #332 (`47510022092`) has now completed **successfully** on the exact implementation commit `32b246e09076c3d34792cd6e5fe0bc55e684be57`. The single Ahuva unified Cooking job passed the meal/preparation test suite (including the new shared screening tests), lint, TypeScript checking and full Next.js build. The optional CI lockfile commit step was skipped. [Workflow run](https://github.com/Babatunmise/persifix/actions/runs/47510022092).
+
+Vercel automatically created a Git-linked Preview deployment for that same commit and it reached **READY**: [Preview URL](https://persifix-owp5xa7jc-babatunmises-projects.vercel.app), deployment `dpl_7HtAJp15Qk4vpEUjxMdExdCw74Z7`. This was automatic Git integration, not a manually requested milestone Preview. No authenticated user journey or visual acceptance test has been performed; READY proves build/deployment readiness only.
+
+Branch-scoped Preview metadata was rechecked without decrypting secrets: `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`, `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=false`, and `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=false`. No DeepSeek request was made.
+
+**Acceptance status:** The shared screening implementation and CI validation are complete. End-to-end Cooking/Kitchen Studio acceptance remains incomplete. Do not mark the product journey accepted or enable AI based on this build.
