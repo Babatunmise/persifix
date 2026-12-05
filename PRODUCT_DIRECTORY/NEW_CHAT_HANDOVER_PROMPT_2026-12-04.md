@@ -598,3 +598,40 @@ Vercel automatically created a Git-linked Preview deployment for that same commi
 Branch-scoped Preview metadata was rechecked without decrypting secrets: `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=false`, `SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=false`, and `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED=false`. No DeepSeek request was made.
 
 **Acceptance status:** The shared screening implementation and CI validation are complete. End-to-end Cooking/Kitchen Studio acceptance remains incomplete. Do not mark the product journey accepted or enable AI based on this build.
+
+## Founder-approved Ahuva one-day build plan — 5 December 2026
+
+### Objective
+Deliver a genuinely usable, end-to-end Ahuva Kitchen Studio, centred on the complete AI-assisted Cooking journey. This is a working-product objective, not a UI/demo milestone. The founder's target is one focused working day. This is an execution target, not a guarantee; report hard blockers immediately and do not misrepresent partial completion.
+
+### Explicit founder authorisation
+The founder has explicitly authorised full integration of the existing DeepSeek AI into the non-production Ahuva Preview workflow and use of the currently available DeepSeek API balance to validate the complete Cooking process. This is not restricted to a single request or an arbitrary small number of calls. Meter usage, avoid wasteful retries/context, and do not top up or spend additional money without approval. Use ordinary synthetic/non-sensitive cooking examples for provider validation. Do not send personal identifiers, diagnoses, medication details, allergies, or other sensitive health information through the current Vercel/DeepSeek path. Keep consent, screening, minimisation and fail-safe behaviour. This approval permits the branch Preview AI gates necessary for the authorised workflow; it does not authorise Production activation.
+
+This approval supersedes the earlier requirement to seek a separate founder approval for each synthetic/non-sensitive Preview request. It does not supersede the existing restrictions on Production, real sensitive health data, hosting/legal due diligence, database migrations, RLS/security changes, provider substitution, credential disclosure, paid upgrades, top-ups or irreversible actions.
+
+### Delivery sequence
+1. **Revalidate and preserve:** inspect the latest implementation branch/PR stack, actual route/UI state, DeepSeek adapter, Supabase persistence, nutrition source/provenance and current Preview configuration. Reuse working foundations; no parallel rebuild.
+2. **Complete the Cooking interaction:** natural meal entry; structured interpretation into distinct preparations; one-time versus multi-day intent; contextual clarification; ingredient/quantity/unit/serving editing; correction without losing prior answers; review and explicit user confirmation.
+3. **Integrate DeepSeek end-to-end:** use the existing provider adapter and current balance. Validate response schemas, malformed/empty responses, timeouts, retries, context continuity, safe errors and manual continuation. DeepSeek provides language understanding and guidance, not authoritative nutrient values or clinical decisions.
+4. **Connect deterministic nutrition:** resolve ingredients against approved, provenance-backed food references; normalise practical units/quantities; calculate servings and meal totals deterministically. Preserve ambiguity and missing nutrients as unknown; never invent values or silently fuzzy-match unverified foods.
+5. **Finish the user-facing Cooking loop:** useful meal-improvement suggestions and preparation guidance; ingredient/preparation edits; review; confirm; save; reopen/reuse; recover interrupted sessions. Preserve manual fallback if AI is unavailable.
+6. **Connect the Kitchen Studio:** make Cooking, Pantry, Grocery Intelligence and Saved Meals coherent using existing foundations. Prioritise the complete Cooking journey; implement only the minimum connected module work needed for the Studio to be genuinely usable, rather than expanding into unrelated feature scope.
+7. **Validate the product, not just the code:** use real DeepSeek requests with synthetic ordinary meal examples; exercise complete flows in the Preview UI, including composite meals, ambiguous quantities, corrections, serving changes, unavailable nutrition records, provider errors, manual fallback, saving and session recovery. Automated tests, lint, type checks and build are supporting evidence, not acceptance by themselves.
+8. **Deliver and document:** provide the usable Preview for founder acceptance, list any remaining non-critical limitations, and update the GitHub Product Directory and Notion Master Handover, Development Timeline, New Chat Handover Prompt and Acceptance Checklist with exact evidence and status.
+
+### Definition of functional delivery
+- A user can start with a natural-language meal request and complete a full Cooking session without manually operating hidden tools.
+- DeepSeek actually processes the request and follow-up answers in the non-production workflow.
+- Composite meals are represented as separate preparations and can be corrected by the user.
+- Ingredients, amounts, units, servings and cooking intent remain editable and coherent.
+- Nutrition values come only from deterministic calculations over defensible source records; unknown values remain explicit.
+- User reviews and confirms before saving; saved meals and sessions can be reopened where supported.
+- AI failure does not trap the user; manual fallback preserves their work.
+- No critical security, privacy, clinical-safety, persistence or data-integrity defect remains in the delivered Cooking path.
+- CI/build success or a READY deployment alone never counts as product acceptance.
+
+### Execution cadence and boundaries
+Work in one focused sprint, batch related changes, and commit coherent checkpoints rather than every small edit. Do not create repeated previews; use the existing READY Preview where suitable and generate a new Preview only when an integrated checkpoint requires it. Automatic Git-linked deployments may still occur on branch pushes. No Production deployment, merge/release, schema migration, RLS/security-control change, hosting-plan purchase, provider substitution or additional spend without separate founder approval. Keep Production AI flags disabled.
+
+### Current known starting point
+Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains open/draft and unmerged. Latest recorded implementation commit: `32b246e09076c3d34792cd6e5fe0bc55e684be57`. GitHub Actions run #332 passed tests, lint, TypeScript and Next.js build. A Git-linked Preview for that commit reached READY, but no authenticated end-to-end user journey was accepted. All three Preview AI flags were recorded false at the last inspection; founder authorisation now permits enabling the branch Preview gates for the scoped workflow. Revalidate actual state before changing them. No DeepSeek request has yet been recorded.
