@@ -12,6 +12,7 @@ const TOP_LEVEL_KEYS = new Set([
   "questions",
   "recommendations",
   "plan",
+  "preparationGuidance",
 ]);
 
 /**
@@ -135,12 +136,67 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     };
   }
 
+  const preparationGuidance = value.preparationGuidance;
+  const expectedPreparations = Array.isArray(options.expectedPreparations) ? options.expectedPreparations : null;
+  if (!Array.isArray(preparationGuidance) || preparationGuidance.length < 1 || preparationGuidance.length > 8 || plan !== null) {
+    return { ok: false, reason: "invalid_preparation_guidance" };
+  }
+  if (expectedPreparations && preparationGuidance.length !== expectedPreparations.length) {
+    return { ok: false, reason: "preparation_guidance_count_mismatch" };
+  }
+  const seenPreparationIds = new Set();
+  for (let index = 0; index < preparationGuidance.length; index += 1) {
+    const item = preparationGuidance[index];
+    const expectedItem = expectedPreparations?.[index];
+    if (!isRecord(item) || !isText(item.preparationId, 100) || !isText(item.preparationName, 100) ||
+        !["single_occasion", "extended_use", "undecided"].includes(item.intendedUse) ||
+        !["ready", "needs_clarification"].includes(item.status) || !isText(item.assistantMessage, 600) ||
+        seenPreparationIds.has(item.preparationId)) return { ok: false, reason: "invalid_preparation_guidance_item" };
+    if (expectedItem && (item.preparationId !== expectedItem.id || item.preparationName.trim() !== expectedItem.name ||
+        item.intendedUse !== (expectedItem.intendedUse ?? "undecided"))) {
+      return { ok: false, reason: "preparation_guidance_context_drift" };
+    }
+    const itemQuestions = item.questions === undefined ? [] : item.questions;
+    if (!isTextArray(itemQuestions, 1, 300) ||
+        (item.status === "needs_clarification" && itemQuestions.length !== 1) ||
+        (item.status === "ready" && itemQuestions.length !== 0)) {
+      return { ok: false, reason: "invalid_preparation_guidance_questions" };
+    }
+    const itemRecommendations = item.recommendations === undefined ? [] : item.recommendations;
+    if (!Array.isArray(itemRecommendations) || itemRecommendations.length > 3 || itemRecommendations.some((entry) =>
+      !isRecord(entry) || !isText(entry.title, 120) || !isText(entry.detail, 400))) {
+      return { ok: false, reason: "invalid_preparation_guidance_recommendations" };
+    }
+    if (item.status === "needs_clarification" && item.plan !== null) {
+      return { ok: false, reason: "preparation_guidance_clarification_has_plan" };
+    }
+    if (item.plan !== null && item.plan !== undefined) {
+      if (!isRecord(item.plan) || !isTextArray(item.plan.preparation, 8, 500) || !Array.isArray(item.plan.ingredients) || item.plan.ingredients.length > 30) {
+        return { ok: false, reason: "invalid_preparation_guidance_plan" };
+      }
+      if (typeof item.plan.servings !== "string" || item.plan.servings !== (expectedServings ?? "")) {
+        return { ok: false, reason: "preparation_guidance_serving_count_drift" };
+      }
+      if (item.plan.ingredients.some((ingredient) => !isRecord(ingredient) || !isText(ingredient.name, 100) ||
+          (ingredient.amount !== undefined && typeof ingredient.amount !== "string") ||
+          !["available", "missing", "optional"].includes(ingredient.availability))) {
+        return { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" };
+      }
+    } else if (item.status === "ready" && options.requirePlan === true) {
+      return { ok: false, reason: "preparation_guidance_plan_missing" };
+    }
+    seenPreparationIds.add(item.preparationId);
+  }
+  if (expectedPreparations && expectedPreparations.some((item) => !seenPreparationIds.has(item.id))) {
+    return { ok: false, reason: "preparation_guidance_missing_preparation" };
+  }
   const responseText = [
     value.assistantMessage,
     interpretation,
     ...questions,
     ...recommendations.flatMap((item) => [item.title, item.detail]),
     ...(plan ? [plan.servings, ...plan.preparation, ...plan.ingredients.flatMap((item) => [item.name, item.amount])] : []),
+    ...preparationGuidance.flatMap((item) => [item.assistantMessage, ...(item.questions ?? []), ...(item.recommendations ?? []).flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation, ...item.plan.ingredients.flatMap((entry) => [entry.name, entry.amount])] : [])]),
   ].join(" ");
   if (RESTRICTED_OUTPUT.test(responseText)) {
     return { ok: false, reason: "unreviewed_health_or_safety_claim" };
@@ -162,6 +218,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
       questions: questions.map((question) => question.trim()),
       recommendations,
       plan,
+      preparationGuidance,
     },
   };
 }
