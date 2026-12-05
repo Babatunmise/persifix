@@ -844,3 +844,29 @@ Grocery List CRUD is not full Grocery Intelligence. Pantry CRUD is not full pant
 2. Close the exact-head CI gap for `feat/ahuva-kitchen-studio-completion` without creating unnecessary Preview deployments.
 3. Complete the remaining Cooking acceptance scenarios, then verify Pantry, Grocery and Saved Preparations together. Do not import CNF portions or aliases until separately authorised.
 4. Update this record with exact run, deployment and acceptance evidence. No merge, retarget, Production action, migration or additional spend is authorised by this checkpoint.
+
+
+## 12. E2E workflow safety and PR integration audit — 5 December 2026 (evening)
+
+### Actual PR topology
+- GitHub API confirms PR #17 is open/draft, head `feat/ahuva-kitchen-studio-completion` at `c44ced870b392176b7859dc7df9e95f7c720cbea`, base `feat/ahuva-deepseek-meal-understanding-preview` at `9eacbe63fb82ab85cd9c0505e1a84ce5c37e3274`.
+- GitHub reports `mergeable=false` and `mergeable_state=dirty`. Do not merge.
+- Current implementation is 152 commits ahead and 0 behind `ahuva/unified-cooking-route`. Retargeting PR #17 to that unified base is the recommended integration path to assess, but no retarget was made; obtain founder approval before changing the PR base.
+
+### Automatic E2E workflow audit
+- `.github/workflows/ahuva-preview-e2e.yml` has both a push trigger on the implementation branch and a manual `workflow_dispatch` trigger. Its script sends two consented DeepSeek requests before testing nutrition, Grocery-to-Pantry, session persistence and Saved Meal reuse. Automatic push-triggered provider requests are not compatible with the separate explicit-approval requirement.
+- Run #47516112038 failed at authenticated Preview session readiness with HTTP 401. The disposable test identity was created and then removed. The script did not enter `run_e2e`; no DeepSeek request or application-record write occurred.
+- Run #47521090207 failed with HTTP 401 while creating the disposable test identity. No test identity was created and the script did not enter `run_e2e`; no DeepSeek request or application-record write occurred.
+- These two failed runs therefore did not transmit meal content to DeepSeek. They do not constitute authenticated product acceptance.
+
+### E2E cleanup blocker
+- The current cleanup Edge Function verifies the `ahuva_e2e` marker and `@example.invalid` address, then deletes only the Supabase Auth user.
+- Read-only Gate B inspection found no foreign keys from the Ahuva application tables to `auth.users`. User-owned application records therefore are not guaranteed to cascade when the Auth user is deleted.
+- Before the E2E journey is run successfully, update cleanup to explicitly remove all rows owned by the synthetic user from the relevant Ahuva tables (including Grocery, Pantry, Cooking sessions/context and Saved Recipes), then delete the test Auth user and verify zero remaining rows. No cleanup code or database change was made in this audit.
+
+### Required sequence
+1. Make the E2E workflow manual-only or add a separately approved execution gate before any further push to its watched paths.
+2. Repair and test the test-user cleanup routine; verify that all synthetic application rows are removed.
+3. Resolve the Preview authentication 401 without weakening authentication or deployment protection.
+4. Obtain fresh founder approval for the exact synthetic DeepSeek payload and one Preview E2E run.
+5. Reassess PR #17's base and mergeability; retarget only with founder approval. No merge, release, Production action, schema migration, data import or provider request was performed in this audit.
