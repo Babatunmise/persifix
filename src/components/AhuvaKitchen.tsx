@@ -120,33 +120,41 @@ export default function AhuvaKitchen() {
   useEffect(() => {
     let active = true;
     async function findResumableSession() {
-      const savedRecipeId = new URLSearchParams(window.location.search).get("savedRecipeId");
+      const savedRecipeId = new URLSearchParams(window.location.search).get("recipeId");
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error || !data.session?.access_token) return;
 
+        const endpoint = savedRecipeId
+          ? "/api/kitchen/session?recipeId=" + encodeURIComponent(savedRecipeId)
+          : "/api/kitchen/session";
+        const response = await fetch(endpoint, {
+          headers: { Authorization: "Bearer " + data.session.access_token },
+        });
+        if (!response.ok) {
+          if (active && savedRecipeId) setSessionSaveError("This saved meal could not be loaded. It may have been removed.");
+          return;
+        }
+        const payload = await response.json();
+
         if (savedRecipeId) {
-          const url = new URL(window.location.href);
-          url.searchParams.delete("savedRecipeId");
-          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
-
-          const { data: recipe, error: recipeError } = await supabase
-            .from("ahuva_saved_recipes")
-            .select("id,title,recipe_snapshot")
-            .eq("id", savedRecipeId)
-            .is("archived_at", null)
-            .maybeSingle();
-          if (recipeError || !recipe) {
-            if (active) setSessionSaveError("This saved meal could not be opened. It may have been removed.");
+          const snapshot = payload?.savedRecipe?.recipe_snapshot;
+          const preparationsToRestore = snapshot?.preparations;
+          if (
+            !snapshot ||
+            snapshot.schemaVersion !== 1 ||
+            typeof snapshot.mealDescription !== "string" ||
+            !Array.isArray(preparationsToRestore) ||
+            !validateCookingSession(preparationsToRestore).valid
+          ) {
+            if (active) setSessionSaveError("This saved meal needs review before it can be reused.");
             return;
           }
-
-          const restored = restoreSavedMealSnapshot(recipe.recipe_snapshot, recipe.title);
-          if (!restored) {
-            if (active) setSessionSaveError("This saved meal is not in a format Ahuva can reopen. You can start a new meal instead.");
+          const restored = restoreSavedMealSnapshot(snapshot, payload.savedRecipe.title);
+          if (!restored || !active) {
+            if (active) setSessionSaveError("This saved meal could not be restored safely.");
             return;
           }
-          if (!active) return;
 
           setMealDescription(restored.mealDescription);
           setServings(restored.servings);
@@ -165,21 +173,21 @@ export default function AhuvaKitchen() {
           setAssistantResponse(null);
           setAssistantConversation([]);
           setAssistantFollowUp("");
+          setAssistantError(null);
+          setNutritionLoading(false);
           setNutritionAssessment(null);
           setNutritionError(null);
           setFoodSearchResults({});
           setFoodSearchErrors({});
+          setFoodSearchLoadingId(null);
+          setReviewError(null);
           setSessionSaveError(null);
-          setSessionSaveMessage("Loaded " + recipe.title + ". Review the ingredients and amounts before cooking.");
+          setSessionSaveMessage("Saved meal loaded as a new Cooking session. Review the ingredients and amounts before continuing.");
+          window.history.replaceState({}, "", window.location.pathname);
           idCounter.current = 1000;
           return;
         }
 
-        const response = await fetch("/api/kitchen/session", {
-          headers: { Authorization: "Bearer " + data.session.access_token },
-        });
-        if (!response.ok) return;
-        const payload = await response.json();
         const saved = payload?.session;
         if (
           active &&
@@ -200,7 +208,7 @@ export default function AhuvaKitchen() {
         }
       } catch {
         if (active && savedRecipeId) {
-          setSessionSaveError("This saved meal could not be opened. Please try again.");
+          setSessionSaveError("This saved meal could not be loaded. Please try again.");
         }
         // Session recovery is optional; never block a new cooking session.
       }

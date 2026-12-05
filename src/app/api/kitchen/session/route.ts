@@ -14,6 +14,8 @@ export const runtime = "nodejs";
 export async function GET(req: NextRequest) {
   const auth = await authenticateRequest(req);
   if (auth instanceof Response) return auth;
+  const limited = await enforceRateLimit(auth.supabase, "kitchen");
+  if (limited) return limited;
   const recipeId = req.nextUrl.searchParams.get("recipeId");
   if (recipeId !== null) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(recipeId)) {
