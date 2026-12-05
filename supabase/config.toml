@@ -1,0 +1,2 @@
+[functions.cnf-2026-import]
+verify_jwt = false
