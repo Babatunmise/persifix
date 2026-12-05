@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (typeof raw.foodRecordId !== "string" || !UUID.test(raw.foodRecordId)) {
       return jsonError("Select a verified food record for every ingredient.", 400);
     }
-    if (typeof raw.preparationState !== "string" || !PREPARATION_STATES.has(raw.preparationState)) {
+    if (typeof raw.preparationState !== "string" || !PREPARATION_STATES.has(raw.preparationState as PreparationState)) {
       return jsonError("Choose the preparation state for every ingredient.", 400);
     }
     if (typeof raw.amount !== "string" || raw.amount.length > 80) {
