@@ -50,6 +50,7 @@ type AssistantResponse = {
   questions: string[];
   recommendations: { title: string; detail: string }[];
   plan: null | { servings: string; preparation: string[]; ingredients: { name: string; amount: string; availability: "available" | "missing" | "optional" }[] };
+  preparationGuidance: Array<{ preparationId: string; preparationName: string; intendedUse: "single_occasion" | "extended_use" | "undecided"; status: "ready" | "needs_clarification"; assistantMessage: string; questions: string[]; recommendations: { title: string; detail: string }[]; plan: null | { servings: string; preparation: string[]; ingredients: { name: string; amount: string; availability: "available" | "missing" | "optional" }[] } }>;
 };
 type FoodCandidate = { id: string; canonicalName: string; preparationState: "raw" | "cooked" | "processed" | "prepared"; foodGroup: string | null; sourceRecordId: string };
 type NutritionAssessment = {
@@ -494,6 +495,7 @@ export default function AhuvaKitchen() {
           servings: servings.trim() || null,
           action,
           preparations: preparations.map((preparation) => ({
+            id: preparation.id,
             name: preparation.name,
             intendedUse: preparation.intendedUse,
             portionContext: preparation.portionContext,
@@ -1811,6 +1813,23 @@ export default function AhuvaKitchen() {
               <div className="mt-5 rounded-2xl border border-[#DCE4DA] bg-[#F7F9F5] p-4" aria-live="polite">
                 <p className="text-sm leading-6">{assistantResponse.assistantMessage}</p>
                 {assistantResponse.interpretation && <p className="mt-2 text-xs leading-5 text-[#718477]">{assistantResponse.interpretation}</p>}
+                {assistantResponse.preparationGuidance?.map((guidance) => (
+                  <section key={guidance.preparationId} className="mt-4 rounded-xl border border-[#DCE4DA] bg-white p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-semibold text-[#183D30]">{guidance.preparationName}</h4>
+                      <span className="rounded-full bg-[#F2F7F0] px-3 py-1 text-[10px] font-semibold text-[#315B49]">
+                        {guidance.intendedUse === "single_occasion" ? "One occasion" : guidance.intendedUse === "extended_use" ? "Multiple days" : "Usage not decided"}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-6">{guidance.assistantMessage}</p>
+                    {guidance.questions.length > 0 && <div className="mt-3 rounded-lg border border-[#E8DCC5] bg-[#FFFBF3] p-3"><p className="text-xs font-semibold text-[#6E5632]">One detail for this preparation</p><p className="mt-1 text-sm leading-5 text-[#79694F]">{guidance.questions[0]}</p></div>}
+                    {guidance.recommendations.length > 0 && <div className="mt-3 space-y-2">{guidance.recommendations.map((item, index) => <div key={guidance.preparationId + "-rec-" + index} className="rounded-lg bg-[#F7F9F5] p-3"><p className="text-xs font-semibold">{item.title}</p><p className="mt-1 text-sm leading-5 text-[#68796E]">{item.detail}</p></div>)}</div>}
+                    {guidance.plan && <div className="mt-3 space-y-3">
+                      {guidance.plan.ingredients.length > 0 && <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#718477]">Ingredients for this preparation</p><ul className="mt-2 space-y-1">{guidance.plan.ingredients.map((item, index) => <li key={guidance.preparationId + "-ingredient-" + index} className="flex flex-wrap justify-between gap-2 rounded-lg bg-[#F7F9F5] px-3 py-2 text-sm"><span>{item.name}{item.amount ? " · " + item.amount : ""}</span><span className="text-xs text-[#718477]">{item.availability === "optional" ? "Optional" : "Not confirmed available"}</span></li>)}</ul></div>}
+                      {guidance.plan.preparation.length > 0 && <div><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#718477]">Cooking steps for this preparation</p><ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6">{guidance.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}</ol></div>}
+                    </div>}
+                  </section>
+                ))}
                 {assistantResponse.questions.length > 0 && (
                   <div className="mt-4 rounded-xl border border-[#E8DCC5] bg-[#FFFBF3] p-3">
                     <p className="text-xs font-semibold text-[#6E5632]">Ahuva needs one detail</p>
