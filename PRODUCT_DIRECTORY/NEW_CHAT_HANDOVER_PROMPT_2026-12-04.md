@@ -683,3 +683,33 @@ CNF Gate B data: 5,993 foods and 38,887 nutrient records across seven nutrients.
 Branch Preview AI flags are true for the authorised non-sensitive synthetic workflow only; encrypted project-level Preview DeepSeek key exists and was not decrypted. The nutrition endpoint is deterministic and does not call DeepSeek. No authenticated DeepSeek request or full user journey has yet been verified. Production remains off.
 
 Next: authenticated synthetic Preview acceptance for DeepSeek, nutrition, save/reopen and recovery; then profile/import verified portions and controlled exact aliases. Keep sensitive health data out of this Vercel/DeepSeek Preview path. Do not merge, deploy to Production or spend additional funds.
+
+
+## Latest continuation checkpoint — 5 December 2026
+
+Current implementation branch: `feat/ahuva-kitchen-studio-completion`. Latest commit: [0b9ba8705ac62db490a4ad84ea6563f535a0d6d3](https://github.com/Babatunmise/persifix/commit/0b9ba8705ac62db490a4ad84ea6563f535a0d6d3). PR #17 remains open/draft/unmerged and stacked on `feat/ahuva-deepseek-meal-understanding-preview`.
+
+CI [#47515817081](https://github.com/Babatunmise/persifix/actions/runs/47515817081) passed 142 tests, lint, TypeScript and full Next.js build. Preview is READY: [https://persifix-29r8c56dq-babatunmises-projects.vercel.app](https://persifix-29r8c56dq-babatunmises-projects.vercel.app).
+
+### What is now implemented
+
+- Cooking UI uses authenticated food search and deterministic nutrition calculation. It requires explicit food selection, preparation state and edible mass; no household-volume-to-mass guessing.
+- Gate B CNF import: 5,993 foods, 38,887 nutrient records; sodium coverage 97.26%, potassium 95.46%. Only 3,312 records have explicit preparation state. Portion and alias tables remain empty.
+- Owner-scoped Cooking session save/resume, Saved Meals listing and **Use this meal** reuse are implemented.
+- Pantry CRUD and Grocery List CRUD are connected. Mark purchased moves a user-confirmed item into Pantry.
+- Gate B owner RLS and SECURITY INVOKER RPCs are in place. Anonymous Grocery table and RPC privileges were revoked and verified.
+
+### AI and deployment gates
+
+The three Ahuva AI flags are true on this Preview branch only. An encrypted project-level Preview `DEEPSEEK_API_KEY` exists; its value was not decrypted. No authenticated DeepSeek request or complete user journey has been verified. Use synthetic ordinary cooking examples only; do not send personal identifiers, diagnoses, medications, allergies or other sensitive health data. Production remains off.
+
+### Remaining acceptance work
+
+1. Authenticated synthetic Preview journey for DeepSeek interpretation, clarification, corrections and manual fallback.
+2. Verify food selection, nutrition totals and source provenance in the UI.
+3. Verify save-progress, Saved Meals reuse and interrupted-session recovery.
+4. Verify Pantry CRUD and grocery-to-Pantry handoff.
+5. Profile source-defined portions and curate exact aliases before enabling household measures or broader global food matching.
+6. Founder acceptance of the Preview. No Production deployment, merge/release or additional spend without separate approval.
+
+Grocery Intelligence currently means a personal shopping list and Pantry handoff, not verified product/brand/price/store recommendations.

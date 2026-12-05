@@ -1062,3 +1062,16 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - Earlier build failure on commit `537b192e757f19a0798954411227abc2cc16d77e` due TypeScript narrowing was corrected in current commit; retain as caught-and-corrected history.
 - CNF source data remains 5,993 foods and 38,887 nutrient records. 3,312 foods have explicit preparation state; 2,681 remain unknown. Portion and alias tables are empty, so household measures and global aliases are not supported yet.
 - No authenticated end-to-end user journey or successful DeepSeek request has been verified. Preview AI flags are true only for the authorised implementation branch; production remains off.
+
+
+## 5 December 2026 — Pantry, Grocery List, Saved Meals reuse and owner-grant hardening
+
+- Added an authenticated Grocery List API and UI. Users can add/list/remove items and mark a purchase; the owner-scoped RPC creates a user-confirmed Pantry record. No brand, price, stock or store-availability claims are made.
+- Added **Use this meal** to Saved Meals. The authenticated session endpoint now loads a saved recipe by ID and owner; Cooking validates the saved preparation snapshot and starts a new session without overwriting the original saved meal.
+- Hardened Gate B Grocery access: revoked anonymous table privileges and anonymous execution of `ahuva_complete_grocery_item(uuid)`; authenticated CRUD/EXECUTE remains subject to owner RLS. Verified the resulting table grants, function privileges and policies. Production was not changed.
+- Implementation commits: [5e50fcdfd16997f83cb691715662ba436c226378](https://github.com/Babatunmise/persifix/commit/5e50fcdfd16997f83cb691715662ba436c226378) (Grocery List), [a2c679875b08edd393bbfe903a44c41dfe8d61b2](https://github.com/Babatunmise/persifix/commit/a2c679875b08edd393bbfe903a44c41dfe8d61b2) (anonymous privilege hardening), [0b9ba8705ac62db490a4ad84ea6563f535a0d6d3](https://github.com/Babatunmise/persifix/commit/0b9ba8705ac62db490a4ad84ea6563f535a0d6d3) (Saved Meals reuse).
+- Gate B schema migration and privilege changes are applied. Grocery, Pantry, Saved Meals and Cooking-session tables remain empty; no authenticated workflow has yet been exercised.
+- GitHub Actions [#47515817081](https://github.com/Babatunmise/persifix/actions/runs/47515817081) passed 142 tests, lint, TypeScript and full Next.js build.
+- Vercel Preview for commit 0b9ba870 is READY: https://persifix-29r8c56dq-babatunmises-projects.vercel.app (deployment `dpl_DQoJYVycjBFhQoTTLCwBjR8ZGZ7N`).
+- PR #17 remains open/draft/unmerged. Preview AI flags are true only on the authorised implementation branch; the encrypted project-level Preview DeepSeek key remains configured and was not decrypted.
+- No authenticated DeepSeek request is verified. The next acceptance step must cover AI interpretation, deterministic nutrition, saving/reuse/recovery and grocery-to-Pantry with ordinary synthetic cooking data only.

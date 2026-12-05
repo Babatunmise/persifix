@@ -1321,3 +1321,59 @@ This checkpoint supersedes the preceding note that Pot Math was disconnected fro
 2. Profile CNF measure-weight records before importing source-defined portions; keep any unverified measure unavailable.
 3. Add curated exact aliases only with source, language and region provenance and explicit user confirmation.
 4. Finish the remaining connected Kitchen Studio modules and founder acceptance.
+
+
+## Executive checkpoint — 5 December 2026: Cooking, Pantry, Grocery and Saved Meals integration
+
+This checkpoint supersedes the previous note that the nutrition engine was disconnected from Cooking and that the Pantry/Grocery/Saved Meals user-facing modules were still placeholders. It does **not** constitute authenticated product acceptance.
+
+### Verified implementation state
+
+- Implementation branch: `feat/ahuva-kitchen-studio-completion`.
+- Latest implementation commit: [0b9ba8705ac62db490a4ad84ea6563f535a0d6d3](https://github.com/Babatunmise/persifix/commit/0b9ba8705ac62db490a4ad84ea6563f535a0d6d3).
+- PR #17 remains open, draft and unmerged; it is still stacked on `feat/ahuva-deepseek-meal-understanding-preview`. Do not merge or retarget without a separate decision.
+- GitHub Actions run [#47515817081](https://github.com/Babatunmise/persifix/actions/runs/47515817081) passed the Ahuva suite, 142 tests, lint, TypeScript and the full Next.js build.
+- Git-linked Vercel Preview for the exact commit reached READY: [https://persifix-29r8c56dq-babatunmises-projects.vercel.app](https://persifix-29r8c56dq-babatunmises-projects.vercel.app), deployment `dpl_DQoJYVycjBFhQoTTLCwBjR8ZGZ7N`.
+
+### Cooking and deterministic nutrition
+
+- The existing Cooking UI is connected to authenticated, rate-limited `GET /api/kitchen/food-search` and `POST /api/kitchen/nutrition/calculate`.
+- Food search only returns approved, verified food records matching an explicitly selected preparation state. The user must select the candidate; there is no silent fuzzy substitution.
+- Nutrition calculations use the deterministic Pot Math engine and source-backed CNF values. Explicit edible mass is required (g, kg, mg, oz or lb). Volume, count and serving descriptions are not converted to mass without verified portions.
+- Missing nutrient coverage remains incomplete and source provenance is retained. The calculation does not call DeepSeek.
+- CNF Gate B currently contains 5,993 foods and 38,887 nutrient records across seven nutrients. Sodium is present for 5,829 foods (97.26%); potassium for 5,721 foods (95.46%). 3,312 foods have an explicit preparation state; 2,681 do not.
+- CNF portion and curated alias tables remain empty. Household measures, translations and broader global aliases are not supported. Do not infer preparation state or volume-to-mass conversions.
+
+### Pantry, Grocery and Saved Meals
+
+- Pantry has authenticated owner-scoped read/add/remove flows.
+- Grocery List has authenticated owner-scoped add/list/remove flows. Marking an item purchased creates a user-confirmed Pantry item through `ahuva_complete_grocery_item`; removing it from the list does not remove the Pantry record.
+- Saved Meals can be listed and displayed. A new **Use this meal** action opens the saved plan back in Cooking through an authenticated, owner-filtered session API. The original saved plan remains saved; a reused plan starts a new Cooking session.
+- Cooking sessions support save-progress and resumable-session lookup. These features still require authenticated user acceptance.
+- Grocery Intelligence currently provides a personal shopping list and Pantry handoff. It does not yet provide verified brand, price, store availability or product recommendations; the UI must not imply those capabilities exist.
+
+### Gate B security verification
+
+Only disposable Supabase Gate B project `ebozlidprmsvbcsepzpz` was changed. Production Supabase was not touched.
+
+- Cooking-session, session-context, Saved Meals, Pantry and Grocery writes are owner-scoped with RLS.
+- Relevant write RPCs use SECURITY INVOKER.
+- For `ahuva_grocery_items`, anonymous table privileges were revoked; authenticated users retain the required CRUD privileges under owner RLS.
+- `ahuva_complete_grocery_item(uuid)` is executable by authenticated users only; anonymous execution was revoked.
+- The Grocery privilege hardening was applied to Gate B and verified by querying table grants, function grants and owner policies.
+- No Pantry, Grocery, Saved Meals or Cooking-session user records have been created as part of this infrastructure validation.
+
+### AI Preview and acceptance boundary
+
+- The three Ahuva AI Preview flags are true on `feat/ahuva-kitchen-studio-completion` only.
+- An encrypted project-level Preview `DEEPSEEK_API_KEY` exists; its value has not been decrypted. The provider remains DeepSeek.
+- No authenticated DeepSeek request or complete user journey has been verified. CI and a READY Preview are not product acceptance.
+- Use ordinary synthetic cooking examples only. Do not send personal identifiers, diagnoses, medication details, allergies or other sensitive health information through the current Preview path.
+- Production Supabase, Production AI, Production deployment, merge/release and additional spend remain separately gated.
+
+### Next required work
+
+1. Complete one authenticated synthetic Preview journey covering DeepSeek meal interpretation, follow-up, corrections, manual fallback, deterministic nutrition, save-progress, Saved Meals reuse and interrupted-session recovery.
+2. Confirm grocery-to-Pantry handoff and Pantry CRUD with an authenticated account.
+3. Profile source-defined CNF portions and add only defensible, provenance-backed portions and exact aliases.
+4. Resolve any issues found in the authenticated journey, then present the Preview for founder acceptance.

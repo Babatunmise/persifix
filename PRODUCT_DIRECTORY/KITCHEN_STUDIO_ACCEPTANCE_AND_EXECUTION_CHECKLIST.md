@@ -752,3 +752,38 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - Current nutrition totals use seven CNF nutrients and explicit edible mass; unsupported household measures remain unavailable.
 - Preview AI gates are enabled only on the authorised implementation branch. No successful DeepSeek request is verified.
 - No Production database/AI/deployment, merge/release or additional spend is authorised by this checkpoint.
+
+
+## Latest implementation checkpoint — 5 December 2026
+
+### Implemented in code / Gate B
+
+- [x] Cooking food search is authenticated, rate-limited, source-approved and restricted to explicit preparation-state matches.
+- [x] Cooking nutrition UI calls deterministic Pot Math through the authenticated nutrition endpoint; explicit edible mass is required and unsupported household measures remain unavailable.
+- [x] CNF 2026 Gate B import contains 5,993 foods and 38,887 nutrient records; blocked provenance classes excluded; units canonicalised.
+- [x] Cooking session save-progress and resumable-session lookup are connected.
+- [x] Saved Meals list and **Use this meal** action reopen an owner-filtered saved plan as a new Cooking session.
+- [x] Pantry add/list/remove is connected to owner-scoped API/RPC paths.
+- [x] Grocery List add/list/remove is connected; mark purchased creates a user-confirmed Pantry item.
+- [x] Gate B Grocery table grants and completion RPC are restricted to authenticated users; owner RLS and SECURITY INVOKER are verified.
+- [x] Latest CI [#47515817081](https://github.com/Babatunmise/persifix/actions/runs/47515817081) passed 142 tests, lint, TypeScript and full Next.js build.
+- [x] Latest Preview for commit 0b9ba870 reached READY: https://persifix-29r8c56dq-babatunmises-projects.vercel.app.
+
+### Still required before functional acceptance
+
+- [ ] Authenticated synthetic Preview test proving actual DeepSeek requests, meal decomposition, clarification, corrections, safe errors and manual fallback.
+- [ ] Authenticated test of food search, candidate selection, nutrition totals and visible source provenance.
+- [ ] Authenticated save-progress, Saved Meals reuse and interrupted-session recovery test.
+- [ ] Authenticated Pantry CRUD and Grocery-to-Pantry handoff test.
+- [ ] Profile/import verified CNF source-defined portions; current portion table is empty.
+- [ ] Curate exact food aliases with source, language and region provenance; current alias table is empty.
+- [ ] Address 2,681 CNF foods with unknown preparation state only through defensible user-confirmed matches; do not infer.
+- [ ] Complete product-level Grocery Intelligence only when verified product/brand/price/store data is available; the current module is a personal grocery list.
+- [ ] Review remaining security-advisor findings without changing Auth settings absent approval.
+- [ ] Founder product acceptance of the Preview.
+
+### Current controls
+
+- Preview AI flags are enabled only on the authorised implementation branch; encrypted project-level Preview DeepSeek key exists and was not decrypted.
+- No authenticated DeepSeek request is verified. CI and READY deployment are not substitutes for product acceptance.
+- Production Supabase, Production AI, Production deployment, merge/release and additional spend remain outside this approval.
