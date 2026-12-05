@@ -7,6 +7,7 @@ import {
 } from "@/lib/ahuva/meal-understanding.mjs";
 import { validateCookingSession } from "@/lib/ahuva/cooking-session.mjs";
 import { supabase } from "@/supabase";
+import { restoreSavedMealSnapshot } from "@/lib/ahuva/saved-meal.mjs";
 import { normalizePreparationUseIntent } from "@/lib/ahuva/preparation-lifecycle.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { answerAmbiguity, areAmbiguitiesResolved, createAmbiguityReview, MANUAL_AMBIGUITY_REVIEW } from "@/lib/ahuva/ambiguity-review.mjs";
@@ -119,60 +120,66 @@ export default function AhuvaKitchen() {
   useEffect(() => {
     let active = true;
     async function findResumableSession() {
+      const savedRecipeId = new URLSearchParams(window.location.search).get("savedRecipeId");
       try {
         const { data, error } = await supabase.auth.getSession();
         if (error || !data.session?.access_token) return;
-        const savedRecipeId = new URLSearchParams(window.location.search).get("recipeId");
-        const endpoint = savedRecipeId
-          ? `/api/kitchen/session?recipeId=${encodeURIComponent(savedRecipeId)}`
-          : "/api/kitchen/session";
-        const response = await fetch(endpoint, {
-          headers: { Authorization: `Bearer ${data.session.access_token}` },
-        });
-        if (!response.ok) {
-          if (active && savedRecipeId) setSessionSaveError("This saved meal could not be loaded. It may have been removed.");
-          return;
-        }
-        const payload = await response.json();
 
         if (savedRecipeId) {
-          const snapshot = payload?.savedRecipe?.recipe_snapshot;
-          const preparationsToRestore = snapshot?.preparations;
-          if (
-            !active ||
-            !snapshot ||
-            snapshot.schemaVersion !== 1 ||
-            typeof snapshot.mealDescription !== "string" ||
-            !Array.isArray(preparationsToRestore) ||
-            !validateCookingSession(preparationsToRestore).valid
-          ) {
-            if (active) setSessionSaveError("This saved meal needs review before it can be reused.");
+          const url = new URL(window.location.href);
+          url.searchParams.delete("savedRecipeId");
+          window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+
+          const { data: recipe, error: recipeError } = await supabase
+            .from("ahuva_saved_recipes")
+            .select("id,title,recipe_snapshot")
+            .eq("id", savedRecipeId)
+            .is("archived_at", null)
+            .maybeSingle();
+          if (recipeError || !recipe) {
+            if (active) setSessionSaveError("This saved meal could not be opened. It may have been removed.");
             return;
           }
-          setMealDescription(snapshot.mealDescription);
-          setServings(String(snapshot.servings ?? ""));
-          setPreparations(preparationsToRestore as Preparation[]);
-          setAiMessage(typeof snapshot.aiMessage === "string" ? snapshot.aiMessage : "");
-          setAiAmbiguities(Array.isArray(snapshot.aiAmbiguities) ? snapshot.aiAmbiguities as AiAmbiguity[] : []);
-          setAssistantMode(snapshot.assistantMode === "ahuvas-way" ? "ahuvas-way" : "your-way");
-          setAssistantResponse(snapshot.assistantResponse && typeof snapshot.assistantResponse === "object"
-            ? snapshot.assistantResponse as AssistantResponse
-            : null);
-          const restoredStage = snapshot.stage;
-          setStage(["review", "ingredients", "proportions", "clarification", "assistant"].includes(String(restoredStage))
-            ? restoredStage as Stage
-            : "review");
-          setReviewedInSession(snapshot.reviewedInSession === true);
+
+          const restored = restoreSavedMealSnapshot(recipe.recipe_snapshot, recipe.title);
+          if (!restored) {
+            if (active) setSessionSaveError("This saved meal is not in a format Ahuva can reopen. You can start a new meal instead.");
+            return;
+          }
+          if (!active) return;
+
+          setMealDescription(restored.mealDescription);
+          setServings(restored.servings);
+          setPreparations(restored.preparations as Preparation[]);
+          setStage("review");
+          setReviewedInSession(false);
+          setPendingResume(null);
           setSessionId(null);
           setSessionRevision(null);
-          setPendingResume(null);
+          setAiConsent(false);
+          setAssistantConsent(false);
+          setAiError(null);
+          setAiMessage("");
+          setAiAmbiguities([]);
+          setAssistantMode("your-way");
+          setAssistantResponse(null);
+          setAssistantConversation([]);
+          setAssistantFollowUp("");
+          setNutritionAssessment(null);
+          setNutritionError(null);
+          setFoodSearchResults({});
+          setFoodSearchErrors({});
           setSessionSaveError(null);
-          setSessionSaveMessage("Saved meal loaded. Your original remains saved; save progress to start a new Cooking session.");
-          window.history.replaceState({}, "", "/kitchen/cooking");
+          setSessionSaveMessage("Loaded " + recipe.title + ". Review the ingredients and amounts before cooking.");
           idCounter.current = 1000;
           return;
         }
 
+        const response = await fetch("/api/kitchen/session", {
+          headers: { Authorization: "Bearer " + data.session.access_token },
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
         const saved = payload?.session;
         if (
           active &&
@@ -192,7 +199,10 @@ export default function AhuvaKitchen() {
           });
         }
       } catch {
-        // Recovery is optional; never block a new cooking session.
+        if (active && savedRecipeId) {
+          setSessionSaveError("This saved meal could not be opened. Please try again.");
+        }
+        // Session recovery is optional; never block a new cooking session.
       }
     }
     void findResumableSession();
