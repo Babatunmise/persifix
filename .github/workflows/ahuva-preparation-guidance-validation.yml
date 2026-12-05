@@ -1,0 +1,55 @@
+name: Ahuva preparation-guidance validation
+
+on:
+  push:
+    branches:
+      - feat/ahuva-kitchen-studio-completion
+    paths:
+      - "src/app/api/kitchen/assist/route.ts"
+      - "src/components/AhuvaKitchen.tsx"
+      - "src/lib/ahuva/cooking-assistant-contract.mjs"
+      - "src/lib/ahuva/cooking-assistant-contract.test.mjs"
+      - ".github/workflows/ahuva-preparation-guidance-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ahuva-preparation-guidance-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Preparation-scoped contract and application checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out implementation
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run Ahuva regression suite
+        run: npm run test:ahuva
+
+      - name: Lint changed Cooking files
+        run: npx eslint src/app/api/kitchen/assist/route.ts src/components/AhuvaKitchen.tsx src/lib/ahuva/cooking-assistant-contract.mjs src/lib/ahuva/cooking-assistant-contract.test.mjs
+
+      - name: Type-check application
+        run: npx tsc --noEmit
+
+      - name: Build application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key-not-a-secret
