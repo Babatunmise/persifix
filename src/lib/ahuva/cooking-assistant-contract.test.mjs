@@ -172,3 +172,43 @@ test("rejects unsupported qualitative cardiovascular and dietary-suitability cla
     assert.deepEqual(result, { ok: false, reason: "unreviewed_health_or_safety_claim" });
   }
 });
+
+test("keeps two preparations and their different lifecycles independent", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    preparationGuidance: [
+      { preparationId: "rice-1", preparationName: "Jollof rice", intendedUse: "extended_use", status: "ready", assistantMessage: "Plan this rice preparation separately.", questions: [], recommendations: [], plan: { servings: "4", preparation: ["Prepare the rice separately."], ingredients: [{ name: "Rice", amount: "2 cups", availability: "missing" }] } },
+      { preparationId: "soup-1", preparationName: "Tomato chicken soup", intendedUse: "single_occasion", status: "ready", assistantMessage: "Plan this soup separately.", questions: [], recommendations: [], plan: { servings: "4", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Chicken", amount: "500 g", availability: "missing" }] } },
+    ],
+  }), { requirePlan: true, expectedServings: 4, expectedPreparations: [
+    { id: "rice-1", name: "Jollof rice", intendedUse: "extended_use" },
+    { id: "soup-1", name: "Tomato chicken soup", intendedUse: "single_occasion" },
+  ] });
+  assert.equal(result.ok, true);
+  assert.equal(result.value.preparationGuidance[0].intendedUse, "extended_use");
+  assert.equal(result.value.preparationGuidance[1].intendedUse, "single_occasion");
+  assert.equal(result.value.preparationGuidance[0].plan.ingredients[0].name, "Rice");
+  assert.equal(result.value.preparationGuidance[1].plan.ingredients[0].name, "Chicken");
+});
+
+test("rejects preparation identity or lifecycle drift", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    preparationGuidance: [{
+      preparationId: "rice-1", preparationName: "Jollof rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [], plan: null,
+    }],
+  }), { expectedPreparations: [{ id: "rice-1", name: "Jollof rice", intendedUse: "extended_use" }] });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_context_drift" });
+});
+
+test("keeps an undecided preparation unanswered until its own clarification is resolved", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    preparationGuidance: [{
+      preparationId: "soup-1", preparationName: "Tomato chicken soup", intendedUse: "undecided",
+      status: "needs_clarification", assistantMessage: "I need one detail before planning this soup.",
+      questions: ["Is this soup for one occasion or multiple days?"], recommendations: [], plan: null,
+    }],
+  }), { requirePlan: true, expectedPreparations: [{ id: "soup-1", name: "Tomato chicken soup", intendedUse: "undecided" }] });
+  assert.equal(result.ok, true);
+  assert.equal(result.value.preparationGuidance[0].plan, null);
+  assert.equal(result.value.preparationGuidance[0].questions.length, 1);
+});
