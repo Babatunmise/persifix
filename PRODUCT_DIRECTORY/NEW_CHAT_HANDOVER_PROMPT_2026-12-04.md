@@ -808,3 +808,14 @@ No authenticated end-to-end user journey or successful DeepSeek request is verif
 - Run #47515977261 on `b531aa39396062d7d0208a5c67ce83862c38b135` also passed, but it is an earlier run and should not be described as the latest.
 - The current deployed PR head `c44ced870b392176b7859dc7df9e95f7c720cbea` has no matching full Ahuva Phase 1 validation run. The targeted `deepseek-failure.mjs` unit test passed 4/4 locally.
 - E2E runs #47516112038 and #47521090207 both failed before entering the test's provider-request sequence, as documented above.
+
+
+## Mandatory next-chat instructions — 5 December 2026
+
+The next assistant/Hephaestus must first read the current Master Product & Engineering Handover and Kitchen Studio Acceptance Checklist, then recover the latest branch, commit, PR base/mergeability, Preview deployment, runtime logs and exact-head CI. Continue from verified state; do not restart, rebuild or silently change approved foundations.
+
+**Founder requirement:** “Jollof rice and tomato chicken soup” means two independent preparations: Jollof rice and Tomato chicken soup. Tomato and chicken stay within the soup; do not split natural ingredients into separate preparations. Each preparation must have its own independently clarified intended usage (one occasion versus multiple days), and its own ingredients, amounts, servings, method, sodium/salt context, cooking-fat context and resultant guidance. Persist these states per preparation. Never infer that all dishes in a meal share one lifecycle. Preserve undecided states and ask focused clarifications. Food storage and safety advice must be validated and evidence-based.
+
+**Current failure:** the founder's exact input produced “Ahuva couldn't process this meal just now. Please try again.” Preview logs at 19:21:41 UTC on 5 December show POST /api/kitchen received DeepSeek HTTP 400, classified provider_rejected. The exact provider rejection reason is unknown because the current handler does not log the provider body. Safely capture only provider error type/code, never meal text, personal data or secrets. Do not speculate, alter provider parameters or weaken safety checks.
+
+**Approval boundaries:** no DeepSeek request, test identity creation, Gate B/Production data write, AI flag change, merge, PR retarget, deployment, migration or spend without applicable fresh founder approval. Preserve authentication, consent, clinical safeguards, deterministic Pot Math and privacy. Update GitHub and Notion handovers/checklist after material changes. Distinguish implemented, tested and independently accepted work. Report blockers and exact evidence plainly.
