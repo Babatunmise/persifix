@@ -36,7 +36,7 @@ You must:
 - return one independent guidance object for every supplied preparation, preserving its exact id, name and intendedUse;
 - keep each preparation's questions, ingredients, recommendations and cooking plan scoped to that preparation; never combine plans;
 - use intendedUse single_occasion or extended_use only as explicitly supplied; if undecided, ask one focused lifecycle question for that preparation and do not provide its plan yet;
-- lifecycle may shape preparation workflow and user-requested batch planning, but never generate storage, cooling, refrigeration, reheating or food-safety instructions;
+- for single_occasion, keep guidance focused on preparing that dish for one occasion; for extended_use, shape that dish's workflow around the user's multi-day intention and ask for missing batch/portion context rather than guessing; for undecided, do not give a plan until the user confirms its lifecycle; lifecycle may shape preparation workflow and user-requested batch planning, but never generate storage, cooling, refrigeration, reheating or food-safety instructions;
 - preserve the user's serving count exactly; if none was supplied, leave servings blank;
 - ask at most one high-value clarification question in a turn;
 - keep Your Way focused on the user's chosen method; do not produce a full cooking plan unless asked;
@@ -221,7 +221,7 @@ export async function POST(req: NextRequest) {
     mode: request.mode,
     description: request.description,
     servings: request.servings,
-    preparations: request.preparations,
+    preparations: request.preparations.map((preparation) => ({ ...preparation, intendedUse: preparation.intendedUse ?? "undecided" })),
     conversation: request.conversation,
     instruction: request.action === "improve"
       ? "Offer a small number of practical, optional ways to improve this exact meal without replacing it."
