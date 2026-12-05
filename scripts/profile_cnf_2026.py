@@ -10,6 +10,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import re
 import sys
 import tempfile
@@ -175,6 +176,92 @@ def main() -> int:
             for row in nutrient_sources
         }
 
+        measure_type_by_code = {
+            clean(row.get("Measure_Type_Code")): clean(row.get("Measure_Type_Description_EN"))
+            for row in measure_types
+        }
+        measure_name_by_code = {
+            clean(row.get("Measure_Code")): clean(row.get("Measure_Description_&_Unit_EN"))
+            for row in measure_names
+        }
+        measure_type_distribution: Counter[str] = Counter()
+        measure_rejections: Counter[str] = Counter()
+        measure_key_counts: Counter[tuple[str, str, str]] = Counter()
+        eligible_measure_rows: list[dict[str, object]] = []
+        for row in measures:
+            food_code = clean(row.get("Food_Code"))
+            type_code = clean(row.get("Measure_Type_Code"))
+            measure_code = clean(row.get("Measure_Code"))
+            type_description = measure_type_by_code.get(type_code, "")
+            measure_label = measure_name_by_code.get(measure_code, "")
+            measure_type_distribution[type_description or "UNKNOWN"] += 1
+            if not food_code:
+                measure_rejections["missing_food_code"] += 1
+                continue
+            if food_code not in food_ids:
+                measure_rejections["unknown_food_code"] += 1
+                continue
+            if not type_code or not type_description:
+                measure_rejections["unknown_measure_type"] += 1
+                continue
+            if type_description.strip().lower().replace(" ", "-") != "user-defined":
+                measure_rejections["non_user_defined_type_excluded"] += 1
+                continue
+            if not measure_code or not measure_label:
+                measure_rejections["missing_or_unknown_measure_name"] += 1
+                continue
+            weight_raw = clean(row.get("Measure_Weight_Conversion"))
+            try:
+                weight_g = float(weight_raw)
+            except (TypeError, ValueError):
+                measure_rejections["invalid_weight"] += 1
+                continue
+            if not math.isfinite(weight_g) or weight_g <= 0:
+                measure_rejections["invalid_weight"] += 1
+                continue
+            key = (food_code, type_code, measure_code)
+            measure_key_counts[key] += 1
+            eligible_measure_rows.append({
+                "food_code": food_code,
+                "measure_type_code": type_code,
+                "measure_code": measure_code,
+                "measure_label_en": measure_label,
+                "weight_g": weight_g,
+                "last_updated_date": clean(row.get("Measure_Weight_Conversion_Last_Updated_Date")) or None,
+            })
+
+        duplicate_measure_groups = {key for key, count in measure_key_counts.items() if count > 1}
+        eligible_measure_rows = [
+            row for row in eligible_measure_rows
+            if (str(row["food_code"]), str(row["measure_type_code"]), str(row["measure_code"])) not in duplicate_measure_groups
+        ]
+        measure_weights = [float(row["weight_g"]) for row in eligible_measure_rows]
+        measure_quality = {
+            "measure_type_distribution": dict(measure_type_distribution),
+            "eligible_user_defined_rows_after_duplicate_exclusion": len(eligible_measure_rows),
+            "eligible_foods": len({str(row["food_code"]) for row in eligible_measure_rows}),
+            "eligible_measure_codes": len({str(row["measure_code"]) for row in eligible_measure_rows}),
+            "duplicate_key_groups_excluded": len(duplicate_measure_groups),
+            "rejections_by_reason": dict(measure_rejections),
+            "weight_range_g": {
+                "minimum": min(measure_weights) if measure_weights else None,
+                "maximum": max(measure_weights) if measure_weights else None,
+            },
+            "eligible_samples": eligible_measure_rows[:20],
+        }
+        alternate_description_quality = {
+            "english_records": sum(1 for row in foods if clean(row.get("Alternate_Description_EN"))),
+            "french_records": sum(1 for row in foods if clean(row.get("Alternate_Description_FR"))),
+            "english_samples": [
+                {"food_code": clean(row.get("Food_Code")), "canonical_name": clean(row.get("Food_Description_EN")), "alternate": clean(row.get("Alternate_Description_EN"))}
+                for row in foods if clean(row.get("Alternate_Description_EN"))
+            ][:10],
+            "french_samples": [
+                {"food_code": clean(row.get("Food_Code")), "canonical_name": clean(row.get("Food_Description_EN")), "alternate": clean(row.get("Alternate_Description_FR"))}
+                for row in foods if clean(row.get("Alternate_Description_FR"))
+            ][:10],
+        }
+
         selected_codes: dict[str, set[str]] = {}
         selected_tags: dict[str, str | None] = {}
         for nutrient, candidates in REQUIRED_TAGS.items():
@@ -307,6 +394,8 @@ def main() -> int:
                 ),
             },
             "required_nutrient_coverage": coverage,
+            "measure_quality": measure_quality,
+            "alternate_description_quality": alternate_description_quality,
             "nutrient_source_distribution_all_rows": dict(all_source_distribution),
             "canonical_nutrient_quality_distribution_all_rows": dict(all_quality_distribution),
             "distinct_nutrient_source_descriptions": len(all_source_distribution),
@@ -322,6 +411,9 @@ def main() -> int:
                 "This profile does not establish global coverage or clinical suitability.",
                 "Energy tag fallback must be reviewed if ENERC_KCAL is absent.",
                 "Source-type counts preserve the dataset's published descriptions.",
+                "Only User-defined measure weights are eligible for household portion conversion; Refuse and Yield rows are excluded.",
+                "CNF 2026 measure weights are direct gram weights; do not multiply them by 100.",
+                "Alternate descriptions are source-provided search candidates and must remain region/language tagged and user-confirmed.",
             ],
         }
 

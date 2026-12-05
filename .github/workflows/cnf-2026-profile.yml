@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feat/ahuva-deepseek-meal-understanding-preview
+      - feat/ahuva-kitchen-studio-completion
     paths:
       - ".github/workflows/cnf-2026-profile.yml"
       - "scripts/profile_cnf_2026.py"
