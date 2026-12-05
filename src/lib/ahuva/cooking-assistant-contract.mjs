@@ -180,8 +180,11 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     if (itemPlan !== null) {
       if (!isRecord(itemPlan) || Object.keys(itemPlan).some((key) => !["servings", "preparation", "ingredients"].includes(key)) ||
           !isTextArray(itemPlan.preparation, 8, 500) || !Array.isArray(itemPlan.ingredients) || itemPlan.ingredients.length > 30 ||
-          typeof itemPlan.servings !== "string" || itemPlan.servings !== (expectedServings ?? "")) {
+          typeof itemPlan.servings !== "string") {
         return { ok: false, reason: "invalid_preparation_guidance_plan" };
+      }
+      if (itemPlan.servings !== (expectedServings ?? "")) {
+        return { ok: false, reason: "preparation_guidance_serving_count_drift" };
       }
       const itemIngredients = [];
       for (const ingredient of itemPlan.ingredients) {
