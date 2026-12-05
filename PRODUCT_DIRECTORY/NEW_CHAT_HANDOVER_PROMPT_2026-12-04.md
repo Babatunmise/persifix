@@ -553,3 +553,38 @@ The Notion companion Master Handover is page `42cacb0c-9e2c-817b-a5ea-cbbbc90b7d
 **Deployment / CI:** No READY Preview exists for this commit. The only reported commit status is Vercel failure due to the account build-rate limit; the queried GitHub Actions run endpoint returned no workflow run for this commit. Do not treat the Vercel quota failure as an application build failure, and do not claim full CI verification.
 
 **Governance:** DeepSeek remains fail-closed. No provider request, data import, nutrient merge, Supabase migration, Production write, PR retarget, merge or release occurred. PR #15 and PR #17 were not changed. Authenticated Cooking/Kitchen Studio acceptance remains outstanding.
+
+
+## Executive build checkpoint — 5 December 2026
+
+**Current implementation branch:** `feat/ahuva-kitchen-studio-completion`  
+**Latest implementation commit:** `32b246e09076c3d34792cd6e5fe0bc55e684be57` — [view commit](https://github.com/Babatunmise/persifix/commit/32b246e09076c3d34792cd6e5fe0bc55e684be57).  
+**PR:** #17 remains open and draft; no merge or retarget was performed.
+
+### Build completed
+
+A focused privacy consistency correction was committed as one coherent change across four files:
+- Added `src/lib/ahuva/sensitive-cooking-context.mjs` as the shared fail-closed screening rule.
+- Added `src/lib/ahuva/sensitive-cooking-context.test.mjs` with regression cases for clinical, medical, medication, allergy and ordinary cooking text.
+- Updated both `/api/kitchen` meal-understanding and `/api/kitchen/assist` Cooking-assistance routes to use the same helper.
+
+The defect was inconsistent screening: the meal-understanding endpoint had a narrower rule than the full assistant endpoint. Both now apply the same broader screening set, including clinician/care context, symptoms, diseases, treatment, medical history, pregnancy/breastfeeding, allergies/intolerances and medication-related terms. This is a targeted text filter, not a complete clinical-data detector or a guarantee that all sensitive content is caught.
+
+### Verification state
+
+- GitHub Actions Ahuva Phase 1 validation run #332 (`47510022092`) was observed **in progress** immediately after the commit. Do not mark the change CI-verified until the run completes successfully and the exact head is confirmed.
+- No local test execution is claimed.
+- No Vercel Preview was requested as part of this checkpoint. Wait for a major integrated Cooking milestone before a controlled Preview, per founder direction.
+- No DeepSeek request was made; all AI gates remain fail-closed. No secrets were read or changed.
+- No database migration, data import, Production write/deployment, merge, release, provider activation or spend occurred.
+
+### Engineering cadence — founder-confirmed
+
+Reduce commit frequency. Work in coherent batches on the existing implementation branch; run available checks during development; create a single commit for a meaningful, verified checkpoint rather than committing every small change. Preview only at major milestones/checkpoints. Keep the canonical Notion and GitHub handovers synchronised so the next chat can resume without relying on conversation history. Do not merge, deploy to Production, activate providers, change schemas/security controls or incur spend without the required explicit approval.
+
+### Next execution
+
+1. Confirm run #332 result for the exact commit; fix any failures before proceeding.
+2. Continue the Cooking vertical slice, reviewing UI state transitions, manual fallback, preparation ownership, deterministic Pot Math and error/recovery behaviour as one integrated journey.
+3. Keep nutrition values source-backed; do not fill missing values with assumptions or import datasets without approval.
+4. Keep Preview and live AI disabled until the agreed milestone and separate approval gates are met.

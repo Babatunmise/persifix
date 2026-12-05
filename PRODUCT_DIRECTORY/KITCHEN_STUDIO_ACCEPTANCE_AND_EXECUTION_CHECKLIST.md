@@ -640,3 +640,13 @@ Vercel returned **100 deployment records in the preceding 24 hours**, matching t
 
 Do not trigger more deployment attempts. After the first slot should have returned, make one controlled Preview deployment of the latest validated commit. If still blocked, escalate to Vercel support rather than repeatedly retrying or upgrading without founder approval.
 
+
+
+## Additional privacy regression criterion — shared endpoint screening
+
+- [ ] Both the meal-understanding and full Cooking-assistance endpoints use the same shared sensitive-context screening helper.
+- [ ] Regression tests cover clinical/care references, symptoms, diagnoses, diseases, medication, allergies/intolerances, pregnancy/breastfeeding and dietary restrictions.
+- [ ] Ordinary cooking descriptions continue to pass the helper tests.
+- [ ] Screening remains fail-closed but is not represented as comprehensive sensitive-data detection. User consent, data minimisation, authentication, rate limiting, provider gates and the broader privacy review remain independent requirements.
+
+Implementation reference: commit `32b246e09076c3d34792cd6e5fe0bc55e684be57`. CI run #332 was pending at the time of documentation; do not check this criterion as fully verified until exact-head validation passes.

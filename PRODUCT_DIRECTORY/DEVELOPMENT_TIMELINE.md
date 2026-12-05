@@ -975,3 +975,18 @@ Vercel returned **100 deployment records in the preceding 24 hours**, matching t
 
 Do not trigger more deployment attempts. After the first slot should have returned, make one controlled Preview deployment of the latest validated commit. If still blocked, escalate to Vercel support rather than repeatedly retrying or upgrading without founder approval.
 
+
+
+## 30. Shared sensitive-context screening — 5 December 2026
+
+A code review found that the meal-understanding endpoint and full Cooking-assistance endpoint used different sensitive-context screening rules. The former had a narrower pattern and could accept medical/care-context phrases that the latter rejected.
+
+**Change:** Added a shared `containsSensitiveCookingContext` helper and focused tests. Both endpoints now use the same broader screening patterns for medical conditions, symptoms, diagnoses, treatment, clinician/care context, medication, allergies/intolerances, pregnancy/breastfeeding and dietary restrictions. Ordinary meal descriptions remain allowed by the helper tests. This is a targeted text filter, not comprehensive detection of sensitive health information.
+
+**Implementation:** Commit `32b246e09076c3d34792cd6e5fe0bc55e684be57` on `feat/ahuva-kitchen-studio-completion`; four files changed in one commit.
+
+**Verification:** GitHub Actions run #332 (`47510022092`) was in progress at the time of this entry. Await exact-head completion before claiming CI success. No local test run is claimed. No Preview was requested; Preview is deferred to a major integrated milestone.
+
+**Governance:** Both DeepSeek gates and the client enable flag remain false. No provider request, migration, data import, Production action, merge, release or spend occurred.
+
+**Founder-confirmed cadence:** Batch related work; reduce small commits; commit coherent milestones; use Preview only at major checkpoints. Keep GitHub and Notion continuity records synchronised.
