@@ -9,7 +9,7 @@ const MASS_UNITS_TO_GRAMS = new Map([
 /** Parse only an explicit mass. Volume, count and serving measures are never inferred. */
 export function parseEdibleMassGrams(value) {
   if (typeof value !== "string") return null;
-  const match = value.trim().match(/^(\\d+(?:\\.\\d+)?)\\s*([a-z]+)$/i);
+  const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*([a-z]+)$/i);
   if (!match) return null;
   const amount = Number(match[1]);
   const unit = match[2].toLowerCase();
@@ -27,6 +27,6 @@ export function normalizeFoodSearchTerm(value) {
     .normalize("NFKC")
     .trim()
     .replace(/[\\%_]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .slice(0, 100);
 }

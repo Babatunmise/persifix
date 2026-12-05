@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
 
   let servings: number | null = null;
   if (body.servings !== undefined && body.servings !== null && body.servings !== "") {
-    const parsed = typeof body.servings === "string" && /^\\d+$/.test(body.servings.trim())
+    const parsed = typeof body.servings === "string" && /^\d+$/.test(body.servings.trim())
       ? Number(body.servings.trim())
       : Number.NaN;
     if (Number.isFinite(parsed) && Number.isInteger(parsed) && parsed >= 1 && parsed <= 20) servings = parsed;
