@@ -1,5 +1,3 @@
-CREATE EXTENSION IF NOT EXISTS pg_net;
-
 ALTER TABLE public.ahuva_nutrition_sources
   ADD COLUMN IF NOT EXISTS import_status text NOT NULL DEFAULT 'pending',
   ADD COLUMN IF NOT EXISTS imported_food_count integer NOT NULL DEFAULT 0,
