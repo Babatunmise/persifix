@@ -1491,3 +1491,54 @@ CNF 2026 also has 1,384 English alternate-description records and 2,259 French a
 - Run #47515977261 on `b531aa39396062d7d0208a5c67ce83862c38b135` also passed, but it is an earlier run and should not be described as the latest.
 - The current deployed PR head `c44ced870b392176b7859dc7df9e95f7c720cbea` has no matching full Ahuva Phase 1 validation run. The targeted `deepseek-failure.mjs` unit test passed 4/4 locally.
 - E2E runs #47516112038 and #47521090207 both failed before entering the test's provider-request sequence, as documented above.
+
+
+## Ahuva meal decomposition and independent preparation lifecycle — founder clarification — 5 December 2026
+
+### Product requirement (accepted direction; implementation acceptance pending)
+
+Ahuva must understand a meal description semantically and separate genuinely independent preparations while keeping ingredients that naturally belong to one dish together.
+
+**Founder example:** “Jollof rice and tomato chicken soup” must be interpreted as exactly two preparations:
+1. **Jollof rice** — its own ingredient list, quantities, cooking method, serving/portion context and intended usage.
+2. **Tomato chicken soup** — its own ingredient list, quantities, cooking method, serving/portion context and intended usage.
+
+Do not split “tomato chicken soup” into tomato, chicken and soup. Tomato and chicken are components of the soup; jollof rice is a separate preparation. Apply the same semantic rule across global cuisines and unfamiliar dishes: preserve dish identity, do not rely on conjunctions alone, and ask a concise clarification when the preparation boundary is genuinely ambiguous.
+
+### Independent lifecycle clarification
+
+Each preparation must have its own intended-use state. Ahuva must clarify, independently for each preparation, whether the user is preparing it for one eating occasion or for use across multiple days (the user's short-term/long-term distinction). Never assume all preparations in one meal share a lifecycle.
+
+- Persist lifecycle against the individual preparation, not only against the overall meal/session.
+- Keep each preparation's ingredients, quantities, servings, cooking method, sodium/salt context, cooking-fat context and subsequent guidance attached to that preparation.
+- If one preparation is intended for one occasion and another for multiple days, the resultant guidance must reflect those different intentions without cross-contamination.
+- Ask only the next useful clarification; do not turn the experience into a long questionnaire. Preserve unanswered lifecycle values as undecided rather than guessing.
+- Any storage, cooling, reheating or food-safety guidance must be evidence-based, jurisdiction-aware where relevant, and bounded by validated food-safety rules. The AI must not invent storage durations or guarantee safety.
+- Lifecycle must inform relevant portioning and preparation guidance. It must not change deterministic nutrition calculations or create unsupported clinical claims.
+
+### Required acceptance scenario
+
+Input: “Jollof rice and tomato chicken soup”.
+
+Expected:
+- Ahuva identifies two preparations: Jollof rice; Tomato chicken soup.
+- The soup remains one preparation, with tomato and chicken treated as its constituent ingredients/components unless the user explicitly says otherwise.
+- The user can review and edit each preparation independently.
+- Ahuva asks for intended usage separately for each preparation where not already supplied.
+- The user can assign different usage states to the two preparations.
+- Each preparation retains its own lifecycle and context after navigation, save and restore.
+- Resultant guidance uses the correct preparation-specific lifecycle and never applies one preparation's context to the other.
+- Ambiguous descriptions trigger a focused clarification rather than a confident guess.
+- Ordinary meal descriptions must not fail silently behind a generic fallback; provider rejection, malformed output, timeout and contract-validation failure must remain distinguishable in sanitised diagnostics and recoverable user-facing states.
+
+### Current incident evidence — 5 December 2026
+
+The founder entered “Jollof rice and tomato chicken soup” and received: “Ahuva couldn't process this meal just now. Please try again.” A matching Preview runtime log at 19:21:41 UTC records POST /api/kitchen, HTTP 400 from DeepSeek, classified as provider_rejected. The current handler intentionally does not log the provider response body, so the exact rejected parameter/content reason is not established. Do not claim the root cause is known. Do not weaken provider safety checks or change model/provider parameters speculatively. Next diagnostic step is safe, sanitised capture of provider error type/code (never prompt text, secrets or personal data), followed by a controlled synthetic Preview reproduction subject to the existing approval gate.
+
+### Execution instructions for the next chat / Hephaestus
+
+Treat this section as a product requirement and acceptance contract, not as permission to deploy or send provider traffic. Recover the latest implementation branch, commit, PR topology, Preview deployment and CI evidence before changing code. Trace the exact /api/kitchen 400 path; add privacy-safe error diagnostics; inspect and test semantic decomposition and per-preparation lifecycle persistence; implement the smallest safe change without rebuilding the Kitchen Studio foundation. Preserve authentication, consent, clinical guard, deterministic Pot Math, privacy controls and provider safety settings. Do not call DeepSeek, change Preview/Production flags, create test identities or write Gate B/Production data without the required fresh founder approval. Do not merge, retarget, deploy, migrate or spend without approval. Update this handover, the new-chat prompt and the acceptance checklist in GitHub and Notion after material progress.
+
+### Copy-ready continuation prompt
+
+You are continuing Sanctos as Hephaestus under Argus executive oversight. Read the latest Sanctos Master Product & Engineering Handover, New Chat Handover Prompt and Kitchen Studio Acceptance Checklist before acting. Do not restart or redesign the project. The founder's explicit requirement is that “Jollof rice and tomato chicken soup” becomes two independent preparations (Jollof rice; Tomato chicken soup), while tomato and chicken remain components of the soup. Each preparation must have its own independently clarified one-occasion versus multi-day intended usage, and its own ingredients, quantities, servings, cooking method, context and resultant guidance. Persist each lifecycle independently; never assume all preparations share one lifecycle. Preserve uncertain states and ask focused clarifications. Storage/food-safety guidance must be evidence-based and validated. A real Preview incident for this input returned DeepSeek HTTP 400 and was classified provider_rejected; the provider's exact rejection reason is not yet known. First inspect the latest code, runtime evidence and CI; implement privacy-safe diagnostics and trace the failure without logging meal text or secrets. Do not guess at provider parameter changes or weaken safety checks. Preserve the existing Kitchen Studio foundation. No DeepSeek request, test identity, Gate B/Production write, flag change, merge, retarget, deployment, migration or spend is authorised without the applicable fresh founder approval. Update GitHub and Notion continuity documents and report only verified evidence.
