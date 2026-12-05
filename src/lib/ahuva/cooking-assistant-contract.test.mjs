@@ -9,6 +9,16 @@ const ready = (overrides = {}) => ({
   questions: [],
   recommendations: [{ title: "Keep your method", detail: "We can work with the meal you described." }],
   plan: null,
+  preparationGuidance: [{
+    preparationId: "prep-1",
+    preparationName: "Rice",
+    intendedUse: "single_occasion",
+    status: "ready",
+    assistantMessage: "I understand this preparation.",
+    questions: [],
+    recommendations: [],
+    plan: null,
+  }],
   ...overrides,
 });
 
@@ -20,18 +30,27 @@ test("accepts a concise Your Way response without inventing a cooking plan", () 
 
 test("accepts a validated Ahuva's Way plan with explicit ingredient availability", () => {
   const result = normalizeCookingAssistantResponse(ready({
-    plan: {
+    preparationGuidance: [{
+      preparationId: "prep-1",
+      preparationName: "Rice",
+      intendedUse: "single_occasion",
+      status: "ready",
+      assistantMessage: "I understand this preparation.",
+      questions: [],
+      recommendations: [],
+      plan: {
       servings: "4",
       preparation: ["Prepare the ingredients you confirmed."],
       ingredients: [
         { name: "Rice", amount: "2 cups", availability: "available" },
         { name: "Fresh herbs", amount: "", availability: "optional" },
       ],
-    },
+      },
+    }],
   }), { requirePlan: true, expectedServings: 4 });
   assert.equal(result.ok, true);
-  assert.equal(result.value.plan.servings, "4");
-  assert.equal(result.value.plan.ingredients[0].availability, "missing");
+  assert.equal(result.value.preparationGuidance[0].plan.servings, "4");
+  assert.equal(result.value.preparationGuidance[0].plan.ingredients[0].availability, "missing");
 });
 
 test("requires one question and no plan when clarification is needed", () => {
@@ -55,7 +74,12 @@ test("rejects a plan attached to a clarification response", () => {
   const result = normalizeCookingAssistantResponse(ready({
     status: "needs_clarification",
     questions: ["How much oil do you use?"],
-    plan: { servings: "2", preparation: [], ingredients: [] },
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "needs_clarification", assistantMessage: "One detail is needed.",
+      questions: ["How much oil do you use?"], recommendations: [],
+      plan: { servings: "2", preparation: [], ingredients: [] },
+    }],
   }), { expectedServings: 2 });
   assert.deepEqual(result, { ok: false, reason: "clarification_response_has_plan" });
 });
@@ -73,7 +97,11 @@ test("rejects invented or malformed availability labels", () => {
 
 test("rejects serving-count drift instead of accepting model output", () => {
   const result = normalizeCookingAssistantResponse(ready({
-    plan: { servings: "6", preparation: [], ingredients: [] },
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
+      plan: { servings: "6", preparation: [], ingredients: [] },
+    }],
   }), { expectedServings: 4 });
   assert.deepEqual(result, { ok: false, reason: "serving_count_drift" });
 });
@@ -99,7 +127,11 @@ test("rejects malformed recommendation and oversized response arrays", () => {
 
 test("does not allow the model to invent a serving count when none was supplied", () => {
   const result = normalizeCookingAssistantResponse(ready({
-    plan: { servings: "4", preparation: ["Cook gently."], ingredients: [] },
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
+      plan: { servings: "4", preparation: ["Cook gently."], ingredients: [] },
+    }],
   }), { requirePlan: true, expectedServings: null });
   assert.deepEqual(result, { ok: false, reason: "serving_count_not_supplied" });
 });
