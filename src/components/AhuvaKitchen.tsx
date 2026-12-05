@@ -23,6 +23,8 @@ type Ingredient = {
   name: string;
   amount: string;
   preparationState?: "raw" | "cooked" | "processed" | "prepared";
+  foodRecordId?: string;
+  foodRecordName?: string;
 };
 
 type Preparation = {
@@ -47,6 +49,14 @@ type AssistantResponse = {
   questions: string[];
   recommendations: { title: string; detail: string }[];
   plan: null | { servings: string; preparation: string[]; ingredients: { name: string; amount: string; availability: "available" | "missing" | "optional" }[] };
+};
+type FoodCandidate = { id: string; canonicalName: string; preparationState: "raw" | "cooked" | "processed" | "prepared"; foodGroup: string | null; sourceRecordId: string };
+type NutritionAssessment = {
+  status: string;
+  servings: number | null;
+  source: { name: string; version: string; attribution: string };
+  nutrients: Array<{ nutrientName: string; total: number | null; unit: string | null; perServing: number | null; status: string; issue?: string }>;
+  matchedFoods: Array<{ ingredientId: string; canonicalName: string; preparationState: string }>;
 };
 type Stage = "entry" | "review" | "ingredients" | "proportions" | "clarification" | "assistant";
 
@@ -98,6 +108,12 @@ export default function AhuvaKitchen() {
     revision: number;
     plan_snapshot: Record<string, unknown>;
   } | null>(null);
+  const [foodSearchResults, setFoodSearchResults] = useState<Record<string, FoodCandidate[]>>({});
+  const [foodSearchErrors, setFoodSearchErrors] = useState<Record<string, string>>({});
+  const [foodSearchLoadingId, setFoodSearchLoadingId] = useState<string | null>(null);
+  const [nutritionAssessment, setNutritionAssessment] = useState<NutritionAssessment | null>(null);
+  const [nutritionLoading, setNutritionLoading] = useState(false);
+  const [nutritionError, setNutritionError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -243,6 +259,8 @@ export default function AhuvaKitchen() {
     setAssistantConversation([]);
     setAssistantFollowUp("");
     setAssistantError(null);
+    setNutritionAssessment(null);
+    setNutritionError(null);
   }
 
   function reviewMealDetails() {
@@ -607,6 +625,29 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  function updateIngredientName(preparationId: string, ingredientId: string, name: string) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId
+                  ? { ...ingredient, name, foodRecordId: undefined, foodRecordName: undefined }
+                  : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    setFoodSearchResults((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    invalidateReview();
+  }
+
   function updateIngredientAmount(
     preparationId: string,
     ingredientId: string,
@@ -639,13 +680,15 @@ export default function AhuvaKitchen() {
               ...preparation,
               ingredients: preparation.ingredients.map((ingredient) =>
                 ingredient.id === ingredientId
-                  ? { ...ingredient, preparationState }
+                  ? { ...ingredient, preparationState, foodRecordId: undefined, foodRecordName: undefined }
                   : ingredient,
               ),
             }
           : preparation,
       ),
     );
+    setFoodSearchResults((current) => { const next = { ...current }; delete next[ingredientId]; return next; });
+    setFoodSearchErrors((current) => { const next = { ...current }; delete next[ingredientId]; return next; });
     invalidateReview();
   }
 
@@ -706,6 +749,125 @@ export default function AhuvaKitchen() {
     invalidateReview();
   }
 
+  async function findFoodMatches(preparationId: string, ingredientId: string) {
+    const preparation = preparations.find((item) => item.id === preparationId);
+    const ingredient = preparation?.ingredients.find((item) => item.id === ingredientId);
+    if (!ingredient) return;
+    if (!ingredient.preparationState) {
+      setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "Choose a preparation state before matching this ingredient." }));
+      return;
+    }
+    if (ingredient.name.trim().length < 2) {
+      setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "Enter a more specific ingredient name." }));
+      return;
+    }
+
+    setFoodSearchLoadingId(ingredientId);
+    setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "" }));
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Please sign in again to search verified food records.");
+      const params = new URLSearchParams({ name: ingredient.name.trim(), preparationState: ingredient.preparationState });
+      const response = await fetch("/api/kitchen/food-search?" + params.toString(), {
+        headers: { Authorization: "Bearer " + data.session.access_token },
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(typeof payload?.error === "string" ? payload.error : "Verified food records could not be searched.");
+      const candidates = Array.isArray(payload?.candidates) ? payload.candidates as FoodCandidate[] : [];
+      setFoodSearchResults((current) => ({ ...current, [ingredientId]: candidates }));
+      if (candidates.length === 0) {
+        setFoodSearchErrors((current) => ({ ...current, [ingredientId]: "No matching verified food record was found. Try a more specific ingredient name." }));
+      }
+    } catch (error) {
+      setFoodSearchErrors((current) => ({
+        ...current,
+        [ingredientId]: error instanceof Error ? error.message : "Food search is temporarily unavailable.",
+      }));
+    } finally {
+      setFoodSearchLoadingId(null);
+    }
+  }
+
+  function selectFoodMatch(preparationId: string, ingredientId: string, candidate: FoodCandidate) {
+    setPreparations((current) =>
+      current.map((preparation) =>
+        preparation.id === preparationId
+          ? {
+              ...preparation,
+              ingredients: preparation.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId
+                  ? { ...ingredient, foodRecordId: candidate.id, foodRecordName: candidate.canonicalName }
+                  : ingredient,
+              ),
+            }
+          : preparation,
+      ),
+    );
+    setFoodSearchResults((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    setFoodSearchErrors((current) => {
+      const next = { ...current };
+      delete next[ingredientId];
+      return next;
+    });
+    setNutritionAssessment(null);
+    setNutritionError(null);
+  }
+
+  async function calculateNutrition() {
+    const ingredients = preparations.flatMap((preparation) =>
+      preparation.ingredients.map((ingredient) => ({ ...ingredient, preparationName: preparation.name })),
+    );
+    if (ingredients.length === 0) {
+      setNutritionError("Add ingredients before calculating nutrition.");
+      return;
+    }
+    if (ingredients.some((ingredient) => !ingredient.foodRecordId || !ingredient.preparationState)) {
+      setNutritionError("Select a verified food record and preparation state for every ingredient first.");
+      return;
+    }
+    if (ingredients.some((ingredient) => !ingredient.amount.trim())) {
+      setNutritionError("Add an edible weight for every ingredient, such as 120 g.");
+      return;
+    }
+
+    setNutritionLoading(true);
+    setNutritionError(null);
+    setNutritionAssessment(null);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Please sign in again before calculating nutrition.");
+      const response = await fetch("/api/kitchen/nutrition/calculate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + data.session.access_token,
+        },
+        body: JSON.stringify({
+          servings: servings.trim(),
+          ingredientUses: ingredients.map((ingredient) => ({
+            id: ingredient.id,
+            foodRecordId: ingredient.foodRecordId,
+            amount: ingredient.amount,
+            preparationState: ingredient.preparationState,
+          })),
+        }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload?.assessment) {
+        throw new Error(typeof payload?.error === "string" ? payload.error : "Nutrition could not be calculated from the selected records.");
+      }
+      setNutritionAssessment(payload.assessment as NutritionAssessment);
+    } catch (error) {
+      setNutritionError(error instanceof Error ? error.message : "Nutrition calculation is temporarily unavailable.");
+    } finally {
+      setNutritionLoading(false);
+    }
+  }
+
   function reset() {
     setSessionId(null);
     setSessionRevision(null);
@@ -729,6 +891,11 @@ export default function AhuvaKitchen() {
     invalidateReview();
     setSharedIngredientDraft("");
     setSharedPreparationIds([]);
+    setFoodSearchResults({});
+    setFoodSearchErrors({});
+    setFoodSearchLoadingId(null);
+    setNutritionAssessment(null);
+    setNutritionError(null);
     idCounter.current = 0;
   }
 
@@ -1078,54 +1245,83 @@ export default function AhuvaKitchen() {
                   {preparation.ingredients.length > 0 ? (
                     <ul className="mt-3 space-y-2">
                       {preparation.ingredients.map((ingredient) => (
-                        <li
-                          key={ingredient.id}
-                          className="flex items-center justify-between gap-3 rounded-xl bg-[#E8EFE5] px-3 py-2 text-xs text-[#315B49]"
-                        >
-                          <span>
-                            <span className="font-medium">{ingredient.name}</span>
-                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <li key={ingredient.id} className="rounded-xl bg-[#E8EFE5] px-3 py-3 text-xs text-[#315B49]">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0 flex-1">
                               <input
-                              aria-label={`Amount of ${ingredient.name} in ${preparation.name}`}
-                              value={ingredient.amount}
-                              onChange={(event) =>
-                                updateIngredientAmount(
-                                  preparation.id,
-                                  ingredient.id,
-                                  event.target.value,
-                                )
-                              }
-                              placeholder="Amount (optional)"
-                              className="w-36 rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                aria-label={"Ingredient name in " + preparation.name}
+                                value={ingredient.name}
+                                onChange={(event) => updateIngredientName(preparation.id, ingredient.id, event.target.value)}
+                                className="w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs font-medium text-[#315B49] outline-none focus:border-[#789780]"
                               />
-                              <select
-                                aria-label={`Preparation state of ${ingredient.name} in ${preparation.name}`}
-                                value={ingredient.preparationState ?? ""}
-                                onChange={(event) => updateIngredientPreparationState(
-                                  preparation.id,
-                                  ingredient.id,
-                                  event.target.value === "" ? undefined : event.target.value as Ingredient["preparationState"],
+                              <div className="mt-2 flex flex-wrap items-center gap-2">
+                                <input
+                                  aria-label={"Amount of " + ingredient.name + " in " + preparation.name}
+                                  value={ingredient.amount}
+                                  onChange={(event) => updateIngredientAmount(preparation.id, ingredient.id, event.target.value)}
+                                  placeholder="Edible weight (e.g. 120 g)"
+                                  className="w-44 rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                />
+                                <select
+                                  aria-label={"Preparation state of " + ingredient.name + " in " + preparation.name}
+                                  value={ingredient.preparationState ?? ""}
+                                  onChange={(event) => updateIngredientPreparationState(
+                                    preparation.id,
+                                    ingredient.id,
+                                    event.target.value === "" ? undefined : event.target.value as Ingredient["preparationState"],
+                                  )}
+                                  className="max-w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs text-[#64796C] outline-none focus:border-[#789780]"
+                                >
+                                  <option value="">Preparation state (not specified)</option>
+                                  <option value="raw">Raw</option>
+                                  <option value="cooked">Cooked</option>
+                                  <option value="processed">Processed</option>
+                                  <option value="prepared">Prepared</option>
+                                </select>
+                              </div>
+                              <div className="mt-3 rounded-lg border border-white/80 bg-white/70 p-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-[11px] font-semibold text-[#315B49]">
+                                    {ingredient.foodRecordName ? "Matched: " + ingredient.foodRecordName : "Verified food record not selected"}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => void findFoodMatches(preparation.id, ingredient.id)}
+                                    disabled={foodSearchLoadingId === ingredient.id}
+                                    className="rounded-full border border-[#A9BBA8] px-3 py-1.5 text-[11px] font-semibold text-[#315B49] disabled:opacity-40"
+                                  >
+                                    {foodSearchLoadingId === ingredient.id ? "Searching…" : "Find verified food"}
+                                  </button>
+                                </div>
+                                {foodSearchResults[ingredient.id]?.length > 0 && (
+                                  <div className="mt-2 space-y-1">
+                                    {foodSearchResults[ingredient.id].map((candidate) => (
+                                      <button
+                                        key={candidate.id}
+                                        type="button"
+                                        onClick={() => selectFoodMatch(preparation.id, ingredient.id, candidate)}
+                                        className="flex w-full items-center justify-between gap-2 rounded-lg bg-[#F5F8F3] px-2 py-2 text-left text-[11px] text-[#315B49] hover:bg-[#E8EFE5]"
+                                      >
+                                        <span>{candidate.canonicalName}</span>
+                                        <span className="shrink-0 text-[#718477]">{candidate.preparationState}</span>
+                                      </button>
+                                    ))}
+                                  </div>
                                 )}
-                                className="max-w-full rounded-lg border border-[#DCE4DA] bg-white px-2 py-1 text-xs text-[#64796C] outline-none focus:border-[#789780]"
-                              >
-                                <option value="">Preparation state (not specified)</option>
-                                <option value="raw">Raw</option>
-                                <option value="cooked">Cooked</option>
-                                <option value="processed">Processed</option>
-                                <option value="prepared">Prepared</option>
-                              </select>
+                                {foodSearchErrors[ingredient.id] && (
+                                  <p className="mt-2 text-[11px] leading-4 text-[#8A5B3D]" role="status">{foodSearchErrors[ingredient.id]}</p>
+                                )}
+                              </div>
                             </div>
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              removeIngredient(preparation.id, ingredient.id)
-                            }
-                            aria-label={`Remove ${ingredient.name} from ${preparation.name}`}
-                            className="shrink-0 px-1 font-bold"
-                          >
-                            ×
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => removeIngredient(preparation.id, ingredient.id)}
+                              aria-label={"Remove " + ingredient.name + " from " + preparation.name}
+                              className="shrink-0 px-1 font-bold text-[#718477]"
+                            >
+                              ×
+                            </button>
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -1423,11 +1619,55 @@ export default function AhuvaKitchen() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs leading-5 text-[#87958A]">
-                  Verified nutrition assessment and Ahuva’s two Guidance areas
-                  are not connected yet. No nutrient estimates or cardiovascular
-                  conclusions have been generated.
-                </p>
+                <div className="mt-4 rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-[#315B49]">Verified nutrition</p>
+                      <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718477]">
+                        Select an exact food record for each ingredient and enter its edible weight. Pot Math calculates from source-backed values only; it does not guess volume-to-weight conversions.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void calculateNutrition()}
+                      disabled={nutritionLoading}
+                      className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#315B49] disabled:opacity-40"
+                    >
+                      {nutritionLoading ? "Calculating…" : "Calculate nutrition"}
+                    </button>
+                  </div>
+                  {nutritionError && <p className="mt-3 text-xs leading-5 text-[#8A5B3D]" role="alert">{nutritionError}</p>}
+                  {nutritionAssessment && (
+                    <div className="mt-4">
+                      <p className="text-xs font-semibold text-[#315B49]">
+                        {nutritionAssessment.status === "complete"
+                          ? "All requested nutrient totals are complete."
+                          : nutritionAssessment.status === "blocked"
+                            ? "This calculation was blocked because a source or ingredient did not pass validation."
+                            : "Some nutrient totals are incomplete. Missing values have not been estimated."}
+                      </p>
+                      <ul className="mt-2 divide-y divide-[#E5EAE2]">
+                        {nutritionAssessment.nutrients.map((item) => (
+                          <li key={item.nutrientName} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                            <span className="font-medium text-[#526B5A]">{item.nutrientName}</span>
+                            <span className="text-right text-[#315B49]">
+                              {item.status === "complete" && item.total !== null
+                                ? item.total.toFixed(1) + " " + (item.unit ?? "")
+                                : "Incomplete source coverage"}
+                              {item.perServing !== null && item.perServing !== undefined && (
+                                <span className="block text-[10px] text-[#718477]">Per person: {item.perServing.toFixed(1)} {item.unit ?? ""}</span>
+                              )}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-2 text-[10px] leading-4 text-[#87958A]">
+                        Source: {nutritionAssessment.source.name}, {nutritionAssessment.source.version}. {nutritionAssessment.servings ? "Per-person values use the serving count you entered." : "Per-person values are not shown because a numeric serving count was not provided."}
+                      </p>
+                      <p className="mt-1 text-[10px] leading-4 text-[#87958A]">{nutritionAssessment.source.attribution}</p>
+                    </div>
+                  )}
+                </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     type="button"
