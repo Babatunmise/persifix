@@ -146,6 +146,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   }
   const seenPreparationIds = new Set();
   const preparationGuidance = [];
+  const expectedGuidanceServings = options.expectedServings === undefined || options.expectedServings === null || options.expectedServings === "" ? "" : String(options.expectedServings);
   for (let index = 0; index < rawPreparationGuidance.length; index += 1) {
     const item = rawPreparationGuidance[index];
     const expectedItem = expectedPreparations?.[index];
@@ -183,7 +184,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
           typeof itemPlan.servings !== "string") {
         return { ok: false, reason: "invalid_preparation_guidance_plan" };
       }
-      if (itemPlan.servings !== (expectedServings ?? "")) {
+      if (itemPlan.servings !== expectedGuidanceServings) {
         return { ok: false, reason: "preparation_guidance_serving_count_drift" };
       }
       const itemIngredients = [];
