@@ -28,7 +28,7 @@ async function authorizeGitHubWorkflow(req: Request) {
     payload.repository !== "Babatunmise/persifix" ||
     payload.ref !== "refs/heads/feat/ahuva-kitchen-studio-completion" ||
     payload.workflow_ref !== EXPECTED_WORKFLOW_REF ||
-    payload.event_name !== "push"
+    !["push", "workflow_dispatch"].includes(String(payload.event_name))
   ) {
     throw new Error("github_workflow_not_authorized");
   }

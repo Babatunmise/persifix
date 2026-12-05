@@ -8,6 +8,7 @@ on:
       - scripts/import_cnf_2026.py
       - .github/workflows/ahuva-cnf-import.yml
       - supabase/functions/cnf-2026-import/index.ts
+  workflow_dispatch:
 
 permissions:
   contents: read
