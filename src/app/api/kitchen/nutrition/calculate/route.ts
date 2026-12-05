@@ -11,7 +11,8 @@ import { parseEdibleMassGrams } from "@/lib/ahuva/nutrition-input.mjs";
 
 export const runtime = "nodejs";
 
-const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
+type PreparationState = "raw" | "cooked" | "processed" | "prepared";
+const PREPARATION_STATES = new Set<PreparationState>(["raw", "cooked", "processed", "prepared"]);
 const NUTRIENT_CODES = ["307", "306", "291", "606", "204", "208", "203"];
 const BLOCKED_QUALITY_CLASSES = new Set(["assumed_zero", "provisional", "industry_unverified", "survey_legacy"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
   }
 
   const seenUseIds = new Set<string>();
-  const requestedUses: Array<{ id: string; foodRecordId: string; preparationState: string; edibleMassGrams: number }> = [];
+  const requestedUses: Array<{ id: string; foodRecordId: string; preparationState: PreparationState; edibleMassGrams: number }> = [];
   for (const raw of body.ingredientUses) {
     if (!isRecord(raw) || typeof raw.id !== "string" || raw.id.trim().length === 0 || raw.id.length > 80 || seenUseIds.has(raw.id)) {
       return jsonError("One or more ingredient references are invalid.", 400);
@@ -56,7 +57,7 @@ export async function POST(req: NextRequest) {
     if (edibleMassGrams === null) {
       return jsonError("Enter an edible weight such as 120 g, 4 oz or 0.5 lb. Cups, spoons, pieces and servings are not converted without a verified food-specific portion.", 400);
     }
-    requestedUses.push({ id: raw.id, foodRecordId: raw.foodRecordId, preparationState: raw.preparationState, edibleMassGrams });
+    requestedUses.push({ id: raw.id, foodRecordId: raw.foodRecordId, preparationState: raw.preparationState as PreparationState, edibleMassGrams });
   }
 
   const foodIds = [...new Set(requestedUses.map((use) => use.foodRecordId))];
