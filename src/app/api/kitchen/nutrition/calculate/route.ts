@@ -11,7 +11,8 @@ import { calculateMealNutrients } from "@/lib/ahuva/pot-math.mjs";
 import { validateFoodCompositionRecord } from "@/lib/ahuva/food-composition.mjs";
 
 const INTERNAL_NUTRIENTS = ["307", "306", "204", "606", "291", "208", "203"];
-const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
+type PreparationState = "raw" | "cooked" | "processed" | "prepared";
+const PREPARATION_STATES = new Set<PreparationState>(["raw", "cooked", "processed", "prepared"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseEdibleMassGrams(value: string): number | null {
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
     return jsonError("Add between one and forty ingredients before calculating nutrition.", 400);
   }
 
-  const uses = [];
+  const uses: Array<{ id: string; foodRecordId: string; edibleMassGrams: number; preparationState: PreparationState }> = [];
   const seenIds = new Set<string>();
   for (const item of body.ingredientUses) {
     if (!isRecord(item) || !safeString(item.id, 100) || !safeString(item.foodRecordId, 80) || !UUID_PATTERN.test(item.foodRecordId)) {
@@ -66,7 +67,7 @@ export async function POST(request: NextRequest) {
       id: item.id.trim(),
       foodRecordId: item.foodRecordId,
       edibleMassGrams: mass,
-      preparationState: item.preparationState,
+      preparationState: item.preparationState as PreparationState,
     });
   }
 
@@ -124,7 +125,7 @@ export async function POST(request: NextRequest) {
     return jsonError("The nutrition catalogue is incomplete. Calculations are unavailable.", 503);
   }
 
-  const ingredientUses = [];
+  const ingredientUses: Array<{ id: string; edibleMassGrams: number; preparationState: PreparationState; foodRecord: object }> = [];
   const matchedFoods = [];
   for (const use of uses) {
     const food = foodById.get(use.foodRecordId);
@@ -189,7 +190,12 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const calculation = calculateMealNutrients({ ingredientUses, nutrientIds });
+  const calculation = calculateMealNutrients({ ingredientUses, nutrientIds }) as {
+    status: string;
+    calculation?: string;
+    massBasis?: string;
+    nutrients: Array<Record<string, unknown>>;
+  };
   const servingsText = safeString(body.servings, 3) ? body.servings.trim() : "";
   const servingCount = /^\d{1,3}$/.test(servingsText) ? Number(servingsText) : null;
   const nutrientResults = calculation.nutrients.map((nutrient: Record<string, unknown>) => {
@@ -207,8 +213,8 @@ export async function POST(request: NextRequest) {
     ok: true,
     assessment: {
       status: calculation.status,
-      calculation: calculation.calculation,
-      massBasis: calculation.massBasis,
+      calculation: calculation.calculation ?? null,
+      massBasis: calculation.massBasis ?? null,
       servings: servingCount && servingCount > 0 ? servingCount : null,
       nutrients: nutrientResults,
       matchedFoods,
