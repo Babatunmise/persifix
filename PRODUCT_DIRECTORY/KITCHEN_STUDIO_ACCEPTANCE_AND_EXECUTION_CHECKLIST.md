@@ -878,3 +878,11 @@ Grocery List CRUD is not full Grocery Intelligence. Pantry CRUD is not full pant
 - The E2E script calls the `.vercel.app` branch alias with only the Supabase test-user bearer token. That token authenticates the application user but does not bypass Vercel's deployment-level SSO protection. The observed 401 at `/api/kitchen/session` is therefore consistent with the Preview being blocked before the application route is reached.
 - Do not disable Vercel SSO or weaken deployment protection. The E2E workflow needs a narrowly scoped, time-limited Vercel automation bypass or an approved trusted-source/OIDC mechanism, with the credential held only in the CI secret store. The existing IP-bypass feature is not available on the current Vercel team plan and is not the recommended path.
 - No bypass secret, share link, protection override or SSO setting was created or changed.
+
+
+## 14. CI checkpoint correction — 5 December 2026
+
+- The latest completed **Ahuva Phase 1 validation** on the implementation branch is run [#47516115262](https://github.com/Babatunmise/persifix/actions/runs/47516115262), which passed on commit `fd3e30a109d8e59ae32e602f4cefe694644de207`.
+- Run #47515977261 on `b531aa39396062d7d0208a5c67ce83862c38b135` also passed, but it is an earlier run and should not be described as the latest.
+- The current deployed PR head `c44ced870b392176b7859dc7df9e95f7c720cbea` has no matching full Ahuva Phase 1 validation run. The targeted `deepseek-failure.mjs` unit test passed 4/4 locally.
+- E2E runs #47516112038 and #47521090207 both failed before entering the test's provider-request sequence, as documented above.
