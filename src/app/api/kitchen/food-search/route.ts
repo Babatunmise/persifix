@@ -1,59 +1,67 @@
 import { NextRequest } from "next/server";
-import { authenticateRequest, enforceRateLimit, jsonError, safeString } from "@/lib/api-security";
+import {
+  authenticateRequest,
+  enforceRateLimit,
+  jsonError,
+} from "@/lib/api-security";
+import { normalizeFoodSearchTerm } from "@/lib/ahuva/nutrition-input.mjs";
+
+export const runtime = "nodejs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 
-export async function GET(request: NextRequest) {
-  const auth = await authenticateRequest(request);
+export async function GET(req: NextRequest) {
+  const auth = await authenticateRequest(req);
   if (auth instanceof Response) return auth;
-  const rateLimit = await enforceRateLimit(auth.supabase, "kitchen");
-  if (rateLimit) return rateLimit;
+  const limited = await enforceRateLimit(auth.supabase, "kitchen");
+  if (limited) return limited;
 
-  const rawQuery = request.nextUrl.searchParams.get("name");
-  if (!safeString(rawQuery, 120)) return jsonError("Enter an ingredient name to search.", 400);
-  const query = rawQuery.replace(/[\\%_]/g, " ").replace(/\s+/g, " ").trim();
-  if (query.length < 2) return jsonError("Enter at least two characters.", 400);
-
-  const requestedState = request.nextUrl.searchParams.get("preparationState");
-  if (requestedState && !PREPARATION_STATES.has(requestedState)) {
-    return jsonError("Choose a valid preparation state.", 400);
+  const name = normalizeFoodSearchTerm(req.nextUrl.searchParams.get("name") ?? "");
+  const preparationState = req.nextUrl.searchParams.get("preparationState") ?? "";
+  if (name.length < 2) return jsonError("Enter at least two letters to search verified food records.", 400);
+  if (!PREPARATION_STATES.has(preparationState)) {
+    return jsonError("Choose a supported preparation state before searching.", 400);
   }
 
-  const { data: source, error: sourceError } = await auth.supabase
-    .from("ahuva_nutrition_sources")
-    .select("id,dataset_name,dataset_version,review_status,import_status")
-    .eq("provider", "Health Canada")
-    .eq("dataset_name", "Canadian Nutrient File")
-    .eq("dataset_version", "2026")
-    .eq("review_status", "approved")
-    .eq("import_status", "completed")
-    .maybeSingle();
-
-  if (sourceError || !source) return jsonError("Verified food references are temporarily unavailable.", 503);
-
-  let foodQuery = auth.supabase
+  const { data: foods, error: foodError } = await auth.supabase
     .from("ahuva_foods")
-    .select("id,canonical_name,preparation_state,food_group,source_record_id")
-    .eq("source_id", source.id)
+    .select("id,canonical_name,preparation_state,food_group,source_id,source_record_id")
     .eq("record_status", "verified")
-    .not("preparation_state", "is", null)
-    .ilike("canonical_name", `%${query}%`)
-    .order("canonical_name", { ascending: true })
-    .limit(10);
+    .eq("preparation_state", preparationState)
+    .ilike("canonical_name", `%${name}%`)
+    .limit(30);
 
-  if (requestedState) foodQuery = foodQuery.eq("preparation_state", requestedState);
-  const { data, error } = await foodQuery;
-  if (error) return jsonError("Food references could not be searched. Please try again.", 503);
+  if (foodError) return jsonError("Verified food records are temporarily unavailable.", 503);
+  if (!foods?.length) return Response.json({ candidates: [] }, { headers: { "Cache-Control": "no-store" } });
 
-  return Response.json({
-    candidates: (data ?? []).map((food) => ({
+  const sourceIds = [...new Set(foods.map((food: any) => food.source_id).filter((id: unknown): id is string => typeof id === "string"))];
+  if (!sourceIds.length) return Response.json({ candidates: [] }, { headers: { "Cache-Control": "no-store" } });
+
+  const { data: sources, error: sourceError } = await auth.supabase
+    .from("ahuva_nutrition_sources")
+    .select("id,review_status,permitted_storage,permitted_redistribution")
+    .in("id", sourceIds)
+    .eq("review_status", "approved")
+    .eq("permitted_storage", true)
+    .eq("permitted_redistribution", true);
+
+  if (sourceError) return jsonError("Food-source approval could not be verified.", 503);
+  const approvedSourceIds = new Set((sources ?? []).map((source: any) => source.id));
+  const candidates = foods
+    .filter((food: any) => approvedSourceIds.has(food.source_id) && typeof food.source_record_id === "string" && food.source_record_id.length > 0)
+    .map((food: any) => ({
       id: food.id,
       canonicalName: food.canonical_name,
       preparationState: food.preparation_state,
-      foodGroup: food.food_group,
+      foodGroup: food.food_group ?? null,
       sourceRecordId: food.source_record_id,
-    })),
-    source: { name: source.dataset_name, version: source.dataset_version },
-    matching: "candidate_search_only_user_must_select_exact_record",
-  });
+    }))
+    .sort((a: any, b: any) => {
+      const aExact = a.canonicalName.toLocaleLowerCase() === name.toLocaleLowerCase() ? 0 : 1;
+      const bExact = b.canonicalName.toLocaleLowerCase() === name.toLocaleLowerCase() ? 0 : 1;
+      return aExact - bExact || a.canonicalName.localeCompare(b.canonicalName);
+    })
+    .slice(0, 12);
+
+  return Response.json({ candidates }, { headers: { "Cache-Control": "no-store" } });
 }
