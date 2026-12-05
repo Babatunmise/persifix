@@ -24,7 +24,7 @@ const TOP_LEVEL_KEYS = new Set([
  * product responsibilities.
  *
  * @param {unknown} value
- * @param {{requirePlan?: boolean, expectedServings?: string|number|null}} [options]
+ * @param {{requirePlan?: boolean, expectedServings?: string|number|null, expectedPreparations?: Array<{id:string,name:string,intendedUse?:string|null}>}} [options]
  * @returns {{ok: true, value: object}|{ok: false, reason: string}}
  */
 export function normalizeCookingAssistantResponse(value, options = {}) {
