@@ -11,6 +11,7 @@ import {
 } from "@/lib/api-security";
 import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
+import { classifyDeepSeekFailure, deepSeekFailureMessage } from "@/lib/ahuva/deepseek-failure.mjs";
 
 export const runtime = "nodejs";
 
@@ -84,6 +85,8 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: "deepseek-flash",
+        // Structured extraction is faster and more predictable without hidden reasoning.
+        thinking: { type: "disabled" },
         // One-time opaque ID isolates this request cache without sending a Sanctos account identifier.
         user_id: randomUUID(),
         messages: [
@@ -100,7 +103,15 @@ export async function POST(req: NextRequest) {
       signal: AbortSignal.timeout(15_000),
     });
 
-    if (!response.ok) return jsonError("Ahuva could not reach its understanding service. Please try again.", 502);
+    if (!response.ok) {
+      const providerPayload = await response.clone().json().catch(() => null);
+      const category = classifyDeepSeekFailure(response.status, providerPayload);
+      console.error("[ahuva-understanding] DeepSeek request rejected", {
+        status: response.status,
+        category,
+      });
+      return jsonError(deepSeekFailureMessage(category), 502);
+    }
 
     const data: unknown = await response.json();
     if (!isRecord(data) || !Array.isArray(data.choices) || data.choices.length !== 1) {

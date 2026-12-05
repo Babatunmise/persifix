@@ -11,6 +11,7 @@ import {
 } from "@/lib/api-security";
 import { normalizeCookingAssistantResponse } from "@/lib/ahuva/cooking-assistant-contract.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
+import { classifyDeepSeekFailure, deepSeekFailureMessage } from "@/lib/ahuva/deepseek-failure.mjs";
 
 export const runtime = "nodejs";
 
@@ -235,6 +236,8 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         model: "deepseek-flash",
+        // Structured cooking assistance is faster and more predictable without hidden reasoning.
+        thinking: { type: "disabled" },
         // One-time opaque ID isolates this request cache without sending a Sanctos account identifier.
         user_id: randomUUID(),
         messages: [
@@ -252,8 +255,13 @@ export async function POST(req: NextRequest) {
     });
 
     if (!response.ok) {
-      console.error("[ahuva-cooking] provider request failed", { status: response.status });
-      return jsonError("Ahuva could not complete that cooking response. Please try again.", 502);
+      const providerPayload = await response.clone().json().catch(() => null);
+      const category = classifyDeepSeekFailure(response.status, providerPayload);
+      console.error("[ahuva-cooking] DeepSeek request rejected", {
+        status: response.status,
+        category,
+      });
+      return jsonError(deepSeekFailureMessage(category), 502);
     }
 
     const data: unknown = await response.json();
