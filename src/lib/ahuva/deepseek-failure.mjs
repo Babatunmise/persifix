@@ -35,3 +35,17 @@ export function deepSeekFailureMessage(category) {
       return "Ahuva couldn't process this meal just now. Please try again.";
   }
 }
+
+/**
+ * Return only short, allowlisted provider diagnostic identifiers.
+ * Provider message text and arbitrary values must never enter application logs.
+ * @param {unknown} value
+ */
+export function safeProviderDiagnosticField(value) {
+  if (typeof value !== "string") return "unavailable";
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 64 || !/^[a-zA-Z0-9_.:-]+$/.test(trimmed)) {
+    return "unavailable";
+  }
+  return trimmed;
+}

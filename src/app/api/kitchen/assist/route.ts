@@ -11,7 +11,7 @@ import {
 } from "@/lib/api-security";
 import { normalizeCookingAssistantResponse } from "@/lib/ahuva/cooking-assistant-contract.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
-import { classifyDeepSeekFailure, deepSeekFailureMessage } from "@/lib/ahuva/deepseek-failure.mjs";
+import { classifyDeepSeekFailure, deepSeekFailureMessage, safeProviderDiagnosticField } from "@/lib/ahuva/deepseek-failure.mjs";
 
 export const runtime = "nodejs";
 
@@ -257,9 +257,12 @@ export async function POST(req: NextRequest) {
     if (!response.ok) {
       const providerPayload = await response.clone().json().catch(() => null);
       const category = classifyDeepSeekFailure(response.status, providerPayload);
+      const providerError = isRecord(providerPayload) && isRecord(providerPayload.error) ? providerPayload.error : null;
       console.error("[ahuva-cooking] DeepSeek request rejected", {
         status: response.status,
         category,
+        providerType: safeProviderDiagnosticField(providerError?.type),
+        providerCode: safeProviderDiagnosticField(providerError?.code),
       });
       return jsonError(deepSeekFailureMessage(category), 502);
     }

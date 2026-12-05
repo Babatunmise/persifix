@@ -33,3 +33,14 @@ test("does not echo provider error details into user-facing messages", () => {
   );
   assert.equal(message.includes(secret), false);
 });
+
+import { safeProviderDiagnosticField } from "./deepseek-failure.mjs";
+
+test("provider diagnostic fields retain only short safe identifiers", () => {
+  assert.equal(safeProviderDiagnosticField("invalid_request_error"), "invalid_request_error");
+  assert.equal(safeProviderDiagnosticField("bad-request:format"), "bad-request:format");
+  assert.equal(safeProviderDiagnosticField(undefined), "unavailable");
+  assert.equal(safeProviderDiagnosticField("private meal text"), "unavailable");
+  assert.equal(safeProviderDiagnosticField("x".repeat(65)), "unavailable");
+  assert.equal(safeProviderDiagnosticField("secret\nprovider payload"), "unavailable");
+});

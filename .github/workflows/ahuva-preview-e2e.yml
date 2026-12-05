@@ -1,19 +1,13 @@
 name: Ahuva Preview end-to-end validation
 
 on:
-  push:
-    branches:
-      - feat/ahuva-kitchen-studio-completion
-    paths:
-      - ".github/workflows/ahuva-preview-e2e.yml"
-      - "scripts/ahuva_preview_e2e.py"
-      - "supabase/functions/ahuva-e2e-auth/**"
-      - "supabase/migrations/**"
-      - "src/app/api/kitchen/**"
-      - "src/components/AhuvaKitchen.tsx"
-      - "src/components/KitchenStudioSection.tsx"
-      - "src/lib/ahuva/nutrition-input.mjs"
   workflow_dispatch:
+    inputs:
+      run_external_provider_tests:
+        description: "Enable only after the founder has explicitly approved this exact Preview test."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -25,6 +19,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: ${{ inputs.run_external_provider_tests == true }}
     name: Authenticated Cooking and Kitchen Studio journey
     runs-on: ubuntu-latest
     timeout-minutes: 25
