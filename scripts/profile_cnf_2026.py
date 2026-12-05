@@ -180,8 +180,15 @@ def main() -> int:
             clean(row.get("Measure_Type_Code")): clean(row.get("Measure_Type_Description_EN"))
             for row in measure_types
         }
+        measure_name_code_key = next((key for key in measure_names[0] if key.strip().lower() == "measure_code"), None) if measure_names else None
+        measure_name_description_key = next(
+            (key for key in measure_names[0] if "measure" in key.lower() and "description" in key.lower() and key.lower().endswith("_en")),
+            None,
+        ) if measure_names else None
+        if not measure_name_code_key or not measure_name_description_key:
+            raise RuntimeError(f"Measure Name field mapping not recognised: {list(measure_names[0].keys()) if measure_names else []}")
         measure_name_by_code = {
-            clean(row.get("Measure_Code")): clean(row.get("Measure_Description_&_Unit_EN"))
+            clean(row.get(measure_name_code_key)): clean(row.get(measure_name_description_key))
             for row in measure_names
         }
         measure_type_distribution: Counter[str] = Counter()
@@ -238,6 +245,12 @@ def main() -> int:
         measure_weights = [float(row["weight_g"]) for row in eligible_measure_rows]
         measure_quality = {
             "measure_type_distribution": dict(measure_type_distribution),
+            "measure_name_fields": list(measure_names[0].keys()) if measure_names else [],
+            "measure_weight_fields": list(measures[0].keys()) if measures else [],
+            "measure_type_fields": list(measure_types[0].keys()) if measure_types else [],
+            "measure_name_description_field": measure_name_description_key,
+            "measure_name_samples": measure_names[:10],
+            "measure_weight_samples": measures[:10],
             "eligible_user_defined_rows_after_duplicate_exclusion": len(eligible_measure_rows),
             "eligible_foods": len({str(row["food_code"]) for row in eligible_measure_rows}),
             "eligible_measure_codes": len({str(row["measure_code"]) for row in eligible_measure_rows}),
