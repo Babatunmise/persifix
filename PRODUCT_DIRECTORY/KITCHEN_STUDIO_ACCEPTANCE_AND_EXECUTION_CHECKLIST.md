@@ -870,3 +870,11 @@ Grocery List CRUD is not full Grocery Intelligence. Pantry CRUD is not full pant
 3. Resolve the Preview authentication 401 without weakening authentication or deployment protection.
 4. Obtain fresh founder approval for the exact synthetic DeepSeek payload and one Preview E2E run.
 5. Reassess PR #17's base and mergeability; retarget only with founder approval. No merge, release, Production action, schema migration, data import or provider request was performed in this audit.
+
+
+## 13. Preview authentication 401 — root cause confirmed — 5 December 2026
+
+- Vercel project settings show SSO Protection enabled for `all_except_custom_domains`; password protection and trusted-IP restrictions are disabled.
+- The E2E script calls the `.vercel.app` branch alias with only the Supabase test-user bearer token. That token authenticates the application user but does not bypass Vercel's deployment-level SSO protection. The observed 401 at `/api/kitchen/session` is therefore consistent with the Preview being blocked before the application route is reached.
+- Do not disable Vercel SSO or weaken deployment protection. The E2E workflow needs a narrowly scoped, time-limited Vercel automation bypass or an approved trusted-source/OIDC mechanism, with the credential held only in the CI secret store. The existing IP-bypass feature is not available on the current Vercel team plan and is not the recommended path.
+- No bypass secret, share link, protection override or SSO setting was created or changed.
