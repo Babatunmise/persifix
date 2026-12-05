@@ -12,7 +12,7 @@ import { validateFoodCompositionRecord } from "@/lib/ahuva/food-composition.mjs"
 
 const INTERNAL_NUTRIENTS = ["307", "306", "204", "606", "291", "208", "203"];
 type PreparationState = "raw" | "cooked" | "processed" | "prepared";
-const PREPARATION_STATES = new Set<PreparationState>(["raw", "cooked", "processed", "prepared"]);
+const PREPARATION_STATES = new Set<string>(["raw", "cooked", "processed", "prepared"]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function parseEdibleMassGrams(value: string): number | null {
