@@ -12,7 +12,7 @@ import { parseEdibleMassGrams } from "@/lib/ahuva/nutrition-input.mjs";
 export const runtime = "nodejs";
 
 type PreparationState = "raw" | "cooked" | "processed" | "prepared";
-const PREPARATION_STATES = new Set<PreparationState>(["raw", "cooked", "processed", "prepared"]);
+const PREPARATION_STATES = new Set<string>(["raw", "cooked", "processed", "prepared"]);
 const NUTRIENT_CODES = ["307", "306", "291", "606", "204", "208", "203"];
 const BLOCKED_QUALITY_CLASSES = new Set(["assumed_zero", "provisional", "industry_unverified", "survey_legacy"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -80,11 +80,12 @@ export async function POST(req: NextRequest) {
   const sourceIds = [...new Set((foods ?? []).map((food: any) => food.source_id).filter((id: unknown): id is string => typeof id === "string"))];
   const { data: sources, error: sourceError } = await auth.supabase
     .from("ahuva_nutrition_sources")
-    .select("id,dataset_name,dataset_version,licence_name,attribution_text,permitted_storage,permitted_redistribution,review_status")
+    .select("id,dataset_name,dataset_version,licence_name,attribution_text,permitted_storage,permitted_redistribution,review_status,import_status")
     .in("id", sourceIds)
     .eq("review_status", "approved")
     .eq("permitted_storage", true)
-    .eq("permitted_redistribution", true);
+    .eq("permitted_redistribution", true)
+    .eq("import_status", "completed");
   if (sourceError) return jsonError("Food-source approval could not be verified.", 503);
   const sourceById = new Map((sources ?? []).map((source: any) => [source.id, source]));
   if (sourceById.size !== sourceIds.length) return jsonError("A selected food source is not approved for this calculation.", 409);
@@ -108,6 +109,8 @@ export async function POST(req: NextRequest) {
   const nutrientById = new Map((nutrientDefinitions ?? []).map((item: any) => [item.id, item]));
   const rowsByFood = new Map<string, any[]>();
   for (const row of compositionRows ?? []) {
+    const foodForRow: any = foodById.get(row.food_id);
+    if (!foodForRow || row.source_id !== foodForRow.source_id || row.preparation_state !== foodForRow.preparation_state) continue;
     if (BLOCKED_QUALITY_CLASSES.has(row.source_quality_class)) continue;
     if (Number(row.basis_quantity) !== 100 || row.basis_unit !== "g" || row.value === null || !Number.isFinite(Number(row.value)) || Number(row.value) < 0) continue;
     const definition: any = nutrientById.get(row.nutrient_id);
@@ -136,6 +139,9 @@ export async function POST(req: NextRequest) {
       foodId: food.id,
       foodName: food.canonical_name,
       sourceFoodId: food.source_record_id,
+      sourceFoodName: food.canonical_name,
+      sourceLanguage: "en",
+      sourceRegion: "CA",
       preparationState: food.preparation_state,
       source: {
         id: source.id,

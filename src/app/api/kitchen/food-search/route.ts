@@ -39,11 +39,12 @@ export async function GET(req: NextRequest) {
 
   const { data: sources, error: sourceError } = await auth.supabase
     .from("ahuva_nutrition_sources")
-    .select("id,review_status,permitted_storage,permitted_redistribution")
+    .select("id,review_status,permitted_storage,permitted_redistribution,import_status")
     .in("id", sourceIds)
     .eq("review_status", "approved")
     .eq("permitted_storage", true)
-    .eq("permitted_redistribution", true);
+    .eq("permitted_redistribution", true)
+    .eq("import_status", "completed");
 
   if (sourceError) return jsonError("Food-source approval could not be verified.", 503);
   const approvedSourceIds = new Set((sources ?? []).map((source: any) => source.id));

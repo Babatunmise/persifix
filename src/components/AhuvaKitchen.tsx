@@ -1270,7 +1270,7 @@ export default function AhuvaKitchen() {
                                   aria-label={"Amount of " + ingredient.name + " in " + preparation.name}
                                   value={ingredient.amount}
                                   onChange={(event) => updateIngredientAmount(preparation.id, ingredient.id, event.target.value)}
-                                  placeholder="Edible weight (e.g. 120 g)"
+                                  placeholder="Weight (e.g. 120 g or 4 oz)"
                                   className="w-44 rounded-lg border border-[#DCE4DA] bg-white px-2 py-2 text-xs text-[#64796C] outline-none focus:border-[#789780]"
                                 />
                                 <select
@@ -1635,7 +1635,7 @@ export default function AhuvaKitchen() {
                     <div>
                       <p className="text-sm font-semibold text-[#315B49]">Verified nutrition</p>
                       <p className="mt-1 max-w-2xl text-xs leading-5 text-[#718477]">
-                        Select an exact food record for each ingredient and enter its edible weight. Pot Math calculates from source-backed values only; it does not guess volume-to-weight conversions.
+                        Select an exact food record for each ingredient and enter its edible weight. Grams, ounces and pounds are supported; volume-to-weight conversion is not guessed. Pot Math calculates from source-backed values only.
                       </p>
                     </div>
                     <button
