@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   createSharedIngredientAssignments,
   splitPreparationName,
@@ -88,6 +88,147 @@ export default function AhuvaKitchen() {
   const [sharedPreparationIds, setSharedPreparationIds] = useState<string[]>([]);
   const [splitDraft, setSplitDraft] = useState<{ preparationId: string; first: string; second: string } | null>(null);
   const idCounter = useRef(0);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessionRevision, setSessionRevision] = useState<number | null>(null);
+  const [isSavingSession, setIsSavingSession] = useState(false);
+  const [sessionSaveMessage, setSessionSaveMessage] = useState<string | null>(null);
+  const [sessionSaveError, setSessionSaveError] = useState<string | null>(null);
+  const [pendingResume, setPendingResume] = useState<{
+    id: string;
+    revision: number;
+    plan_snapshot: Record<string, unknown>;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function findResumableSession() {
+      try {
+        const { data, error } = await supabase.auth.getSession();
+        if (error || !data.session?.access_token) return;
+        const response = await fetch("/api/kitchen/session", {
+          headers: { Authorization: `Bearer ${data.session.access_token}` },
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const saved = payload?.session;
+        if (
+          active &&
+          saved &&
+          typeof saved.id === "string" &&
+          Number.isInteger(saved.revision) &&
+          saved.plan_snapshot &&
+          typeof saved.plan_snapshot === "object" &&
+          saved.plan_snapshot.schemaVersion === 1 &&
+          typeof saved.plan_snapshot.mealDescription === "string" &&
+          Array.isArray(saved.plan_snapshot.preparations)
+        ) {
+          setPendingResume({
+            id: saved.id,
+            revision: saved.revision,
+            plan_snapshot: saved.plan_snapshot as Record<string, unknown>,
+          });
+        }
+      } catch {
+        // Recovery is optional; never block a new cooking session.
+      }
+    }
+    void findResumableSession();
+    return () => { active = false; };
+  }, []);
+
+  function restoreCookingSession() {
+    if (!pendingResume) return;
+    const snapshot = pendingResume.plan_snapshot;
+    const restoredPreparations = snapshot.preparations;
+    if (!Array.isArray(restoredPreparations) || restoredPreparations.length === 0) return;
+    setMealDescription(String(snapshot.mealDescription ?? ""));
+    setServings(String(snapshot.servings ?? ""));
+    setPreparations(restoredPreparations as Preparation[]);
+    setAiMessage(typeof snapshot.aiMessage === "string" ? snapshot.aiMessage : "");
+    setAiAmbiguities(Array.isArray(snapshot.aiAmbiguities) ? snapshot.aiAmbiguities as AiAmbiguity[] : []);
+    setAssistantMode(snapshot.assistantMode === "ahuvas-way" ? "ahuvas-way" : "your-way");
+    setAssistantResponse(snapshot.assistantResponse && typeof snapshot.assistantResponse === "object"
+      ? snapshot.assistantResponse as AssistantResponse
+      : null);
+    const restoredStage = snapshot.stage;
+    setStage(["review", "ingredients", "proportions", "clarification", "assistant"].includes(String(restoredStage))
+      ? restoredStage as Stage
+      : "review");
+    setReviewedInSession(snapshot.reviewedInSession === true);
+    setSessionId(pendingResume.id);
+    setSessionRevision(pendingResume.revision);
+    setPendingResume(null);
+    setSessionSaveMessage("Your previous Cooking session has been restored.");
+    idCounter.current = 1000;
+  }
+
+  async function saveCookingSession(saveRecipe: boolean) {
+    if (!mealDescription.trim() || preparations.length === 0 || isSavingSession) return;
+    setIsSavingSession(true);
+    setSessionSaveError(null);
+    setSessionSaveMessage(null);
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) {
+        throw new Error("Please sign in again before saving this Cooking session.");
+      }
+      const activeScreen = stage === "assistant"
+        ? "cook"
+        : stage === "entry"
+          ? "home"
+          : stage === "review"
+            ? "conversation"
+            : "plan";
+      const planSnapshot = {
+        schemaVersion: 1,
+        mealDescription: mealDescription.trim(),
+        servings: servings.trim(),
+        preparations: preparations.map(({ ingredientDraft, amountDraft, ...preparation }) => ({
+          ...preparation,
+          ingredientDraft: "",
+          amountDraft: "",
+        })),
+        stage,
+        reviewedInSession,
+        aiMessage,
+        aiAmbiguities,
+        assistantMode,
+        assistantResponse,
+      };
+      const response = await fetch("/api/kitchen/session", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          sessionId,
+          expectedRevision: sessionRevision,
+          mealDescription: mealDescription.trim(),
+          mealName: preparations.length === 1 ? preparations[0].name : mealDescription.trim().slice(0, 160),
+          servings: /^(?:[1-9]|1[0-9]|20)$/.test(servings.trim()) ? Number(servings.trim()) : null,
+          activeScreen,
+          planSnapshot,
+          contextPayload: { schemaVersion: 1, stage },
+          saveRecipe,
+          recipeTitle: saveRecipe
+            ? (preparations.length === 1 ? preparations[0].name : mealDescription.trim().slice(0, 120))
+            : null,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok || result?.ok !== true || typeof result.session_id !== "string") {
+        throw new Error(typeof result?.error === "string" ? result.error : "Ahuva could not save this session. Your work remains on screen.");
+      }
+      setSessionId(result.session_id);
+      setSessionRevision(Number.isInteger(result.revision) ? result.revision : null);
+      setSessionSaveMessage(saveRecipe ? "Your meal is saved in Saved Meals." : "Your Cooking session is saved. You can resume it later.");
+    } catch (error) {
+      setSessionSaveError(error instanceof Error ? error.message : "Ahuva could not save this session.");
+    } finally {
+      setIsSavingSession(false);
+    }
+  }
 
   const newId = () => {
     idCounter.current += 1;
@@ -566,6 +707,11 @@ export default function AhuvaKitchen() {
   }
 
   function reset() {
+    setSessionId(null);
+    setSessionRevision(null);
+    setSessionSaveMessage(null);
+    setSessionSaveError(null);
+    setPendingResume(null);
     setMealDescription("");
     setServings("");
     setAiMessage("");
@@ -609,6 +755,20 @@ export default function AhuvaKitchen() {
           Tell Ahuva about the whole meal. If it includes several dishes, you can
           review each one separately. You stay in control.
         </p>
+
+        {stage === "entry" && pendingResume && (
+          <section className="mt-6 rounded-2xl border border-[#DCE4DA] bg-white p-4" aria-label="Resume previous Cooking session">
+            <p className="text-sm font-semibold">You have a saved Cooking session.</p>
+            <p className="mt-1 text-xs leading-5 text-[#718477]">Continue where you left off, or start a new meal.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={restoreCookingSession} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white">Resume session</button>
+              <button type="button" onClick={() => setPendingResume(null)} className="rounded-full border border-[#DCE4DA] px-4 py-2.5 text-xs font-semibold text-[#526B5A]">Start fresh</button>
+            </div>
+          </section>
+        )}
+
+        {sessionSaveMessage && <p className="mt-4 text-sm text-[#315B49]" role="status">{sessionSaveMessage}</p>}
+        {sessionSaveError && <p className="mt-4 text-sm text-red-700" role="alert">{sessionSaveError}</p>}
 
         {stage === "entry" && (
           <form
@@ -1268,19 +1428,37 @@ export default function AhuvaKitchen() {
                   are not connected yet. No nutrient estimates or cardiovascular
                   conclusions have been generated.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAssistantError(null);
-                    setAssistantResponse(null);
-                    setAssistantConversation([]);
-                    setAssistantConsent(false);
-                    setStage("assistant");
-                  }}
-                  className="mt-4 rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
-                >
-                  Continue with Ahuva →
-                </button>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void saveCookingSession(false)}
+                    disabled={isSavingSession}
+                    className="rounded-full border border-[#315B49] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-40"
+                  >
+                    {isSavingSession ? "Saving…" : "Save progress"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void saveCookingSession(true)}
+                    disabled={isSavingSession}
+                    className="rounded-full border border-[#315B49] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-40"
+                  >
+                    Save to Saved Meals
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssistantError(null);
+                      setAssistantResponse(null);
+                      setAssistantConversation([]);
+                      setAssistantConsent(false);
+                      setStage("assistant");
+                    }}
+                    className="rounded-full bg-[#183D30] px-5 py-3 text-sm font-semibold text-white hover:bg-[#315B49]"
+                  >
+                    Continue with Ahuva →
+                  </button>
+                </div>
               </div>
             )}
           </section>
