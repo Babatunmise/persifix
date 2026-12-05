@@ -1284,3 +1284,40 @@ Supabase security advisors currently report: (1) an informational RLS-enabled ta
 2. Connect deterministic nutrition to Cooking using explicit food selection, approved provenance, explicit preparation state and known edible mass. Keep unsupported volume/household measures visibly unknown until source-defined portions are profiled and imported.
 3. Profile and implement source-defined portions and controlled aliases only with source/quality checks; never fuzzy-match silently.
 4. Finish user-facing module connections and acceptance tests. Keep Production, merge/release and additional spend separately gated.
+
+
+## Cooking nutrition integration checkpoint — 5 December 2026
+
+This checkpoint supersedes the preceding note that Pot Math was disconnected from the Cooking UI/API. The existing Cooking UI already contained verified-food selection and nutrition controls; the required backend routes were missing. They are now implemented on `feat/ahuva-kitchen-studio-completion`.
+
+### Implemented
+
+- `GET /api/kitchen/food-search`: authenticated and rate-limited search over verified food records whose source is approved for storage and redistribution. Search returns candidate records matching the selected preparation state; the user must explicitly select the exact record. No silent fuzzy match or automatic substitution.
+- `POST /api/kitchen/nutrition/calculate`: authenticated and rate-limited calculation using approved source records read under the user's Supabase session/RLS.
+- The route maps the selected food records and nutrient provenance into the existing deterministic `calculateMealNutrients` Pot Math engine. It calculates meal totals and per-serving values only when a numeric serving count is supplied.
+- Strict edible-mass parsing supports g, kg, mg, oz and lb. It rejects volume, count and serving descriptions rather than guessing volume-to-mass conversions.
+- Missing nutrient records remain incomplete. Blocked provenance classes are excluded. Source attribution is returned with the assessment.
+- The existing Cooking UI calls these routes, displays candidate selection and nutrition results, and clears a selected food record if the ingredient name or preparation state changes.
+
+### Verification
+
+- Latest implementation commit: [d5d5e124667412b42aa05bf7f1d3ca8982ae98e6](https://github.com/Babatunmise/persifix/commit/d5d5e124667412b42aa05bf7f1d3ca8982ae98e6).
+- GitHub Actions run [#47515161700](https://github.com/Babatunmise/persifix/actions/runs/47515161700) passed **142 tests**, lint, TypeScript checking and the full Next.js build.
+- Vercel Git-linked Preview for the exact commit reached READY: https://persifix-dql589qe6-babatunmises-projects.vercel.app (deployment `dpl_88t5nX6aNf1GY1dtRhutBTXqqdbh`).
+- The preceding Vercel build failure on commit `537b192e757f19a0798954411227abc2cc16d77e` was a TypeScript narrowing error. The preparation-state guard was corrected in the current commit; the latest deployment succeeded. Keep the failed attempt in the timeline as caught-and-corrected history.
+
+### Remaining limitations and acceptance boundary
+
+- The calculation uses the imported seven CNF nutrients and per-100g edible basis. The food-portion table and curated food-alias table remain empty; cups, tablespoons, pieces and household portions are not yet supported. Users must provide an explicit mass.
+- Only 3,312 of 5,993 CNF food records have an explicit preparation state. Food search only returns records with a supported explicit state; it does not guess for the remaining 2,681.
+- The current search returns candidate names from the CNF catalogue; global aliases, transliterations and broader food-source coverage remain future data work.
+- No authenticated end-to-end user journey has been completed. The Preview is READY and CI is green, but the founder still needs to verify sign-in, food selection, calculation, save/reopen/recovery and the actual DeepSeek request path with synthetic ordinary meal data.
+- All three Ahuva AI flags are enabled on the implementation branch's Preview only. The project-level encrypted Preview DeepSeek key remains configured; its value was not decrypted. This nutrition calculation is deterministic and does not call DeepSeek. No successful DeepSeek request is verified.
+- Production Supabase, Production AI, merge/release and additional spend remain separately gated. Do not send personal identifiers, diagnoses, medications, allergies or other sensitive health data through this Preview path.
+
+### Next actions
+
+1. Complete one authenticated synthetic Preview journey and capture evidence for DeepSeek, nutrition, save/reopen and recovery.
+2. Profile CNF measure-weight records before importing source-defined portions; keep any unverified measure unavailable.
+3. Add curated exact aliases only with source, language and region provenance and explicit user confirmation.
+4. Finish the remaining connected Kitchen Studio modules and founder acceptance.

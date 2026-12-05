@@ -726,3 +726,29 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - The nutrition helper remains disconnected from the UI/API. No meal-level nutrient total is currently delivered by Cooking.
 - No authenticated user journey or DeepSeek call has been verified. READY and CI success do not equal product acceptance.
 - Production Supabase, Production AI flags, Production deployment, PR merge/release and additional spend remain outside this approval.
+
+
+## Cooking nutrition backend checkpoint — 5 December 2026
+
+### Completed
+- [x] Authenticated, rate-limited food-search endpoint returns only verified foods from approved sources and the selected preparation state.
+- [x] Candidate food identity remains explicitly user-selected; ingredient name/state edits clear the prior selection.
+- [x] Authenticated nutrition-calculation endpoint calls deterministic Pot Math using approved source-backed nutrient records and RLS.
+- [x] Strict edible-mass parsing supports g, kg, mg, oz and lb; volume/count/serving conversions are refused without verified portions.
+- [x] Meal totals and numeric per-serving values are returned; missing nutrient coverage remains incomplete.
+- [x] CI run #47515161700 passed 142 tests, lint, TypeScript and full Next.js build.
+- [x] Latest Preview for commit d5d5e124667412b42aa05bf7f1d3ca8982ae98e6 reached READY.
+
+### Still required before acceptance
+- [ ] Authenticated founder test of food search, explicit candidate selection, calculation and visible provenance.
+- [ ] Authenticated test of DeepSeek meal interpretation/follow-up using ordinary synthetic cooking data only.
+- [ ] Authenticated save, reopen, Saved Meals and interrupted-session recovery test.
+- [ ] Profile and import only verified CNF source-defined portions; current portion table is empty.
+- [ ] Curate exact food aliases with language/region/source provenance; current alias table is empty.
+- [ ] Address 2,681 CNF records with unknown preparation state only through defensible user-confirmed matches; do not infer.
+- [ ] Complete remaining Pantry/Grocery Intelligence/Saved Meals user-facing integration and founder acceptance.
+
+### Guardrails
+- Current nutrition totals use seven CNF nutrients and explicit edible mass; unsupported household measures remain unavailable.
+- Preview AI gates are enabled only on the authorised implementation branch. No successful DeepSeek request is verified.
+- No Production database/AI/deployment, merge/release or additional spend is authorised by this checkpoint.

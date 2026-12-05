@@ -1050,3 +1050,15 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - Branch Preview AI gates/client flag are true; project-level encrypted Preview DeepSeek key exists. No authenticated DeepSeek request is verified; Production remains off.
 - Outstanding: deterministic Pot Math is not connected to UI/API; portions and aliases are empty; 2,681 foods lack explicit preparation state; household measures cannot be converted without verified portion records; Pantry/Grocery/Saved Meals full integration and end-to-end acceptance remain incomplete.
 - Supabase advisor notes: `private.api_rate_limits` has RLS enabled and no policies (deny-all); leaked-password protection is disabled. No Auth security setting was changed.
+
+
+## 5 December 2026 — Cooking nutrition endpoints connected
+
+- Added authenticated, rate-limited `GET /api/kitchen/food-search` and `POST /api/kitchen/nutrition/calculate` routes. The existing Cooking UI's food selection and nutrition controls now have backend endpoints.
+- Food search only returns verified records with approved source storage/redistribution status and the explicitly selected preparation state. Candidate selection remains user-confirmed; no silent fuzzy matching.
+- Nutrition route loads approved provenance-backed records under the user's Supabase session/RLS and calls deterministic Pot Math. Supports explicit mass units g/kg/mg/oz/lb only; volume/count/serving-to-mass inference is blocked. Missing nutrient values remain incomplete.
+- Latest commit [d5d5e124667412b42aa05bf7f1d3ca8982ae98e6](https://github.com/Babatunmise/persifix/commit/d5d5e124667412b42aa05bf7f1d3ca8982ae98e6). GitHub Actions [#47515161700](https://github.com/Babatunmise/persifix/actions/runs/47515161700) passed 142 tests, lint, TypeScript and full Next.js build.
+- Latest Vercel Preview reached READY: https://persifix-dql589qe6-babatunmises-projects.vercel.app, deployment `dpl_88t5nX6aNf1GY1dtRhutBTXqqdbh`.
+- Earlier build failure on commit `537b192e757f19a0798954411227abc2cc16d77e` due TypeScript narrowing was corrected in current commit; retain as caught-and-corrected history.
+- CNF source data remains 5,993 foods and 38,887 nutrient records. 3,312 foods have explicit preparation state; 2,681 remain unknown. Portion and alias tables are empty, so household measures and global aliases are not supported yet.
+- No authenticated end-to-end user journey or successful DeepSeek request has been verified. Preview AI flags are true only for the authorised implementation branch; production remains off.

@@ -665,3 +665,21 @@ The three Ahuva AI Preview gates/client flag are true for this implementation br
 2. Connect source-backed deterministic nutrition to Cooking, with explicit food confirmation, preparation state and known edible mass.
 3. Profile and import source-defined CNF portions and controlled exact aliases before supporting household measures.
 4. Complete the connected Kitchen Studio modules and founder acceptance. No Production, merge/release, additional spend or sensitive-health-data testing is authorised.
+
+
+## Latest verified implementation — 5 December 2026
+
+Latest branch commit: [d5d5e124667412b42aa05bf7f1d3ca8982ae98e6](https://github.com/Babatunmise/persifix/commit/d5d5e124667412b42aa05bf7f1d3ca8982ae98e6), branch `feat/ahuva-kitchen-studio-completion`, PR #17 still open/draft/unmerged.
+
+GitHub Actions run [#47515161700](https://github.com/Babatunmise/persifix/actions/runs/47515161700) passed 142 tests, lint, TypeScript and full Next.js build. Vercel Preview for the exact commit is READY: https://persifix-dql589qe6-babatunmises-projects.vercel.app (deployment `dpl_88t5nX6aNf1GY1dtRhutBTXqqdbh`).
+
+The Cooking UI's existing verified-food search and nutrition controls now have backend routes:
+- `GET /api/kitchen/food-search`: verified food records, approved sources, explicit preparation-state match, user selection required.
+- `POST /api/kitchen/nutrition/calculate`: authenticated, rate-limited, RLS-backed source reads and deterministic Pot Math.
+- Strict edible mass accepts g/kg/mg/oz/lb. No cups/spoons/pieces/servings-to-mass guessing. Missing values remain incomplete.
+
+CNF Gate B data: 5,993 foods and 38,887 nutrient records across seven nutrients. 3,312 foods have explicit preparation state; 2,681 do not. Portion and alias tables are empty, so household measures and global aliases are not yet supported.
+
+Branch Preview AI flags are true for the authorised non-sensitive synthetic workflow only; encrypted project-level Preview DeepSeek key exists and was not decrypted. The nutrition endpoint is deterministic and does not call DeepSeek. No authenticated DeepSeek request or full user journey has yet been verified. Production remains off.
+
+Next: authenticated synthetic Preview acceptance for DeepSeek, nutrition, save/reopen and recovery; then profile/import verified portions and controlled exact aliases. Keep sensitive health data out of this Vercel/DeepSeek Preview path. Do not merge, deploy to Production or spend additional funds.
