@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classifyDeepSeekFailure, deepSeekFailureMessage } from "./deepseek-failure.mjs";
+import {
+  classifyDeepSeekFailure,
+  classifyDeepSeekProviderMessage,
+  deepSeekFailureMessage,
+  safeProviderDiagnosticField,
+} from "./deepseek-failure.mjs";
 
 test("classifies provider authentication, billing and rate-limit failures", () => {
   assert.equal(classifyDeepSeekFailure(401, {}), "authentication");
@@ -34,7 +39,16 @@ test("does not echo provider error details into user-facing messages", () => {
   assert.equal(message.includes(secret), false);
 });
 
-import { safeProviderDiagnosticField } from "./deepseek-failure.mjs";
+test("classifies known provider rejection causes using fixed safe labels", () => {
+  assert.equal(classifyDeepSeekProviderMessage("The model is not supported"), "unsupported_model");
+  assert.equal(classifyDeepSeekProviderMessage("response_format is not accepted"), "response_format_rejected");
+  assert.equal(classifyDeepSeekProviderMessage("Invalid parameter: temperature"), "invalid_parameter");
+  assert.equal(classifyDeepSeekProviderMessage("safety_check is invalid"), "safety_parameter_rejected");
+  assert.equal(classifyDeepSeekProviderMessage("user_id is invalid"), "user_id_rejected");
+  assert.equal(classifyDeepSeekProviderMessage("maximum context length exceeded"), "context_length_exceeded");
+  assert.equal(classifyDeepSeekProviderMessage("Something unknown"), "unclassified_provider_rejection");
+  assert.equal(classifyDeepSeekProviderMessage(undefined), "unclassified_provider_rejection");
+});
 
 test("provider diagnostic fields retain only short safe identifiers", () => {
   assert.equal(safeProviderDiagnosticField("invalid_request_error"), "invalid_request_error");
