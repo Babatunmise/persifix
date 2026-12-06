@@ -19,6 +19,38 @@ export function classifyDeepSeekFailure(status, payload) {
   return "provider_rejected";
 }
 
+/**
+ * Converts the provider's free-text error into a fixed diagnostic enum.
+ * Never return, store, or log the provider message itself: it may echo user input.
+ */
+export function classifyDeepSeekProviderMessage(value) {
+  if (typeof value !== "string") return "unclassified_provider_rejection";
+  const message = value.toLowerCase();
+
+  if (/model.{0,40}(not found|does not exist|unsupported|not available)|unknown model/.test(message)) {
+    return "unsupported_model";
+  }
+  if (/response[_ ]format|json[_ ]object|json mode/.test(message)) {
+    return "response_format_rejected";
+  }
+  if (/safety[_ ]check|safety check/.test(message)) {
+    return "safety_parameter_rejected";
+  }
+  if (/user[_ ]id|user id/.test(message)) {
+    return "user_id_rejected";
+  }
+  if (/context length|maximum context|too many tokens|token limit/.test(message)) {
+    return "context_length_exceeded";
+  }
+  if (/invalid[_ ](parameter|field|argument)|unknown parameter|unrecognized.{0,20}parameter|extra fields not permitted/.test(message)) {
+    return "invalid_parameter";
+  }
+  if (/content[_ ]exists[_ ]risk|content exists risk/.test(message)) {
+    return "content_review";
+  }
+  return "unclassified_provider_rejection";
+}
+
 /** @param {DeepSeekFailureCategory} category */
 export function deepSeekFailureMessage(category) {
   switch (category) {
