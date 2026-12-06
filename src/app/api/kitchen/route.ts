@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import {
   authenticateRequest,
@@ -87,17 +86,13 @@ export async function POST(req: NextRequest) {
         model: "deepseek-flash",
         // Structured extraction is faster and more predictable without hidden reasoning.
         thinking: { type: "disabled" },
-        // One-time opaque ID isolates this request cache without sending a Sanctos account identifier.
-        user_id: randomUUID(),
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: description },
         ],
         response_format: { type: "json_object" },
         safety_check: { level: "high" },
-        temperature: 0.2,
         max_tokens: 1_200,
-        stream: false,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
@@ -112,6 +107,7 @@ export async function POST(req: NextRequest) {
         category,
         providerType: safeProviderDiagnosticField(providerError?.type),
         providerCode: safeProviderDiagnosticField(providerError?.code),
+        providerParam: safeProviderDiagnosticField(providerError?.param),
       });
       return jsonError(deepSeekFailureMessage(category), 502);
     }
