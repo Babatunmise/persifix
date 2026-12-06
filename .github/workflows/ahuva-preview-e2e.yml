@@ -20,9 +20,9 @@ concurrency:
 jobs:
   e2e:
     if: ${{ inputs.run_external_provider_tests == true }}
-    name: Authenticated Cooking and Kitchen Studio journey
+    name: Single-request Ahuva Preview validation
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - name: Check out the implementation branch
         uses: actions/checkout@v4
@@ -32,8 +32,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Exercise the non-production Ahuva product
+      - name: Require temporary Preview-only access
+        env:
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "::error::Add the short-lived VERCEL_AUTOMATION_BYPASS_SECRET repository secret before dispatching this workflow."
+            exit 1
+          fi
+
+      - name: Exercise one approved DeepSeek meal-understanding request
         env:
           PREVIEW_BASE_URL: https://persifix-git-feat-ahuva-kitchen-st-bd0b5e-babatunmises-projects.vercel.app
           SUPABASE_E2E_AUTH_URL: https://ebozlidprmsvbcsepzpz.supabase.co/functions/v1/ahuva-e2e-auth
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: python scripts/ahuva_preview_e2e.py
