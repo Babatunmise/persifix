@@ -11,7 +11,12 @@ import {
 } from "@/lib/api-security";
 import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
-import { classifyDeepSeekFailure, deepSeekFailureMessage, safeProviderDiagnosticField } from "@/lib/ahuva/deepseek-failure.mjs";
+import {
+  classifyDeepSeekFailure,
+  classifyDeepSeekProviderMessage,
+  deepSeekFailureMessage,
+  safeProviderDiagnosticField,
+} from "@/lib/ahuva/deepseek-failure.mjs";
 
 export const runtime = "nodejs";
 
@@ -108,6 +113,7 @@ export async function POST(req: NextRequest) {
       console.error("[ahuva-understanding] DeepSeek request rejected", {
         status: response.status,
         category,
+        providerMessageCategory: classifyDeepSeekProviderMessage(providerError?.message),
         providerType: safeProviderDiagnosticField(providerError?.type),
         providerCode: safeProviderDiagnosticField(providerError?.code),
         providerParam: safeProviderDiagnosticField(providerError?.param),
