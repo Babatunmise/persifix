@@ -98,7 +98,8 @@ export async function POST(req: NextRequest) {
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: description },
         ],
-        response_format: { type: "json_object" },
+        // The provider rejected JSON mode in Preview. The prompt still requests JSON,
+        // and the response is parsed and schema-validated below; malformed output fails closed.
         safety_check: { level: "high" },
         max_tokens: 1_200,
       }),
