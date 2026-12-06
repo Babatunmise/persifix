@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest } from "next/server";
 import {
   authenticateRequest,
@@ -86,6 +87,8 @@ export async function POST(req: NextRequest) {
         model: "deepseek-flash",
         // Structured extraction is faster and more predictable without hidden reasoning.
         thinking: { type: "disabled" },
+        // Keep the approved per-request cache-isolation identifier; never send a Sanctos account ID.
+        user_id: randomUUID(),
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: description },
