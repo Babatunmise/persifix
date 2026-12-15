@@ -1086,3 +1086,33 @@ Implementation branch: `feat/ahuva-kitchen-studio-completion`; PR #17 remains op
 - No authenticated end-to-end user journey or successful DeepSeek request is verified. Preview AI flags remain branch-scoped; Production remains off.
 - CNF measure profile attempt: 21,207 User-defined, 7,193 Refuse and 1,468 Yield rows. Measure Name header mapping unresolved in first run; zero portions imported. Dynamic header mapping added to profile script but not yet successfully rerun. Only User-defined measures may be imported; Refuse and Yield excluded. Official guide: https://publications.gc.ca/collections/collection_2026/sc-hc/H164-189-1-2026-eng.pdf (pp. 16–19).
 - CNF alternate descriptions: 1,384 English and 2,259 French records, not imported. Preserve source region/language and require user confirmation before using aliases.
+
+## 15 December 2026 — Lean reshape foundation approved
+
+The founder approved the high-level information architecture that will anchor the Sanctos reshape. This is a product-structure decision, not a detailed feature specification or engineering authorisation.
+
+### Approved structure
+
+- **Home:** a simple, welcoming entry point and personal overview, surfacing useful next steps without dashboard clutter.
+- **My Sanctos:** one connected personal heart-health experience with four capability groups:
+  - **Ahuva:** food, meals, nutrition and practical healthier-eating support.
+  - **Mind:** stress, emotional wellbeing, sleep, restoration and everyday mind–heart wellbeing.
+  - **Body:** movement, exercise, cardiovascular fitness and physical wellbeing.
+  - **Essentials:** blood pressure, cholesterol, medication/substance safety, relevant health records, monitoring and necessary clinical navigation.
+- **Learn:** accessible, evidence-based education about cardiovascular health, prevention and everyday wellbeing.
+- **Caregiver:** focused support for people caring for another person, with transparent, permission-based and revocable access.
+
+### Design and governance implications
+
+- Treat Sanctos as one coherent companion, not four separate apps or disconnected tools.
+- Keep Home simple and action-oriented.
+- Let Learn and Caregiver complement the core My Sanctos experience without becoming oversized standalone products.
+- Preserve clinical safety, privacy, security, accessibility and global adaptability.
+- Audit existing implementation against the new structure before deciding what to retain, simplify, defer or remove.
+- The exact launch feature list, user journeys, caregiver permission model, data map, architecture, providers, costs and acceptance criteria remain open for deliberate review.
+- The founder's intended target is to complete the lean build within two weeks after exams. This is a planning target, not permission to bypass testing or safety gates.
+- No code, database, provider, billing, deployment or production setting was changed as part of recording this decision.
+
+### Documentation alignment
+
+The same foundation is recorded at the top of the Master Product & Engineering Handover and in the current continuation prompt. The Product Directory README points contributors to this decision. Older technical and implementation records remain historical until revalidated.
