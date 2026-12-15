@@ -1,3 +1,50 @@
+# Sanctos reshape foundation — approved information architecture (15 December 2026)
+
+**Status:** Founder-approved product-structure foundation for the lean reshape. This approves the high-level navigation and capability grouping only. It does not approve detailed feature scope, technical implementation, migrations, provider changes, deployment, spending or release.
+
+## Product structure
+
+Sanctos will be organised around one simple experience with three primary destinations, supported by a focused homepage:
+
+1. **Home** — the welcoming entry point and personal overview. It should orient the user, surface only useful next steps and provide quick access to core destinations. Avoid a crowded dashboard, unnecessary charts or duplicative summaries.
+2. **My Sanctos** — the connected personal heart-health experience. Its capabilities are grouped into four understandable areas:
+   - **Ahuva:** food, meals, nutrition and practical healthier-eating support.
+   - **Mind:** stress, emotional wellbeing, sleep, restoration and related everyday mind–heart wellbeing support. Do not imply diagnosis or substitute for mental-health care.
+   - **Body:** movement, exercise, cardiovascular fitness and physical wellbeing.
+   - **Essentials:** core heart-health needs, including blood pressure, cholesterol, medication and substance safety, relevant health records, monitoring and necessary clinical-navigation support.
+3. **Learn** — accessible, evidence-based education that helps people understand cardiovascular health, prevention and practical everyday decisions. It complements the personal experience; it is not a separate complex content platform.
+4. **Caregiver** — a focused experience for people supporting another person's health. Any access to another person's health information or actions must be permission-based, transparent, revocable and privacy-protective.
+
+## Experience principles
+
+- Sanctos is one coherent companion, not four separate apps or a collection of disconnected tools.
+- Keep navigation simple and consistent across all areas.
+- Home is an orientation and action surface, not a statistics-heavy control panel.
+- Group capabilities by the user's intent and mental model; avoid exposing internal architecture or guardian/service names as navigation complexity.
+- Learn and Caregiver complement My Sanctos without expanding into oversized standalone products.
+- Preserve global accessibility, cultural adaptability, clinical accuracy, privacy, security and user control.
+- Build only capabilities that solve a clear user problem and are necessary for a coherent launch experience.
+- Maintain data minimisation: retain health history when it creates user value or is required for safety, service operation or law; do not retain data merely because it can be stored.
+- Use deterministic logic for calculations and repeatable safety rules; use AI only where it adds clear value and has been appropriately reviewed.
+
+## What remains undecided
+
+The following require a deliberate product review and are not silently approved by this structure:
+- Exact homepage content, layout and personalisation.
+- Exact feature list and launch boundary within Ahuva, Mind, Body and Essentials.
+- Whether any historical feature should be retained, simplified, deferred or removed.
+- Detailed Learn content formats, discovery and publishing workflow.
+- Caregiver roles, invitation/consent model, permissions, revocation and audit requirements.
+- Data map, retention rules, clinical safeguards and user controls.
+- Navigation details, account model, architecture, infrastructure, provider choices and unit economics.
+- Launch acceptance criteria, testing plan and delivery schedule.
+
+## Reshape execution rule
+
+Start with user journeys and the smallest coherent useful release. Audit the existing implementation against this structure before changing code. Reuse foundations only where they remain fit for purpose. Do not rebuild or preserve complexity by default. Separate proposed scope from founder-approved scope, and do not treat this information-architecture decision as authorisation for production actions.
+
+---
+
 ## Vercel deployment quota diagnosis — 4 December 2026, 15:45 WAT
 
 Vercel returned **100 deployment records in the preceding 24 hours**, matching the documented Hobby allowance of 100 deployments per day. The oldest record in that rolling window was created at **10:15:05 UTC on 4 December** (11:15:05 WAT). The last-hour query returned only 4 deployments, below the documented 32 builds/hour limit. No deployment is currently stuck in BUILDING. Official limit: https://vercel.com/docs/limits
