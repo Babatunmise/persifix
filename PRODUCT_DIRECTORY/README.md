@@ -31,6 +31,8 @@ This is a product-structure foundation, not a detailed MVP scope or engineering 
 
 ## Supporting authoritative records
 
+- [Mercury Social Media Editorial Guideline](./MERCURY_SOCIAL_MEDIA_EDITORIAL_GUIDELINE.md) — action-centred content strategy, product-truth boundaries, clinical safeguards and pre-publication quality gate.
+
 1. [Development Timeline & Continuity Log](./DEVELOPMENT_TIMELINE.md) — chronological decisions, implementation checkpoints, test results, blockers, and handovers.
 2. [Cooking Experience Specification](./COOKING_EXPERIENCE_SPEC.md) — detailed, current functional specification and 33 acceptance criteria for Ahuva Cooking.
 3. [Engineering Authorisation Addendum](./EXECUTION_AUTHORIZATION_2026-12-01.md) — exact scope authorised by the founder and explicit limits.
