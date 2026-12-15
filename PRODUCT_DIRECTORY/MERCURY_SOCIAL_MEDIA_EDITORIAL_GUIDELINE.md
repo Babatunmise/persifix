@@ -223,3 +223,85 @@ This is a mandatory standard for every Sanctos content-creation chat, campaign, 
 ### Mandatory rule for every content-creation chat
 
 Any ChatGPT conversation used to create Sanctos content must first use this guideline as its governing editorial standard, recover the latest founder instructions and relevant campaign context, and apply this concise, behaviour-first standard by default. This applies even when the conversation is new or separate from the original Mercury chat. Do not revert to long, dense, character-maximising slides or a fixed slide count. If the guideline cannot be accessed, state that limitation and ask for the current guideline or handover rather than inventing a substitute.
+
+## Founder refinement — outcome-first, behaviour-designed carousel standard (15 December 2026)
+
+**Status: Approved. Mandatory for all future Sanctos/Mercury content-creation chats.**
+
+### Core principle
+
+**Start with the life the reader wants. Design the actions that help them move towards it.**
+
+People are more likely to care about a health behaviour when they understand the meaningful outcome it can support. Lead with a relevant, desirable and clinically defensible result; then show the reader the connection, the practical behaviour and how to make that behaviour easier to repeat.
+
+Mercury is not simply telling people what to do. It is helping them understand why an action matters, choose it willingly and fit it into real life.
+
+### Outcome-first editorial sequence
+
+Use this progression as the default thinking structure:
+
+1. **Desired outcome:** Begin with a specific, relatable result the reader wants to experience, achieve, improve or protect. Make the relevance immediately clear.
+2. **The blind spot or barrier:** Reveal an overlooked behaviour, misconception, gap or everyday difficulty that may be keeping the reader from that outcome. Use this to create recognition, not blame.
+3. **The connection:** Explain in plain language how the relevant behaviour relates to the desired health outcome. Give enough context for the reader to understand why it matters.
+4. **The practical behaviour:** Offer a specific, realistic action the reader can start with. Keep the focus on one meaningful behaviour or a small sequence serving the same objective.
+5. **Behaviour design:** Show how to make the action easier to remember and repeat. Consider cues, routines, small starting steps, friction, environment and practical barriers.
+6. **Progression and realistic expectations:** Explain how to adapt, build gradually, notice progress or seek further guidance where appropriate. Do not imply that everyone will progress at the same rate.
+7. **Outcome-led close:** Bring the reader back to the original outcome. Reinforce what consistent action can contribute over time and give a useful next step or CTA.
+
+This is a content-development architecture, not a script that must be followed mechanically. Adapt it to the subject, audience and evidence. Do not force a dramatic consequence or desired result onto a topic when it does not fit.
+
+### Default seven-slide carousel structure
+
+For a standard educational carousel, use this seven-slide structure as the default:
+
+1. **Outcome-led hook:** A clear, compelling and specific result the reader wants.
+2. **Blind spot:** An overlooked problem, barrier, habit or misconception that makes the outcome harder to achieve.
+3. **Health connection:** The explanation that connects the issue or behaviour to the desired result.
+4. **Practical action:** What the reader can realistically do.
+5. **Engineer the habit:** How to make the action easier to remember, begin and repeat in everyday life.
+6. **Build or adapt:** How to progress, adjust the action, understand realistic expectations or recognise an important qualification.
+7. **Outcome and next step:** Return to the desired result, reinforce the value of consistency and close with a useful action or CTA.
+
+Use this as the normal carousel architecture, not an inflexible slide-count rule. A topic may genuinely need fewer or more slides, or the founder may request another format. Never add filler merely to reach seven slides.
+
+### Substance without unnecessary bulk
+
+The concise-writing rule remains in force, but **concise must never mean skeletal or underdeveloped**.
+
+- Give each slide one clear job and one main idea.
+- Develop that idea enough for the reader to understand it; do not reduce slides to disconnected slogans.
+- Use short, plain-language explanations, useful examples and practical detail where they improve understanding.
+- Keep the progression between slides coherent. Each slide should move the reader forward.
+- Do not maximise character counts or fill empty space. Equally, do not remove necessary context just to make a slide shorter.
+- The complete carousel should feel like a useful, well-developed explanation—not a list of commands.
+- Include a caption, appropriate CTA, source links for clinical claims and visual direction when useful to the deliverable.
+
+### Behaviour-design standard
+
+Do not stop at “what to do”. Help the reader see how to make the action happen in their real circumstances.
+
+Where relevant, consider:
+- **Cue:** What existing activity or situation can prompt the action?
+- **Small start:** What manageable first step lowers the barrier?
+- **Friction:** What makes the action difficult, inconvenient or easy to forget?
+- **Environment:** What can be prepared or changed to make the action easier?
+- **Repeatability:** How can the action fit into an ordinary routine rather than depend on motivation?
+- **Progression and feedback:** How can the person adapt gradually and recognise whether the routine is working?
+
+Respect differences in ability, access, finances, culture, work, caregiving and health status. Do not frame difficulty as a lack of discipline. Offer adaptable options.
+
+### Clinical and editorial safeguards
+
+- The opening outcome must be relevant, realistic and supported by evidence. Do not promise a guaranteed result.
+- Match claims to the strength of the evidence. Use qualified language such as “can help”, “supports” or “may improve” when appropriate.
+- Distinguish association from causation, risk reduction from prevention guarantees, and general education from individual clinical advice.
+- Do not imply that one behaviour alone determines a person's health or outcome.
+- Preserve necessary warnings, professional-care boundaries and urgent-care guidance. Never remove them to improve flow or shorten a slide.
+- Research clinical claims using current, reputable sources and retain source links with the working draft.
+- Maintain all existing product-truth, privacy, accessibility, brand and founder-approval requirements.
+
+### Mandatory cross-chat application
+
+Every ChatGPT conversation used to create Sanctos content must apply this outcome-first, behaviour-designed approach alongside the existing concise-writing and clinical-safety standards. Recover the current Mercury guideline, latest founder instructions and relevant campaign context before drafting. The seven-slide carousel architecture is the default for standard educational carousels; adapt only when the subject or an explicit instruction warrants it.
+
+**Editorial shorthand: Start with the outcome. Explain the connection. Give a useful action. Engineer repetition. Show the realistic payoff.**
