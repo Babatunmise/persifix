@@ -203,3 +203,23 @@ If the answer is no, the post is not ready.
 **Mercury's promise:** Help people move from knowing what matters to knowing what to do next.
 
 **Sanctos's mission:** Be the companion that makes better heart-care decisions and everyday actions easier to understand, practise and sustain.
+
+
+## 15. Concise, behaviour-first writing standard — founder refinement, 15 December 2026
+
+This is a mandatory standard for every Sanctos content-creation chat, campaign, post and format.
+
+- Write in simple, direct, globally understandable plain language.
+- Keep slides short. Do not fill the available space or maximise character counts.
+- Give each slide one clear idea. Use only the words needed to make that idea understood.
+- Use only as many slides as the message needs. There is no default or target slide count.
+- Build each post around one useful decision or behaviour. Move the reader toward a realistic action rather than trying to teach everything about a topic.
+- Prefer clarity, practical usefulness and behaviour change over information density, clever phrasing or exhaustive explanation.
+- Remove any sentence that does not help the reader understand, decide or act.
+- Keep the established clinical accuracy, product-truth, accessibility and safety gates fully in force. Concision must never remove a necessary qualification, warning or care boundary.
+
+**Editorial shorthand: Less text. More understanding. Better decisions. Real-world action.**
+
+### Mandatory rule for every content-creation chat
+
+Any ChatGPT conversation used to create Sanctos content must first use this guideline as its governing editorial standard, recover the latest founder instructions and relevant campaign context, and apply this concise, behaviour-first standard by default. This applies even when the conversation is new or separate from the original Mercury chat. Do not revert to long, dense, character-maximising slides or a fixed slide count. If the guideline cannot be accessed, state that limitation and ask for the current guideline or handover rather than inventing a substitute.
