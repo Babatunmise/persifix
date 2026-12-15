@@ -1,3 +1,38 @@
+# CURRENT SANCTOS DIRECTION — READ FIRST (15 December 2026)
+
+The founder has approved the high-level foundation for the lean Sanctos reshape. This section supersedes conflicting older product-structure directions; older implementation and test records remain historical evidence and must be revalidated before being treated as current.
+
+## Approved product structure
+
+Sanctos is one coherent heart-health companion with a simple homepage and three primary destinations:
+
+- **Home:** welcoming entry point and personal overview; surface only useful next steps and shortcuts. Avoid dashboard clutter and unnecessary charts.
+- **My Sanctos:** the connected personal experience, grouped into:
+  - **Ahuva:** food, meals, nutrition and practical healthier-eating support.
+  - **Mind:** stress, emotional wellbeing, sleep, restoration and everyday mind–heart wellbeing; do not imply diagnosis or replace mental-health care.
+  - **Body:** movement, exercise, cardiovascular fitness and physical wellbeing.
+  - **Essentials:** blood pressure, cholesterol, medication/substance safety, relevant health records, monitoring and necessary clinical navigation.
+- **Learn:** accessible, evidence-based cardiovascular and everyday wellbeing education.
+- **Caregiver:** a focused, permission-based way to support another person, with transparent, revocable access and strong privacy boundaries.
+
+This is an approved information-architecture foundation, not a detailed MVP feature list or engineering authorisation. Exact functionality, launch scope, data handling, caregiver permissions, technical architecture, providers, costs and release criteria remain to be reviewed and approved.
+
+## Instructions for continuing work
+
+1. Begin from the user journeys through Home, My Sanctos, Learn and Caregiver.
+2. Define the smallest coherent useful launch experience; challenge every feature that adds complexity without clear user value.
+3. Audit the existing code and infrastructure against the new structure before deciding what to reuse, simplify, defer or remove. Do not assume old implementation status is current.
+4. Preserve clinical safety, privacy, security, consent, accessibility and global adaptability.
+5. Minimise stored data without sacrificing useful health history, safety, recovery or legal obligations.
+6. Use deterministic logic for calculations and safety-critical repeatable rules; use AI only where it adds value and has passed privacy, contractual and clinical review.
+7. Keep proposals, founder-approved requirements, implementation, testing and independent verification distinct.
+8. No production deployment, migration, provider substitution, billing change, paid spend, security-control change or irreversible action without fresh explicit founder approval.
+9. Keep the Master Handover, this continuation prompt, Product Directory README and Development Timeline aligned after material decisions. Record dated changes; do not erase history.
+
+The founder's intended delivery ambition is to complete a lean build within two weeks after exams. Treat this as a target for planning, not permission to compromise safety, quality or required approvals. The founder retains final authority.
+
+---
+
 ## Vercel deployment quota diagnosis — 4 December 2026, 15:45 WAT
 
 Vercel returned **100 deployment records in the preceding 24 hours**, matching the documented Hobby allowance of 100 deployments per day. The oldest record in that rolling window was created at **10:15:05 UTC on 4 December** (11:15:05 WAT). The last-hour query returned only 4 deployments, below the documented 32 builds/hour limit. No deployment is currently stuck in BUILDING. Official limit: https://vercel.com/docs/limits
