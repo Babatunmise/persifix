@@ -18,6 +18,17 @@ This is the single canonical starting document. It consolidates:
 
 **Tell a new chat:** “Read `PRODUCT_DIRECTORY/SANCTOS_MASTER_PRODUCT_AND_ENGINEERING_HANDOVER.md` in the GitHub Product Directory before continuing Sanctos work.”
 
+## Current reshape foundation — 15 December 2026
+
+The founder has approved the high-level information architecture for the lean reshape:
+
+- **Home:** simple, welcoming overview and useful next steps.
+- **My Sanctos:** one connected experience organised into **Ahuva** (food/nutrition), **Mind** (stress, emotional wellbeing, sleep/restoration), **Body** (movement/fitness) and **Essentials** (blood pressure, cholesterol, medication/substance safety, relevant records and monitoring).
+- **Learn:** accessible, evidence-based health education.
+- **Caregiver:** permission-based support for someone caring for another person, with clear privacy controls.
+
+This is a product-structure foundation, not a detailed MVP scope or engineering authorisation. See the dated entry at the top of the Master Handover and Development Timeline. Existing implementation must be audited against this structure before deciding what to reuse, simplify, defer or remove.
+
 ## Supporting authoritative records
 
 1. [Development Timeline & Continuity Log](./DEVELOPMENT_TIMELINE.md) — chronological decisions, implementation checkpoints, test results, blockers, and handovers.
