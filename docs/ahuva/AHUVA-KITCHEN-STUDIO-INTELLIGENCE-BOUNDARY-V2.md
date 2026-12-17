@@ -244,3 +244,14 @@ The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, ma
 
 ### Provider data-location wording clarification
 The general DeepSeek Privacy Policy says personal data collected for its services may be processed/stored in China, but the Open Platform Terms explicitly say that policy does not cover personal data collected from end users of downstream developer applications. Therefore the exact data location and retention for this API flow are not clearly specified in the reviewed English materials. The consent UI now states that uncertainty rather than asserting that downstream API data is definitely stored in China.
+
+
+## Consent audit and data-subject rights — activation blocker
+
+- The current per-request checkbox is a consent UI only. It is not yet a durable server-side consent/audit record.
+- No persistent record currently captures notice version, provider, purpose, data categories, user identity, timestamp, transfer basis or withdrawal status.
+- No database migration or new audit table has been added.
+- No verified API mechanism for downstream end-user deletion/erasure or retention control has been established from the reviewed English provider materials.
+- Before either AI approval gate can be opened, the implementation must provide a reviewed consent record, a withdrawal path, a data-subject request/deletion process, a documented cross-border transfer basis and the required privacy notice. The record should be minimal and access-controlled.
+- The current consent checkbox and provider disclosure do not, by themselves, establish compliance with Nigerian transfer requirements.
+- Keep both AI gates closed until these controls and the provider's downstream-data terms are clarified in writing.
