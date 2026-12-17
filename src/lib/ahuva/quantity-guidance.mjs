@@ -39,9 +39,13 @@ function parseLeadingQuantity(value) {
  * Scale a user's own numeric ingredient amount. Free text, ranges and "to taste"
  * are intentionally left unchanged rather than guessed.
  */
-export function scaleIngredientAmount(amount, factor) {
+export function scaleIngredientAmount(amount, factor, category) {
   if (typeof amount !== "string" || !Number.isFinite(factor) || factor <= 0) {
     return { supported: false, value: amount, reason: "invalid_input" };
+  }
+  const scalableCategories = new Set(["Staple", "Vegetable & aromatic", "Protein", "Legume & nut"]);
+  if (category !== undefined && !scalableCategories.has(category)) {
+    return { supported: false, value: amount, reason: "manual_adjustment" };
   }
   const parsed = parseLeadingQuantity(amount);
   if (!parsed) return { supported: false, value: amount, reason: "non_numeric_amount" };
