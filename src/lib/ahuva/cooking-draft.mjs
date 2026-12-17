@@ -16,7 +16,7 @@ const isScalePlanMap = (value) => isRecord(value) && Object.entries(value).lengt
  */
 export function createCookingDraft(data, savedAt) {
   if (!isRecord(data) || !isText(data.meal, 1_200) || !isText(savedAt, 40)) return null;
-  const stages = ["meal", "review", "ingredients", "clarify", "quantity", "workspace"];
+  const stages = ["meal", "review", "ingredients", "clarify", "lifecycle", "quantity", "workspace"];
   if (!stages.includes(data.stage)) return null;
   const intendedUses = new Set(["single_occasion", "extended_use", "undecided"]);
   if (!Array.isArray(data.preparationItems) || data.preparationItems.length > 20 ||
