@@ -173,3 +173,12 @@ Model confidence language is not a substitute for evidence. A generated quantity
 - User-facing messages are fixed strings; raw provider messages must not be echoed because they may contain user content.
 - Diagnostic identifiers are short and allowlisted. Arbitrary provider text is not a log field.
 - This helper is a future integration scaffold only. It does not make a provider request and does not change the closed approval gate.
+
+
+### Gate implementation note
+The future route must use both approval flags in addition to per-request consent:
+- SANCTOS_EXTERNAL_AI_APPROVED=true (global founder approval).
+- SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=true (feature-specific Preview approval).
+- VERCEL_ENV=preview.
+
+The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, malformed or false values fail closed. The helper is not a provider activation and no environment setting was changed.
