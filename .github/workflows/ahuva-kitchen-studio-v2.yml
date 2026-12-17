@@ -1,16 +1,6 @@
 name: Ahuva Kitchen Studio V2 checks
 
 on:
-  push:
-    branches:
-      - feature/ahuva-kitchen-studio-v2
-    paths:
-      - "src/components/AhuvaKitchenStudio.tsx"
-      - "src/lib/ahuva/**"
-      - "src/app/kitchen/cooking/short-term/page.tsx"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/ahuva-kitchen-studio-v2.yml"
   pull_request:
     branches:
       - ahuva/phase-1-short-term-cooking
