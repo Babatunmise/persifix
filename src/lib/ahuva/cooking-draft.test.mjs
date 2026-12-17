@@ -64,3 +64,8 @@ test("rejects unsupported intended-use values in saved drafts", () => {
   invalid.preparationItems[0].intendedUse = "large_batch";
   assert.equal(createCookingDraft(invalid, "now"), null);
 });
+
+test("accepts a saved draft paused at the preparation lifecycle question", () => {
+  const paused = { ...validData, stage: "lifecycle" };
+  assert.equal(createCookingDraft(paused, "2026-12-17T12:00:00.000Z").data.stage, "lifecycle");
+});
