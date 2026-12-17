@@ -23,7 +23,7 @@ export function createCookingDraft(data, savedAt) {
   if (!Array.isArray(data.cookingSteps) || data.cookingSteps.length > 200 ||
       !data.cookingSteps.every((item) => isRecord(item) && isText(item.id, 100) &&
         isText(item.preparationId, 100) && isText(item.text, 1_000) && typeof item.done === "boolean")) return null;
-  for (const key of ["quantities", "cookingMethods", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
+  for (const key of ["quantities", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
     if (!isTextMap(data[key])) return null;
   }
   if (!isText(data.ingredientDraft, 2_000) || !isText(data.selectedPreparationId, 100) ||
