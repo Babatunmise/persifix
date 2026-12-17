@@ -39,7 +39,7 @@ test("accepts a validated Ahuva's Way plan with explicit ingredient availability
       questions: [],
       recommendations: [],
       plan: {
-      servings: "4",
+      batchSize: "4",
       preparation: ["Prepare the ingredients you confirmed."],
       ingredients: [
         { name: "Rice", amount: "2 cups", availability: "available" },
@@ -47,9 +47,9 @@ test("accepts a validated Ahuva's Way plan with explicit ingredient availability
       ],
       },
     }],
-  }), { requirePlan: true, expectedServings: 4 });
+  }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "4 cups" }] });
   assert.equal(result.ok, true);
-  assert.equal(result.value.preparationGuidance[0].plan.servings, "4");
+  assert.equal(result.value.preparationGuidance[0].plan.batchSize, "4");
   assert.equal(result.value.preparationGuidance[0].plan.ingredients[0].availability, "missing");
 });
 
@@ -78,9 +78,9 @@ test("rejects a plan attached to a clarification response", () => {
       preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
       status: "needs_clarification", assistantMessage: "One detail is needed.",
       questions: ["How much oil do you use?"], recommendations: [],
-      plan: { servings: "2", preparation: [], ingredients: [] },
+      plan: { batchSize: "", preparation: [], ingredients: [] },
     }],
-  }), { expectedServings: 2 });
+  }), { expectedBatchSize: 2 });
   assert.deepEqual(result, { ok: false, reason: "preparation_guidance_clarification_has_plan" });
 });
 
@@ -89,7 +89,7 @@ test("rejects invented or malformed availability labels", () => {
     preparationGuidance: [{
       preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
       status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
-      plan: { servings: "", preparation: [], ingredients: [{ name: "Rice", amount: "2 cups", availability: "in_pantry" }] },
+      plan: { batchSize: "", preparation: [], ingredients: [{ name: "Rice", amount: "2 cups", availability: "in_pantry" }] },
     }],
   }));
   assert.deepEqual(result, { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" });
@@ -100,10 +100,10 @@ test("rejects serving-count drift instead of accepting model output", () => {
     preparationGuidance: [{
       preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
       status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
-      plan: { servings: "6", preparation: [], ingredients: [] },
+      plan: { batchSize: "6 cups", preparation: [], ingredients: [] },
     }],
-  }), { expectedServings: 4 });
-  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_serving_count_drift" });
+  }), { expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "4 cups" }] });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_batch_size_drift" });
 });
 
 test("requires a plan when the user explicitly requested guided cooking", () => {
@@ -125,15 +125,15 @@ test("rejects malformed recommendation and oversized response arrays", () => {
   })).ok, false);
 });
 
-test("does not allow the model to invent a serving count when none was supplied", () => {
+test("does not allow the model to invent a batch size when none was supplied", () => {
   const result = normalizeCookingAssistantResponse(ready({
     preparationGuidance: [{
       preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
       status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
-      plan: { servings: "4", preparation: ["Cook gently."], ingredients: [] },
+      plan: { batchSize: "4 cups", preparation: ["Cook gently."], ingredients: [] },
     }],
-  }), { requirePlan: true, expectedServings: null });
-  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_serving_count_drift" });
+  }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "" }] });
+  assert.deepEqual(result, { ok: false, reason: "preparation_guidance_batch_size_drift" });
 });
 
 test("rejects unreviewed nutrient figures and clinical outcome claims", () => {
@@ -176,12 +176,12 @@ test("rejects unsupported qualitative cardiovascular and dietary-suitability cla
 test("keeps two preparations and their different lifecycles independent", () => {
   const result = normalizeCookingAssistantResponse(ready({
     preparationGuidance: [
-      { preparationId: "rice-1", preparationName: "Jollof rice", intendedUse: "extended_use", status: "ready", assistantMessage: "Plan this rice preparation separately.", questions: [], recommendations: [], plan: { servings: "4", preparation: ["Prepare the rice separately."], ingredients: [{ name: "Rice", amount: "2 cups", availability: "missing" }] } },
-      { preparationId: "soup-1", preparationName: "Tomato chicken soup", intendedUse: "single_occasion", status: "ready", assistantMessage: "Plan this soup separately.", questions: [], recommendations: [], plan: { servings: "4", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Chicken", amount: "500 g", availability: "missing" }] } },
+      { preparationId: "rice-1", preparationName: "Jollof rice", intendedUse: "extended_use", status: "ready", assistantMessage: "Plan this rice preparation separately.", questions: [], recommendations: [], plan: { batchSize: "4 cups", preparation: ["Prepare the rice separately."], ingredients: [{ name: "Rice", amount: "2 cups", availability: "missing" }] } },
+      { preparationId: "soup-1", preparationName: "Tomato chicken soup", intendedUse: "single_occasion", status: "ready", assistantMessage: "Plan this soup separately.", questions: [], recommendations: [], plan: { batchSize: "2 litres", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Chicken", amount: "500 g", availability: "missing" }] } },
     ],
-  }), { requirePlan: true, expectedServings: 4, expectedPreparations: [
-    { id: "rice-1", name: "Jollof rice", intendedUse: "extended_use" },
-    { id: "soup-1", name: "Tomato chicken soup", intendedUse: "single_occasion" },
+  }), { requirePlan: true, expectedPreparations: [
+    { id: "rice-1", name: "Jollof rice", intendedUse: "extended_use", batchSize: "4 cups" },
+    { id: "soup-1", name: "Tomato chicken soup", intendedUse: "single_occasion", batchSize: "2 litres" },
   ] });
   assert.equal(result.ok, true);
   assert.equal(result.value.preparationGuidance[0].intendedUse, "extended_use");
