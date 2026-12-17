@@ -45,3 +45,9 @@ test("scales only when both batch descriptions use the same unit", () => {
   assert.equal(getBatchScaleFactor("4 cups", "6 tablespoons"), null);
   assert.equal(getBatchScaleFactor("4", "6 cups"), null);
 });
+
+test("does not derive batch ratios from ranges or approximate batch descriptions", () => {
+  assert.equal(getBatchScaleFactor("1-2 cups", "4 cups"), null);
+  assert.equal(getBatchScaleFactor("1 to 2 cups", "4 cups"), null);
+  assert.equal(getBatchScaleFactor("about 4 cups", "6 cups"), null);
+});
