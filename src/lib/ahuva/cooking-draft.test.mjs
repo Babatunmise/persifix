@@ -7,6 +7,7 @@ const validData = {
   stage: "workspace",
   preparationItems: [{ id: "prep-1", name: "Jollof rice" }],
   ingredients: [{ id: 123, preparationId: "prep-1", name: "Rice", amount: "3", unit: "cups", availability: "have" }],
+  clarificationIndex: 0,
   ingredientDraft: "",
   selectedPreparationId: "prep-1",
   quantities: { "prep-1": "3 cups" },
