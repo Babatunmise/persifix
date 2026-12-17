@@ -1,0 +1,40 @@
+name: Ahuva Kitchen Studio V2 checks
+
+on:
+  pull_request:
+    branches:
+      - ahuva/phase-1-short-term-cooking
+    paths:
+      - "src/components/AhuvaKitchenStudio.tsx"
+      - "src/lib/ahuva/**"
+      - "src/app/kitchen/cooking/short-term/page.tsx"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ahuva-kitchen-studio-v2.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Test, lint, type-check and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Ahuva tests
+        run: npm run test:ahuva
+      - name: Lint Kitchen Studio and Ahuva logic
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/lib/ahuva
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: test-anon-key-not-a-secret
