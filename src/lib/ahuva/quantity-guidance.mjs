@@ -14,7 +14,7 @@ export function getBatchScaleFactor(originalBatch, targetBatch) {
 
 function parseLeadingQuantity(value) {
   const match = value.trim().match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(.*)$/);
-  if (!match) return null;
+  if (!match || /^\\s*[-–—]/.test(match[2]) || /^\\s+to\\s+/i.test(match[2])) return null;
   const token = match[1];
   let quantity;
   if (/^\d+\s+\d+\/\d+$/.test(token)) {
