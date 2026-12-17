@@ -5,7 +5,7 @@ import { createCookingDraft, parseCookingDraft } from "./cooking-draft.mjs";
 const validData = {
   meal: "Jollof rice and vegetable soup",
   stage: "workspace",
-  preparationItems: [{ id: "prep-1", name: "Jollof rice" }],
+  preparationItems: [{ id: "prep-1", name: "Jollof rice", intendedUse: null }],
   ingredients: [{ id: 123, preparationId: "prep-1", name: "Rice", amount: "3", unit: "cups", availability: "have" }],
   clarificationIndex: 0,
   ingredientDraft: "",
@@ -68,4 +68,18 @@ test("rejects unsupported intended-use values in saved drafts", () => {
 test("accepts a saved draft paused at the preparation lifecycle question", () => {
   const paused = { ...validData, stage: "lifecycle" };
   assert.equal(createCookingDraft(paused, "2026-12-17T12:00:00.000Z").data.stage, "lifecycle");
+});
+
+test("preserves explicit preparation lifecycle choices and lifecycle stage", () => {
+  const data = structuredClone(validData);
+  data.stage = "lifecycle";
+  data.preparationItems[0].intendedUse = "extended_use";
+  const draft = createCookingDraft(data, "now");
+  assert.equal(draft.data.preparationItems[0].intendedUse, "extended_use");
+});
+
+test("rejects unsupported preparation lifecycle values", () => {
+  const data = structuredClone(validData);
+  data.preparationItems[0].intendedUse = "safe_for_three_days";
+  assert.equal(createCookingDraft(data, "now"), null);
 });
