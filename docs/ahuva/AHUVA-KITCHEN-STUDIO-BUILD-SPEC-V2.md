@@ -443,3 +443,25 @@ This verifies the automated code checks and production build for the current PR 
 **Validation:** Run #32 passed the helper increment; run #33 passed the helper and tests; run #34 passed the integrated component update. All three completed Ahuva tests, ESLint, TypeScript and Next.js production build. [Run #32](https://github.com/Babatunmise/persifix/actions/runs/50050239350) · [Run #33](https://github.com/Babatunmise/persifix/actions/runs/50050255045) · [Run #34](https://github.com/Babatunmise/persifix/actions/runs/50050328910).
 
 **Vercel Preview:** Deployment for commit `1d366f258a3c0ca6e80f429a41d5c3b3f1575541` is building. Browser/device QA is still outstanding.
+
+
+## Local draft recovery and workspace editing — 17 December 2026
+
+### Explicit device-local draft save
+- Added a versioned, bounded cooking-draft format with strict validation before restore.
+- The user chooses when to save. The draft is stored only in the current browser's local storage; it is not sent to Sanctos servers or an external AI provider.
+- The user can restore or delete the saved draft from the meal entry screen. A visible status message confirms the local-only storage boundary.
+- Draft validation rejects malformed JSON, unknown versions, oversized collections and unsupported state values. No conversation transcript or account profile is stored.
+- This is one saved draft per browser origin/device, not cross-device sync or account-backed persistence. Browser storage may be cleared by the user or browser.
+
+### Workspace editing
+- Ingredient names can be corrected directly in the workspace.
+- Users can add ingredients to an individual preparation without returning to the earlier ingredient-entry stage.
+- Preparation names can be corrected in the workspace while stable preparation IDs retain their associations.
+- Clarification notes, including ingredient-specific details, remain visible in the cooking notes area.
+
+### Implementation notes
+- New helper: `src/lib/ahuva/cooking-draft.mjs`; tests: `src/lib/ahuva/cooking-draft.test.mjs`.
+- Local persistence is explicit, local-only and versioned. No database migration, cloud storage, new dependency, paid service or subscription was added.
+- Automated validation is pending for the latest UI and local-draft commits. An initial lint failure identified a synchronous state update inside an effect; the implementation was changed to a `useSyncExternalStore` subscription. Do not mark this slice validated until the latest CI run passes.
+- Browser/device QA remains outstanding. Preview is not yet considered user-test ready.
