@@ -7,6 +7,7 @@ import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/c
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
+import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
 
 type Preparation = { id: string; name: string };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
@@ -60,6 +61,7 @@ export default function AhuvaKitchenStudio() {
   const [workspaceIngredientDrafts, setWorkspaceIngredientDrafts] = useState<Record<string, string>>({});
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
+  const [batchScaleTargets, setBatchScaleTargets] = useState<Record<string, string>>({});
   const [scalePlans, setScalePlans] = useState<Record<string, { originalBatch: string; targetBatch: string; unit: string }>>({});
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
@@ -131,6 +133,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
+    setBatchScaleTargets((current) => { const next = { ...current }; delete next[id]; return next; });
     setScalePlans((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
@@ -180,6 +183,32 @@ export default function AhuvaKitchenStudio() {
       const scaled = scaleIngredientAmount(item.amount, entry.factor as number);
       return scaled.supported ? { ...item, amount: scaled.value } : item;
     }));
+  }
+
+  function getBatchScalePreview(preparationId: string) {
+    const target = batchScaleTargets[preparationId] ?? "";
+    const factor = getBatchScaleFactor(quantities[preparationId] ?? "", target);
+    if (factor === null) return null;
+    return {
+      factor,
+      items: ingredients
+        .filter((item) => item.preparationId === preparationId)
+        .map((item) => ({ item, scaled: scaleIngredientAmount(item.amount, factor) })),
+    };
+  }
+
+  function applyBatchScale(preparationId: string) {
+    const target = batchScaleTargets[preparationId] ?? "";
+    const factor = getBatchScaleFactor(quantities[preparationId] ?? "", target);
+    if (factor === null) return;
+    setIngredients((current) => current.map((item) => {
+      if (item.preparationId !== preparationId) return item;
+      const scaled = scaleIngredientAmount(item.amount, factor);
+      return scaled.supported ? { ...item, amount: scaled.value } : item;
+    }));
+    setQuantities((current) => ({ ...current, [preparationId]: target }));
+    setBatchScaleTargets((current) => ({ ...current, [preparationId]: "" }));
+    setSaveNotice("Numeric ingredient amounts were scaled. Descriptive amounts were left unchanged for you to adjust.");
   }
 
   function updateIngredient(id: number, patch: Partial<Ingredient>) {
@@ -242,6 +271,7 @@ export default function AhuvaKitchenStudio() {
       setWorkspaceIngredientDrafts(data.workspaceIngredientDrafts);
       setSelectedPreparationId(data.selectedPreparationId);
       setQuantities(data.quantities);
+      setBatchScaleTargets(data.batchScaleTargets ?? {});
       setScalePlans(data.scalePlans);
       setCookingMethods(data.cookingMethods);
       setCookingSteps(data.cookingSteps);
@@ -274,6 +304,7 @@ export default function AhuvaKitchenStudio() {
     setWorkspaceIngredientDrafts({});
     setSelectedPreparationId("");
     setQuantities({});
+    setBatchScaleTargets({});
     setScalePlans({});
     setCookingMethods({});
     setCookingSteps([]);
@@ -423,6 +454,21 @@ export default function AhuvaKitchenStudio() {
                         <div className="flex items-center justify-between gap-3"><input aria-label={"Preparation name for " + preparation.name} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-1 text-sm font-semibold text-[#315B49] outline-none focus:border-[#DCE4DA]" /><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
                         {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
                         <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(preparation.id); }} className="mt-4 flex gap-2"><input aria-label={"Add ingredient to " + preparation.name} value={workspaceIngredientDrafts[preparation.id] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add another ingredient" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[preparation.id] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
+                        <div className="mt-4 rounded-xl border border-[#E8ECE5] bg-[#F8FAF6] p-3">
+                          <p className="text-xs font-semibold text-[#315B49]">Adjust this batch</p>
+                          <p className="mt-1 text-[11px] leading-5 text-[#718477]">Scale the ingredient amounts from the current batch to a new batch size. Use the same unit in both amounts. Only clear numeric ingredient amounts are scaled; “to taste”, ranges and descriptive amounts stay unchanged.</p>
+                          <label htmlFor={"batch-scale-target-" + preparation.id} className="mt-3 block text-[11px] font-semibold text-[#526B5A]">New batch size</label>
+                          <input id={"batch-scale-target-" + preparation.id} value={batchScaleTargets[preparation.id] ?? ""} onChange={(event) => setBatchScaleTargets((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. 6 cups" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-white px-3 py-2 text-xs outline-none focus:border-[#789780]" />
+                          {(() => {
+                            const preview = getBatchScalePreview(preparation.id);
+                            if (!preview) return <p className="mt-2 text-[10px] leading-4 text-[#87958A]">Current batch: {quantities[preparation.id] || "not set"}. Enter a numeric new batch size in the same unit to preview the changes.</p>;
+                            return <div className="mt-3">
+                              <p className="text-[11px] font-semibold text-[#526B5A]">Preview · {preview.factor.toFixed(2).replace(/0+$/, "").replace(/\.$/, "")}×</p>
+                              <ul className="mt-2 space-y-1.5">{preview.items.map(({ item, scaled }) => <li key={item.id} className="flex justify-between gap-2 text-[10px] text-[#718477]"><span>{item.name}</span><span className="shrink-0 text-right">{item.amount || "Not set"} {item.unit} → {scaled.supported ? scaled.value + (item.unit ? " " + item.unit : "") : "unchanged · adjust manually"}</span></li>)}</ul>
+                              <button type="button" onClick={() => applyBatchScale(preparation.id)} disabled={!preview.items.some(({ scaled }) => scaled.supported)} className="mt-3 rounded-full border border-[#AABBAA] px-3 py-2 text-[10px] font-semibold text-[#315B49] disabled:opacity-40">Apply scaled amounts</button>
+                            </div>;
+                          })()}
+                        </div>
                         {(() => {
                           const scaling = scalingByPreparation.find((item) => item.id === preparation.id);
                           if (!scaling) return null;
