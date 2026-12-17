@@ -5,7 +5,9 @@ import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 
-type Ingredient = { id: number; preparationId: string; name: string; amount: string };
+type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string };
+
+const AMOUNT_UNITS = ["g", "kg", "ml", "L", "tsp", "tbsp", "cup", "piece", "handful", "ladle", "serving spoon", "cube", "to taste", "other"];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
 
@@ -66,7 +68,7 @@ export default function AhuvaKitchenStudio() {
       const next = [...current];
       for (const value of values) {
         if (!next.some((item) => item.preparationId === activePreparationId && item.name.toLowerCase() === value.toLowerCase())) {
-          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "" });
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "", unit: "" });
         }
       }
       return next;
@@ -189,13 +191,13 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your confirmed ingredients</p>
                   <h3 className="mt-2 font-serif text-2xl">Each dish, kept in its place.</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#718477]">Amounts are entered separately for each preparation. A shared ingredient can have a different amount in each dish.</p>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">Enter the amount and unit you actually use for each preparation. A shared ingredient can have a different measurement in each dish. These are your measurements, not prescribed portions.</p>
                   <div className="mt-5 space-y-4">
                     {preparationItems.map((preparation) => {
                       const group = ingredients.filter((item) => item.preparationId === preparation.id);
                       return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
                         <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
-                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0 text-sm text-[#526B5A]">{item.name}</span><input aria-label={"Amount of " + item.name + " for " + preparation.name} value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Add amount" className="w-32 shrink-0 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0 text-sm text-[#526B5A]">{item.name}</span><div className="flex w-44 shrink-0 gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
                       </div>;
                     })}
                   </div>
@@ -209,7 +211,7 @@ export default function AhuvaKitchenStudio() {
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("quantity")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit details</button></div>
                   <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#526B5A]">{cookingMethod || "No cooking method added yet."}</p>
                   {(sodiumUse || cookingFat) && <div className="mt-4 space-y-2 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{sodiumUse && <p><span className="font-semibold">Seasoning notes:</span> {sodiumUse}</p>}{cookingFat && <p><span className="font-semibold">Cooking fat:</span> {cookingFat}</p>}</div>}
-                  <p className="mt-4 text-xs leading-5 text-[#87958A]">Cooking instructions and precise ingredient quantities will be added when Ahuva&apos;s verified guidance is connected. This preview does not guess measurements or nutrition values.</p>
+                  <p className="mt-4 text-xs leading-5 text-[#87958A]">These fields record the amounts you choose to use. Ahuva does not prescribe how much you should eat or how large your serving should be. Verified cooking guidance can be added later; this preview does not guess recipe measurements or nutrition values.</p>
                 </section>
                 <div className="flex flex-wrap items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Edit ingredients</button><button type="button" onClick={reset} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-sm font-semibold text-[#315B49]">Start another meal</button></div>
               </div>
