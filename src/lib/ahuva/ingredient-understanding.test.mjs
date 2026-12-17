@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { understandIngredient } from "./ingredient-understanding.mjs";
+import { getIngredientClarifications, understandIngredient } from "./ingredient-understanding.mjs";
 
 test("recognises common Nigerian and West African staples", () => {
   assert.equal(understandIngredient("parboiled rice").category, "Staple");
@@ -46,4 +46,32 @@ test("does not rewrite the entered ingredient or invent quantities", () => {
   assert.equal(result.canonicalName, "ata rodo");
   assert.equal("amount" in result, false);
   assert.equal("nutrients" in result, false);
+});
+
+test("asks focused questions for generic ingredient labels", () => {
+  assert.deepEqual(
+    getIngredientClarifications([
+      { name: "fish" },
+      { name: "stock" },
+      { name: "fresh tomatoes" },
+    ]),
+    [
+      { name: "fish", prompt: "Which fish are you using, and is it fresh, smoked, dried or stockfish?" },
+      { name: "stock", prompt: "What kind of stock is it, and how is it prepared?" },
+    ],
+  );
+});
+
+test("does not repeat a clarification for duplicate generic ingredient names", () => {
+  assert.equal(
+    getIngredientClarifications([{ name: "fish" }, { name: "Fish" }]).length,
+    1,
+  );
+});
+
+test("does not ask unnecessary follow-ups for already specific ingredients", () => {
+  assert.deepEqual(
+    getIngredientClarifications([{ name: "mackerel" }, { name: "groundnut oil" }, { name: "ugu" }]),
+    [],
+  );
 });
