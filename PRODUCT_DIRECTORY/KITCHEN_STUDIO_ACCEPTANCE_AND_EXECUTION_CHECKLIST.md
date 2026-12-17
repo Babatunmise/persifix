@@ -959,3 +959,11 @@ The following items are now implemented on `feature/ahuva-kitchen-studio-v2`. Th
 - [ ] Fresh approval before any synthetic provider request, AI flag change, test identity, SSO bypass, merge, migration, Production deployment or spend.
 
 **Boundary:** Intended batch size is the amount being cooked. Ahuva must never prescribe how much the user is allowed to eat.
+
+
+### Vercel Preview limit — 17 December 2026
+- [x] Project unpaused by account owner.
+- [ ] Latest V2 Preview deployment still outstanding: Vercel rejected the request with HTTP 402 `api-deployments-free-per-day` limit exceeded (retry after 24 hours).
+- Current usable Preview is earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`, without latest assistant integration.
+- No deployment was created by the rejected request; no billing/plan change or Production action occurred.
+- Continue with CI and implementation; do not upgrade or incur spend to bypass the limit without approval.
