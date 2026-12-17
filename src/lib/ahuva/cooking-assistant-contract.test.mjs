@@ -267,7 +267,7 @@ test("rejects unsupported measured quantities in assistant narrative", () => {
   const result = normalizeCookingAssistantResponse(ready({
     assistantMessage: "Add 2 cups of rice to the pot.",
   }));
-  assert.deepEqual(result, { ok: false, reason: "unverified_ingredient_amount" });
+  assert.deepEqual(result, { ok: false, reason: "unverified_quantity_in_response" });
 });
 
 test("rejects generated cooking times and temperatures in narrative", () => {
