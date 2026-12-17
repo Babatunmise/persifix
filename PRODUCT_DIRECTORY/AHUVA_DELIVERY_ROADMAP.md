@@ -293,3 +293,10 @@ A passing build or completed code task is not product acceptance.
 - GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed on the code commit containing this increment.
 - 72 tests passed; ESLint, TypeScript, and the full application build passed; npm audit reported 0 vulnerabilities.
 - The subsequent Product Directory and PR-description commits are documentation-only.
+
+
+## Kitchen Studio V2 — recipe intelligence rights gate (17 December 2026)
+
+The source-backed recipe engine was already present in the V2 branch. Review identified that the initial registry's “source_checked” status did not establish commercial or derivative-use permission. The engine has now been hardened to require both rights approvals and to carry explicit quantity provenance. Four recipe entries remain metadata-only and blocked; their copied ingredient/method content was removed pending rights review.
+
+**Status:** Engine foundation and rights gate implemented; no currently eligible recipe dataset. CI is pending for the latest code commit. This does not complete ingredient quantity guidance or cooking instructions. Next work is to identify a source with explicit commercial and derivative-use rights, document evidence and regional coverage, then add reviewed recipe records and test representative Nigerian and international preparations. No paid data source, provider, database migration or AI activation is authorised.
