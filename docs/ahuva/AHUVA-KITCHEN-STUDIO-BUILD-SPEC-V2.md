@@ -430,3 +430,16 @@ This verifies the automated code checks and production build for the current PR 
 - [Run #28](https://github.com/Babatunmise/persifix/actions/runs/50049844639) · [Run #29](https://github.com/Babatunmise/persifix/actions/runs/50049918342).
 - These checks validate the code snapshot at the stated commits. The documentation-only commit after them does not change application code.
 - Browser/device QA remains outstanding. The Vercel Preview deployment is still building; no Production deployment has occurred.
+
+
+## Ingredient-specific clarifications — 17 December 2026
+
+- Added focused clarification prompts for generic ingredient labels whose identity or form can materially change cooking guidance, including fish, meat, stock, flour, milk, beans and generic seasoning.
+- Specific ingredient names such as mackerel, groundnut oil and ugu do not trigger unnecessary follow-up questions.
+- Duplicate generic ingredient labels are de-duplicated within a preparation.
+- Answers are stored against the relevant preparation. Removing a preparation also clears its preparation-specific quantities, cooking notes, clarification answers and steps.
+- The clarification stage remains progressive: only preparations with a genuine unresolved question are shown.
+
+**Validation:** Run #32 passed the helper increment; run #33 passed the helper and tests; run #34 passed the integrated component update. All three completed Ahuva tests, ESLint, TypeScript and Next.js production build. [Run #32](https://github.com/Babatunmise/persifix/actions/runs/50050239350) · [Run #33](https://github.com/Babatunmise/persifix/actions/runs/50050255045) · [Run #34](https://github.com/Babatunmise/persifix/actions/runs/50050328910).
+
+**Vercel Preview:** Deployment for commit `1d366f258a3c0ca6e80f429a41d5c3b3f1575541` is building. Browser/device QA is still outstanding.
