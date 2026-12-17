@@ -5,6 +5,10 @@ const isRecord = (value) => Boolean(value) && typeof value === "object" && !Arra
 const isText = (value, max = 2_000) => typeof value === "string" && value.length <= max;
 const isTextMap = (value) => isRecord(value) && Object.entries(value).length <= 20 &&
   Object.entries(value).every(([key, item]) => isText(key, 100) && isText(item, 2_000));
+const isScalePlanMap = (value) => isRecord(value) && Object.entries(value).length <= 20 &&
+  Object.entries(value).every(([key, plan]) => isText(key, 100) && isRecord(plan) &&
+    isText(plan.originalBatch, 40) && isText(plan.targetBatch, 40) &&
+    ["cup", "pot", "kg", "g", "L", "ml", "piece", "other"].includes(plan.unit));
 
 /**
  * Build a versioned local cooking draft from the current workspace state.
@@ -23,6 +27,7 @@ export function createCookingDraft(data, savedAt) {
   if (!Array.isArray(data.cookingSteps) || data.cookingSteps.length > 200 ||
       !data.cookingSteps.every((item) => isRecord(item) && isText(item.id, 100) &&
         isText(item.preparationId, 100) && isText(item.text, 1_000) && typeof item.done === "boolean")) return null;
+  if (!isScalePlanMap(data.scalePlans)) return null;
   for (const key of ["quantities", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
     if (!isTextMap(data[key])) return null;
   }
