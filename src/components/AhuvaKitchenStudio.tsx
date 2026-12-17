@@ -203,6 +203,90 @@ export default function AhuvaKitchenStudio() {
     setStage("quantity");
   }
 
+  function addAssistantSuggestion(preparationId: string, suggestion: AssistantPlanIngredient) {
+    setIngredients((current) => {
+      if (current.some((item) => item.preparationId === preparationId && item.name.trim().toLocaleLowerCase() === suggestion.name.trim().toLocaleLowerCase())) return current;
+      return [...current, {
+        id: Number.parseInt(makeId(), 36),
+        preparationId,
+        name: suggestion.name,
+        amount: suggestion.amount === "to taste" ? "to taste" : "",
+        unit: "",
+        availability: "undecided",
+      }];
+    });
+  }
+
+  async function askCookingAssistant(action: AssistantAction) {
+    if (!assistantEnabled || !assistantConsent || assistantLoading) return;
+    const followUp = assistantFollowUp.trim();
+    if (action === "follow_up" && !followUp) {
+      setAssistantError("Enter a follow-up question first.");
+      return;
+    }
+
+    setAssistantLoading(true);
+    setAssistantError("");
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (error || !accessToken) throw new Error("Your session has expired. Sign in again.");
+
+      const actionPrompt = action === "meal_review"
+        ? "Review my meal and tell me what you understood."
+        : action === "improve"
+          ? "Suggest practical, optional improvements to this meal."
+          : action === "guided_cooking"
+            ? "Guide me through cooking this meal."
+            : followUp;
+      const conversation = [...assistantConversation, { role: "user" as const, content: actionPrompt }].slice(-8);
+      const payload = {
+        consent: true,
+        description: meal,
+        mode: assistantMode,
+        action,
+        preparations: preparationItems.map((preparation) => ({
+          id: preparation.id,
+          name: preparation.name,
+          intendedUse: preparation.intendedUse,
+          batchSize: quantities[preparation.id] ?? "",
+          cookingMethod: cookingMethods[preparation.id] ?? "",
+          ingredientDetails: ingredientDetailsByPreparation[preparation.id] ?? "",
+          cookingSteps: cookingSteps.filter((step) => step.preparationId === preparation.id).map((step) => step.text),
+          sodiumUse: sodiumUseByPreparation[preparation.id] ?? "",
+          cookingFat: cookingFatByPreparation[preparation.id] ?? "",
+          ingredients: ingredients.filter((item) => item.preparationId === preparation.id).map((item) => ({
+            name: item.name,
+            amount: item.amount.trim() ? [item.amount.trim(), item.unit.trim()].filter(Boolean).join(" ") : "",
+          })),
+        })),
+        conversation,
+      };
+
+      const response = await fetch("/api/kitchen/assist", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + accessToken,
+        },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json().catch(() => null) as AssistantResponse | { error?: string } | null;
+      if (!response.ok || !result || !("assistantMessage" in result)) {
+        throw new Error(result && "error" in result && typeof result.error === "string" ? result.error : "Ahuva's Cooking assistance is unavailable.");
+      }
+
+      setAssistantResponse(result);
+      setAssistantConversation([...conversation, { role: "assistant", content: result.assistantMessage }].slice(-8));
+      setAssistantFollowUp("");
+    } catch (error) {
+      setAssistantError(error instanceof Error ? error.message : "Ahuva's Cooking assistance is temporarily unavailable.");
+    } finally {
+      setAssistantLoading(false);
+      setAssistantConsent(false);
+    }
+  }
+
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meal.trim()) return;
