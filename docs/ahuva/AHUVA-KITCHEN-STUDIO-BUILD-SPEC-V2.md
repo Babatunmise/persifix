@@ -296,7 +296,7 @@ The deterministic ingredient prompts are lightweight reminders only. They are no
 
 ### Follow-up implementation slice — 17 December 2026
 
-**Latest branch commit:** `8d664534ad2c0e95567762adb4d3df1ddd7a05ff`
+**Kitchen Studio component commit for this slice:** `8d664534ad2c0e95567762adb4d3df1ddd7a05ff`
 
 - Added a targeted clarification stage after ingredient entry.
 - When a generic cooking-fat label such as “oil” is entered, Ahuva asks which oil/fat the user means; it does not assume the type.
