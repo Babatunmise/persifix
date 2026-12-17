@@ -97,6 +97,9 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
+    setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
+    setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
+    setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingSteps((current) => current.filter((step) => step.preparationId !== id));
     if (stepPreparationId === id) setStepPreparationId(remaining[0]?.id ?? "");
     if (selectedPreparationId === id) setSelectedPreparationId(remaining[0]?.id ?? "");
