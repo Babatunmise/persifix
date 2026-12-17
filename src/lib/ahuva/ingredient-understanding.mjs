@@ -70,3 +70,31 @@ export function understandIngredient(name) {
 
   return { recognised: false, category: null, canonicalName: null };
 }
+
+
+const AMBIGUOUS_INGREDIENT_PROMPTS = new Map([
+  ["fish", "Which fish are you using, and is it fresh, smoked, dried or stockfish?"],
+  ["meat", "Which type of meat are you using?"],
+  ["stock", "What kind of stock is it, and how is it prepared?"],
+  ["flour", "What type of flour are you using?"],
+  ["milk", "Which milk or milk alternative are you using?"],
+  ["beans", "What type of beans are you using?"],
+  ["seasoning", "Which seasoning or seasoning blend do you mean?"],
+]);
+
+/**
+ * Returns focused follow-up prompts only for generic ingredient labels.
+ * @param {Array<{name: string}>} ingredients
+ * @returns {Array<{name: string, prompt: string}>}
+ */
+export function getIngredientClarifications(ingredients) {
+  const seen = new Set();
+  return ingredients.flatMap((ingredient) => {
+    const name = typeof ingredient?.name === "string" ? ingredient.name.trim() : "";
+    const key = normaliseIngredientName(name);
+    const prompt = AMBIGUOUS_INGREDIENT_PROMPTS.get(key);
+    if (!prompt || seen.has(key)) return [];
+    seen.add(key);
+    return [{ name, prompt }];
+  });
+}
