@@ -155,7 +155,6 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     value: {
       description: redactDirectIdentifiers(description),
       mode,
-      servings,
       action,
       preparations,
       conversation,
@@ -290,7 +289,6 @@ export async function POST(req: NextRequest) {
 
     const normalized = normalizeCookingAssistantResponse(parsed, {
       requirePlan,
-      expectedServings: request.servings,
       expectedPreparations: request.preparations.map(({ id, name, intendedUse, batchSize }) => ({ id, name, intendedUse: intendedUse ?? "undecided", batchSize })),
     });
     if (!normalized.ok) {
