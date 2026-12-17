@@ -5,6 +5,42 @@ const isTextArray = (value, maxItems, maxLength) =>
 
 const RESTRICTED_OUTPUT = /\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\b|\b(?:heart[- ]healthy|blood[- ]pressure[- ]friendly|bp[- ]friendly|low[- ]sodium|low[- ]salt)\b|\b(?:supports?|improves?|benefits?|promotes?)\s+(?:your\s+)?(?:heart|cardiovascular)\s+health\b|\b(?:good|better|best|healthier|safe|suitable|beneficial)\s+for\s+(?:(?:people|someone|those)\s+with\s+)?(?:your\s+)?(?:blood pressure|hypertension|cholesterol|heart health|cardiovascular health)\b|\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|mmol|kcal)\b|\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\b/i;
 
+const MEASURED_QUANTITY = /\b(?:\d+(?:[.,]\d+)?(?:\/\d+)?|½|¼|¾|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half(?: a)?|quarter(?: a)?)\s*(?:kg|g|mg|ml|l|cups?|tablespoons?|tbsp|teaspoons?|tsp|pinches?|dashes?|handfuls?|cloves?|bulbs?|pieces?|cubes?|ladles?|splashes?)\b/gi;
+const QUALITATIVE_AMOUNTS = new Set(["to taste", "as needed", "as desired", "adjust to taste", "optional"]);
+
+function normalizeAmountText(value) {
+  return String(value ?? "")
+    .toLocaleLowerCase()
+    .replace(/[½]/g, "1/2")
+    .replace(/[¼]/g, "1/4")
+    .replace(/[¾]/g, "3/4")
+    .replace(/\s+/g, " ")
+    .replace(/\bcups?\b/g, "cup")
+    .replace(/\btablespoons?\b|\btbsp\b/g, "tbsp")
+    .replace(/\bteaspoons?\b|\btsp\b/g, "tsp")
+    .replace(/\bgrams?\b/g, "g")
+    .replace(/\bkilograms?\b/g, "kg")
+    .replace(/\bmillilit(?:er|re)s?\b/g, "ml")
+    .replace(/\blit(?:er|re)s?\b/g, "l")
+    .trim();
+}
+
+function extractMeasuredQuantities(value) {
+  return [...String(value ?? "").matchAll(MEASURED_QUANTITY)]
+    .map((match) => normalizeAmountText(match[0]));
+}
+
+function isUserSuppliedIngredientAmount(outputAmount, expectedIngredients) {
+  const output = normalizeAmountText(outputAmount);
+  if (!output || QUALITATIVE_AMOUNTS.has(output)) return true;
+  if (!Array.isArray(expectedIngredients)) return false;
+  return expectedIngredients.some((ingredient) =>
+    isRecord(ingredient) &&
+    normalizeAmountText(ingredient.amount) === output &&
+    normalizeAmountText(ingredient.name) !== "",
+  );
+}
+
 const TOP_LEVEL_KEYS = new Set([
   "status",
   "assistantMessage",
@@ -24,7 +60,7 @@ const TOP_LEVEL_KEYS = new Set([
  * product responsibilities.
  *
  * @param {unknown} value
- * @param {{requirePlan?: boolean, expectedBatchSize?: string|number|null, expectedPreparations?: Array<{id:string,name:string,intendedUse?:string|null,batchSize?:string|null}>}} [options]
+ * @param {{requirePlan?: boolean, expectedBatchSize?: string|number|null, expectedPreparations?: Array<{id:string,name:string,intendedUse?:string|null,batchSize?:string|null,ingredients?:Array<{name:string,amount?:string}>}>}} [options]
  * @returns {{ok: true, value: object}|{ok: false, reason: string}}
  */
 export function normalizeCookingAssistantResponse(value, options = {}) {
@@ -194,7 +230,11 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
             !["available", "missing", "optional"].includes(ingredient.availability)) {
           return { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" };
         }
-        itemIngredients.push({ name: ingredient.name.trim(), amount: typeof ingredient.amount === "string" ? ingredient.amount.trim() : "",
+        const outputAmount = typeof ingredient.amount === "string" ? ingredient.amount.trim() : "";
+        if (!isUserSuppliedIngredientAmount(outputAmount, expectedItem?.ingredients)) {
+          return { ok: false, reason: "unverified_ingredient_amount" };
+        }
+        itemIngredients.push({ name: ingredient.name.trim(), amount: outputAmount,
           availability: ingredient.availability === "available" ? "missing" : ingredient.availability });
       }
       itemPlan = { batchSize: itemPlan.batchSize, preparation: itemPlan.preparation.map((step) => step.trim()), ingredients: itemIngredients };
@@ -221,6 +261,18 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   ].join(" ");
   if (RESTRICTED_OUTPUT.test(responseText)) {
     return { ok: false, reason: "unreviewed_health_or_safety_claim" };
+  }
+
+  const suppliedQuantityText = [
+    options.expectedBatchSize ?? "",
+    ...(expectedPreparations ?? []).flatMap((preparation) => [
+      preparation.batchSize ?? "",
+      ...(Array.isArray(preparation.ingredients) ? preparation.ingredients.map((ingredient) => ingredient.amount ?? "") : []),
+    ]),
+  ].join(" ");
+  const allowedQuantityTokens = new Set(extractMeasuredQuantities(suppliedQuantityText));
+  if (extractMeasuredQuantities(responseText).some((quantity) => !allowedQuantityTokens.has(quantity))) {
+    return { ok: false, reason: "unverified_quantity_in_response" };
   }
 
   if (value.status === "needs_clarification" && plan !== null) {
