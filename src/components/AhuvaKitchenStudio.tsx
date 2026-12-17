@@ -7,7 +7,7 @@ import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/c
 import { understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 
 type Preparation = { id: string; name: string };
-type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string };
+type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
 
 const AMOUNT_UNITS = ["g", "kg", "ml", "L", "tsp", "tbsp", "cup", "piece", "handful", "ladle", "serving spoon", "cube", "to taste", "other"];
 
@@ -92,7 +92,7 @@ export default function AhuvaKitchenStudio() {
       const next = [...current];
       for (const value of values) {
         if (!next.some((item) => item.preparationId === activePreparationId && item.name.toLowerCase() === value.toLowerCase())) {
-          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "", unit: "" });
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "", unit: "", availability: "undecided" });
         }
       }
       return next;
@@ -232,10 +232,21 @@ export default function AhuvaKitchenStudio() {
                       const group = ingredients.filter((item) => item.preparationId === preparation.id);
                       return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
                         <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
-                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><span className="block text-sm text-[#526B5A]">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><span className="block text-sm text-[#526B5A]">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
                       </div>;
                     })}
                   </div>
+                </section>
+                <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Shopping list</p>
+                  <h3 className="mt-2 font-serif text-2xl">Only what you still need.</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">Mark ingredients as already available or needing to be bought. Ahuva keeps the list tied to each preparation and carries over only the amounts you entered.</p>
+                  {ingredients.some((item) => item.availability === "buy") ? (
+                    <div className="mt-4 space-y-4">{preparationItems.map((preparation) => {
+                      const needed = ingredients.filter((item) => item.preparationId === preparation.id && item.availability === "buy");
+                      return needed.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-2">{needed.map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm text-[#526B5A]"><span>{item.name}</span><span className="shrink-0 text-xs text-[#718477]">{item.amount && item.unit ? item.amount + " " + item.unit : item.amount || item.unit || "Amount not set"}</span></li>)}</ul></div> : null;
+                    })}</div>
+                  ) : <p className="mt-3 text-sm text-[#718477]">Nothing has been marked as needing to be bought yet. You can update each ingredient above.</p>}
                 </section>
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ingredient improvements to consider</p>
