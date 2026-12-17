@@ -146,10 +146,10 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   }
   const seenPreparationIds = new Set();
   const preparationGuidance = [];
-  const expectedGuidanceBatchSize = options.expectedBatchSize === undefined || options.expectedBatchSize === null || options.expectedBatchSize === "" ? "" : String(options.expectedBatchSize);
   for (let index = 0; index < rawPreparationGuidance.length; index += 1) {
     const item = rawPreparationGuidance[index];
     const expectedItem = expectedPreparations?.[index];
+    const expectedGuidanceBatchSize = expectedItem?.batchSize === undefined || expectedItem?.batchSize === null || expectedItem?.batchSize === "" ? "" : String(expectedItem.batchSize);
     if (!isRecord(item) || Object.keys(item).some((key) => !["preparationId", "preparationName", "intendedUse", "status", "assistantMessage", "interpretation", "questions", "recommendations", "plan"].includes(key)) ||
         !isText(item.preparationId, 100) || !isText(item.preparationName, 100) ||
         !["single_occasion", "extended_use", "undecided"].includes(item.intendedUse) ||
