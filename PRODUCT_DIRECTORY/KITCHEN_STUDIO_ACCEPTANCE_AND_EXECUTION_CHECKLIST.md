@@ -967,3 +967,9 @@ The following items are now implemented on `feature/ahuva-kitchen-studio-v2`. Th
 - Current usable Preview is earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`, without latest assistant integration.
 - No deployment was created by the rejected request; no billing/plan change or Production action occurred.
 - Continue with CI and implementation; do not upgrade or incur spend to bypass the limit without approval.
+
+
+### Latest verification correction — 17 December 2026
+- [x] Latest branch head `f692717dcd25a22b7582dc741f8144fe3b4a667f` passed CI run #140: 166 tests, ESLint, TypeScript and Next.js production build.
+- The latest code commit is `4975f187310ca94b19747ac280b444c5a8d0d5a8`; commits after it are documentation-only.
+- [ ] Latest Preview still outstanding: current usable Preview is `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; Vercel rejected a new deployment with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). No deployment or billing change occurred.
