@@ -239,7 +239,7 @@ export default function AhuvaKitchenStudio() {
           : action === "guided_cooking"
             ? "Guide me through cooking this meal."
             : followUp;
-      const conversation = [...assistantConversation, { role: "user" as const, content: actionPrompt }].slice(-8);
+      const conversation: AssistantTurn[] = [...assistantConversation, { role: "user", content: actionPrompt }].slice(-8);
       const payload = {
         consent: true,
         description: meal,
