@@ -421,3 +421,12 @@ This verifies the automated code checks and production build for the current PR 
 **Validation:** Run #23 passed the shopping/cooking workspace UI and markup on commit `341526eb562517ca0fadda1761007fbab32d0bf6`. Runs #28 and #29 are checking the preparation-specific clarification, batch-size and parser changes. Do not treat these later changes as validated until both runs complete.
 
 **Vercel Preview:** A fresh Preview deployment for commit `52a3453ad368387f19056c77cd25f719ecfd8e02` is building. No Production deployment, merge or release has occurred.
+
+
+## Latest automated validation — 17 December 2026
+
+- Run #28 passed on code commit `c779ed60977e61bcb2b23eb472d4990cf2129874`: 78 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Run #29 passed on code commit `52a3453ad368387f19056c77cd25f719ecfd8e02`: 79 Ahuva tests (including the new dish-pair parsing coverage), ESLint, TypeScript and Next.js production build.
+- [Run #28](https://github.com/Babatunmise/persifix/actions/runs/50049844639) · [Run #29](https://github.com/Babatunmise/persifix/actions/runs/50049918342).
+- These checks validate the code snapshot at the stated commits. The documentation-only commit after them does not change application code.
+- Browser/device QA remains outstanding. The Vercel Preview deployment is still building; no Production deployment has occurred.
