@@ -269,7 +269,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   }
 
   const narrativeText = [
-    assistantMessage,
+    value.assistantMessage,
     interpretation,
     ...questions,
     ...recommendations.flatMap((item) => [item.title, item.detail]),
