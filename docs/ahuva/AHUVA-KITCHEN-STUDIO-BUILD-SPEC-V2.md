@@ -249,3 +249,46 @@ The first useful Kitchen Studio release is not complete until:
 ## 15. Change log
 
 - **2026-12-17 — V2 created:** Consolidated the founder's updated Kitchen Studio experience, ingredient-first improvement philosophy, conversational workspace requirement, quantity-respecting approach, safety boundaries and bootstrapped cost constraints. V2 supersedes conflicting V1 interaction-flow choices, while retaining V1's applicable validation, security and evidence safeguards.
+
+
+---
+
+## 16. Implementation log — 17 December 2026
+
+**Active implementation branch:** `feature/ahuva-kitchen-studio-v2`  
+**Review:** [Draft pull request #18](https://github.com/Babatunmise/persifix/pull/18) targeting `ahuva/phase-1-short-term-cooking`.
+
+### Implemented in this first slice
+
+- Added `src/components/AhuvaKitchenStudio.tsx` as a new V2 experience; the prior `AhuvaKitchen.tsx` remains in place as a fallback/reference.
+- Updated the short-term cooking route to render the V2 component.
+- Added a progressive journey: meal description → ingredient entry → intended batch quantity and cooking preference → organised workspace.
+- Added a persistent meal summary with identified preparations, ingredient list, editable ingredient amount fields and intended quantity.
+- Added deterministic ingredient prompts for salty seasonings, cooking fats, added sweeteners and possible vegetable additions.
+- Added clear disclosure that verified cooking instructions and precise ingredient quantity guidance are not connected yet.
+
+### Deliberately not implemented yet
+
+- No live AI meal understanding or AI-generated follow-up questions.
+- No validated ingredient quantity recommendations or recipe-specific cooking instructions.
+- No nutrition calculations, food database integration or clinical claims.
+- No database persistence, schema changes or new external services.
+
+The deterministic ingredient prompts are lightweight reminders only. They are not a substitute for clinically validated rules or AI reasoning.
+
+### Verification and deployment status
+
+- The Vercel preview attempt was blocked because the existing `persifix` project is paused. It was not reactivated, to avoid unapproved usage or cost.
+- No GitHub Actions workflow runs were found for this branch.
+- Automated build, lint and test results are therefore **not yet verified**.
+- Pull request #18 is open as a draft; it has not been merged.
+- No production deployment has occurred.
+
+### Next engineering priorities
+
+1. Run the project build, lint and existing Ahuva tests in a runnable environment without enabling paid services.
+2. Review the new screen on mobile and desktop; correct any UX or accessibility issues.
+3. Extract and test deterministic ingredient guidance if it is retained.
+4. Design a provider-independent, cost-controlled AI boundary and decide the minimum data sent per turn. Do not activate an external provider until the existing privacy and data-processing approval gate is explicitly cleared.
+5. Implement reliable ingredient identity, quantity conversion and evidence-backed recipe guidance before presenting precise recommended amounts.
+6. Continue in small slices and update this log after each verified change.
