@@ -742,3 +742,10 @@ This verifies the automated code checks and production build for the current PR 
 - Build a source-backed recipe-template and quantity-guidance engine. Current batch scaling only scales user-entered quantities; the assistant deliberately cannot invent amounts.
 - Add verified preparation-specific cooking instructions, including any validated cooking times/temperatures and food-safety guidance from appropriate sources.
 - Complete browser/device QA, then request founder acceptance. Keep all AI gates closed until fresh approval for a synthetic Preview request.
+
+
+### Preview deployment limitation
+- The current Preview deployment is still on earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; it does not include the latest assistant integration.
+- A new Preview deployment was requested for the current branch head, but Vercel rejected it with HTTP 402: `api-deployments-free-per-day` limit exceeded (retry after 24 hours).
+- No deployment was created, no billing/plan setting was changed and no Production action was attempted.
+- Continue implementation and CI validation without deployment. Revisit Preview after the daily limit resets, or after the account owner resolves the limit.
