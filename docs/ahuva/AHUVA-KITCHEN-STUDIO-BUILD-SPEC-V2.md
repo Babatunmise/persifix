@@ -625,3 +625,12 @@ This verifies the automated code checks and production build for the current PR 
 - The workspace stage label now identifies the lifecycle and quantity stages explicitly.
 - This lets users correct, add or remove preparations without restarting the meal.
 - The navigation refinement is included in the current CI run.
+
+
+## AI and legacy-route boundary — 17 December 2026
+
+- The V2 component is not connected to an external AI provider. The external AI approval gate remains closed; no provider request or feature-flag change has occurred.
+- DeepSeek remains the selected provider in the canonical handover, but selection is not activation. The provider integration still requires the separate privacy, data-processing, consent and safety review.
+- The existing cooking-assistant contract and consent-gated `/api/kitchen/assist` route are not integrated into V2 yet.
+- Do not connect V2 to the legacy `/api/kitchen/route.ts`: its current implementation includes a hard-coded sodium dictionary and a 100 mg fallback for unknown ingredients. That is not an acceptable evidence/provenance model for food or clinical guidance.
+- Until the approved intelligence boundary is built and cleared, V2 uses deterministic first-pass meal/ingredient helpers and user-entered cooking steps. It does not claim AI-level meal understanding or generate recipe-specific amounts, nutrient values or food-safety instructions.
