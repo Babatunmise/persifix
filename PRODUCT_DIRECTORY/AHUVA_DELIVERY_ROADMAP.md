@@ -1,3 +1,5 @@
+> **Current founder direction (17 December 2026):** Finish Kitchen Studio as a simple global cooking companion before moving to the next Ahuva destination. The active user journey is meal → ingredients → contextual understanding and optional improvements → cooking guidance. The existing implementation has substantial functionality; current finish work is interface simplification, cross-cuisine verification, functional/mobile QA, and founder acceptance. Do not expand scope with a recipe catalogue, regional dataset, new architecture, or mandatory quantity/lifecycle questionnaires. Automated CI has passed on the previous implementation baseline; the simplified flow is being revalidated. Hosted Preview remains constrained by the Vercel free daily deployment limit. No paid upgrade, AI-provider activation, merge, or Production deployment is authorised.
+
 # Ahuva Delivery Roadmap
 
 **Status:** Execution plan established 1 December 2026  
