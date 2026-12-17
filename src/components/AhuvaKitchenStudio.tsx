@@ -5,6 +5,7 @@ import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 
+type Preparation = { id: string; name: string };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string };
 
 const AMOUNT_UNITS = ["g", "kg", "ml", "L", "tsp", "tbsp", "cup", "piece", "handful", "ladle", "serving spoon", "cube", "to taste", "other"];
@@ -31,6 +32,7 @@ function improvementNotes(ingredients: Ingredient[]) {
 
 export default function AhuvaKitchenStudio() {
   const [meal, setMeal] = useState("");
+  const [preparationItems, setPreparationItems] = useState<Preparation[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [ingredientDraft, setIngredientDraft] = useState("");
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
@@ -38,10 +40,9 @@ export default function AhuvaKitchenStudio() {
   const [cookingMethod, setCookingMethod] = useState("");
   const [sodiumUse, setSodiumUse] = useState("");
   const [cookingFat, setCookingFat] = useState("");
-  const [stage, setStage] = useState<"meal" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
+  const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
 
-  const preparations = useMemo(() => identifyPreparations(meal), [meal]);
-  const preparationItems = useMemo(() => preparations.map((name, index) => ({ id: `preparation-${index}`, name })), [preparations]);
+  const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
   const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
     ? selectedPreparationId
     : preparationItems[0]?.id ?? "";
@@ -57,7 +58,29 @@ export default function AhuvaKitchenStudio() {
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meal.trim()) return;
-    setStage("ingredients");
+    const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name }));
+    const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim() }];
+    setPreparationItems(initial);
+    setSelectedPreparationId(initial[0].id);
+    setStage("review");
+  }
+
+  function addPreparation() {
+    const preparation = { id: `preparation-${makeId()}`, name: "" };
+    setPreparationItems((current) => [...current, preparation]);
+    setSelectedPreparationId(preparation.id);
+  }
+
+  function updatePreparation(id: string, name: string) {
+    setPreparationItems((current) => current.map((item) => item.id === id ? { ...item, name } : item));
+  }
+
+  function removePreparation(id: string) {
+    if (preparationItems.length <= 1) return;
+    const remaining = preparationItems.filter((item) => item.id !== id);
+    setPreparationItems(remaining);
+    setIngredients((current) => current.filter((item) => item.preparationId !== id));
+    if (selectedPreparationId === id) setSelectedPreparationId(remaining[0]?.id ?? "");
   }
 
   function addIngredient(event?: FormEvent<HTMLFormElement>) {
@@ -86,6 +109,7 @@ export default function AhuvaKitchenStudio() {
 
   function reset() {
     setMeal("");
+    setPreparationItems([]);
     setIngredients([]);
     setIngredientDraft("");
     setSelectedPreparationId("");
@@ -110,10 +134,10 @@ export default function AhuvaKitchenStudio() {
         <section className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#718477]">Cook with Ahuva</p>
           <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "How much are you preparing?" : "Let’s make this meal work beautifully."}
+            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "How much are you preparing?" : "Let’s make this meal work beautifully."}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#68796E]">
-            {stage === "meal" ? "Start with the meal you already want. Ahuva will understand the idea before asking for anything else." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Tell Ahuva the amount you intend to make. This helps keep ingredient quantities in context." : "Your meal details stay together here. You remain in control of every ingredient and change."}
+            {stage === "meal" ? "Start with the meal you already want. Ahuva will understand the idea before asking for anything else." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Tell Ahuva the amount you intend to make. This helps keep ingredient quantities in context." : "Your meal details stay together here. You remain in control of every ingredient and change."}
           </p>
 
           <div className="mt-7 space-y-4">
@@ -123,6 +147,16 @@ export default function AhuvaKitchenStudio() {
                 <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => setMeal(event.target.value)} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                 <div className="mt-5 flex justify-end"><button type="submit" disabled={!meal.trim()} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
               </form>
+            )}
+
+            {stage === "review" && (
+              <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
+                <div className="rounded-xl bg-[#F5F8F2] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal idea</p><p className="mt-1 text-sm font-medium">{meal}</p></div>
+                <div className="mt-5"><p className="text-sm font-semibold">Preparations Ahuva identified</p><p className="mt-1 text-xs leading-5 text-[#718477]">This is a starting interpretation, not a final decision. You can rename, add or remove preparations.</p></div>
+                <div className="mt-4 space-y-3">{preparationItems.map((preparation, index) => <div key={preparation.id} className="flex items-center gap-2"><span className="w-5 shrink-0 text-xs text-[#87958A]">{index + 1}.</span><input aria-label={`Preparation ${index + 1}`} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} placeholder="Name this dish or preparation" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]" /><button type="button" onClick={() => removePreparation(preparation.id)} disabled={preparationItems.length <= 1} aria-label={`Remove preparation ${index + 1}`} className="rounded-lg px-2 py-2 text-lg text-[#718477] disabled:opacity-30">×</button></div>)}</div>
+                <button type="button" onClick={addPreparation} className="mt-4 rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49]">+ Add another preparation</button>
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Edit meal idea</button><button type="button" onClick={() => { setSelectedPreparationId(preparationItems[0]?.id ?? ""); setStage("ingredients"); }} disabled={!preparationItems.length || preparationItems.some((item) => !item.name.trim())} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Confirm preparations <span aria-hidden="true">→</span></button></div>
+              </div>
             )}
 
             {stage === "ingredients" && (
@@ -150,7 +184,7 @@ export default function AhuvaKitchenStudio() {
                   if (!group.length) return null;
                   return <div key={preparation.id} className="rounded-xl bg-[#F5F8F2] p-3"><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><div className="mt-2 flex flex-wrap gap-2">{group.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-xs text-[#315B49]">{item.name}<button type="button" aria-label={"Remove " + item.name + " from " + preparation.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>;
                 })}</div></div>}
-                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("review")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
               </div>
             )}
 
@@ -220,7 +254,7 @@ export default function AhuvaKitchenStudio() {
         </section>
 
         <aside className="h-fit rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.04)] lg:sticky lg:top-6 sm:p-6">
-          <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "quantity" ? "Quantity" : "In progress"}</span></div>
+          <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "review" ? "Review" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "quantity" ? "Quantity" : "In progress"}</span></div>
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
           {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{preparationItems.map((preparation) => { const count = ingredients.filter((item) => item.preparationId === preparation.id).length; return <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="shrink-0 text-[#87958A]">{count}</span></p>; })}</div>
