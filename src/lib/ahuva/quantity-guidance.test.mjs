@@ -66,3 +66,16 @@ test("leaves seasonings, fats, sweeteners, liquids and unknown ingredients for m
     reason: null,
   });
 });
+
+test("scales liquids only when a source-verified recipe explicitly permits it", () => {
+  assert.deepEqual(scaleIngredientAmount("700 ml", 1.5, "Liquid"), {
+    supported: false,
+    value: "700 ml",
+    reason: "manual_adjustment",
+  });
+  assert.deepEqual(scaleIngredientAmount("700 ml", 1.5, "Liquid", { allowVerifiedLiquid: true }), {
+    supported: true,
+    value: "1050 ml",
+    reason: null,
+  });
+});
