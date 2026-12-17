@@ -350,3 +350,14 @@ This verifies the automated code checks and production build for the current PR 
 - GitHub Actions run #11 completed successfully: locked dependency installation, all 72 Ahuva tests, ESLint, TypeScript checking and Next.js production build all passed.
 - [Successful CI run](https://github.com/Babatunmise/persifix/actions/runs/50047807889).
 - This verifies automated checks and production compilation only. Browser/device QA and real-user testing remain outstanding.
+
+## User-confirmed preparation review — implementation increment
+
+- After the user describes a meal, the existing preparation identifier supplies an initial interpretation.
+- Before ingredient entry, the user now reviews that interpretation and can rename preparations, add missing preparations, or remove incorrect ones.
+- Preparation IDs remain stable while names are edited, so later ingredient assignments attach to the confirmed preparation rather than a parser-generated list index.
+- Removing a preparation also removes ingredient assignments belonging to it; the UI prevents removing the final remaining preparation.
+- The batch-size question is explicitly about how much food the user intends to cook (for example, cups of rice or a pot size), not how much anyone should eat.
+- This remains a user-confirmed deterministic interpretation step. It is not represented as AI understanding.
+- No new provider, dependency, subscription, paid service, database change or deployment.
+- Automated CI for this increment is pending.
