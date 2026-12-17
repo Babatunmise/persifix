@@ -69,7 +69,7 @@ type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type IntendedUse = "single_occasion" | "extended_use" | "undecided";
 type IngredientState = "raw" | "cooked" | "processed" | "prepared";
 
-function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; action: CookingAction; preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
+function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; action: CookingAction; preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; cookingMethod: string; ingredientDetails: string; cookingSteps: string[]; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
   if (!isRecord(body) || body.consent !== true) return { ok: false };
   if (typeof body.description !== "string" || !safeString(body.description, 1_200)) return { ok: false };
   const description = body.description.trim();
@@ -104,7 +104,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     }
 
     if (!Array.isArray(preparation.ingredients) || preparation.ingredients.length > 30) return { ok: false };
-    const contextValue = (key: "sodiumUse" | "cookingFat"): string | false => {
+    const contextValue = (key: "sodiumUse" | "cookingFat" | "cookingMethod" | "ingredientDetails"): string | false => {
       const raw = preparation[key] === undefined || preparation[key] === null ? "" : preparation[key];
       if (typeof raw !== "string" || raw.length > 240) return false;
       return redactDirectIdentifiers(raw.trim());
@@ -115,7 +115,15 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     if (preparation.portionContext !== undefined) return { ok: false };
     const sodiumUse = contextValue("sodiumUse");
     const cookingFat = contextValue("cookingFat");
-    if (sodiumUse === false || cookingFat === false) return { ok: false };
+    const cookingMethod = contextValue("cookingMethod");
+    const ingredientDetails = contextValue("ingredientDetails");
+    if (sodiumUse === false || cookingFat === false || cookingMethod === false || ingredientDetails === false) return { ok: false };
+    if (preparation.cookingSteps !== undefined && (!Array.isArray(preparation.cookingSteps) || preparation.cookingSteps.length > 20)) return { ok: false };
+    const cookingSteps: string[] = [];
+    for (const step of preparation.cookingSteps ?? []) {
+      if (typeof step !== "string" || !safeString(step, 240)) return { ok: false };
+      cookingSteps.push(redactDirectIdentifiers(step.trim()));
+    }
 
     const ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> = [];
     for (const ingredient of preparation.ingredients) {
@@ -139,7 +147,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     }
     const safePreparationName = redactDirectIdentifiers(preparation.name.trim());
     if (!safeString(safePreparationName, 100)) return { ok: false };
-    preparations.push({ id: preparation.id.trim(), name: safePreparationName, intendedUse, batchSize, sodiumUse, cookingFat, ingredients });
+    preparations.push({ id: preparation.id.trim(), name: safePreparationName, intendedUse, batchSize, cookingMethod, ingredientDetails, cookingSteps, sodiumUse, cookingFat, ingredients });
   }
 
   if (!Array.isArray(body.conversation) || body.conversation.length > 8) return { ok: false };
@@ -183,6 +191,9 @@ export async function POST(req: NextRequest) {
     ...request.preparations.flatMap((preparation) => [
       preparation.name,
       preparation.batchSize,
+      preparation.cookingMethod,
+      preparation.ingredientDetails,
+      ...preparation.cookingSteps,
       preparation.sodiumUse,
       preparation.cookingFat,
       ...preparation.ingredients.flatMap((ingredient) => [ingredient.name, ingredient.amount, ingredient.preparationState ?? ""]),
