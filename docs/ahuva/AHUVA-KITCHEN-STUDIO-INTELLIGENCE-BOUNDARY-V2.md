@@ -261,3 +261,25 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - CI run #156 passed on code commit 57d297b1565551e3fb71ed6bb989c8229b5c36bc.
 - 175 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
 - This verifies code and compilation only. It does not satisfy the outstanding durable-consent, cross-border transfer, provider retention/deletion or legal-review requirements.
+
+
+## Recipe content rights and provenance gate — 17 December 2026
+
+A recipe source may be used to generate in-product ingredient quantities or cooking instructions only when both factual review and content-use rights are evidenced.
+
+Required source record:
+- Canonical title, publisher/author, URL and checked date.
+- Explicit commercial-use approval.
+- Explicit derivative/adaptation-use approval.
+- Evidence reference and reviewer record for those approvals.
+- Exact base-batch ingredient and unit.
+- Per-ingredient quantity, unit, category and scaling policy.
+- Preparation steps with source provenance; durations/temperatures only where the source explicitly supports them and the intended food context is appropriate.
+
+The engine must fail closed if either rights approval is absent, pending or revoked. A URL, attribution, public availability, “source checked” label or user-facing citation does not establish a licence.
+
+The current four recipe references are metadata-only and rights-pending. They must not produce matches, quantities or cooking steps. The two Nigerian culinary-heritage references are published by the Read and Earn Federation for UNESCO (UNESCO REF); do not describe their material as published or endorsed by UNESCO. The organisation's own disclaimer reserves commercial reproduction/adaptation rights.
+
+No copied recipe ingredient lists or method text may be restored to the registry until permission is documented. Prefer sources with clear commercial and derivative-use licences. A recipe supplied by a user is a separate user-origin record and must not be represented as a verified published source.
+
+For every quantity recommendation, return provenance that identifies the exact source, original batch, target batch, factor and checked date. If no eligible source matches, return no numeric recommendation and preserve the user's own amount.
