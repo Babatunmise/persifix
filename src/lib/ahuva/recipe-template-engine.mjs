@@ -30,7 +30,9 @@ export function validateRecipeTemplate(template) {
   if (!isRecord(template)) return { ok: false, reason: "invalid_template" };
   if (!cleanText(template.id, 100) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(template.id)) return { ok: false, reason: "invalid_template_id" };
   if (!cleanText(template.name, 160) || !Array.isArray(template.aliases) || template.aliases.length === 0 || template.aliases.some((alias) => !cleanText(alias, 100))) return { ok: false, reason: "invalid_template_identity" };
-  if (template.reviewStatus !== "source_checked" || !validSource(template.source)) return { ok: false, reason: "unverified_source" };
+  if (!validSource(template.source)) return { ok: false, reason: "unverified_source" };
+  if (template.source.commercialUse !== "approved" || template.source.derivativeUse !== "approved") return { ok: false, reason: "source_rights_not_cleared" };
+  if (template.reviewStatus !== "source_checked") return { ok: false, reason: "source_not_reviewed" };
   if (!cleanText(template.variantNote, 500)) return { ok: false, reason: "missing_variant_note" };
   if (!isRecord(template.baseBatch) || !Number.isFinite(template.baseBatch.amount) || template.baseBatch.amount <= 0 || !BASE_UNITS.has(template.baseBatch.unit) || !cleanText(template.baseBatch.ingredient, 120)) return { ok: false, reason: "invalid_base_batch" };
   if (!Array.isArray(template.ingredients) || template.ingredients.length === 0 || template.ingredients.length > 60) return { ok: false, reason: "invalid_ingredients" };
@@ -96,6 +98,17 @@ export function scaleRecipeTemplate(template, targetBatchAmount) {
     templateName: template.name,
     variantNote: template.variantNote,
     source: template.source,
+    quantityProvenance: {
+      type: "verified_recipe_source",
+      templateId: template.id,
+      sourceTitle: template.source.title,
+      publisher: template.source.publisher,
+      sourceUrl: template.source.url,
+      checkedAt: template.source.checkedAt,
+      baseBatch,
+      targetBatch,
+      factor,
+    },
     baseBatch: baseBatch,
     targetBatch: targetBatch,
     factor,
