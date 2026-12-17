@@ -861,7 +861,7 @@ The next assistant/Hephaestus must first read the current Master Product & Engin
 Read the latest Master Product & Engineering Handover, Kitchen Studio Acceptance Checklist, and V2 build specification before acting.
 
 - Continue on branch `feature/ahuva-kitchen-studio-v2`; latest head at this checkpoint is `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
-- Draft PR #18 remains open and unmerged; base is `ahuva/phase-1-short-term-cooking`, and GitHub currently reports it as not mergeable. Do not retarget, rebase or merge without founder approval.
+- Draft PR #18 remains open and unmerged; base is `ahuva/phase-1-short-term-cooking`, and GitHub currently reports it as mergeable, but it remains draft/unmerged. Do not retarget, rebase or merge without founder approval.
 - Latest full CI run [#81](https://github.com/Babatunmise/persifix/actions/runs/50053103662) passed 116 Ahuva tests, ESLint, TypeScript and Next.js production build.
 - Vercel Preview is READY for earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; the latest shopping-list copy code commit has no Preview deployment yet. Do not treat the older Preview as the latest code.
 - V2 now includes preparation-specific lifecycle state, local draft persistence, editable meal workspace, shopping-list copy and optional user-controlled batch scaling. See the current V2 build spec for exact boundaries.
