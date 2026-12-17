@@ -289,7 +289,7 @@ export async function POST(req: NextRequest) {
 
     const normalized = normalizeCookingAssistantResponse(parsed, {
       requirePlan,
-      expectedPreparations: request.preparations.map(({ id, name, intendedUse, batchSize }) => ({ id, name, intendedUse: intendedUse ?? "undecided", batchSize })),
+      expectedPreparations: request.preparations.map(({ id, name, intendedUse, batchSize, ingredients }) => ({ id, name, intendedUse: intendedUse ?? "undecided", batchSize, ingredients: ingredients.map(({ name: ingredientName, amount }) => ({ name: ingredientName, amount })) })),
     });
     if (!normalized.ok) {
       console.error("[ahuva-cooking] response contract rejected", { reason: normalized.reason });
