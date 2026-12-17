@@ -10,6 +10,7 @@ const validData = {
   ingredientDraft: "",
   selectedPreparationId: "prep-1",
   quantities: { "prep-1": "3 cups" },
+  workspaceIngredientDrafts: { "prep-1": "" },
   cookingMethods: { "prep-1": "Steam, then simmer" },
   cookingSteps: [{ id: "step-1", preparationId: "prep-1", text: "Wash the rice", done: false }],
   stepDraft: "",
