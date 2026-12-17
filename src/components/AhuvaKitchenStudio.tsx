@@ -84,6 +84,25 @@ function improvementNotes(ingredients: Ingredient[]) {
   return notes;
 }
 
+function DeepSeekDataDisclosure() {
+  return (
+    <details className="mt-3 rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
+      <summary className="cursor-pointer font-semibold text-[#315B49]">Review DeepSeek data handling</summary>
+      <div className="mt-2 space-y-2">
+        <p>DeepSeek's API documentation says disk context caching is enabled by default; unused cache entries are usually cleared within a few hours to a few days. A random request-scoped ID is sent for cache and safety isolation; it is not your Sanctos account ID.</p>
+        <p>DeepSeek's Open Platform Terms place responsibility on the app developer to disclose processing and obtain consent. Its general Privacy Policy says data may be processed and stored in China. Its Terms of Use permit limited de-identified use of inputs and outputs for service improvement. The English documents do not clearly specify all retention and training rules for end users of downstream apps.</p>
+        <p>AI-generated output may be inaccurate and is for reference only. Do not include personal, medical, allergy, medication or other sensitive health details. Ahuva's AI output is not medical or food-safety advice.</p>
+        <p className="flex flex-wrap gap-x-3 gap-y-1">
+          <a href="https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline underline-offset-2">Open Platform Terms</a>
+          <a href="https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline underline-offset-2">Terms of Use</a>
+          <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline underline-offset-2">Privacy Policy</a>
+          <a href="https://api-docs.deepseek.com/guides/kv_cache/" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline underline-offset-2">API cache details</a>
+        </p>
+      </div>
+    </details>
+  );
+}
+
 export default function AhuvaKitchenStudio() {
   const [meal, setMeal] = useState("");
   const [preparationItems, setPreparationItems] = useState<Preparation[]>([]);
@@ -637,8 +656,9 @@ export default function AhuvaKitchenStudio() {
                 {mealUnderstandingEnabled ? (
                   <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request&apos;s provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.</span>
+                    <span>I agree to send only this meal description and a random request-scoped ID (not my Sanctos account ID) to DeepSeek for meal understanding. No Sanctos profile or health records are included.</span>
                   </label>
+                  <DeepSeekDataDisclosure />
                 ) : (
                   <p className="mt-4 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">AI meal understanding is not enabled in this Preview. No meal details are sent to DeepSeek. You can continue with the manual preparation setup.</p>
                 )}
@@ -666,8 +686,9 @@ export default function AhuvaKitchenStudio() {
                   </div>)}</div>
                   <label className="mt-4 flex items-start gap-3 rounded-xl bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send the original meal description and these clarification answers to DeepSeek for this recheck. The same processing, temporary caching and retention uncertainties described before apply. No Sanctos profile or health records are sent.</span>
+                    <span>I agree to send the original meal description and the clarification answers I selected to DeepSeek for this recheck. No Sanctos profile or health records are included.</span>
                   </label>
+                  <DeepSeekDataDisclosure />
                   <div className="mt-4 flex flex-wrap gap-3">
                     <button type="button" onClick={understandMealWithAI} disabled={!mealAiConsent || mealAiLoading || mealAiAmbiguities.some((_, index) => !mealAiAnswers[index])} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">{mealAiLoading ? "Rechecking…" : "Apply answers and recheck"}</button>
                     <button type="button" onClick={() => { setMealAiAmbiguities([]); setMealAiAnswers({}); }} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49]">Continue with this interpretation</button>
@@ -852,8 +873,9 @@ export default function AhuvaKitchenStudio() {
                       </label>
                       <label className="flex items-start gap-3 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#526B5A]">
                         <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
-                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods, notes and recent follow-up conversation to DeepSeek for this request. A temporary random request ID is used instead of my Sanctos account ID. DeepSeek may process requests in China and its API documentation describes temporary disk caching; its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. I will not include personal, medical, allergy or medication details. This consent applies to one request only.</span>
+                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods, notes and recent follow-up conversation to DeepSeek for this request. A random request-scoped ID is used instead of my Sanctos account ID. No Sanctos profile or health records are included. This consent applies to one request only.</span>
                       </label>
+                      <DeepSeekDataDisclosure />
                       <div className="flex flex-wrap gap-2">
                         <button type="button" onClick={() => askCookingAssistant("meal_review")} disabled={!assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Review my meal</button>
                         <button type="button" onClick={() => askCookingAssistant("improve")} disabled={!assistantConsent || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-40">Suggest improvements</button>
