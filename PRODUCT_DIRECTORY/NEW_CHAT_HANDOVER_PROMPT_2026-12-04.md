@@ -874,3 +874,29 @@ Read the latest Master Product & Engineering Handover, Kitchen Studio Acceptance
 - No Production deployment, merge, retarget, migration, new paid provider or subscription has occurred.
 
 **Next work:** Integrate the strict Cooking assistant contract, sensitive-context filter, sanitised DeepSeek diagnostics and consent-gated `/api/kitchen/assist` route into the V2 workspace. Adapt all quantity language to the user's intended batch amount, never eating portions. Build the assistant UI with per-request consent but keep all provider gates closed and make no external request. Then add tests for the request/response contract and fail-closed behaviour. Continue source-backed recipe quantity and cooking guidance work. Update GitHub and Notion continuity documents after verified progress.
+
+
+## 17 December 2026 — Updated V2 continuation state
+
+Continue on `feature/ahuva-kitchen-studio-v2`, current head `4975f187310ca94b19747ac280b444c5a8d0d5a8`. Draft PR #18 remains open/unmerged; base `ahuva/phase-1-short-term-cooking`. Do not retarget or merge without founder approval.
+
+Latest CI [run #136](https://github.com/Babatunmise/persifix/actions/runs/50056418062) passed 166 Ahuva tests, ESLint, TypeScript and Next.js production build.
+
+### Now implemented
+- Preparation-specific lifecycle, editable in workspace and saved locally.
+- Preparation-aware shopping list with copy action.
+- Optional batch scaling of user-entered quantities.
+- Optional AI meal understanding endpoint `/api/kitchen/understand` and UI with manual fallback, ambiguity resolution and per-request consent.
+- Optional AI Cooking assistant endpoint `/api/kitchen/assist` and UI: “Your Way” / “Ahuva's Way”, review, improve, guided cooking, follow-up and user-confirmed ingredient additions.
+- Both AI routes are fail-closed: Vercel Preview + general `SANCTOS_EXTERNAL_AI_APPROVED` + route-specific approval. Client flags default false. No flags were changed and no provider request was made.
+- The consent text discloses DeepSeek processing may occur in China, temporary disk caching and unclear API-specific retention/training terms. No Sanctos profile or health records are sent.
+- The assistant API rejects servings/portion fields and uses intended batch size per preparation. It rejects invented numeric ingredient amounts, transferred amounts, unverified cooking times/temperatures and clinical/food-safety claims.
+- Do not connect V2 to the legacy `src/app/api/kitchen/route.ts`; it contains an older sodium fallback. Use only the new `/api/kitchen/understand` and `/api/kitchen/assist` routes.
+
+### Remaining work
+1. Build a source-backed recipe-template and quantity-guidance engine. The current batch scaler only scales user-entered amounts.
+2. Add verified cooking instructions, sourced cooking times/temperatures and food-safety guidance.
+3. Latest known Vercel Preview is an ERROR for earlier commit `a3eaca8aabec7a5b963aadcdd018b772a7d5773e`; there is no Preview deployment for the current head. Do not trigger a manual deployment until the experience is ready for QA and the applicable approval is clear.
+4. Complete browser/device QA and founder acceptance.
+
+No provider request, environment change, paid service, migration, merge or Production deployment has occurred. Keep the AI gates closed.
