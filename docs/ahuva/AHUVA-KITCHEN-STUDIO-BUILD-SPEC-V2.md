@@ -361,3 +361,19 @@ This verifies the automated code checks and production build for the current PR 
 - This remains a user-confirmed deterministic interpretation step. It is not represented as AI understanding.
 - No new provider, dependency, subscription, paid service, database change or deployment.
 - Automated CI for this increment is pending.
+
+
+## Conservative ingredient recognition — implementation increment
+
+- Added a deterministic, provider-independent ingredient recognition helper with a curated alias catalogue for common staples, vegetables/aromatics, proteins, legumes/nuts, cooking fats, seasonings/flavourings, liquids and sweeteners.
+- Included familiar Nigerian and West African ingredient names and aliases such as ugu, waterleaf, ata rodo, tatashe, garri, eba, pounded yam, olóyìn/honey beans, crayfish, stockfish, palm oil and groundnut oil.
+- Recognition is deliberately exact after safe text normalisation. It does not infer compound ingredients, ingredient amounts, nutritional values, preparation method or clinical effects.
+- Recognised items receive a broad ingredient category label in the ingredient list and workspace. Unrecognised items remain accepted as custom ingredients and are displayed as entered; no user wording is silently replaced.
+- Added automated tests for local ingredient aliases, normalisation, unknown names and the no-inference boundary.
+- No external AI, new dependency, food-data provider, database, subscription or paid service introduced.
+
+**Code commits:** `a627cb07c5fa2fbda69d7ca14ac4023010270cee` (recognition helper), `f8c56c8bac7dcdd4d1617dc8d26a97cc57c8a409` (tests), `d9e7ecfe3fd2ece79bcad95055ea82a1445f16e7` (UI integration).
+
+**Validation:** GitHub Actions run #17 was triggered for this increment and is in progress. Do not treat it as passed until it completes. The previous preparation-review increment passed run #15 (all workflow stages successful).
+
+**Preview:** Founder reports that the Vercel project has been unpaused. The old paused deployment remains blocked, but a fresh Preview deployment for commit `d9e7ecfe3fd2ece79bcad95055ea82a1445f16e7` has been created and is queued. No Production deployment has been requested or performed.
