@@ -83,3 +83,18 @@ test("rejects unsupported preparation lifecycle values", () => {
   data.preparationItems[0].intendedUse = "safe_for_three_days";
   assert.equal(createCookingDraft(data, "now"), null);
 });
+
+test("preserves provenance for scaled ingredient amounts in local drafts", () => {
+  const data = structuredClone(validData);
+  data.ingredients[0].amountSource = "scaled_from_user_recipe";
+  data.ingredients[0].previousAmount = "2";
+  const draft = createCookingDraft(data, "now");
+  assert.equal(draft.data.ingredients[0].amountSource, "scaled_from_user_recipe");
+  assert.equal(draft.data.ingredients[0].previousAmount, "2");
+});
+
+test("rejects unsupported ingredient amount provenance", () => {
+  const data = structuredClone(validData);
+  data.ingredients[0].amountSource = "ai_recommended";
+  assert.equal(createCookingDraft(data, "now"), null);
+});
