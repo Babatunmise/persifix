@@ -204,6 +204,30 @@ export default function AhuvaKitchenStudio() {
     setStage("workspace");
   }
 
+  function replacePreparations(names: string[], description: string) {
+    const existingByName = new Map(preparationItems.map((item) => [item.name.trim().toLocaleLowerCase(), item]));
+    const next = names.map((name) => {
+      const existing = existingByName.get(name.trim().toLocaleLowerCase());
+      return existing
+        ? { ...existing, name, intendedUse: existing.intendedUse ?? identifyExplicitPreparationUse(description, name) }
+        : { id: `preparation-${makeId()}`, name, intendedUse: identifyExplicitPreparationUse(description, name) };
+    });
+    const retainedIds = new Set(next.map((item) => item.id));
+    const retainKeys = <T,>(current: Record<string, T>) => Object.fromEntries(Object.entries(current).filter(([id]) => retainedIds.has(id))) as Record<string, T>;
+
+    setPreparationItems(next);
+    setIngredients((current) => current.filter((item) => retainedIds.has(item.preparationId)));
+    setCookingMethods(retainKeys);
+    setQuantities(retainKeys);
+    setScalePlans(retainKeys);
+    setSodiumUseByPreparation(retainKeys);
+    setCookingFatByPreparation(retainKeys);
+    setIngredientDetailsByPreparation(retainKeys);
+    setWorkspaceIngredientDrafts(retainKeys);
+    setCookingSteps((current) => current.filter((step) => retainedIds.has(step.preparationId)));
+    setSelectedPreparationId((current) => retainedIds.has(current) ? current : next[0]?.id ?? "");
+    setStepPreparationId((current) => retainedIds.has(current) ? current : next[0]?.id ?? "");
+  }
   function continueClarification(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     let nextIndex = clarificationIndex + 1;
@@ -316,16 +340,14 @@ export default function AhuvaKitchenStudio() {
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meal.trim()) return;
-    const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name, intendedUse: identifyExplicitPreparationUse(meal, name) }));
-    const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim(), intendedUse: identifyExplicitPreparationUse(meal, meal.trim()) }];
+    const detected = identifyPreparations(meal);
+    const names = detected.length ? detected : [meal.trim()];
     setMealAiConsent(false);
     setMealAiMessage("");
     setMealAiAmbiguities([]);
     setMealAiAnswers({});
     setMealAiError("");
-    setPreparationItems(initial);
-    setSelectedPreparationId(initial[0].id);
-    setStepPreparationId(initial[0].id);
+    replacePreparations(names, meal.trim());
     setStage("ingredients");
   }
 
@@ -368,14 +390,8 @@ export default function AhuvaKitchenStudio() {
       ) {
         throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
       }
-      const next = result.preparations.map((item) => ({
-        id: `preparation-${makeId()}`,
-        name: item.name.trim(),
-        intendedUse: identifyExplicitPreparationUse(description, item.name),
-      }));
-      setPreparationItems(next);
-      setSelectedPreparationId(next[0].id);
-      setStepPreparationId(next[0].id);
+      const nextNames = result.preparations.map((item) => item.name.trim());
+      replacePreparations(nextNames, description);
       setMealAiMessage(result.message.trim());
       setMealAiAmbiguities(Array.isArray(result.ambiguities) ? result.ambiguities : []);
       setMealAiAnswers({});
@@ -544,7 +560,8 @@ export default function AhuvaKitchenStudio() {
       }
       const data = draft.data;
       setMeal(data.meal);
-      setStage(data.stage);
+      const restoredStage = data.stage === "meal" || data.stage === "review" || data.stage === "ingredients" ? data.stage : "workspace";
+      setStage(restoredStage);
       setPreparationItems(data.preparationItems);
       setIngredients(data.ingredients);
       setIngredientDraft(data.ingredientDraft);
