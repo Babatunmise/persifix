@@ -262,3 +262,17 @@ test("rejects unverified cooking times and temperatures", () => {
   }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "", ingredients: [] }] });
   assert.deepEqual(result, { ok: false, reason: "unverified_cooking_time_or_temperature" });
 });
+
+test("rejects unsupported measured quantities in assistant narrative", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    assistantMessage: "Add 2 cups of rice to the pot.",
+  }));
+  assert.deepEqual(result, { ok: false, reason: "unverified_ingredient_amount" });
+});
+
+test("rejects generated cooking times and temperatures in narrative", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    assistantMessage: "Simmer for 20 minutes.",
+  }));
+  assert.deepEqual(result, { ok: false, reason: "unverified_cooking_time_or_temperature" });
+});
