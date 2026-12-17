@@ -868,3 +868,39 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - Later commits in the branch are documentation-only.
 - The Vercel GitHub integration automatically attempted a Preview after the branch update, but the platform rejected it under the free daily deployment limit. No Preview was created; no paid plan or billing setting was changed.
 - The branch's current usable Preview remains an earlier build. Browser/device QA and authenticated founder testing remain outstanding.
+
+
+## Founder clarification — global, simple meal companion (17 December 2026)
+
+This clarification supersedes the recipe-catalogue direction introduced in the 17 December engineering notes. Ahuva is a **global cooking companion**, not a Nigerian recipe product and not a recipe-database product.
+
+### The product experience
+
+1. The user tells Ahuva what meal they want to make.
+2. The user provides the ingredients they have or intend to use.
+3. Ahuva understands the meal, ingredients, preparation and relevant context.
+4. Ahuva guides the user towards better ingredient choices, useful substitutions and practical preparation decisions.
+5. Ahuva helps the user make the meal they want, better.
+
+Conversation should feel natural. Ask a short clarification only when a missing detail materially changes the guidance. Do not force a long staged questionnaire, recipe lookup, regional selection or separate quantity-planning workflow.
+
+### What Ahuva is — and is not
+
+- Ahuva works with meals from any cuisine or region. Do not privilege Nigerian dishes or any fixed catalogue.
+- The user's meal and ingredients are the starting point. Ahuva understands them in context rather than trying to match every meal to a stored recipe.
+- Ahuva may use AI to interpret meal descriptions, ingredient roles, cooking context and explain useful improvements.
+- Suggestions are optional and clearly distinguished from the user's confirmed ingredients and choices.
+- Preserve the dish's identity, culture, taste, cooking style, budget and the user's preferences.
+- Quantity advice is given when useful to the cooking task, not as portion policing. The user decides what and how much to cook and eat.
+- Do not invent exact quantities, nutrition facts, cooking times, temperatures or safety assurances. Where precision is not supported, explain the uncertainty and give practical qualitative guidance.
+- No recipe catalogue, recipe-source integration, regional recipe dataset or external recipe API is required for the core experience.
+
+### Engineering direction
+
+Simplify the existing V2 journey around one meal conversation and one clear ingredient workspace. Reuse the current meal understanding, ingredient interpretation, cooking assistant and confirmed-versus-suggested state where they help. Remove unnecessary intermediate stages and avoid adding new subsystems. The existing recipe-template engine/registry is not the product's intelligence foundation and must not sit in the critical path; leave it isolated unless later evidence shows a real user need.
+
+The core intelligence loop is: **meal + user ingredients → contextual understanding → practical improvements → cooking guidance**.
+
+### Immediate implementation priority
+
+Audit the current Kitchen Studio screen and simplify its interaction to this loop. Then test representative meals from multiple cuisines, including unfamiliar and mixed preparations, user corrections, incomplete ingredient lists and different cooking styles. Do not build a dataset or regional catalogue to achieve global coverage.
