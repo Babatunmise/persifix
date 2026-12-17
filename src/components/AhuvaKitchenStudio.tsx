@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
-import { understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
+import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 
 type Preparation = { id: string; name: string };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
@@ -45,6 +45,7 @@ export default function AhuvaKitchenStudio() {
   const [stepPreparationId, setStepPreparationId] = useState("");
   const [sodiumUseByPreparation, setSodiumUseByPreparation] = useState<Record<string, string>>({});
   const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
+  const [ingredientDetailsByPreparation, setIngredientDetailsByPreparation] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
@@ -56,13 +57,15 @@ export default function AhuvaKitchenStudio() {
     const preparationIngredients = ingredients.filter((item) => item.preparationId === preparation.id);
     return {
       ...preparation,
+      ingredientClarifications: getIngredientClarifications(preparationIngredients),
+      needsIngredientDetails: getIngredientClarifications(preparationIngredients).length > 0 && !(ingredientDetailsByPreparation[preparation.id] ?? "").trim(),
       needsSodium: hasUnquantifiedSodiumSource({ ingredients: preparationIngredients, sodiumUse: sodiumUseByPreparation[preparation.id] ?? "" }),
       needsFat: hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: cookingFatByPreparation[preparation.id] ?? "" }),
     };
-  }), [ingredients, preparationItems, sodiumUseByPreparation, cookingFatByPreparation]);
+  }), [ingredients, preparationItems, sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation]);
 
   function continueFromIngredients() {
-    setStage(clarificationByPreparation.some((preparation) => preparation.needsSodium || preparation.needsFat) ? "clarify" : "quantity");
+    setStage(clarificationByPreparation.some((preparation) => preparation.needsSodium || preparation.needsFat || preparation.needsIngredientDetails) ? "clarify" : "quantity");
   }
 
   function start(event: FormEvent<HTMLFormElement>) {
@@ -151,6 +154,7 @@ export default function AhuvaKitchenStudio() {
     setStepPreparationId("");
     setSodiumUseByPreparation({});
     setCookingFatByPreparation({});
+    setIngredientDetailsByPreparation({});
     setStage("meal");
   }
 
@@ -225,9 +229,16 @@ export default function AhuvaKitchenStudio() {
             {stage === "clarify" && (
               <form onSubmit={(event) => { event.preventDefault(); setStage("quantity"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s clarification</p>
-                {clarificationByPreparation.map((preparation) => preparation.needsSodium || preparation.needsFat ? (
+                {clarificationByPreparation.map((preparation) => preparation.needsSodium || preparation.needsFat || preparation.needsIngredientDetails ? (
                   <div key={preparation.id} className="mt-5 rounded-xl bg-[#F5F8F2] p-4">
                     <p className="text-sm font-semibold text-[#315B49]">{preparation.name}</p>
+                    {preparation.needsIngredientDetails && (
+                      <div className="mt-3">
+                        <label htmlFor={"ahuva-ingredient-details-" + preparation.id} className="block text-sm font-semibold">A little more detail about these ingredients</label>
+                        <div className="mt-2 space-y-1">{preparation.ingredientClarifications.map((item) => <p key={item.name} className="text-xs leading-5 text-[#718477]"><span className="font-semibold">{item.name}:</span> {item.prompt}</p>)}</div>
+                        <textarea id={"ahuva-ingredient-details-" + preparation.id} rows={3} value={ingredientDetailsByPreparation[preparation.id] ?? ""} onChange={(event) => setIngredientDetailsByPreparation((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add the details you know, or say you are not sure." className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                      </div>
+                    )}
                     {preparation.needsSodium && (
                       <div className="mt-3">
                         <label htmlFor={"ahuva-sodium-use-" + preparation.id} className="block text-sm font-semibold">How do you use the salty seasonings in this preparation?</label>
@@ -307,7 +318,7 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("quantity")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit details</button></div>
                   <div className="mt-3 space-y-3">{preparationItems.map((preparation) => <div key={preparation.id}><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#526B5A]">{cookingMethods[preparation.id] || "No method preference added."}</p></div>)}</div>
-                  {preparationItems.some((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id]) && <div className="mt-4 space-y-3 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{preparationItems.map((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] ? <div key={preparation.id}><p className="font-semibold">{preparation.name}</p>{sodiumUseByPreparation[preparation.id] && <p className="mt-1">Seasoning notes: {sodiumUseByPreparation[preparation.id]}</p>}{cookingFatByPreparation[preparation.id] && <p className="mt-1">Cooking fat: {cookingFatByPreparation[preparation.id]}</p>}</div> : null)}</div>}
+                  {preparationItems.some((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] || ingredientDetailsByPreparation[preparation.id]) && <div className="mt-4 space-y-3 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{preparationItems.map((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] ? <div key={preparation.id}><p className="font-semibold">{preparation.name}</p>{ingredientDetailsByPreparation[preparation.id] && <p className="mt-1">Ingredient details: {ingredientDetailsByPreparation[preparation.id]}</p>}{sodiumUseByPreparation[preparation.id] && <p className="mt-1">Seasoning notes: {sodiumUseByPreparation[preparation.id]}</p>}{cookingFatByPreparation[preparation.id] && <p className="mt-1">Cooking fat: {cookingFatByPreparation[preparation.id]}</p>}</div> : null)}</div>}
                   <p className="mt-4 text-xs leading-5 text-[#87958A]">These fields record the amounts you choose to use. Ahuva does not prescribe how much you should eat or how large your serving should be. Verified cooking guidance can be added later; this preview does not guess recipe measurements or nutrition values.</p>
                 </section>
                 <div className="flex flex-wrap items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Edit ingredients</button><button type="button" onClick={reset} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-sm font-semibold text-[#315B49]">Start another meal</button></div>
