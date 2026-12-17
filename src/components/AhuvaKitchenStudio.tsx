@@ -5,7 +5,7 @@ import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 
-type Ingredient = { id: number; name: string; amount: string };
+type Ingredient = { id: number; preparationId: string; name: string; amount: string };
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
 
@@ -31,6 +31,7 @@ export default function AhuvaKitchenStudio() {
   const [meal, setMeal] = useState("");
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [ingredientDraft, setIngredientDraft] = useState("");
+  const [selectedPreparationId, setSelectedPreparationId] = useState("");
   const [quantity, setQuantity] = useState("");
   const [cookingMethod, setCookingMethod] = useState("");
   const [sodiumUse, setSodiumUse] = useState("");
@@ -38,6 +39,10 @@ export default function AhuvaKitchenStudio() {
   const [stage, setStage] = useState<"meal" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
 
   const preparations = useMemo(() => identifyPreparations(meal), [meal]);
+  const preparationItems = useMemo(() => preparations.map((name, index) => ({ id: `preparation-${index}`, name })), [preparations]);
+  const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
+    ? selectedPreparationId
+    : preparationItems[0]?.id ?? "";
   const suggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
   const clarificationContext = { ingredients, sodiumUse, cookingFat };
   const needsSodiumClarification = hasUnquantifiedSodiumSource(clarificationContext);
@@ -60,8 +65,8 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => {
       const next = [...current];
       for (const value of values) {
-        if (!next.some((item) => item.name.toLowerCase() === value.toLowerCase())) {
-          next.push({ id: Number.parseInt(makeId(), 36), name: value, amount: "" });
+        if (!next.some((item) => item.preparationId === activePreparationId && item.name.toLowerCase() === value.toLowerCase())) {
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "" });
         }
       }
       return next;
@@ -81,6 +86,7 @@ export default function AhuvaKitchenStudio() {
     setMeal("");
     setIngredients([]);
     setIngredientDraft("");
+    setSelectedPreparationId("");
     setQuantity("");
     setCookingMethod("");
     setSodiumUse("");
