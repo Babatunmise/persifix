@@ -333,3 +333,14 @@ All stages completed successfully:
 - `npm run build`
 
 This verifies the automated code checks and production build for the current PR head. It does not replace browser/device QA or user testing. Vercel remains paused; no deployment was performed.
+
+## Ingredient measurement capture — implementation increment
+
+- The preparation workspace now lets the user enter an amount and choose a unit independently for each ingredient in each preparation.
+- Available units include g, kg, ml, L, tsp, tbsp, cup, piece, handful, ladle, serving spoon, cube, to taste and other. These options support common kitchen and locally familiar measures without assuming every ingredient is best measured by weight.
+- Amounts and units are explicitly user-entered. The interface does not calculate, infer or prescribe ingredient quantities.
+- This is ingredient measurement for the intended preparation, not portion control or a recommendation about how much the user should eat.
+- No serving-size targets, calorie targets, nutrient estimates, recipe measurements or clinical claims are generated.
+- Future verified cooking guidance must be separately sourced, clearly labelled and optional; it must never overwrite the user's own amounts.
+- No new dependency, provider, paid service, database change or external AI activation.
+
