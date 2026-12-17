@@ -119,6 +119,27 @@ export default function AhuvaKitchenStudio() {
               </div>
             )}
 
+            {stage === "clarify" && (
+              <form onSubmit={(event) => { event.preventDefault(); setStage("quantity"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s clarification</p>
+                {needsSodiumClarification && (
+                  <div className="mt-4">
+                    <label htmlFor="ahuva-sodium-use" className="block text-sm font-semibold">How do you use the salty seasonings in this meal?</label>
+                    <p className="mt-1 text-xs leading-5 text-[#718477]">For example, how much salt or how many stock cubes do you usually add? Include other salty sauces if relevant. “I’m not sure” is a useful answer too.</p>
+                    <textarea id="ahuva-sodium-use" rows={3} value={sodiumUse} onChange={(event) => setSodiumUse(event.target.value)} placeholder="e.g. One stock cube and a little salt, added to taste" className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                  </div>
+                )}
+                {needsFatClarification && (
+                  <div className="mt-5">
+                    <label htmlFor="ahuva-cooking-fat" className="block text-sm font-semibold">Which cooking oil or fat do you use?</label>
+                    <p className="mt-1 text-xs leading-5 text-[#718477]">“Oil” can mean different things in different kitchens. Name the one you use, such as palm, groundnut, sunflower or olive oil.</p>
+                    <input id="ahuva-cooking-fat" value={cookingFat} onChange={(event) => setCookingFat(event.target.value)} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                  </div>
+                )}
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="submit" className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Continue <span aria-hidden="true">→</span></button></div>
+              </form>
+            )}
+
             {stage === "quantity" && (
               <form onSubmit={(event) => { event.preventDefault(); setStage("workspace"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-quantity" className="block text-sm font-semibold">How much do you want to prepare?</label>
@@ -149,7 +170,7 @@ export default function AhuvaKitchenStudio() {
         </section>
 
         <aside className="h-fit rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.04)] lg:sticky lg:top-6 sm:p-6">
-          <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "ingredients" ? "Ingredients" : stage === "quantity" ? "Quantity" : "In progress"}</span></div>
+          <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "quantity" ? "Quantity" : "In progress"}</span></div>
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
           {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{ingredients.length ? <ul className="mt-3 space-y-2">{ingredients.map((item) => <li key={item.id} className="flex items-start justify-between gap-3 text-sm"><span className="text-[#526B5A]">{item.name}</span><input aria-label={"Amount for " + item.name} value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Add amount" className="w-28 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-1 text-right text-xs outline-none focus:border-[#789780]" /></li>)}</ul> : <p className="mt-2 text-sm text-[#87958A]">Waiting for your ingredients.</p>}</div>
