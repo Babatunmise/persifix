@@ -720,9 +720,9 @@ export default function AhuvaKitchenStudio() {
                   </div>
                 </section>
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva's cooking guidance</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva&apos;s cooking guidance</p>
                   <h3 className="mt-2 font-serif text-2xl">A second pair of eyes on your meal.</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#718477]">Ask Ahuva to review your meal, suggest optional improvements or guide the cooking process. Your confirmed ingredients remain separate from Ahuva's suggestions.</p>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">Ask Ahuva to review your meal, suggest optional improvements or guide the cooking process. Your confirmed ingredients remain separate from Ahuva&apos;s suggestions.</p>
                   {!assistantEnabled ? (
                     <div className="mt-4 rounded-xl bg-[#F5F8F2] p-4">
                       <p className="text-sm font-semibold text-[#315B49]">AI cooking assistance is not enabled in this Preview.</p>
@@ -733,7 +733,7 @@ export default function AhuvaKitchenStudio() {
                       <label className="block text-xs font-semibold text-[#526B5A]">How should Ahuva approach this meal?
                         <select value={assistantMode} onChange={(event) => setAssistantMode(event.target.value as AssistantMode)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm font-normal outline-none focus:border-[#789780]">
                           <option value="your-way">Your Way — preserve my method and offer optional guidance</option>
-                          <option value="ahuvas-way">Ahuva's Way — show an optional alternative cooking approach</option>
+                          <option value="ahuvas-way">Ahuva&apos;s Way — show an optional alternative cooking approach</option>
                         </select>
                       </label>
                       <label className="flex items-start gap-3 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#526B5A]">
