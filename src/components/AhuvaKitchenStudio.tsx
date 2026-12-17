@@ -201,13 +201,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function continueFromIngredients() {
-    const firstUnanswered = clarificationQueue.findIndex((question) => !isClarificationAnswered(question));
-    if (firstUnanswered === -1) {
-      continueAfterClarification();
-      return;
-    }
-    setClarificationIndex(firstUnanswered);
-    setStage("clarify");
+    setStage("workspace");
   }
 
   function continueClarification(event: FormEvent<HTMLFormElement>) {
