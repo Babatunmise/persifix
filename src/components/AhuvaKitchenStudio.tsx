@@ -80,7 +80,7 @@ export default function AhuvaKitchenStudio() {
     const ingredientClarifications = getIngredientClarifications(preparationIngredients);
     return {
       ...preparation,
-      ingredientClarifications: getIngredientClarifications(preparationIngredients),
+      ingredientClarifications,
       needsIngredientDetails: ingredientClarifications.length > 0 && !(ingredientDetailsByPreparation[preparation.id] ?? "").trim(),
       needsSodium: hasUnquantifiedSodiumSource({ ingredients: preparationIngredients, sodiumUse: sodiumUseByPreparation[preparation.id] ?? "" }),
       needsFat: hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: cookingFatByPreparation[preparation.id] ?? "" }),
@@ -123,6 +123,7 @@ export default function AhuvaKitchenStudio() {
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
+    setWorkspaceIngredientDrafts((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingSteps((current) => current.filter((step) => step.preparationId !== id));
     if (stepPreparationId === id) setStepPreparationId(remaining[0]?.id ?? "");
     if (selectedPreparationId === id) setSelectedPreparationId(remaining[0]?.id ?? "");
@@ -145,7 +146,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function addWorkspaceIngredient(preparationId: string) {
-    const values = (workspaceIngredientDrafts[preparationId] ?? "").split(/[,\\n]/).map((value) => value.trim()).filter(Boolean);
+    const values = (workspaceIngredientDrafts[preparationId] ?? "").split(/[,;\n]/).map((value) => value.trim()).filter(Boolean);
     if (!values.length) return;
     setIngredients((current) => {
       const next = [...current];
