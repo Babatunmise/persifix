@@ -1,0 +1,168 @@
+# Ahuva Kitchen Studio — Intelligence Boundary Contract V2
+
+**Status:** Proposed engineering contract. Not approval to activate an external provider.  
+**Date:** 17 December 2026  
+**Applies to:** Kitchen Studio V2  
+**Related:** `AHUVA-KITCHEN-STUDIO-BUILD-SPEC-V2.md`, `AHUVA-COOKING-INTELLIGENCE-CONTRACT-v1.md`
+
+## 1. Purpose
+
+This contract defines how an intelligence layer may support the approved Kitchen Studio experience:
+
+1. Understand the meal the user already wants to prepare.
+2. Identify likely preparations and let the user correct the interpretation.
+3. Ask only the next necessary clarification, attached to the relevant preparation.
+4. Understand ingredient identity and cooking context.
+5. Offer optional, practical ingredient improvements that preserve the meal's identity, culture, taste, budget and cooking method.
+6. Provide preparation-specific quantity guidance only when its basis is explicit and defensible.
+7. Help organise cooking steps without inventing food-safety instructions.
+
+The intelligence layer is an assistant to the cook, not a director of the eater.
+
+## 2. Approval and activation boundary
+
+- External AI approval remains **closed**.
+- DeepSeek is the provider selected in the canonical handover, but selection is not permission to transmit user data.
+- No provider request may occur until the founder has approved the data-processing, privacy, retention, consent, security and cost review.
+- The current V2 UI must continue to work without an external provider.
+- No feature flag, environment variable, provider key, deployment setting or external integration may be activated as part of this contract.
+- The legacy `/api/kitchen/route.ts` is not an approved integration path. It contains a hard-coded sodium dictionary and a 100 mg fallback for unknown ingredients. Do not reuse it.
+- The existing `/api/kitchen/assist` and V1 contract may inform security requirements, but must be reviewed and adapted before V2 integration.
+
+## 3. Data minimisation
+
+### Permitted task context, subject to explicit consent
+- Meal description entered for the current cooking session.
+- User-confirmed preparation names.
+- Ingredient names and user-entered amounts/units.
+- Cooking-method preferences supplied for this meal.
+- Preparation-specific intended-use choice (one occasion, extended use, undecided).
+- The current clarification question and only the context needed to answer it.
+
+### Prohibited by default
+- Blood pressure readings, diagnoses, medication lists, laboratory results or clinical records.
+- User profile, account identifiers, contact details, precise location or unrelated chat history.
+- Data from other Sanctos modules or caregivers.
+- Hidden inferences about health status, income, religion, ethnicity or household circumstances.
+
+The server must construct the minimum request payload for the current task. Never send the entire Sanctos profile or conversation transcript.
+
+## 4. Consent and user control
+
+- The user must receive a clear explanation of what information is sent, to which provider and for what purpose before the first external request.
+- Consent must be explicit, recorded in the approved way and revocable.
+- No background, prefetch or speculative provider calls.
+- A user who declines external AI must still be able to use deterministic preparation review, ingredient entry, shopping list, local draft save and cooking notes.
+- Ingredient improvements are suggestions, never silent edits. The user chooses whether to add them to cooking notes or ingredients.
+- Do not shame, restrict or prescribe eating portions.
+
+## 5. Request envelope
+
+The future route should accept a strict, versioned task envelope. Example shape (illustrative, not an active endpoint):
+
+```ts
+type KitchenTask =
+  | "understand_meal"
+  | "clarify_ingredient"
+  | "suggest_improvements"
+  | "organise_cooking_steps";
+
+type KitchenRequestV2 = {
+  schemaVersion: 2;
+  task: KitchenTask;
+  meal: { description: string };
+  preparations: Array<{
+    id: string;
+    name: string;
+    intendedUse: "single_occasion" | "extended_use" | "undecided" | null;
+    ingredients: Array<{
+      name: string;
+      amount?: string;
+      unit?: string;
+    }>;
+    cookingPreference?: string;
+  }>;
+  currentQuestion?: {
+    preparationId: string;
+    questionId: string;
+    answer?: string;
+  };
+};
+```
+
+The server must validate the schema, cap payload size and reject unknown task types, unexpected fields and invalid preparation references. Authentication, rate limiting and CSRF protections are mandatory.
+
+## 6. Response envelope and provenance
+
+All model output must be structured and schema-validated before it reaches the UI. The response should distinguish:
+
+- Meal interpretation.
+- One next clarification question, if needed.
+- Optional improvement suggestions.
+- Quantity guidance, if and only if a valid basis exists.
+- Cooking steps, if and only if supported.
+
+Every quantity suggestion must include a basis and provenance:
+
+- `user_recipe_scale`: deterministic ratio derived from a user-supplied original batch and target batch. Preserve the original amount and show the factor.
+- `verified_recipe_source`: named source, retrievable reference, retrieval date, original batch basis and any relevant uncertainty.
+- `user_entered`: the user's own amount, not an Ahuva recommendation.
+
+If no defensible basis exists, return no recommended amount. Ask the user for their usual amount or a reference recipe; do not invent a plausible-sounding number.
+
+Model confidence language is not a substitute for evidence. A generated quantity without a source is still an unsupported quantity.
+
+## 7. Ingredient improvements
+
+- Improvements must be optional, meal-aware and practical for the user's stated context.
+- Preserve the identity of the meal. Do not turn familiar dishes into unrelated recipes.
+- Explain the trade-off briefly (taste, texture, cost, availability or cooking method).
+- Do not invent ingredient availability, prices, nutrient values or clinical outcomes.
+- Do not automatically scale seasonings, salt, stock cubes, cooking fats, sweeteners, liquids or unclassified ingredients.
+- Unknown ingredients remain valid user-entered items and must not be silently renamed or removed.
+
+## 8. Cooking and food-safety boundaries
+
+- Do not invent cooking times, temperatures, storage durations, reheating instructions or food-safety assurances.
+- If a preparation is intended for more than one occasion, retain that user intent but do not infer how long it is safe to store.
+- Any future food-safety advice requires authoritative, jurisdiction-appropriate source material and explicit review.
+- Allergies, intolerances and clinical dietary restrictions must remain distinct and must not be inferred from ingredient names alone.
+
+## 9. Failure behaviour
+
+- If the approval flag is absent, false or invalid, fail closed without making a provider request.
+- If consent is absent or revoked, fail closed.
+- If the provider times out, returns malformed output or fails validation, preserve the user's current session and show a clear retry or deterministic fallback.
+- Never turn an AI failure into a guessed quantity, sodium estimate, nutrient value or safety instruction.
+- Logs must redact user-entered meal/ingredient content unless an approved retention policy explicitly permits it.
+
+## 10. Cost controls
+
+- No new paid provider, subscription, gateway or database service without explicit founder approval.
+- No background generation or repeated calls while the user types.
+- One provider call per explicit user action, with bounded context, output and token budgets.
+- Add per-user rate limits and usage visibility before enabling the provider.
+- Do not weaken privacy or safety controls to reduce cost.
+
+## 11. Acceptance criteria before activation
+
+- [ ] Founder approval of the provider and data-processing review.
+- [ ] Explicit user consent UX and revocation path.
+- [ ] Server-side authentication, schema validation, rate limiting, CSRF and payload caps.
+- [ ] No clinical profile or unrelated Sanctos data in the request.
+- [ ] Strict structured response validation and provenance for every suggested quantity.
+- [ ] Tests for unsupported quantities, malformed output, unknown ingredients, provider failure and consent denial.
+- [ ] Redacted logging and retention controls reviewed.
+- [ ] Cost caps and usage visibility.
+- [ ] Security review of the exact route and provider adapter.
+- [ ] No production activation until the founder separately approves it.
+
+## 12. Current implementation status
+
+- Deterministic meal decomposition and ingredient recognition: implemented as first-pass helpers.
+- User-confirmed preparation review and progressive clarifications: implemented.
+- Local draft persistence, preparation-specific shopping list, user-entered cooking sequence and optional batch scaling: implemented.
+- Provider-independent AI contract: documented here.
+- External AI provider integration: not implemented or activated.
+- Recipe-specific quantity recommendations and generated cooking instructions: not implemented.
+- This contract does not change the closed approval gate.
