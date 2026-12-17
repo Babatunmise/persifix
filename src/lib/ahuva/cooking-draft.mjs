@@ -18,8 +18,10 @@ export function createCookingDraft(data, savedAt) {
   if (!isRecord(data) || !isText(data.meal, 1_200) || !isText(savedAt, 40)) return null;
   const stages = ["meal", "review", "ingredients", "clarify", "quantity", "workspace"];
   if (!stages.includes(data.stage)) return null;
+  const intendedUses = new Set(["single_occasion", "extended_use", "undecided"]);
   if (!Array.isArray(data.preparationItems) || data.preparationItems.length > 20 ||
-      !data.preparationItems.every((item) => isRecord(item) && isText(item.id, 100) && isText(item.name, 160))) return null;
+      !data.preparationItems.every((item) => isRecord(item) && isText(item.id, 100) && isText(item.name, 160) &&
+        (item.intendedUse === undefined || item.intendedUse === null || intendedUses.has(item.intendedUse)))) return null;
   if (!Array.isArray(data.ingredients) || data.ingredients.length > 200 ||
       !data.ingredients.every((item) => isRecord(item) && Number.isSafeInteger(item.id) &&
         isText(item.preparationId, 100) && isText(item.name, 160) && isText(item.amount, 80) &&
@@ -35,7 +37,11 @@ export function createCookingDraft(data, savedAt) {
   if (!isText(data.ingredientDraft, 2_000) || !isText(data.selectedPreparationId, 100) ||
       !isText(data.stepDraft, 1_000) || !isText(data.stepPreparationId, 100)) return null;
 
-  return { version: 1, savedAt, data };
+  const normalizedData = {
+    ...data,
+    preparationItems: data.preparationItems.map((item) => ({ ...item, intendedUse: item.intendedUse ?? null })),
+  };
+  return { version: 1, savedAt, data: normalizedData };
 }
 
 /**
