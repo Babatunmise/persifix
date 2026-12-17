@@ -558,3 +558,14 @@ This verifies the automated code checks and production build for the current PR 
 - Run #74 also passed the lifecycle UI integration, including test, lint, type-check and production build.
 - The Vercel Preview deployment remains READY at commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`.
 - Public web access cannot inspect the authenticated route. Browser/device QA with an authenticated session remains outstanding.
+
+
+## Shopping list handoff — 17 December 2026
+
+- Added a copy action for the preparation-aware shopping list.
+- The copied list includes only ingredients explicitly marked "Need to buy", grouped by preparation.
+- Shared ingredients remain separate when used by different preparations, preserving their separate user-entered amounts.
+- Missing quantities remain labelled "Amount not set"; the formatter does not infer amounts or merge ingredient uses.
+- Added unit tests for purchase filtering, preparation grouping and missing-amount handling.
+- Implementation: `src/lib/ahuva/shopping-list.mjs`, tests: `src/lib/ahuva/shopping-list.test.mjs`; UI action in `AhuvaKitchenStudio.tsx`.
+- Automated CI for this increment is pending.
