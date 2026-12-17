@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
+import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 
 type Preparation = { id: string; name: string };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
@@ -47,6 +48,17 @@ export default function AhuvaKitchenStudio() {
   const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
   const [ingredientDetailsByPreparation, setIngredientDetailsByPreparation] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
+  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const [saveNotice, setSaveNotice] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(AHUVA_DRAFT_STORAGE_KEY);
+      setHasSavedDraft(Boolean(raw && parseCookingDraft(raw)));
+    } catch {
+      setHasSavedDraft(false);
+    }
+  }, []);
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
   const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
@@ -144,6 +156,65 @@ export default function AhuvaKitchenStudio() {
     setCookingSteps((current) => current.filter((step) => step.id !== id));
   }
 
+  function saveCurrentDraft() {
+    const draft = createCookingDraft({
+      meal, stage, preparationItems, ingredients, ingredientDraft, selectedPreparationId,
+      quantities, cookingMethods, cookingSteps, stepDraft, stepPreparationId,
+      sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation,
+    }, new Date().toISOString());
+    if (!draft) {
+      setSaveNotice("This meal could not be saved. Check the details and try again.");
+      return;
+    }
+    try {
+      window.localStorage.setItem(AHUVA_DRAFT_STORAGE_KEY, JSON.stringify(draft));
+      setHasSavedDraft(true);
+      setSaveNotice("Saved on this device. It has not been sent to a server.");
+    } catch {
+      setSaveNotice("Your browser could not save this meal. Check available device storage.");
+    }
+  }
+
+  function restoreSavedDraft() {
+    try {
+      const raw = window.localStorage.getItem(AHUVA_DRAFT_STORAGE_KEY);
+      const draft = parseCookingDraft(raw);
+      if (!draft) {
+        setSaveNotice("The saved meal could not be read. It may be incomplete or from an older version.");
+        setHasSavedDraft(false);
+        return;
+      }
+      const data = draft.data;
+      setMeal(data.meal);
+      setStage(data.stage);
+      setPreparationItems(data.preparationItems);
+      setIngredients(data.ingredients);
+      setIngredientDraft(data.ingredientDraft);
+      setSelectedPreparationId(data.selectedPreparationId);
+      setQuantities(data.quantities);
+      setCookingMethods(data.cookingMethods);
+      setCookingSteps(data.cookingSteps);
+      setStepDraft(data.stepDraft);
+      setStepPreparationId(data.stepPreparationId);
+      setSodiumUseByPreparation(data.sodiumUseByPreparation);
+      setCookingFatByPreparation(data.cookingFatByPreparation);
+      setIngredientDetailsByPreparation(data.ingredientDetailsByPreparation);
+      setSaveNotice("Saved meal restored from this device.");
+    } catch {
+      setSaveNotice("Your browser could not access the saved meal.");
+    }
+  }
+
+  function deleteSavedDraft() {
+    try {
+      window.localStorage.removeItem(AHUVA_DRAFT_STORAGE_KEY);
+      setHasSavedDraft(false);
+      setSaveNotice("Saved meal removed from this device.");
+    } catch {
+      setSaveNotice("Your browser could not remove the saved meal.");
+    }
+  }
+
   function reset() {
     setMeal("");
     setPreparationItems([]);
@@ -168,7 +239,10 @@ export default function AhuvaKitchenStudio() {
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#718477]">Ahuva · Kitchen Studio</p>
           <h1 className="mt-1 font-serif text-3xl leading-none">Your meal, made better.</h1>
         </div>
-        <Link href="/kitchen/cooking" className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">Cooking home</Link>
+        <div className="flex items-center gap-2">
+          {stage !== "meal" && <button type="button" onClick={saveCurrentDraft} className="rounded-full border border-[#AABBAA] bg-white/70 px-3 py-2 text-xs font-semibold text-[#315B49]">Save meal</button>}
+          <Link href="/kitchen/cooking" className="rounded-full border border-[#183D30]/10 bg-white/70 px-3 py-2 text-xs text-[#64796C]">Cooking home</Link>
+        </div>
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-6 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(300px,0.78fr)] lg:gap-10 lg:pt-12">
@@ -182,6 +256,17 @@ export default function AhuvaKitchenStudio() {
           </p>
 
           <div className="mt-7 space-y-4">
+              {stage === "meal" && hasSavedDraft && (
+                <div className="rounded-xl border border-[#DCE4DA] bg-white p-4">
+                  <p className="text-sm font-semibold text-[#315B49]">You have a saved meal on this device.</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={restoreSavedDraft} className="rounded-full bg-[#183D30] px-4 py-2 text-xs font-semibold text-white">Restore saved meal</button>
+                    <button type="button" onClick={deleteSavedDraft} className="text-xs text-[#718477] underline underline-offset-4">Delete saved meal</button>
+                  </div>
+                </div>
+              )}
+              {saveNotice && <p role="status" className="rounded-lg bg-[#EEF3EA] px-3 py-2 text-xs leading-5 text-[#526B5A]">{saveNotice}</p>}
+
             {stage === "meal" && (
               <form onSubmit={start} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
