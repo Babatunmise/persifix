@@ -503,6 +503,13 @@ export default function AhuvaKitchenStudio() {
     setCookingFatByPreparation({});
     setIngredientDetailsByPreparation({});
     setClarificationIndex(0);
+    setAssistantMode("your-way");
+    setAssistantConsent(false);
+    setAssistantLoading(false);
+    setAssistantError("");
+    setAssistantResponse(null);
+    setAssistantConversation([]);
+    setAssistantFollowUp("");
     setStage("meal");
     setSaveNotice("");
   }
