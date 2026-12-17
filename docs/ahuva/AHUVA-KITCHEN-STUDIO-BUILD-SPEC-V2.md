@@ -671,3 +671,10 @@ This verifies the automated code checks and production build for the current PR 
 - Added a pure gate helper and tests for production, missing flags and malformed values.
 - This does not open either gate or activate DeepSeek. Current deployment configuration is not changed.
 - CI for the route and gate change is pending.
+
+
+### Batch-size contract — no serving or portion inputs
+- The consent-gated Cooking assistant request accepts preparation-specific `batchSize` only.
+- Request validation explicitly rejects `servings` and `portionContext` fields.
+- The system prompt defines batch size as the amount the user intends to cook and forbids asking how much the user plans to eat or prescribing portions.
+- This preserves the product boundary: help with the meal being prepared, never police how much the person eats.
