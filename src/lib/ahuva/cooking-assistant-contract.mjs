@@ -26,18 +26,23 @@ function normalizeAmountText(value) {
 }
 
 function extractMeasuredQuantities(value) {
-  return [...String(value ?? "").matchAll(MEASURED_QUANTITY)]
-    .map((match) => normalizeAmountText(match[0]));
+  const matcher = new RegExp(MEASURED_QUANTITY.source, "gi");
+  return [...String(value ?? "").matchAll(matcher)].map((match) => normalizeAmountText(match[0]));
 }
 
-function isUserSuppliedIngredientAmount(outputAmount, expectedIngredients) {
+function normalizeIngredientName(value) {
+  return String(value ?? "").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+}
+
+function isUserSuppliedIngredientAmount(outputName, outputAmount, expectedIngredients) {
   const output = normalizeAmountText(outputAmount);
   if (!output || QUALITATIVE_AMOUNTS.has(output)) return true;
   if (!Array.isArray(expectedIngredients)) return false;
+  const name = normalizeIngredientName(outputName);
   return expectedIngredients.some((ingredient) =>
     isRecord(ingredient) &&
-    normalizeAmountText(ingredient.amount) === output &&
-    normalizeAmountText(ingredient.name) !== "",
+    normalizeIngredientName(ingredient.name) === name &&
+    normalizeAmountText(ingredient.amount) === output,
   );
 }
 
@@ -231,7 +236,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
           return { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" };
         }
         const outputAmount = typeof ingredient.amount === "string" ? ingredient.amount.trim() : "";
-        if (!isUserSuppliedIngredientAmount(outputAmount, expectedItem?.ingredients)) {
+        if (!isUserSuppliedIngredientAmount(ingredient.name.trim(), outputAmount, expectedItem?.ingredients)) {
           return { ok: false, reason: "unverified_ingredient_amount" };
         }
         itemIngredients.push({ name: ingredient.name.trim(), amount: outputAmount,
@@ -263,16 +268,24 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     return { ok: false, reason: "unreviewed_health_or_safety_claim" };
   }
 
-  const suppliedQuantityText = [
-    options.expectedBatchSize ?? "",
-    ...(expectedPreparations ?? []).flatMap((preparation) => [
-      preparation.batchSize ?? "",
-      ...(Array.isArray(preparation.ingredients) ? preparation.ingredients.map((ingredient) => ingredient.amount ?? "") : []),
+  const narrativeText = [
+    assistantMessage,
+    interpretation,
+    ...questions,
+    ...recommendations.flatMap((item) => [item.title, item.detail]),
+    ...(plan?.preparation ?? []),
+    ...preparationGuidance.flatMap((item) => [
+      item.assistantMessage,
+      ...item.questions,
+      ...item.recommendations.flatMap((recommendation) => [recommendation.title, recommendation.detail]),
+      ...(item.plan?.preparation ?? []),
     ]),
   ].join(" ");
-  const allowedQuantityTokens = new Set(extractMeasuredQuantities(suppliedQuantityText));
-  if (extractMeasuredQuantities(responseText).some((quantity) => !allowedQuantityTokens.has(quantity))) {
+  if (extractMeasuredQuantities(narrativeText).length) {
     return { ok: false, reason: "unverified_quantity_in_response" };
+  }
+  if (/\\b\\d+\\s*(?:minutes?|mins?|hours?|hrs?|°\\s?[cf]|degrees?\\s*[cf]?)\\b/i.test(narrativeText)) {
+    return { ok: false, reason: "unverified_cooking_time_or_temperature" };
   }
 
   if (value.status === "needs_clarification" && plan !== null) {
