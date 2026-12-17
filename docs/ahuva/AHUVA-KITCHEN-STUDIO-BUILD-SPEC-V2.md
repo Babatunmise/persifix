@@ -850,3 +850,12 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 **Code commits:** `6cfa0ddb2b9a1c343dc4b4d718dad00707d90fcd` (rights validation and provenance); `43d4f7eaf4fc9c091676a5be9e8d1dd229afb91a` (rights-pending source metadata); `f0cbb25cfa37252776d316ca0af48bec7a62e698` (tests); `71e33a6dfb22857d8472c0406558d66b6232011c` (remove unlicensed recipe text).
 
 **Current behaviour:** No live recipe reference is eligible for quantity recommendations. The engine foundation is implemented, but usable recipe data remains blocked pending rights review and source approval. CI for the latest code commit is pending.
+
+
+## Candidate recipe dataset review — 17 December 2026
+
+- Reviewed Forkue Open Kitchen's public recipe-card dataset as a possible no-cost source for ingredient quantities. Its publisher states CC BY 4.0, commercial reuse with attribution, 2,672 cards and 13 Nigerian recipes including jollof, egusi and efo riro.
+- The recipe-card dataset includes ingredient quantities and source links; full method steps are not exposed in the API and remain on Forkue's pages/embeds.
+- Forkue's own editorial policy says its recipes are AI-assisted and not all are cooked in its test kitchen. Treat any imported quantities as a published variant requiring independent local review, not a canonical recipe or safety/nutrition authority.
+- The source remains a research candidate only. No API call, dataset download, ingestion or integration has occurred.
+- Full review and proposed pilot controls: [RECIPE-SOURCE-REVIEW-2026-12-17.md](RECIPE-SOURCE-REVIEW-2026-12-17.md).
