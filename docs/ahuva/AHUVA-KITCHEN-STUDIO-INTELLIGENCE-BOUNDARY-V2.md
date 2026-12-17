@@ -182,3 +182,12 @@ The future route must use both approval flags in addition to per-request consent
 - VERCEL_ENV=preview.
 
 The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, malformed or false values fail closed. The helper is not a provider activation and no environment setting was changed.
+
+
+## 14. Consent-gated UI integration
+- Kitchen Studio now contains a feature-flagged assistant panel for meal review, improvements, guided cooking and follow-up.
+- The user must explicitly consent for each request; the UI discloses that the meal and cooking context is sent to DeepSeek.
+- The client requires an authenticated Supabase session and sends only the current cooking session context.
+- The server requires Preview environment, the global approval flag, the feature-specific Preview approval flag and per-request consent.
+- The panel's public feature flag is a visibility control only; it does not bypass the server-side gates.
+- No environment flag has been changed and no provider request has been made.
