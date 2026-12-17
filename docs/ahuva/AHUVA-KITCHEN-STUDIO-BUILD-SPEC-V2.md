@@ -656,3 +656,10 @@ This verifies the automated code checks and production build for the current PR 
 - Otherwise, Back returns to ingredient review.
 - This keeps the path consistent while preserving already-entered answers.
 - Included in the current CI run.
+
+
+### Provider failure diagnostics scaffold
+- Added a small DeepSeek failure-classification helper that maps known rejection causes to fixed safe labels and fixed user-facing messages.
+- Raw provider error text is not returned to the user or retained as a diagnostic field.
+- The helper is not connected to a live provider request; external AI approval remains closed.
+- A test exposed missing wording for "model is not supported"; the classifier has been corrected and the latest CI run is pending.
