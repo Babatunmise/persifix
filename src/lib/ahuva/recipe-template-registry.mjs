@@ -6,7 +6,7 @@ export const RECIPE_TEMPLATE_REGISTRY = [
     variantNote: "A simple NHS reference using easy-cook long-grain white rice and reduced-salt stock. It is one published version, not a universal jollof ratio.",
     reviewStatus: "source_checked",
     baseBatch: { amount: 500, unit: "g", ingredient: "easy-cook long-grain white rice" },
-    source: { kind: "published_recipe", title: "Jollof rice recipe", publisher: "NHS Healthier Families", author: "", url: "https://www.nhs.uk/healthier-families/recipes/jollof-rice/", checkedAt: "2026-12-17" },
+    source: { kind: "published_recipe", title: "Jollof rice recipe", publisher: "NHS Healthier Families", author: "", url: "https://www.nhs.uk/healthier-families/recipes/jollof-rice/", checkedAt: "2026-12-17", commercialUse: "not_cleared", derivativeUse: "not_cleared" },
     ingredients: [
       { name: "Plum tomatoes", amount: "400", unit: "g", category: "Vegetable & aromatic", scalingPolicy: "linear" },
       { name: "Onion", amount: "1 medium", unit: "", category: "Vegetable & aromatic", scalingPolicy: "manual" },
@@ -35,7 +35,7 @@ export const RECIPE_TEMPLATE_REGISTRY = [
     variantNote: "A Nigerian-inspired BBC Good Food version by Ayo Adeyemi, executive chef at Akoko. This version uses olive oil and butter; treat it as one chef's approach.",
     reviewStatus: "source_checked",
     baseBatch: { amount: 300, unit: "g", ingredient: "long-grain rice" },
-    source: { kind: "published_recipe", title: "Jollof rice", publisher: "BBC Good Food", author: "Ayo Adeyemi", url: "https://www.bbcgoodfood.com/recipes/jollof-rice-2", checkedAt: "2026-12-17" },
+    source: { kind: "published_recipe", title: "Jollof rice", publisher: "BBC Good Food", author: "Ayo Adeyemi", url: "https://www.bbcgoodfood.com/recipes/jollof-rice-2", checkedAt: "2026-12-17", commercialUse: "not_cleared", derivativeUse: "not_cleared" },
     ingredients: [
       { name: "Red peppers", amount: "275", unit: "g", category: "Vegetable & aromatic", scalingPolicy: "linear" },
       { name: "Plum tomatoes", amount: "100", unit: "g", category: "Vegetable & aromatic", scalingPolicy: "linear" },
@@ -75,7 +75,7 @@ export const RECIPE_TEMPLATE_REGISTRY = [
     variantNote: "A South-West household version recorded by the Flavours and Voices culinary heritage archive. Greens, pepper and protein types vary by household.",
     reviewStatus: "source_checked",
     baseBatch: { amount: 800, unit: "g", ingredient: "spinach or efo tete" },
-    source: { kind: "published_recipe", title: "Efo Riro", publisher: "UNESCO REF Media Centre — Flavours and Voices", author: "", url: "https://unescoref.org/flavour-and-voices/recipes/efo-riro/", checkedAt: "2026-12-17" },
+    source: { kind: "published_recipe", title: "Efo Riro", publisher: "UNESCO REF Media Centre — Flavours and Voices", author: "", url: "https://unescoref.org/flavour-and-voices/recipes/efo-riro/", checkedAt: "2026-12-17", commercialUse: "not_cleared", derivativeUse: "not_cleared" },
     ingredients: [
       { name: "Spinach or efo tete", amount: "800", unit: "g", category: "Vegetable & aromatic", scalingPolicy: "linear" },
       { name: "Red bell peppers (tatashe)", amount: "4", unit: "pieces", category: "Vegetable & aromatic", scalingPolicy: "manual" },
@@ -103,7 +103,7 @@ export const RECIPE_TEMPLATE_REGISTRY = [
     variantNote: "A widely practised household version recorded by the Flavours and Voices culinary heritage archive. Regional greens, proteins and cooking styles vary.",
     reviewStatus: "source_checked",
     baseBatch: { amount: 2, unit: "cup", ingredient: "ground egusi" },
-    source: { kind: "published_recipe", title: "Egusi Soup", publisher: "UNESCO REF Media Centre — Flavours and Voices", author: "", url: "https://unescoref.org/flavour-and-voices/recipes/egusi/", checkedAt: "2026-12-17" },
+    source: { kind: "published_recipe", title: "Egusi Soup", publisher: "UNESCO REF Media Centre — Flavours and Voices", author: "", url: "https://unescoref.org/flavour-and-voices/recipes/egusi/", checkedAt: "2026-12-17", commercialUse: "not_cleared", derivativeUse: "not_cleared" },
     ingredients: [
       { name: "Ground egusi", amount: "2", unit: "cups", category: "Legume & nut", scalingPolicy: "linear" },
       { name: "Palm oil", amount: "150", unit: "ml", category: "Cooking fat", scalingPolicy: "manual" },
