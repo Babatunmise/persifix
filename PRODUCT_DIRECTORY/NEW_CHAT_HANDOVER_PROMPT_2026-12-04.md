@@ -900,3 +900,10 @@ Latest CI [run #136](https://github.com/Babatunmise/persifix/actions/runs/500564
 4. Complete browser/device QA and founder acceptance.
 
 No provider request, environment change, paid service, migration, merge or Production deployment has occurred. Keep the AI gates closed.
+
+
+### Vercel Preview limit — 17 December 2026
+- The existing Vercel project is unpaused, but Vercel rejected a new Preview deployment request with HTTP 402 `api-deployments-free-per-day` limit exceeded (retry after 24 hours).
+- Current usable Preview remains on earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; it does not contain the latest assistant integration.
+- No deployment was created by the rejected request. No billing/plan change or Production action occurred.
+- Continue implementation and CI validation without further deployment attempts until the 24-hour window resets. Do not upgrade or incur spend without explicit approval.
