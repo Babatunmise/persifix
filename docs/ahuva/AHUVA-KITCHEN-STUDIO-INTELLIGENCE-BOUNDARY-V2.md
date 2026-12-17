@@ -255,3 +255,9 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - Before either AI approval gate can be opened, the implementation must provide a reviewed consent record, a withdrawal path, a data-subject request/deletion process, a documented cross-border transfer basis and the required privacy notice. The record should be minimal and access-controlled.
 - The current consent checkbox and provider disclosure do not, by themselves, establish compliance with Nigerian transfer requirements.
 - Keep both AI gates closed until these controls and the provider's downstream-data terms are clarified in writing.
+
+
+## 17. Consent disclosure validation
+- CI run #156 passed on code commit 57d297b1565551e3fb71ed6bb989c8229b5c36bc.
+- 175 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
+- This verifies code and compilation only. It does not satisfy the outstanding durable-consent, cross-border transfer, provider retention/deletion or legal-review requirements.
