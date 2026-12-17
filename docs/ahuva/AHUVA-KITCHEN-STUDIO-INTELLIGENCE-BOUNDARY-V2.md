@@ -283,3 +283,20 @@ The current four recipe references are metadata-only and rights-pending. They mu
 No copied recipe ingredient lists or method text may be restored to the registry until permission is documented. Prefer sources with clear commercial and derivative-use licences. A recipe supplied by a user is a separate user-origin record and must not be represented as a verified published source.
 
 For every quantity recommendation, return provenance that identifies the exact source, original batch, target batch, factor and checked date. If no eligible source matches, return no numeric recommendation and preserve the user's own amount.
+
+
+## Founder clarification — global meal understanding, not recipe retrieval (17 December 2026)
+
+Ahuva is a global cooking companion. The core experience must not depend on a fixed recipe catalogue, region-specific dataset or recipe API.
+
+The user provides:
+- the meal they want to make; and
+- the ingredients they have or intend to use.
+
+The assistant understands the meal and ingredients in context, asks only essential clarifying questions, then offers practical and optional improvements and cooking guidance. It should recognise cuisine and preparation context from the user's description without forcing a cuisine selector or requiring an exact catalogue match.
+
+AI is used for contextual understanding and explanation. Deterministic application logic retains session integrity, confirmed-versus-suggested ingredient state, input/output validation, security, cost limits and any supported calculations.
+
+Do not fabricate quantities, nutrient facts, food-safety claims, cooking times or temperatures. A source-backed recipe database is not required for ordinary meal understanding or qualitative ingredient improvements. If exact numeric quantities cannot be supported, preserve the user's amount, explain the uncertainty, and ask a concise question if needed.
+
+Do not make Nigerian cuisine the default or sole coverage. Test globally across diverse cuisines and cooking methods. The product is not a recipe search engine, meal-plan generator, portion-control system or clinical consultation.
