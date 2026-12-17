@@ -795,3 +795,12 @@ This verifies the automated code checks and production build for the current PR 
 - The current consent text is a provisional disclosure, not a substitute for a complete privacy notice or transfer assessment.
 - Input filtering reduces risk but cannot guarantee that all sensitive health information is detected. Do not send health, allergy, medication or clinical context.
 - If the provider cannot offer acceptable terms, keep the deterministic workflow or assess another provider with suitable contractual protections. No paid alternative is approved.
+
+
+### Provider disclosure and AI-output labelling
+- Consent UI now links directly to DeepSeek's Open Platform Terms, Terms of Use, Privacy Policy and API context-cache documentation.
+- It explains request-scoped random identifiers, default disk context caching and the usual cache expiry window, China processing, limited de-identified service-improvement use, and the unresolved API-specific downstream-user retention/training details.
+- It reiterates that no Sanctos profile or health records are attached and users must not enter personal or sensitive health details.
+- Meal interpretation and cooking-assistance output are explicitly labelled as AI-generated and may be inaccurate; users must review the interpretation and suggestions.
+- This does not change the closed provider approval gates. No provider request or environment change occurred.
+- The disclosure and labelling update is undergoing CI.
