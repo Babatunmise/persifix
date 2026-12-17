@@ -859,3 +859,12 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - Forkue's own editorial policy says its recipes are AI-assisted and not all are cooked in its test kitchen. Treat any imported quantities as a published variant requiring independent local review, not a canonical recipe or safety/nutrition authority.
 - The source remains a research candidate only. No API call, dataset download, ingestion or integration has occurred.
 - Full review and proposed pilot controls: [RECIPE-SOURCE-REVIEW-2026-12-17.md](RECIPE-SOURCE-REVIEW-2026-12-17.md).
+
+
+### Rights-gate CI verification — 17 December 2026
+
+- Code commit `71e33a6dfb22857d8472c0406558d66b6232011c` passed GitHub Actions run [#159](https://github.com/Babatunmise/persifix/actions/runs/50084445696).
+- All 173 Ahuva tests passed; ESLint, TypeScript and the Next.js production build passed.
+- Later commits in the branch are documentation-only.
+- The Vercel GitHub integration automatically attempted a Preview after the branch update, but the platform rejected it under the free daily deployment limit. No Preview was created; no paid plan or billing setting was changed.
+- The branch's current usable Preview remains an earlier build. Browser/device QA and authenticated founder testing remain outstanding.
