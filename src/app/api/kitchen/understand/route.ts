@@ -45,7 +45,7 @@ Rules:
 - Separate dishes when the user describes them as distinct preparations (for example, rice, vegetable soup and grilled chicken).
 - Do not split a dish merely because it contains "and". Do not silently decide whether an ingredient is a separate dish when that changes preparation ownership; add one concise ambiguity question instead.
 - Preserve the user's dish names and cuisine identity. Do not replace unfamiliar dishes with a guessed recipe.
-- Do not invent or suggest ingredients, amounts, servings, methods, storage advice, nutrition values or health claims.
+- Do not invent or suggest ingredients, quantities, intended batch sizes, cooking methods, storage advice, nutrition values or health claims.
 - Do not infer whether a preparation is for one meal or several days. Lifecycle is not part of this task.
 - If the boundary is clear, use confidence "high". Use "medium" or "low" only when the meal description genuinely leaves uncertainty.
 - Keep the message short. Keep ambiguity questions selective: only include them when the boundary cannot reasonably be resolved from the description.
