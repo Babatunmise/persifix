@@ -24,7 +24,7 @@ const TOP_LEVEL_KEYS = new Set([
  * product responsibilities.
  *
  * @param {unknown} value
- * @param {{requirePlan?: boolean, expectedServings?: string|number|null, expectedPreparations?: Array<{id:string,name:string,intendedUse?:string|null}>}} [options]
+ * @param {{requirePlan?: boolean, expectedBatchSize?: string|number|null, expectedPreparations?: Array<{id:string,name:string,intendedUse?:string|null,batchSize?:string|null}>}} [options]
  * @returns {{ok: true, value: object}|{ok: false, reason: string}}
  */
 export function normalizeCookingAssistantResponse(value, options = {}) {
@@ -74,7 +74,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
 
   let plan = value.plan === undefined ? null : value.plan;
   if (plan !== null) {
-    if (!isRecord(plan) || Object.keys(plan).some((key) => !["servings", "preparation", "ingredients"].includes(key))) {
+    if (!isRecord(plan) || Object.keys(plan).some((key) => !["batchSize", "preparation", "ingredients"].includes(key))) {
       return { ok: false, reason: "invalid_plan" };
     }
 
@@ -109,28 +109,28 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
       });
     }
 
-    const servings = plan.servings === undefined || plan.servings === null
+    const batchSize = plan.batchSize === undefined || plan.batchSize === null
       ? ""
-      : typeof plan.servings === "string" || typeof plan.servings === "number"
-        ? String(plan.servings)
+      : typeof plan.batchSize === "string" || typeof plan.batchSize === "number"
+        ? String(plan.batchSize)
         : null;
-    if (servings === null || servings.length > 20) {
-      return { ok: false, reason: "invalid_plan_servings" };
+    if (batchSize === null || batchSize.length > 20) {
+      return { ok: false, reason: "invalid_plan_batch_size" };
     }
 
-    const expected = options.expectedServings;
+    const expected = options.expectedBatchSize;
     const expectedText = expected === undefined || expected === null || expected === ""
       ? null
       : String(expected);
-    if (expectedText !== null && servings !== expectedText) {
-      return { ok: false, reason: "serving_count_drift" };
+    if (expectedText !== null && batchSize !== expectedText) {
+      return { ok: false, reason: "batch_size_drift" };
     }
-    if (expectedText === null && servings !== "") {
-      return { ok: false, reason: "serving_count_not_supplied" };
+    if (expectedText === null && batchSize !== "") {
+      return { ok: false, reason: "batch_size_not_supplied" };
     }
 
     plan = {
-      servings: expectedText ?? servings,
+      batchSize: expectedText ?? batchSize,
       preparation: preparation.map((step) => step.trim()),
       ingredients,
     };
@@ -146,7 +146,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   }
   const seenPreparationIds = new Set();
   const preparationGuidance = [];
-  const expectedGuidanceServings = options.expectedServings === undefined || options.expectedServings === null || options.expectedServings === "" ? "" : String(options.expectedServings);
+  const expectedGuidanceBatchSize = options.expectedBatchSize === undefined || options.expectedBatchSize === null || options.expectedBatchSize === "" ? "" : String(options.expectedBatchSize);
   for (let index = 0; index < rawPreparationGuidance.length; index += 1) {
     const item = rawPreparationGuidance[index];
     const expectedItem = expectedPreparations?.[index];
@@ -179,13 +179,13 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     let itemPlan = item.plan === undefined ? null : item.plan;
     if (item.status === "needs_clarification" && itemPlan !== null) return { ok: false, reason: "preparation_guidance_clarification_has_plan" };
     if (itemPlan !== null) {
-      if (!isRecord(itemPlan) || Object.keys(itemPlan).some((key) => !["servings", "preparation", "ingredients"].includes(key)) ||
+      if (!isRecord(itemPlan) || Object.keys(itemPlan).some((key) => !["batchSize", "preparation", "ingredients"].includes(key)) ||
           !isTextArray(itemPlan.preparation, 8, 500) || !Array.isArray(itemPlan.ingredients) || itemPlan.ingredients.length > 30 ||
-          typeof itemPlan.servings !== "string") {
+          typeof itemPlan.batchSize !== "string") {
         return { ok: false, reason: "invalid_preparation_guidance_plan" };
       }
-      if (itemPlan.servings !== expectedGuidanceServings) {
-        return { ok: false, reason: "preparation_guidance_serving_count_drift" };
+      if (itemPlan.batchSize !== expectedGuidanceBatchSize) {
+        return { ok: false, reason: "preparation_guidance_batch_size_drift" };
       }
       const itemIngredients = [];
       for (const ingredient of itemPlan.ingredients) {
@@ -197,7 +197,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
         itemIngredients.push({ name: ingredient.name.trim(), amount: typeof ingredient.amount === "string" ? ingredient.amount.trim() : "",
           availability: ingredient.availability === "available" ? "missing" : ingredient.availability });
       }
-      itemPlan = { servings: itemPlan.servings, preparation: itemPlan.preparation.map((step) => step.trim()), ingredients: itemIngredients };
+      itemPlan = { batchSize: itemPlan.batchSize, preparation: itemPlan.preparation.map((step) => step.trim()), ingredients: itemIngredients };
     } else if (item.status === "ready" && options.requirePlan === true) {
       return { ok: false, reason: "preparation_guidance_plan_missing" };
     }
@@ -216,7 +216,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
     interpretation,
     ...questions,
     ...recommendations.flatMap((item) => [item.title, item.detail]),
-    ...(plan ? [plan.servings, ...plan.preparation, ...plan.ingredients.flatMap((item) => [item.name, item.amount])] : []),
+    ...(plan ? [plan.batchSize, ...plan.preparation, ...plan.ingredients.flatMap((item) => [item.name, item.amount])] : []),
     ...preparationGuidance.flatMap((item) => [item.assistantMessage, item.interpretation, ...item.questions, ...item.recommendations.flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation, ...item.plan.ingredients.flatMap((entry) => [entry.name, entry.amount])] : [])]),
   ].join(" ");
   if (RESTRICTED_OUTPUT.test(responseText)) {
