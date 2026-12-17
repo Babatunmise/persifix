@@ -819,3 +819,10 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - Before either AI approval gate can be opened, the implementation must provide a reviewed consent record, a withdrawal path, a data-subject request/deletion process, a documented cross-border transfer basis and the required privacy notice. The record should be minimal and access-controlled.
 - The current consent checkbox and provider disclosure do not, by themselves, establish compliance with Nigerian transfer requirements.
 - Keep both AI gates closed until these controls and the provider's downstream-data terms are clarified in writing.
+
+
+### Verified-liquid scaling guard
+- The quantity helper now permits a Liquid category only when a caller explicitly passes `allowVerifiedLiquid: true`, representing a source-verified recipe that permits proportional scaling.
+- The current V2 UI does not pass this flag, so liquids remain manual-adjustment items in the shipped workspace.
+- Seasonings, cooking fats, sweeteners and unknown ingredients remain excluded regardless of this option.
+- Added/retained tests for default liquid rejection and explicit verified-liquid allowance.
