@@ -662,7 +662,7 @@ export default function AhuvaKitchenStudio() {
                 )}
                 {mealAiError && <p role="alert" className="mt-3 text-xs leading-5 text-[#8A4C3B]">{mealAiError}</p>}
                 <div className="mt-5 flex flex-wrap justify-end gap-3">
-                  <button type="submit" disabled={!meal.trim() || mealAiLoading} className="rounded-full border border-[#AABBAA] px-5 py-3 text-sm font-semibold text-[#315B49] transition hover:bg-[#F1F5EF] disabled:cursor-not-allowed disabled:opacity-40">Set up manually</button>
+                  <button type="submit" disabled={!meal.trim() || mealAiLoading} className="rounded-full border border-[#AABBAA] px-5 py-3 text-sm font-semibold text-[#315B49] transition hover:bg-[#F1F5EF] disabled:cursor-not-allowed disabled:opacity-40">Continue with this meal</button>
                   {mealUnderstandingEnabled && <button type="button" onClick={understandMealWithAI} disabled={!meal.trim() || !mealAiConsent || mealAiLoading} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">{mealAiLoading ? "Ahuva is understanding…" : "Understand my meal"} <span aria-hidden="true">→</span></button>}
                 </div>
               </form>
