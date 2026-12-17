@@ -757,3 +757,9 @@ This verifies the automated code checks and production build for the current PR 
 - The response contract prohibits invented numeric ingredient amounts, unit conversions, cooking times, temperatures, nutrient values, clinical claims and food-safety/storage advice.
 - Exact numeric ingredient amounts may only repeat user-supplied amounts; the separate batch scaler is deterministic and preserves provenance.
 - Recipe-specific quantity recommendations from scratch and source-verified cooking instructions remain future work.
+
+
+### Latest CI confirmation — 17 December 2026
+- Latest branch head: `f692717dcd25a22b7582dc741f8144fe3b4a667f` (documentation-only commits follow code commit `4975f187310ca94b19747ac280b444c5a8d0d5a8`).
+- [CI run #140](https://github.com/Babatunmise/persifix/actions/runs/50056797972) passed all 166 Ahuva tests, ESLint, TypeScript and Next.js production build on the latest branch head.
+- Vercel's current usable Preview remains earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`. A new deployment was rejected with HTTP 402 `api-deployments-free-per-day` (24-hour retry window); no deployment was created and no billing change was made.
