@@ -42,3 +42,9 @@ test("does not infer lifecycle from dish identity, cuisine, quantity or househol
   assert.equal(shouldAskPreparationLifecycle("Rice and soup, enough for six people"), false);
   assert.equal(shouldAskPreparationLifecycle("Traditional Nigerian stew"), false);
 });
+
+test("recognises explicit day-based preparation cues without relying on batch size", () => {
+  assert.equal(shouldAskPreparationLifecycle("Prepare rice for the next 3 days"), true);
+  assert.equal(shouldAskPreparationLifecycle("Make soup for 2 days"), true);
+  assert.equal(shouldAskPreparationLifecycle("A large pot of soup"), false);
+});
