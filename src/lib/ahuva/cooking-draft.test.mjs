@@ -48,3 +48,19 @@ test("rejects drafts that exceed bounded collection sizes", () => {
   }));
   assert.equal(createCookingDraft(invalid, "now"), null);
 });
+
+test("preserves explicit intended-use state and normalises older drafts to unknown", () => {
+  const explicit = structuredClone(validData);
+  explicit.preparationItems[0].intendedUse = "extended_use";
+  const saved = createCookingDraft(explicit, "2026-12-17T12:00:00.000Z");
+  assert.equal(parseCookingDraft(JSON.stringify(saved)).data.preparationItems[0].intendedUse, "extended_use");
+
+  const older = createCookingDraft(validData, "2026-12-17T12:00:00.000Z");
+  assert.equal(parseCookingDraft(JSON.stringify(older)).data.preparationItems[0].intendedUse, null);
+});
+
+test("rejects unsupported intended-use values in saved drafts", () => {
+  const invalid = structuredClone(validData);
+  invalid.preparationItems[0].intendedUse = "large_batch";
+  assert.equal(createCookingDraft(invalid, "now"), null);
+});
