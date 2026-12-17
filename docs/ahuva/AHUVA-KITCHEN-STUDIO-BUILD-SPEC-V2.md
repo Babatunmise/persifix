@@ -663,3 +663,11 @@ This verifies the automated code checks and production build for the current PR 
 - Raw provider error text is not returned to the user or retained as a diagnostic field.
 - The helper is not connected to a live provider request; external AI approval remains closed.
 - A test exposed missing wording for "model is not supported"; the classifier has been corrected and the latest CI run is pending.
+
+
+### External AI gate hardening
+- The consent-gated /api/kitchen/assist route now requires all three conditions before a provider request: VERCEL_ENV=preview, SANCTOS_EXTERNAL_AI_APPROVED=true, and SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=true.
+- Missing, malformed or false values fail closed. Per-request user consent remains separately mandatory.
+- Added a pure gate helper and tests for production, missing flags and malformed values.
+- This does not open either gate or activate DeepSeek. Current deployment configuration is not changed.
+- CI for the route and gate change is pending.
