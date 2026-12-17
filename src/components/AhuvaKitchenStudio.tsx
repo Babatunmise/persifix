@@ -720,6 +720,69 @@ export default function AhuvaKitchenStudio() {
                   </div>
                 </section>
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva's cooking guidance</p>
+                  <h3 className="mt-2 font-serif text-2xl">A second pair of eyes on your meal.</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">Ask Ahuva to review your meal, suggest optional improvements or guide the cooking process. Your confirmed ingredients remain separate from Ahuva's suggestions.</p>
+                  {!assistantEnabled ? (
+                    <div className="mt-4 rounded-xl bg-[#F5F8F2] p-4">
+                      <p className="text-sm font-semibold text-[#315B49]">AI cooking assistance is not enabled in this Preview.</p>
+                      <p className="mt-1 text-xs leading-5 text-[#718477]">No meal details are sent to DeepSeek. The manual cooking workspace remains available. The AI feature will stay disabled until its separate approval gates are authorised.</p>
+                    </div>
+                  ) : (
+                    <div className="mt-4 space-y-4">
+                      <label className="block text-xs font-semibold text-[#526B5A]">How should Ahuva approach this meal?
+                        <select value={assistantMode} onChange={(event) => setAssistantMode(event.target.value as AssistantMode)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm font-normal outline-none focus:border-[#789780]">
+                          <option value="your-way">Your Way — preserve my method and offer optional guidance</option>
+                          <option value="ahuvas-way">Ahuva's Way — show an optional alternative cooking approach</option>
+                        </select>
+                      </label>
+                      <label className="flex items-start gap-3 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#526B5A]">
+                        <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
+                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods and notes to DeepSeek for this request. I will not include personal, medical, allergy or medication details. This consent applies to one request only.</span>
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => askCookingAssistant("meal_review")} disabled={!assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Review my meal</button>
+                        <button type="button" onClick={() => askCookingAssistant("improve")} disabled={!assistantConsent || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-40">Suggest improvements</button>
+                        <button type="button" onClick={() => askCookingAssistant("guided_cooking")} disabled={!assistantConsent || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-40">Guide me through cooking</button>
+                      </div>
+                      <div>
+                        <label htmlFor="ahuva-assistant-follow-up" className="block text-xs font-semibold text-[#526B5A]">Ask a follow-up</label>
+                        <textarea id="ahuva-assistant-follow-up" rows={2} value={assistantFollowUp} onChange={(event) => setAssistantFollowUp(event.target.value)} placeholder="Ask about an ingredient, method or suggestion..." className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]" />
+                        <div className="mt-2 flex justify-end"><button type="button" onClick={() => askCookingAssistant("follow_up")} disabled={!assistantConsent || !assistantFollowUp.trim() || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Send follow-up</button></div>
+                      </div>
+                      {assistantLoading && <p role="status" className="text-xs text-[#718477]">Ahuva is reviewing the cooking details…</p>}
+                      {assistantError && <p role="alert" className="rounded-lg bg-[#FFF5F2] p-3 text-xs leading-5 text-[#8A4C3B]">{assistantError}</p>}
+                      {assistantResponse && (
+                        <div className="space-y-4 border-t border-[#E8ECE5] pt-4">
+                          <div>
+                            <p className="text-sm font-semibold text-[#315B49]">{assistantResponse.assistantMessage}</p>
+                            {assistantResponse.interpretation && <p className="mt-2 text-xs leading-5 text-[#718477]">{assistantResponse.interpretation}</p>}
+                          </div>
+                          {assistantResponse.recommendations.length > 0 && <div className="space-y-2">{assistantResponse.recommendations.map((recommendation, index) => <div key={index} className="rounded-lg bg-[#F5F8F2] p-3"><p className="text-xs font-semibold text-[#315B49]">{recommendation.title}</p><p className="mt-1 text-xs leading-5 text-[#526B5A]">{recommendation.detail}</p></div>)}</div>}
+                          {assistantResponse.preparationGuidance.map((guidance) => (
+                            <div key={guidance.preparationId} className="rounded-xl border border-[#E8ECE5] p-4">
+                              <h4 className="text-sm font-semibold text-[#315B49]">{guidance.preparationName}</h4>
+                              <p className="mt-1 text-xs leading-5 text-[#526B5A]">{guidance.assistantMessage}</p>
+                              {guidance.questions.length > 0 && <div className="mt-3 rounded-lg bg-[#F5F8F2] p-3"><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#718477]">Ahuva needs to clarify</p>{guidance.questions.map((question, index) => <p key={index} className="mt-1 text-xs leading-5 text-[#526B5A]">{question}</p>)}</div>}
+                              {guidance.recommendations.length > 0 && <div className="mt-3 space-y-2">{guidance.recommendations.map((recommendation, index) => <div key={index}><p className="text-xs font-semibold text-[#315B49]">{recommendation.title}</p><p className="mt-1 text-xs leading-5 text-[#526B5A]">{recommendation.detail}</p></div>)}</div>}
+                              {guidance.plan && <div className="mt-3 border-t border-[#E8ECE5] pt-3">
+                                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#718477]">Suggested cooking plan</p>
+                                {guidance.plan.batchSize && <p className="mt-1 text-[11px] text-[#718477]">Your intended batch: {guidance.plan.batchSize}</p>}
+                                <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs leading-5 text-[#526B5A]">{guidance.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}</ol>
+                                {guidance.plan.ingredients.length > 0 && <div className="mt-3"><p className="text-xs font-semibold text-[#315B49]">Ingredients to consider</p><ul className="mt-2 space-y-2">{guidance.plan.ingredients.map((suggestion, index) => {
+                                  const alreadyListed = ingredients.some((item) => item.preparationId === guidance.preparationId && item.name.trim().toLocaleLowerCase() === suggestion.name.trim().toLocaleLowerCase());
+                                  return <li key={index} className="flex items-center justify-between gap-3 text-xs"><span className="min-w-0 text-[#526B5A]">{suggestion.name}{suggestion.amount ? " · " + suggestion.amount : ""}<span className="block text-[10px] text-[#87958A]">{suggestion.availability === "optional" ? "Optional idea" : "Suggested addition — check what you have"}</span></span>{!alreadyListed && <button type="button" onClick={() => addAssistantSuggestion(guidance.preparationId, suggestion)} className="shrink-0 rounded-lg border border-[#AABBAA] px-2.5 py-1.5 text-[10px] font-semibold text-[#315B49]">Add</button>}</li>;
+                                })}</ul></div>}
+                              </div>}
+                            </div>
+                          ))}
+                          <p className="text-[10px] leading-5 text-[#87958A]">Suggestions are optional. New ingredients are not added to your confirmed list unless you choose Add. Ahuva does not invent measurements, cooking times, temperatures or food-safety instructions.</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+                <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Shopping list</p>
                   <h3 className="mt-2 font-serif text-2xl">Only what you still need.</h3>
                   <p className="mt-2 text-xs leading-5 text-[#718477]">Mark ingredients as already available or needing to be bought. Ahuva keeps the list tied to each preparation and carries over only the amounts you entered.</p>
