@@ -131,7 +131,7 @@ export default function AhuvaKitchenStudio() {
 
   function addIngredient(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    const values = ingredientDraft.split(/[,\n]/).map((value) => value.trim()).filter(Boolean);
+    const values = ingredientDraft.split(/[,;\n]/).map((value) => value.trim()).filter(Boolean);
     if (!values.length) return;
     setIngredients((current) => {
       const next = [...current];
