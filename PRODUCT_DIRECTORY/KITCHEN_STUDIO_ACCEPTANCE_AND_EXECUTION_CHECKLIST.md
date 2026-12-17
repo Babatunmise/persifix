@@ -934,3 +934,28 @@ Implementation is isolated on `feature/ahuva-kitchen-studio-v2`, draft PR #18, b
 - [ ] No provider request, AI flag change, test identity, SSO bypass, migration, Production deployment or spend without the applicable fresh approval.
 
 **Acceptance reminder:** Intended batch quantity and ingredient measurements are about the meal being prepared. They must never become instructions about how much the user is allowed to eat.
+
+
+## 16. V2 AI integration checkpoint — 17 December 2026 (implementation only; not accepted)
+
+The following items are now implemented on `feature/ahuva-kitchen-studio-v2`. This does not authorise provider activation, Preview testing, or merging.
+
+### Implemented and CI-verified
+- [x] Add `/api/kitchen/understand` with auth, rate limiting, direct-identifier redaction, sensitive-context rejection, explicit consent and a separate fail-closed Preview gate.
+- [x] Add optional AI meal understanding UI with manual fallback, editable preparation review and ambiguity clarification/recheck.
+- [x] Add `/api/kitchen/assist` with strict response contract, sensitive-context filter, sanitised provider diagnostics and separate fail-closed Preview gate.
+- [x] Add “Your Way” / “Ahuva's Way”, meal review, optional improvements, guided cooking, follow-up and user-controlled ingredient additions.
+- [x] Reject `servings` and `portionContext` from the V2 assistant request; carry intended batch size per preparation only.
+- [x] Reject unverified numeric ingredient amounts, amounts transferred between different ingredients, invented numeric quantities in narrative text, unverified cooking times/temperatures, clinical claims and food-safety/storage claims.
+- [x] Explicit consent discloses DeepSeek processing location/caching/retention uncertainties. No Sanctos profile or health records are sent.
+- [x] Keep general and scoped AI approval gates closed; no provider request or environment change.
+- [x] Latest CI run #136 passed 166 tests, ESLint, TypeScript and Next.js production build on `4975f187310ca94b19747ac280b444c5a8d0d5a8`.
+
+### Still required before founder testing
+- [ ] Build a source-backed recipe-template and quantity-guidance engine; current scaler only scales user-entered amounts.
+- [ ] Add verified preparation-specific cooking instructions, sourced times/temperatures and food-safety guidance.
+- [ ] Deploy the latest head to Preview when appropriate; current known Preview is an earlier ERROR build for `a3eaca8aabec7a5b963aadcdd018b772a7d5773e`, not the latest head.
+- [ ] Complete authenticated browser/device QA and founder acceptance.
+- [ ] Fresh approval before any synthetic provider request, AI flag change, test identity, SSO bypass, merge, migration, Production deployment or spend.
+
+**Boundary:** Intended batch size is the amount being cooked. Ahuva must never prescribe how much the user is allowed to eat.
