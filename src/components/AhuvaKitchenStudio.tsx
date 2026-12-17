@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
+import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 
 type Ingredient = { id: number; name: string; amount: string };
 
@@ -32,10 +33,19 @@ export default function AhuvaKitchenStudio() {
   const [ingredientDraft, setIngredientDraft] = useState("");
   const [quantity, setQuantity] = useState("");
   const [cookingMethod, setCookingMethod] = useState("");
-  const [stage, setStage] = useState<"meal" | "ingredients" | "quantity" | "workspace">("meal");
+  const [sodiumUse, setSodiumUse] = useState("");
+  const [cookingFat, setCookingFat] = useState("");
+  const [stage, setStage] = useState<"meal" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
 
   const preparations = useMemo(() => identifyPreparations(meal), [meal]);
   const suggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
+  const clarificationContext = { ingredients, sodiumUse, cookingFat };
+  const needsSodiumClarification = hasUnquantifiedSodiumSource(clarificationContext);
+  const needsFatClarification = hasGenericCookingFat(clarificationContext);
+
+  function continueFromIngredients() {
+    setStage(needsSodiumClarification || needsFatClarification ? "clarify" : "quantity");
+  }
 
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,6 +83,8 @@ export default function AhuvaKitchenStudio() {
     setIngredientDraft("");
     setQuantity("");
     setCookingMethod("");
+    setSodiumUse("");
+    setCookingFat("");
     setStage("meal");
   }
 
@@ -90,10 +102,10 @@ export default function AhuvaKitchenStudio() {
         <section className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#718477]">Cook with Ahuva</p>
           <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "quantity" ? "How much are you preparing?" : "Let’s make this meal work beautifully."}
+            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "How much are you preparing?" : "Let’s make this meal work beautifully."}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#68796E]">
-            {stage === "meal" ? "Start with the meal you already want. Ahuva will understand the idea before asking for anything else." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "quantity" ? "Tell Ahuva the amount you intend to make. This helps keep ingredient quantities in context." : "Your meal details stay together here. You remain in control of every ingredient and change."}
+            {stage === "meal" ? "Start with the meal you already want. Ahuva will understand the idea before asking for anything else." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Tell Ahuva the amount you intend to make. This helps keep ingredient quantities in context." : "Your meal details stay together here. You remain in control of every ingredient and change."}
           </p>
 
           <div className="mt-7 space-y-4">
@@ -115,7 +127,7 @@ export default function AhuvaKitchenStudio() {
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
                 </form>
                 {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Added so far</p><div className="mt-3 flex flex-wrap gap-2">{ingredients.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-full bg-[#EEF3EA] px-3 py-2 text-xs text-[#315B49]">{item.name}<button type="button" aria-label={"Remove " + item.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>}
-                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="button" onClick={() => setStage("quantity")} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
               </div>
             )}
 
