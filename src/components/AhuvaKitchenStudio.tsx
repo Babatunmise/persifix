@@ -646,6 +646,27 @@ export default function AhuvaKitchenStudio() {
             {stage === "review" && (
               <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <div className="rounded-xl bg-[#F5F8F2] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal idea</p><p className="mt-1 text-sm font-medium">{meal}</p></div>
+                {mealAiMessage && <div className="mt-4 rounded-xl border border-[#DCE4DA] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva understood</p><p className="mt-1 text-sm leading-6 text-[#315B49]">{mealAiMessage}</p></div>}
+                {mealAiAmbiguities.length > 0 && <div className="mt-4 rounded-xl border border-[#DCE4DA] p-4">
+                  <p className="text-sm font-semibold text-[#315B49]">Ahuva found a detail worth confirming.</p>
+                  <p className="mt-1 text-xs leading-5 text-[#718477]">You can answer and ask Ahuva to recheck, or continue with this interpretation and edit the preparations yourself.</p>
+                  <div className="mt-3 space-y-4">{mealAiAmbiguities.map((ambiguity, index) => <div key={index}>
+                    <p className="text-xs font-semibold text-[#526B5A]">{ambiguity.question}</p>
+                    <select value={mealAiAnswers[index] ?? ""} onChange={(event) => setMealAiAnswers((current) => ({ ...current, [index]: event.target.value }))} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]">
+                      <option value="">Choose an answer</option>
+                      {ambiguity.options.map((option, optionIndex) => <option key={optionIndex} value={option}>{option}</option>)}
+                    </select>
+                  </div>)}</div>
+                  <label className="mt-4 flex items-start gap-3 rounded-xl bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+                    <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
+                    <span>I agree to send the original meal description and these clarification answers to DeepSeek for this recheck. The same processing, temporary caching and retention uncertainties described before apply. No Sanctos profile or health records are sent.</span>
+                  </label>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <button type="button" onClick={understandMealWithAI} disabled={!mealAiConsent || mealAiLoading || mealAiAmbiguities.some((_, index) => !mealAiAnswers[index])} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">{mealAiLoading ? "Rechecking…" : "Apply answers and recheck"}</button>
+                    <button type="button" onClick={() => { setMealAiAmbiguities([]); setMealAiAnswers({}); }} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49]">Continue with this interpretation</button>
+                  </div>
+                  {mealAiError && <p role="alert" className="mt-3 text-xs text-[#8A4C3B]">{mealAiError}</p>}
+                </div>}
                 <div className="mt-5"><p className="text-sm font-semibold">Preparations Ahuva identified</p><p className="mt-1 text-xs leading-5 text-[#718477]">This is a starting interpretation, not a final decision. You can rename, add or remove preparations.</p></div>
                 <div className="mt-4 space-y-3">{preparationItems.map((preparation, index) => <div key={preparation.id} className="flex items-center gap-2"><span className="w-5 shrink-0 text-xs text-[#87958A]">{index + 1}.</span><input aria-label={`Preparation ${index + 1}`} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} placeholder="Name this dish or preparation" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]" /><button type="button" onClick={() => removePreparation(preparation.id)} disabled={preparationItems.length <= 1} aria-label={`Remove preparation ${index + 1}`} className="rounded-lg px-2 py-2 text-lg text-[#718477] disabled:opacity-30">×</button></div>)}</div>
                 <button type="button" onClick={addPreparation} className="mt-4 rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49]">+ Add another preparation</button>
