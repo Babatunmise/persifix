@@ -905,3 +905,32 @@ This is a required Cooking acceptance scenario, not an optional enhancement.
 **Observed defect:** founder's test input returned “Ahuva couldn't process this meal just now. Please try again.” Preview runtime log at 19:21:41 UTC on 5 December records HTTP 400 from DeepSeek, category provider_rejected. Exact provider rejection detail is not yet known. This scenario is not accepted until the failure is diagnosed, corrected and the full acceptance flow is verified with authorised Preview testing.
 
 **Handover instruction:** next chat must read the Master Handover and New Chat Handover Prompt, inspect current source/runtime/CI evidence, continue from the current branch without rebuilding, and respect all provider, data, deployment and merge approval gates.
+
+
+## 15. V2 workspace branch checkpoint — 17 December 2026 (not founder-accepted)
+
+Implementation is isolated on `feature/ahuva-kitchen-studio-v2`, draft PR #18, base `ahuva/phase-1-short-term-cooking`. This checklist addition records implementation evidence only; it does not replace the acceptance requirements above or authorise a merge.
+
+### Implemented and CI-verified on the V2 branch
+- [x] Progressive meal → preparations → ingredients → clarifications → intended batch quantity → workspace flow.
+- [x] Clear dish-pair decomposition while preserving common compound dishes for review.
+- [x] Ingredient alias recognition with unknown ingredients retained as entered.
+- [x] Preparation-specific ingredient lists, amounts, method notes, clarifications and cooking steps.
+- [x] Preparation-specific lifecycle state with explicit recognition and selective clarification; no inference from dish type, cuisine or quantity.
+- [x] Lifecycle edit in workspace and persistence in bounded local drafts.
+- [x] Preparation-aware shopping list, explicit purchase status and copy action.
+- [x] Optional user-controlled batch scaler with manual-review exclusions for seasonings, fats, sweeteners, liquids, unknown items and descriptive amounts.
+- [x] Latest full CI run #81 passed 116 tests, ESLint, TypeScript and Next.js production build on commit `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
+
+### Still required before the V2 experience can be considered complete
+- [ ] Integrate the existing consent-gated Cooking assistant contract and `/api/kitchen/assist` route into the V2 workspace; keep provider gates closed until fresh founder approval.
+- [ ] Do not connect the V2 UI to the legacy `/api/kitchen/route.ts`; it contains unvalidated sodium fallback logic.
+- [ ] Implement source-backed recipe quantity recommendations; current batch scaler only scales user-entered amounts.
+- [ ] Implement validated, preparation-specific cooking guidance; current cooking steps are user-entered.
+- [ ] Preserve per-preparation lifecycle through the assistant request/response contract.
+- [ ] Complete authenticated browser/device QA and founder acceptance.
+- [ ] Create a Preview deployment for the latest code commit only when authorised/appropriate; current READY Preview is for earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`, not the latest code commit.
+- [ ] Resolve PR #18 branch/base divergence and mergeability only with founder approval.
+- [ ] No provider request, AI flag change, test identity, SSO bypass, migration, Production deployment or spend without the applicable fresh approval.
+
+**Acceptance reminder:** Intended batch quantity and ingredient measurements are about the meal being prepared. They must never become instructions about how much the user is allowed to eat.
