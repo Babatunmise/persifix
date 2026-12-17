@@ -51,3 +51,18 @@ test("does not derive batch ratios from ranges or approximate batch descriptions
   assert.equal(getBatchScaleFactor("1 to 2 cups", "4 cups"), null);
   assert.equal(getBatchScaleFactor("about 4 cups", "6 cups"), null);
 });
+
+test("leaves seasonings, fats, sweeteners, liquids and unknown ingredients for manual judgement", () => {
+  for (const category of ["Seasoning & flavour", "Cooking fat", "Sweetener", "Liquid", null]) {
+    assert.deepEqual(scaleIngredientAmount("2", 2, category), {
+      supported: false,
+      value: "2",
+      reason: "manual_adjustment",
+    });
+  }
+  assert.deepEqual(scaleIngredientAmount("2", 2, "Staple"), {
+    supported: true,
+    value: "4",
+    reason: null,
+  });
+});
