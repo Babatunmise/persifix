@@ -643,3 +643,9 @@ This verifies the automated code checks and production build for the current PR 
 - Duplicate additions are prevented, and the user can return to edit the cooking notes.
 - The prompts remain deterministic reminders; they do not prescribe quantities, claim clinical outcomes or replace recipe-specific guidance.
 - This interaction refinement is undergoing CI.
+
+
+## Proposed intelligence boundary contract
+- Added `docs/ahuva/AHUVA-KITCHEN-STUDIO-INTELLIGENCE-BOUNDARY-V2.md` as a provider-independent, consent-first contract for future meal understanding, ingredient clarifications, optional improvements and grounded quantity guidance.
+- The contract explicitly keeps external AI approval closed. It does not activate DeepSeek, change environment flags or send user data.
+- It defines data minimisation, consent, strict request/response schemas, quantity provenance, failure behaviour, food-safety boundaries, cost controls and pre-activation acceptance criteria.
