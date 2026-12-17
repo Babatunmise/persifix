@@ -197,8 +197,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function continueAfterClarification() {
-    const needsLifecycle = shouldAskPreparationLifecycle(meal) && preparationItems.some((item) => item.intendedUse === null);
-    setStage(needsLifecycle ? "lifecycle" : "quantity");
+    setStage("workspace");
   }
 
   function continueFromIngredients() {
@@ -333,7 +332,7 @@ export default function AhuvaKitchenStudio() {
     setPreparationItems(initial);
     setSelectedPreparationId(initial[0].id);
     setStepPreparationId(initial[0].id);
-    setStage("review");
+    setStage("ingredients");
   }
 
   async function understandMealWithAI() {
@@ -386,7 +385,7 @@ export default function AhuvaKitchenStudio() {
       setMealAiMessage(result.message.trim());
       setMealAiAmbiguities(Array.isArray(result.ambiguities) ? result.ambiguities : []);
       setMealAiAnswers({});
-      setStage("review");
+      setStage(Array.isArray(result.ambiguities) && result.ambiguities.length > 0 ? "review" : "ingredients");
     } catch (error) {
       setMealAiError(mealUnderstandingErrorMessage(error));
     } finally {
@@ -634,10 +633,10 @@ export default function AhuvaKitchenStudio() {
         <section className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#718477]">Cook with Ahuva</p>
           <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "lifecycle" ? "How do you plan to use each dish?" : stage === "quantity" ? "How much are you making?" : "Let’s make this meal work beautifully."}
+            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Tell Ahuva what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "lifecycle" ? "How do you plan to use each dish?" : stage === "quantity" ? "How much are you making?" : "Let’s make this meal work beautifully."}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#68796E]">
-            {stage === "meal" ? "Start with the meal you already want. When AI understanding is enabled, Ahuva can interpret it for you to review; you can always set up preparations manually." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "lifecycle" ? "Because you mentioned preparing ahead or using food later, Ahuva is checking the intended use of each preparation. This is not a serving-size question." : stage === "quantity" ? "Set the amount you intend to prepare for each dish. Use a measure that makes sense in your kitchen; this is not about how much anyone should eat." : "Your meal details stay together here. You remain in control of every ingredient and change."}
+            {stage === "meal" ? "Start with the meal you want to make. Add the ingredients you have or plan to use, and Ahuva will help you work through them." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Add the ingredients you have or plan to use. You can change anything before moving on." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "lifecycle" ? "Because you mentioned preparing ahead or using food later, Ahuva is checking the intended use of each preparation. This is not a serving-size question." : stage === "quantity" ? "Set the amount you intend to prepare for each dish. Use a measure that makes sense in your kitchen; this is not about how much anyone should eat." : "Your meal details stay together here. You remain in control of every ingredient and change."}
           </p>
 
           <div className="mt-7 space-y-4">
@@ -710,6 +709,11 @@ export default function AhuvaKitchenStudio() {
             {stage === "ingredients" && (
               <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <div className="rounded-xl bg-[#F5F8F2] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal</p><p className="mt-1 font-medium">{meal}</p></div>
+                {mealAiMessage && <div className="mt-4 rounded-xl border border-[#DCE4DA] bg-white p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s understanding</p><p className="mt-1 text-sm leading-6 text-[#315B49]">{mealAiMessage}</p></div>}
+                <div className="mt-5">
+                  <div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-[#315B49]">What are you preparing?</p><button type="button" onClick={addPreparation} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">+ Add another</button></div>
+                  <div className="mt-3 space-y-2">{preparationItems.map((preparation, index) => <div key={preparation.id} className="flex items-center gap-2"><input aria-label={`Preparation ${index + 1}`} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} placeholder="Dish or preparation" className="min-w-0 flex-1 rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]" /><button type="button" onClick={() => removePreparation(preparation.id)} disabled={preparationItems.length <= 1} aria-label={`Remove preparation ${index + 1}`} className="rounded-lg px-2 py-2 text-lg text-[#718477] disabled:opacity-30">×</button></div>)}</div>
+                </div>
                 <form onSubmit={addIngredient} className="mt-5">
                   <label htmlFor="ahuva-ingredients" className="block text-sm font-semibold">Which ingredients will you use?</label>
                   <p className="mt-1 text-xs leading-5 text-[#718477]">Separate ingredients with commas, semicolons or new lines. Add what you have or intend to buy.</p>
@@ -732,7 +736,7 @@ export default function AhuvaKitchenStudio() {
                   if (!group.length) return null;
                   return <div key={preparation.id} className="rounded-xl bg-[#F5F8F2] p-3"><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><div className="mt-2 flex flex-wrap gap-2">{group.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#315B49]"><span className="min-w-0"><span className="block">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><button type="button" aria-label={"Remove " + item.name + " from " + preparation.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>;
                 })}</div></div>}
-                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("review")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Edit meal</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
               </div>
             )}
 
@@ -970,7 +974,7 @@ export default function AhuvaKitchenStudio() {
         <aside className="h-fit rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.04)] lg:sticky lg:top-6 sm:p-6">
           <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "review" ? "Review" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "lifecycle" ? "Use plan" : stage === "quantity" ? "Quantity" : stage === "workspace" ? "Workspace" : "In progress"}</span></div>
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
-          {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}{stage === "workspace" && <button type="button" onClick={() => setStage("review")} className="mt-3 text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit preparations</button>}
+          {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}{stage === "workspace" && <button type="button" onClick={() => setStage("ingredients")} className="mt-3 text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit preparations</button>}
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{preparationItems.map((preparation) => { const count = ingredients.filter((item) => item.preparationId === preparation.id).length; return <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="shrink-0 text-[#87958A]">{count}</span></p>; })}</div>
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Amount to prepare</p>{preparationItems.map((preparation) => <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="text-right text-[#718477]">{quantities[preparation.id] || "Not set"}</span></p>)}</div>
           <div className="mt-5 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">You decide what goes into your meal. Ahuva helps you understand your options.</div>
