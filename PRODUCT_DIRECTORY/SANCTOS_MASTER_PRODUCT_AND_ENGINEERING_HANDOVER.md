@@ -1634,3 +1634,32 @@ This checkpoint records progress on a separate V2 workspace branch. It does **no
 7. Update this handover, the acceptance checklist, the new-chat prompt and Notion after each material verified increment.
 
 **Current status:** V2 workspace implementation is active work, not completed or accepted. Preserve the canonical branch and all approval gates.
+
+
+## 17 December 2026 — V2 AI integration checkpoint
+
+This is an update to the earlier V2 checkpoint. The AI routes and UI that were previously listed as outstanding are now implemented on the isolated V2 branch. They remain disabled pending approval.
+
+### Current branch and verification
+- Branch: `feature/ahuva-kitchen-studio-v2`; draft PR #18 remains open and unmerged; base remains `ahuva/phase-1-short-term-cooking`.
+- Current head: `4975f187310ca94b19747ac280b444c5a8d0d5a8`.
+- [CI run #136](https://github.com/Babatunmise/persifix/actions/runs/50056418062) passed 166 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- The latest known Vercel Preview record is an ERROR build for earlier commit `a3eaca8aabec7a5b963aadcdd018b772a7d5773e`. No Preview deployment exists for the current head and no manual deployment has been triggered.
+
+### AI meal understanding and Cooking assistant now integrated
+- New V2 endpoint `/api/kitchen/understand` identifies preparations and bounded ambiguities from the meal description only. It uses authentication, rate limiting, direct-identifier redaction, sensitive-context rejection, explicit per-request consent and a temporary random provider request ID.
+- The V2 UI offers optional AI meal understanding with a manual setup fallback. Preparations are always reviewed and editable. Ambiguities can be answered and rechecked with fresh consent.
+- New V2 endpoint `/api/kitchen/assist` uses the strict response contract, sensitive-context filter, sanitised provider diagnostics and explicit consent. The UI offers “Your Way” / “Ahuva's Way”, meal review, optional improvements, guided cooking and follow-up. Suggestions remain separate from confirmed ingredients until the user chooses Add.
+- Both endpoints require Vercel Preview, `SANCTOS_EXTERNAL_AI_APPROVED=true`, and their own scoped Preview approval flag. Client feature flags default to disabled. No AI flag has been changed and **no DeepSeek/provider request has been made**.
+- The user consent text discloses possible DeepSeek processing in China, temporary disk caching described in its API documentation and unclear API-specific retention/training terms. No Sanctos profile or health records are sent. Users are told not to include personal, medical, allergy or medication details.
+- The assistant request carries per-preparation `batchSize`, ingredient amounts, cooking method and cooking notes. V2 rejects `servings` and `portionContext`; it does not model or prescribe eating portions.
+- The response contract requires exact batch-size preservation, rejects unverified numeric ingredient amounts (including amounts transferred between different ingredients), rejects numeric cooking times/temperatures, and blocks clinical, storage and food-safety claims until source-backed rules exist.
+- The legacy `/api/kitchen/route.ts` remains disconnected from V2 and must not be reused; it contains an older hard-coded sodium fallback.
+
+### Remaining work before founder testing
+1. Build a source-backed recipe-template and quantity-guidance engine. The current batch scaler only scales user-entered amounts; the assistant cannot invent recipe quantities.
+2. Add verified preparation-specific cooking instructions, including sourced cooking times/temperatures and food-safety guidance.
+3. Complete a latest-head Preview deployment and browser/device QA after the experience is complete; the current Vercel record is an older failed build.
+4. Obtain founder acceptance. Keep AI gates closed until fresh approval for a synthetic Preview request.
+
+No provider request, environment change, paid service, migration, merge or Production deployment has occurred. V2 remains active work, not accepted or complete.
