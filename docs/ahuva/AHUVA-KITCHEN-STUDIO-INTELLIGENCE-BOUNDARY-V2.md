@@ -240,3 +240,7 @@ The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, ma
 - The current consent text is a provisional disclosure, not a substitute for a complete privacy notice or transfer assessment.
 - Input filtering reduces risk but cannot guarantee that all sensitive health information is detected. Do not send health, allergy, medication or clinical context.
 - If the provider cannot offer acceptable terms, keep the deterministic workflow or assess another provider with suitable contractual protections. No paid alternative is approved.
+
+
+### Provider data-location wording clarification
+The general DeepSeek Privacy Policy says personal data collected for its services may be processed/stored in China, but the Open Platform Terms explicitly say that policy does not cover personal data collected from end users of downstream developer applications. Therefore the exact data location and retention for this API flow are not clearly specified in the reviewed English materials. The consent UI now states that uncertainty rather than asserting that downstream API data is definitely stored in China.
