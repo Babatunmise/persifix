@@ -7,6 +7,7 @@ import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/c
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
+import { buildShoppingListText } from "@/lib/ahuva/shopping-list.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { shouldAskPreparationLifecycle } from "@/lib/ahuva/preparation-lifecycle.mjs";
 
@@ -80,6 +81,7 @@ export default function AhuvaKitchenStudio() {
     ? selectedPreparationId
     : preparationItems[0]?.id ?? "";
   const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
+  const shoppingListText = useMemo(() => buildShoppingListText(preparationItems, ingredients), [ingredients, preparationItems]);
   const scalingByPreparation = useMemo(() => preparationItems.map((preparation) => {
     const plan = scalePlans[preparation.id] ?? { originalBatch: "", targetBatch: "", unit: "cup" };
     const factor = getBatchScaleFactor(plan.originalBatch, plan.targetBatch);
@@ -261,6 +263,17 @@ export default function AhuvaKitchenStudio() {
 
   function removeIngredient(id: number) {
     setIngredients((current) => current.filter((item) => item.id !== id));
+  }
+
+  async function copyShoppingList() {
+    if (!shoppingListText) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(shoppingListText);
+      setSaveNotice("Shopping list copied.");
+    } catch {
+      setSaveNotice("Copy is unavailable in this browser. The shopping list remains visible here.");
+    }
   }
 
   function addCookingStep(event?: FormEvent<HTMLFormElement>) {
@@ -570,6 +583,7 @@ export default function AhuvaKitchenStudio() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Shopping list</p>
                   <h3 className="mt-2 font-serif text-2xl">Only what you still need.</h3>
                   <p className="mt-2 text-xs leading-5 text-[#718477]">Mark ingredients as already available or needing to be bought. Ahuva keeps the list tied to each preparation and carries over only the amounts you entered.</p>
+                  <div className="mt-3 flex justify-end"><button type="button" onClick={copyShoppingList} disabled={!shoppingListText} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Copy shopping list</button></div>
                   {ingredients.some((item) => item.availability === "buy") ? (
                     <div className="mt-4 space-y-4">{preparationItems.map((preparation) => {
                       const needed = ingredients.filter((item) => item.preparationId === preparation.id && item.availability === "buy");
