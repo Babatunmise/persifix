@@ -678,3 +678,15 @@ This verifies the automated code checks and production build for the current PR 
 - Request validation explicitly rejects `servings` and `portionContext` fields.
 - The system prompt defines batch size as the amount the user intends to cook and forbids asking how much the user plans to eat or prescribing portions.
 - This preserves the product boundary: help with the meal being prepared, never police how much the person eats.
+
+
+## Consent-gated assistant panel integration — 17 December 2026
+
+- The Kitchen Studio workspace now includes an Ahuva cooking-assistance panel with explicit actions for meal review, optional improvements, guided cooking and follow-up questions.
+- The panel is feature-flagged. When visible, the user must consent per request to sending the meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods and notes to DeepSeek.
+- The client calls the authenticated `/api/kitchen/assist` route only after an explicit button action and consent.
+- The route validates authentication, rate limits, payload shape, direct-identifier redaction and sensitive cooking context. It requires Preview environment plus both server-side approval flags before any provider request.
+- The response contract rejects unverified numeric quantities, generated cooking times/temperatures, unsupported health claims and food-safety instructions.
+- The assistant panel remains disabled by default unless its public feature flag is enabled. No environment flag was changed and no provider request has been made.
+- The external AI approval gate remains closed. The deterministic/manual cooking workspace remains usable without the provider.
+- The latest request-context and assistant-panel refinements are undergoing CI.
