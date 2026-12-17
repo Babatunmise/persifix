@@ -208,3 +208,35 @@ The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, ma
 - 166 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
 - These checks validate the code and compilation only. They do not constitute provider approval, data-processing approval, browser QA or production readiness.
 - No provider request or environment flag change has occurred.
+
+
+## DeepSeek and Nigeria data-transfer diligence — 17 December 2026
+
+**Review status:** Preliminary engineering review of published documents, not legal advice or approval to activate.
+
+### Official provider terms reviewed
+- DeepSeek Open Platform Terms of Service (released 22 April 2026; effective 29 April 2026): https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html
+  - Sections 3.3–3.4 place responsibility on the developer to disclose end-user personal-data processing and obtain consent or another lawful basis.
+  - Section 5.5 says DeepSeek's general Privacy Policy does not cover personal data collected from end users of downstream applications built by developers; the developer must disclose its own policy.
+  - Section 8.1 says AI outputs may contain errors and requires disclosure that outputs are AI-generated.
+  - Sections 6.1–6.2 describe prepaid paid-service usage.
+- DeepSeek Terms of Use (last updated 27 March 2026): https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html
+  - Section 4.3 permits minimal, de-identified use of Inputs and Outputs to operate, develop or improve services, with an opt-out described through the “Improve the model for everyone” setting. How this applies to downstream API end-user inputs is not sufficiently clear.
+- DeepSeek Privacy Policy (last updated 10 February 2026): https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html
+  - It says personal data may be stored outside the user's country and is processed/stored in the People's Republic of China; retention depends on purpose and may last while an account exists.
+  - It says the services are not designed for sensitive personal data, including health data, and users should not provide it.
+  - The policy itself says it does not cover personal data collected from end users of downstream applications.
+
+### Nigeria transfer consideration
+- Nigeria Data Protection Act 2023, sections 41–43: https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf
+  - Section 41 requires an adequate protection basis or a section 43 transfer condition and requires the transfer basis to be recorded.
+  - Section 43(a) includes consent that has not been withdrawn after the data subject is informed of possible transfer risks where adequate protection is absent.
+- NDPC General Application and Implementation Directive 2025, Article 18 and Schedule 5: https://ndpc.gov.ng/wp-content/uploads/2025/03/NDP-ACT-GAID-2025-MARCH-20TH.pdf
+  - The directive describes consent requirements for transfers to countries without an adequacy decision and the assessment factors for adequacy.
+
+### Engineering decision
+- Keep both AI approval gates closed.
+- Do not send user meal/cooking data to DeepSeek until API-specific end-user processing, retention, training, deletion, subprocessor and security terms are clarified in writing; a cross-border transfer assessment is completed; and the privacy notice/consent record is reviewed for Nigerian requirements.
+- The current consent text is a provisional disclosure, not a substitute for a complete privacy notice or transfer assessment.
+- Input filtering reduces risk but cannot guarantee that all sensitive health information is detected. Do not send health, allergy, medication or clinical context.
+- If the provider cannot offer acceptable terms, keep the deterministic workflow or assess another provider with suitable contractual protections. No paid alternative is approved.
