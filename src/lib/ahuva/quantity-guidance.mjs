@@ -3,10 +3,13 @@
  * positive numbers expressed in the same user-selected unit.
  */
 export function getBatchScaleFactor(originalBatch, targetBatch) {
-  const original = Number(originalBatch);
-  const target = Number(targetBatch);
-  if (!Number.isFinite(original) || !Number.isFinite(target) || original <= 0 || target <= 0) return null;
-  return target / original;
+  const original = parseLeadingQuantity(String(originalBatch ?? ""));
+  const target = parseLeadingQuantity(String(targetBatch ?? ""));
+  if (!original || !target) return null;
+  const originalUnit = original.suffix.trim().toLocaleLowerCase();
+  const targetUnit = target.suffix.trim().toLocaleLowerCase();
+  if (originalUnit !== targetUnit) return null;
+  return target.quantity / original.quantity;
 }
 
 function parseLeadingQuantity(value) {
