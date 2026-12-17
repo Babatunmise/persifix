@@ -484,3 +484,11 @@ This verifies the automated code checks and production build for the current PR 
 - Cooking fats, seasonings, sweeteners, liquids and unclassified ingredients remain unchanged for the cook's manual judgement, even when a numeric amount is present.
 - Batch size inputs must be explicit positive quantities; ambiguous ranges and approximate descriptions are not accepted as scale baselines.
 - Added tests for category restrictions and ambiguous batch-size inputs. Latest CI for this refinement is pending.
+
+
+### Latest quantity-guidance validation — 17 December 2026
+- CI run [#61](https://github.com/Babatunmise/persifix/actions/runs/50051689929) passed on code commit `7569b9a6d3e24dc16a5873c5b2b786d2969d7294`.
+- All 94 Ahuva tests passed, including batch ratio parsing, fraction scaling, range rejection and category restrictions.
+- ESLint, TypeScript checking and the Next.js production build also passed.
+- The category guard leaves cooking fats, seasonings, sweeteners, liquids and unknown ingredients for manual adjustment; only recognised staples, vegetables, proteins and legumes are automatically scaled.
+- This confirms automated tests and production compilation, not browser/device QA. The current Preview deployment is still being built.
