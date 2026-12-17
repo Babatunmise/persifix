@@ -38,7 +38,7 @@ export default function AhuvaKitchenStudio() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [ingredientDraft, setIngredientDraft] = useState("");
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
@@ -93,6 +93,7 @@ export default function AhuvaKitchenStudio() {
     setPreparationItems(remaining);
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
+    setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingSteps((current) => current.filter((step) => step.preparationId !== id));
     if (stepPreparationId === id) setStepPreparationId(remaining[0]?.id ?? "");
     if (selectedPreparationId === id) setSelectedPreparationId(remaining[0]?.id ?? "");
@@ -143,7 +144,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients([]);
     setIngredientDraft("");
     setSelectedPreparationId("");
-    setQuantity("");
+    setQuantities({});
     setCookingMethods({});
     setCookingSteps([]);
     setStepDraft("");
@@ -249,11 +250,11 @@ export default function AhuvaKitchenStudio() {
 
             {stage === "quantity" && (
               <form onSubmit={(event) => { event.preventDefault(); setStage("workspace"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
-                <label htmlFor="ahuva-quantity" className="block text-sm font-semibold">What size batch do you want to make?</label>
-                <p className="mt-1 text-xs leading-5 text-[#718477]">For example, 4 cups of rice, a small pot, or a large family pot. This is about the amount you want to cook, not how much anyone should eat.</p>
-                <input id="ahuva-quantity" autoFocus value={quantity} onChange={(event) => setQuantity(event.target.value)} placeholder="e.g. 4 cups of rice or a medium pot" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                <p className="block text-sm font-semibold">How much of each preparation do you want to make?</p>
+                <p className="mt-1 text-xs leading-5 text-[#718477]">Describe the amount in the way that makes sense in your kitchen: cups, a small pot, a family pot or another familiar measure. This is the amount you intend to cook, not how much anyone should eat. You can leave an amount undecided.</p>
+                <div className="mt-4 space-y-3">{preparationItems.map((preparation, index) => <div key={preparation.id}><label htmlFor={"ahuva-quantity-" + preparation.id} className="block text-xs font-semibold text-[#526B5A]">{preparation.name}</label><input id={"ahuva-quantity-" + preparation.id} autoFocus={index === 0} value={quantities[preparation.id] ?? ""} onChange={(event) => setQuantities((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. 4 cups, a medium pot, or 6 pieces" className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" /></div>)}</div>
                 <div className="mt-5 space-y-4"><p className="text-sm font-semibold">How do you usually prepare each dish? <span className="font-normal text-[#8A998D]">(optional)</span></p>{preparationItems.map((preparation) => <div key={preparation.id}><label htmlFor={"ahuva-method-" + preparation.id} className="block text-xs font-semibold text-[#526B5A]">{preparation.name}</label><textarea id={"ahuva-method-" + preparation.id} rows={3} value={cookingMethods[preparation.id] ?? ""} onChange={(event) => setCookingMethods((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Any method, equipment or preference Ahuva should preserve?" className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" /></div>)}</div>
-                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="submit" disabled={!quantity.trim()} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Build my meal workspace <span aria-hidden="true">→</span></button></div>
+                <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="submit" className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Build my meal workspace <span aria-hidden="true">→</span></button></div>
               </form>
             )}
 
@@ -320,7 +321,7 @@ export default function AhuvaKitchenStudio() {
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
           {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{preparationItems.map((preparation) => { const count = ingredients.filter((item) => item.preparationId === preparation.id).length; return <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="shrink-0 text-[#87958A]">{count}</span></p>; })}</div>
-          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Amount to prepare</p><p className="mt-2 text-sm text-[#526B5A]">{quantity || "Not set yet"}</p></div>
+          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Amount to prepare</p>{preparationItems.map((preparation) => <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="text-right text-[#718477]">{quantities[preparation.id] || "Not set"}</span></p>)}</div>
           <div className="mt-5 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">You decide what goes into your meal. Ahuva helps you understand your options.</div>
         </aside>
       </div>
