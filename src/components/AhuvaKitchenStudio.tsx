@@ -181,6 +181,20 @@ export default function AhuvaKitchenStudio() {
             {stage === "workspace" && (
               <div className="space-y-4">
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your confirmed ingredients</p>
+                  <h3 className="mt-2 font-serif text-2xl">Each dish, kept in its place.</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">Amounts are entered separately for each preparation. A shared ingredient can have a different amount in each dish.</p>
+                  <div className="mt-5 space-y-4">
+                    {preparationItems.map((preparation) => {
+                      const group = ingredients.filter((item) => item.preparationId === preparation.id);
+                      return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
+                        <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
+                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0 text-sm text-[#526B5A]">{item.name}</span><input aria-label={"Amount of " + item.name + " for " + preparation.name} value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Add amount" className="w-32 shrink-0 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                      </div>;
+                    })}
+                  </div>
+                </section>
+                <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ingredient improvements to consider</p>
                   <h3 className="mt-2 font-serif text-2xl">Small choices, made thoughtfully.</h3>
                   {suggestions.length ? <ul className="mt-4 space-y-3">{suggestions.map((note, index) => <li key={index} className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</li>)}</ul> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
@@ -201,7 +215,7 @@ export default function AhuvaKitchenStudio() {
           <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "quantity" ? "Quantity" : "In progress"}</span></div>
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
           {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}
-          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{ingredients.length ? <ul className="mt-3 space-y-2">{ingredients.map((item) => <li key={item.id} className="flex items-start justify-between gap-3 text-sm"><span className="text-[#526B5A]">{item.name}</span><input aria-label={"Amount for " + item.name} value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Add amount" className="w-28 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-1 text-right text-xs outline-none focus:border-[#789780]" /></li>)}</ul> : <p className="mt-2 text-sm text-[#87958A]">Waiting for your ingredients.</p>}</div>
+          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{preparationItems.map((preparation) => { const count = ingredients.filter((item) => item.preparationId === preparation.id).length; return <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="shrink-0 text-[#87958A]">{count}</span></p>; })}</div>
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Amount to prepare</p><p className="mt-2 text-sm text-[#526B5A]">{quantity || "Not set yet"}</p></div>
           <div className="mt-5 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">You decide what goes into your meal. Ahuva helps you understand your options.</div>
         </aside>
