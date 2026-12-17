@@ -576,3 +576,35 @@ This verifies the automated code checks and production build for the current PR 
 - All 116 Ahuva tests passed, including shopping-list filtering, preparation grouping and missing-amount handling.
 - ESLint, TypeScript and Next.js production build passed.
 - The copy action is part of the UI code checked by this run. Authenticated browser QA remains outstanding.
+
+
+## Preparation lifecycle and shopping-list handoff — 17 December 2026
+
+### Preparation lifecycle
+- Each preparation stores its own intended-use state: `single_occasion`, `extended_use`, `undecided`, or unknown.
+- Explicit wording can identify a preparation's use independently (for example, rice for one meal and soup for several days).
+- A lifecycle question is shown only when the description signals meal prep, batch cooking, advance preparation, leftovers or a multi-day plan and at least one preparation remains unresolved.
+- Dish type, cuisine, household size and batch quantity alone never trigger an extended-use assumption.
+- Intended use remains editable in the workspace and is included in the versioned local draft. Older drafts without this field restore with an unknown value.
+- Extended-use state does not generate storage, cooling, refrigeration, reheating or food-safety advice. Those require separately validated food-safety rules.
+
+### Shopping-list handoff
+- Added a copy action for the preparation-aware shopping list.
+- The copied list includes only ingredients explicitly marked "Need to buy", grouped by preparation.
+- Shared ingredients remain separate when used by different preparations, preserving each preparation's own amount.
+- Missing amounts remain labelled as unset; the formatter never invents quantities or merges separate ingredient uses.
+
+### Latest verification
+- Lifecycle UI, state and draft tests passed in runs [#75](https://github.com/Babatunmise/persifix/actions/runs/50052704144) and [#76](https://github.com/Babatunmise/persifix/actions/runs/50052705106): 112 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Shopping-list copy and formatter passed in run [#81](https://github.com/Babatunmise/persifix/actions/runs/50053103662): 116 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Latest code commit: `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
+- Vercel Preview remains READY for earlier code commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; there is not yet a deployment for the latest shopping-list copy commit. No manual deployment has been triggered.
+- Browser/device QA and authenticated user testing remain outstanding.
+
+### Scope and remaining gates
+- V2 is still an isolated draft branch and PR #18 remains unmerged.
+- Meal decomposition and ingredient recognition are deterministic first-pass helpers. The full AI assistant contract/route from the earlier completion branch has not yet been integrated into this V2 workspace.
+- DeepSeek remains the selected provider in the canonical handover, but the separate Cooking-assistance Preview gate remains closed. No provider request, test identity or AI flag change has been made.
+- The batch scaler only scales user-supplied amounts; recipe-specific quantity recommendations are not implemented.
+- Cooking steps remain user-entered; generated, verified cooking instructions are not implemented.
+- No Production deployment, merge, database migration, new dependency, paid provider or subscription has been activated.
