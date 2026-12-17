@@ -521,3 +521,14 @@ This verifies the automated code checks and production build for the current PR 
 - The scaler only scales quantities the user already supplied; it is not a recipe database and does not generate recipe-specific ingredient amounts.
 - Cooking steps are user-entered and checkable. Ahuva does not yet generate verified cooking instructions, times or temperatures.
 - External AI remains disabled. The legacy API route is not connected to this V2 experience; do not reuse it without a separate safety and data-processing review.
+
+
+## Progressive clarification sequence — 17 December 2026
+
+- Replaced the multi-question clarification screen with a one-question-at-a-time sequence.
+- Each question is attached to the preparation it concerns: generic ingredient identity, salty-seasoning use or cooking-fat identity.
+- The user can answer, say they are unsure, or leave the answer blank and continue. Ahuva does not block the flow or invent a missing answer.
+- Previously answered questions are skipped when the user returns from ingredient editing.
+- Clarification progress is included in the validated local draft, so restoring a saved session returns to the correct question.
+- Component commit: `63c4b0c7ecb7ae9287cfc42d9b732a542d7bbed6`; draft validation/test updates: `d752bbb2d435590be26382e9a9039e780c103e80`, `62d7781c194656195e56e8212d957d303c06b4e3`.
+- CI run #65 passed the component changes. Run #66 is checking the follow-on draft-validation changes; do not mark the entire clarification slice complete until it passes.
