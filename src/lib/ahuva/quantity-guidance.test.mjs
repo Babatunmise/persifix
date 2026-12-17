@@ -1,0 +1,40 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { getBatchScaleFactor, scaleIngredientAmount } from "./quantity-guidance.mjs";
+
+test("calculates a batch ratio only from positive numeric batch sizes", () => {
+  assert.equal(getBatchScaleFactor("4", "6"), 1.5);
+  assert.equal(getBatchScaleFactor("2", "1"), 0.5);
+  assert.equal(getBatchScaleFactor("0", "2"), null);
+  assert.equal(getBatchScaleFactor("pot", "2"), null);
+  assert.equal(getBatchScaleFactor("2", ""), null);
+});
+
+test("scales decimal and fractional ingredient amounts", () => {
+  assert.deepEqual(scaleIngredientAmount("2", 1.5), { supported: true, value: "3", reason: null });
+  assert.deepEqual(scaleIngredientAmount("1/2", 2), { supported: true, value: "1", reason: null });
+  assert.deepEqual(scaleIngredientAmount("1 1/2", 2), { supported: true, value: "3", reason: null });
+});
+
+test("preserves the user's unit suffix when scaling an amount", () => {
+  assert.deepEqual(scaleIngredientAmount("1/2 cup", 2), { supported: true, value: "1 cup", reason: null });
+  assert.deepEqual(scaleIngredientAmount("2 tbsp", 1.5), { supported: true, value: "3 tbsp", reason: null });
+});
+
+test("does not guess ranges, taste-based amounts or descriptive quantities", () => {
+  for (const amount of ["to taste", "a handful", "1-2 cups", "one medium onion", ""]) {
+    assert.deepEqual(scaleIngredientAmount(amount, 2), {
+      supported: false,
+      value: amount,
+      reason: "non_numeric_amount",
+    });
+  }
+});
+
+test("rejects invalid scale factors without changing the source amount", () => {
+  assert.deepEqual(scaleIngredientAmount("2 cups", 0), {
+    supported: false,
+    value: "2 cups",
+    reason: "invalid_input",
+  });
+});
