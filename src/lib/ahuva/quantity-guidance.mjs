@@ -44,7 +44,8 @@ export function scaleIngredientAmount(amount, factor, category, options = {}) {
     return { supported: false, value: amount, reason: "invalid_input" };
   }
   const scalableCategories = new Set(["Staple", "Vegetable & aromatic", "Protein", "Legume & nut"]);
-  if (category !== undefined && !scalableCategories.has(category)) {
+  const verifiedLiquidAllowed = category === "Liquid" && options?.allowVerifiedLiquid === true;
+  if (category !== undefined && !scalableCategories.has(category) && !verifiedLiquidAllowed) {
     return { supported: false, value: amount, reason: "manual_adjustment" };
   }
   const parsed = parseLeadingQuantity(amount);
