@@ -318,3 +318,18 @@ The deterministic ingredient prompts are lightweight reminders only. They are no
 - Added a dedicated, read-only GitHub Actions workflow for this PR target. It runs the existing Ahuva test suite, ESLint, TypeScript checking and the Next.js build using the lockfile. It does not modify dependencies or the lockfile and does not require secrets or paid services.
 
 **Validation evidence:** The first CI attempt ran all 72 existing Ahuva tests successfully, then caught one JSX apostrophe lint error. That issue was corrected. The follow-up CI run is pending; TypeScript and build have not yet been confirmed on the latest commit.
+
+
+### CI verification completed — 17 December 2026
+
+**Verified head commit:** `9a51504c04ccc142cf7c3bf2fd48f6561ceee0f6`  
+**GitHub Actions run:** [Ahuva Kitchen Studio V2 checks — passed](https://github.com/Babatunmise/persifix/actions/runs/50047082422)
+
+All stages completed successfully:
+- `npm ci` using the committed lockfile
+- `npm run test:ahuva` — 72 tests passed
+- ESLint on the V2 component and Ahuva logic
+- `npx tsc --noEmit`
+- `npm run build`
+
+This verifies the automated code checks and production build for the current PR head. It does not replace browser/device QA or user testing. Vercel remains paused; no deployment was performed.
