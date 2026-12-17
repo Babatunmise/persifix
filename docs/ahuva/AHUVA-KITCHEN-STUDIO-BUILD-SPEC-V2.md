@@ -804,3 +804,7 @@ This verifies the automated code checks and production build for the current PR 
 - Meal interpretation and cooking-assistance output are explicitly labelled as AI-generated and may be inaccurate; users must review the interpretation and suggestions.
 - This does not change the closed provider approval gates. No provider request or environment change occurred.
 - The disclosure and labelling update is undergoing CI.
+
+
+### Provider data-location wording clarification
+The general DeepSeek Privacy Policy says personal data collected for its services may be processed/stored in China, but the Open Platform Terms explicitly say that policy does not cover personal data collected from end users of downstream developer applications. Therefore the exact data location and retention for this API flow are not clearly specified in the reviewed English materials. The consent UI now states that uncertainty rather than asserting that downstream API data is definitely stored in China.
