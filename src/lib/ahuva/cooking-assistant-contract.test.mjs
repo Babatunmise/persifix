@@ -39,7 +39,7 @@ test("accepts a validated Ahuva's Way plan with explicit ingredient availability
       questions: [],
       recommendations: [],
       plan: {
-      batchSize: "4",
+      batchSize: "4 cups",
       preparation: ["Prepare the ingredients you confirmed."],
       ingredients: [
         { name: "Rice", amount: "2 cups", availability: "available" },
@@ -49,7 +49,7 @@ test("accepts a validated Ahuva's Way plan with explicit ingredient availability
     }],
   }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "4 cups" }] });
   assert.equal(result.ok, true);
-  assert.equal(result.value.preparationGuidance[0].plan.batchSize, "4");
+  assert.equal(result.value.preparationGuidance[0].plan.batchSize, "4 cups");
   assert.equal(result.value.preparationGuidance[0].plan.ingredients[0].availability, "missing");
 });
 
@@ -80,7 +80,7 @@ test("rejects a plan attached to a clarification response", () => {
       questions: ["How much oil do you use?"], recommendations: [],
       plan: { batchSize: "", preparation: [], ingredients: [] },
     }],
-  }), { expectedBatchSize: 2 });
+  }));
   assert.deepEqual(result, { ok: false, reason: "preparation_guidance_clarification_has_plan" });
 });
 
@@ -95,7 +95,7 @@ test("rejects invented or malformed availability labels", () => {
   assert.deepEqual(result, { ok: false, reason: "invalid_preparation_guidance_plan_ingredient" });
 });
 
-test("rejects serving-count drift instead of accepting model output", () => {
+test("rejects batch-size drift instead of accepting model output", () => {
   const result = normalizeCookingAssistantResponse(ready({
     preparationGuidance: [{
       preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
