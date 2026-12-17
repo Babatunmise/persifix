@@ -826,3 +826,10 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - The current V2 UI does not pass this flag, so liquids remain manual-adjustment items in the shipped workspace.
 - Seasonings, cooking fats, sweeteners and unknown ingredients remain excluded regardless of this option.
 - Added/retained tests for default liquid rejection and explicit verified-liquid allowance.
+
+
+### Consent disclosure validation
+- CI run [#156](https://github.com/Babatunmise/persifix/actions/runs/50058353634) passed on code commit `57d297b1565551e3fb71ed6bb989c8229b5c36bc`.
+- All 175 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
+- This run includes the visible DeepSeek data-risk summary, expandable official-policy links, per-request consent copy and AI-output labels.
+- No provider request or environment change occurred.
