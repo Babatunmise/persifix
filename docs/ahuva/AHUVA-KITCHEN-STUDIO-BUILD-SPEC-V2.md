@@ -833,3 +833,20 @@ The general DeepSeek Privacy Policy says personal data collected for its service
 - All 175 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
 - This run includes the visible DeepSeek data-risk summary, expandable official-policy links, per-request consent copy and AI-output labels.
 - No provider request or environment change occurred.
+
+
+## Recipe source rights gate — 17 December 2026
+
+- Repository review found that a recipe-template engine and four recipe references already existed, but the registry had treated source URLs and a manual “source_checked” status as sufficient for use.
+- That is not sufficient for a commercial product. A source's existence and factual accuracy do not establish permission to reproduce, adapt, redistribute or commercially use its recipe text, quantities or method.
+- The engine now requires explicit source-level approval for both commercial use and derivative use before a template can validate, match or scale. Missing or pending rights return `source_rights_not_cleared`.
+- The four existing references are now metadata-only entries; copied ingredient quantities and method text have been removed from the registry pending rights clearance. They cannot be surfaced as recommendations.
+- The Read and Earn Federation for UNESCO (UNESCO REF) is named as the publisher of its own archive, not as UNESCO. Its institutional disclaimer says its publications represent UNESCO REF alone and that its marks/materials may not be reproduced, adapted, redistributed or used commercially without prior written authorisation.
+- NHS Healthier Families and BBC Good Food pages were confirmed to exist, but commercial and derivative-use permissions for this app have not been documented. They remain unavailable too.
+- Approved recipe records must carry source title, publisher/author where available, canonical URL, checked date, commercial-use approval, derivative-use approval, reviewer evidence and the recipe's explicit base-batch basis.
+- Every scaled recommendation carries structured quantity provenance: source identity, checked date, original batch, target batch and scale factor. Seasonings, cooking fats, sweeteners and other subjective items remain manual unless a separately reviewed rule permits otherwise.
+- No recipe data provider, subscription, paid service, database migration or external AI request was added.
+
+**Code commits:** `6cfa0ddb2b9a1c343dc4b4d718dad00707d90fcd` (rights validation and provenance); `43d4f7eaf4fc9c091676a5be9e8d1dd229afb91a` (rights-pending source metadata); `f0cbb25cfa37252776d316ca0af48bec7a62e698` (tests); `71e33a6dfb22857d8472c0406558d66b6232011c` (remove unlicensed recipe text).
+
+**Current behaviour:** No live recipe reference is eligible for quantity recommendations. The engine foundation is implemented, but usable recipe data remains blocked pending rights review and source approval. CI for the latest code commit is pending.
