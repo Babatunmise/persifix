@@ -1663,3 +1663,11 @@ This is an update to the earlier V2 checkpoint. The AI routes and UI that were p
 4. Obtain founder acceptance. Keep AI gates closed until fresh approval for a synthetic Preview request.
 
 No provider request, environment change, paid service, migration, merge or Production deployment has occurred. V2 remains active work, not accepted or complete.
+
+
+### Vercel Preview deployment limit — 17 December 2026
+- The account owner unpaused the existing Vercel project.
+- A Preview deployment request for the latest V2 branch was rejected by Vercel with HTTP 402: `api-deployments-free-per-day` limit exceeded; retry after 24 hours.
+- The current usable Preview remains on earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749` and does not include the latest assistant integration.
+- No deployment was created by the rejected request; no billing/plan setting was changed and no Production action was attempted.
+- Continue code implementation and CI validation without further deployment attempts until the 24-hour window resets or the account owner resolves the limit. Do not upgrade or incur spend without explicit approval.
