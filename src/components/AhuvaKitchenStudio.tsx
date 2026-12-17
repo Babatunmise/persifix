@@ -637,7 +637,7 @@ export default function AhuvaKitchenStudio() {
                 {mealUnderstandingEnabled ? (
                   <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request's provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.</span>
+                    <span>I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request&apos;s provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.</span>
                   </label>
                 ) : (
                   <p className="mt-4 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">AI meal understanding is not enabled in this Preview. No meal details are sent to DeepSeek. You can continue with the manual preparation setup.</p>
