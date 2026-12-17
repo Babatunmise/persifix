@@ -82,7 +82,7 @@ export default function AhuvaKitchenStudio() {
     const factor = getBatchScaleFactor(plan.originalBatch, plan.targetBatch);
     const items = ingredients.filter((item) => item.preparationId === preparation.id).map((item) => ({
       ...item,
-      scaled: factor === null ? { supported: false, value: item.amount, reason: "invalid_input" } : scaleIngredientAmount(item.amount, factor),
+      scaled: factor === null ? { supported: false, value: item.amount, reason: "invalid_input" } : scaleIngredientAmount(item.amount, factor, understandIngredient(item.name).category),
     }));
     return { ...preparation, plan, factor, items, supportedCount: items.filter((item) => item.scaled.supported).length };
   }), [ingredients, preparationItems, scalePlans]);
@@ -177,7 +177,7 @@ export default function AhuvaKitchenStudio() {
     if (!entry || entry.factor === null || !entry.supportedCount) return;
     setIngredients((current) => current.map((item) => {
       if (item.preparationId !== preparationId) return item;
-      const scaled = scaleIngredientAmount(item.amount, entry.factor as number);
+      const scaled = scaleIngredientAmount(item.amount, entry.factor as number, understandIngredient(item.name).category);
       return scaled.supported ? { ...item, amount: scaled.value } : item;
     }));
     setQuantities((current) => ({ ...current, [preparationId]: entry.plan.targetBatch + " " + entry.plan.unit }));
@@ -448,7 +448,7 @@ export default function AhuvaKitchenStudio() {
                             </label>
                             {scaling.factor !== null ? <div className="mt-3 rounded-lg bg-[#F5F8F2] p-3">
                               <p className="text-xs font-semibold text-[#315B49]">Scale factor: {Math.round(scaling.factor * 100) / 100}×</p>
-                              <p className="mt-1 text-[10px] leading-5 text-[#718477]">Only simple numeric amounts and fractions are scaled. Free text, ranges and “to taste” remain unchanged.</p>
+                              <p className="mt-1 text-[10px] leading-5 text-[#718477]">Only numeric amounts for recognised staples, vegetables, proteins and legumes are scaled. Seasonings, fats, sweeteners, liquids, unclassified ingredients, ranges and “to taste” stay unchanged for your judgement.</p>
                               <ul className="mt-2 space-y-1">{scaling.items.map((item) => <li key={item.id} className="flex justify-between gap-2 text-[11px]"><span className="text-[#526B5A]">{item.name}</span><span className="shrink-0 text-[#718477]">{item.scaled.supported ? item.amount + (item.unit ? " " + item.unit : "") + " → " + item.scaled.value + (item.unit ? " " + item.unit : "") : item.amount ? "Kept unchanged" : "Add an amount first"}</span></li>)}</ul>
                               <button type="button" onClick={() => applyScaledAmounts(preparation.id)} disabled={!scaling.supportedCount} className="mt-3 rounded-full bg-[#183D30] px-4 py-2 text-[11px] font-semibold text-white disabled:opacity-40">Apply supported amounts</button>
                             </div> : <p className="mt-2 text-[10px] leading-5 text-[#87958A]">Enter positive batch sizes in the same measure to preview a scale.</p>}
