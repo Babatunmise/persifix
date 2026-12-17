@@ -31,7 +31,7 @@ function extractMeasuredQuantities(value) {
 }
 
 function normalizeIngredientName(value) {
-  return String(value ?? "").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+  return String(value ?? "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
 function isUserSuppliedIngredientAmount(outputName, outputAmount, expectedIngredients) {
