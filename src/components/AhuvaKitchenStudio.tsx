@@ -38,6 +38,7 @@ export default function AhuvaKitchenStudio() {
   const [preparationItems, setPreparationItems] = useState<Preparation[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [ingredientDraft, setIngredientDraft] = useState("");
+  const [workspaceIngredientDrafts, setWorkspaceIngredientDrafts] = useState<Record<string, string>>({});
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
@@ -133,6 +134,21 @@ export default function AhuvaKitchenStudio() {
     setIngredientDraft("");
   }
 
+  function addWorkspaceIngredient(preparationId: string) {
+    const values = (workspaceIngredientDrafts[preparationId] ?? "").split(/[,\\n]/).map((value) => value.trim()).filter(Boolean);
+    if (!values.length) return;
+    setIngredients((current) => {
+      const next = [...current];
+      for (const value of values) {
+        if (!next.some((item) => item.preparationId === preparationId && item.name.toLowerCase() === value.toLowerCase())) {
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId, name: value, amount: "", unit: "", availability: "undecided" });
+        }
+      }
+      return next;
+    });
+    setWorkspaceIngredientDrafts((current) => ({ ...current, [preparationId]: "" }));
+  }
+
   function updateIngredient(id: number, patch: Partial<Ingredient>) {
     setIngredients((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
   }
@@ -158,7 +174,7 @@ export default function AhuvaKitchenStudio() {
 
   function saveCurrentDraft() {
     const draft = createCookingDraft({
-      meal, stage, preparationItems, ingredients, ingredientDraft, selectedPreparationId,
+      meal, stage, preparationItems, ingredients, ingredientDraft, workspaceIngredientDrafts, selectedPreparationId,
       quantities, cookingMethods, cookingSteps, stepDraft, stepPreparationId,
       sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation,
     }, new Date().toISOString());
@@ -190,6 +206,7 @@ export default function AhuvaKitchenStudio() {
       setPreparationItems(data.preparationItems);
       setIngredients(data.ingredients);
       setIngredientDraft(data.ingredientDraft);
+      setWorkspaceIngredientDrafts(data.workspaceIngredientDrafts);
       setSelectedPreparationId(data.selectedPreparationId);
       setQuantities(data.quantities);
       setCookingMethods(data.cookingMethods);
@@ -220,6 +237,7 @@ export default function AhuvaKitchenStudio() {
     setPreparationItems([]);
     setIngredients([]);
     setIngredientDraft("");
+    setWorkspaceIngredientDrafts({});
     setSelectedPreparationId("");
     setQuantities({});
     setCookingMethods({});
@@ -367,8 +385,9 @@ export default function AhuvaKitchenStudio() {
                     {preparationItems.map((preparation) => {
                       const group = ingredients.filter((item) => item.preparationId === preparation.id);
                       return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
-                        <div className="flex items-center justify-between gap-3"><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
-                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><span className="block text-sm text-[#526B5A]">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                        <div className="flex items-center justify-between gap-3"><input aria-label={"Preparation name for " + preparation.name} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-1 text-sm font-semibold text-[#315B49] outline-none focus:border-[#DCE4DA]" /><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
+                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                        <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(preparation.id); }} className="mt-4 flex gap-2"><input aria-label={"Add ingredient to " + preparation.name} value={workspaceIngredientDrafts[preparation.id] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add another ingredient" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[preparation.id] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
                       </div>;
                     })}
                   </div>
