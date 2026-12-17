@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
+import { supabase } from "@/supabase";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
@@ -14,6 +15,31 @@ import { shouldAskPreparationLifecycle } from "@/lib/ahuva/preparation-lifecycle
 type Preparation = { id: string; name: string; intendedUse: "single_occasion" | "extended_use" | "undecided" | null };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy"; amountSource?: "user_entered" | "scaled_from_user_recipe"; previousAmount?: string };
 type CookingStep = { id: string; preparationId: string; text: string; done: boolean };
+type AssistantAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
+type AssistantMode = "your-way" | "ahuvas-way";
+type AssistantTurn = { role: "user" | "assistant"; content: string };
+type AssistantRecommendation = { title: string; detail: string };
+type AssistantPlanIngredient = { name: string; amount: string; availability: "missing" | "optional" };
+type AssistantPlan = { batchSize: string; preparation: string[]; ingredients: AssistantPlanIngredient[] };
+type PreparationGuidance = {
+  preparationId: string;
+  preparationName: string;
+  intendedUse: "single_occasion" | "extended_use" | "undecided";
+  status: "ready" | "needs_clarification";
+  assistantMessage: string;
+  questions: string[];
+  recommendations: AssistantRecommendation[];
+  plan: AssistantPlan | null;
+};
+type AssistantResponse = {
+  status: "ready" | "needs_clarification";
+  assistantMessage: string;
+  interpretation: string;
+  questions: string[];
+  recommendations: AssistantRecommendation[];
+  preparationGuidance: PreparationGuidance[];
+  plan: null;
+};
 
 const AMOUNT_UNITS = ["g", "kg", "ml", "L", "tsp", "tbsp", "cup", "piece", "handful", "ladle", "serving spoon", "cube", "to taste", "other"];
 
@@ -68,6 +94,14 @@ export default function AhuvaKitchenStudio() {
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
   const [stepPreparationId, setStepPreparationId] = useState("");
+  const [assistantMode, setAssistantMode] = useState<AssistantMode>("your-way");
+  const [assistantConsent, setAssistantConsent] = useState(false);
+  const [assistantLoading, setAssistantLoading] = useState(false);
+  const [assistantError, setAssistantError] = useState("");
+  const [assistantResponse, setAssistantResponse] = useState<AssistantResponse | null>(null);
+  const [assistantConversation, setAssistantConversation] = useState<AssistantTurn[]>([]);
+  const [assistantFollowUp, setAssistantFollowUp] = useState("");
+  const assistantEnabled = process.env.NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_ASSISTANCE_ENABLED === "true";
   const [sodiumUseByPreparation, setSodiumUseByPreparation] = useState<Record<string, string>>({});
   const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
   const [ingredientDetailsByPreparation, setIngredientDetailsByPreparation] = useState<Record<string, string>>({});
