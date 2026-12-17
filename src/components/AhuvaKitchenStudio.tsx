@@ -27,7 +27,7 @@ function improvementNotes(ingredients: Ingredient[]) {
   if (/\b(sugar|syrup|honey|sweetener)\b/.test(names)) {
     notes.push("If this ingredient is mainly for sweetness, taste as you go and consider whether a little less will still give you the result you want.");
   }
-  if (!/\b(vegetable|spinach|ugu|kale|carrot|tomato|pepper|cabbage|broccoli|okra|green beans)\b/.test(names)) {
+  if (!ingredients.some((item) => understandIngredient(item.name).category === "Vegetable & aromatic")) {
     notes.push("Would a vegetable that belongs naturally in this meal work here? Additions should fit the dish, not change it into something else.");
   }
   return notes;
@@ -68,10 +68,11 @@ export default function AhuvaKitchenStudio() {
   const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
   const clarificationByPreparation = useMemo(() => preparationItems.map((preparation) => {
     const preparationIngredients = ingredients.filter((item) => item.preparationId === preparation.id);
+    const ingredientClarifications = getIngredientClarifications(preparationIngredients);
     return {
       ...preparation,
       ingredientClarifications: getIngredientClarifications(preparationIngredients),
-      needsIngredientDetails: getIngredientClarifications(preparationIngredients).length > 0 && !(ingredientDetailsByPreparation[preparation.id] ?? "").trim(),
+      needsIngredientDetails: ingredientClarifications.length > 0 && !(ingredientDetailsByPreparation[preparation.id] ?? "").trim(),
       needsSodium: hasUnquantifiedSodiumSource({ ingredients: preparationIngredients, sodiumUse: sodiumUseByPreparation[preparation.id] ?? "" }),
       needsFat: hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: cookingFatByPreparation[preparation.id] ?? "" }),
     };
@@ -267,10 +268,10 @@ export default function AhuvaKitchenStudio() {
         <section className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#718477]">Cook with Ahuva</p>
           <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "What size batch are you making?" : "Let’s make this meal work beautifully."}
+            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "How much are you making?" : "Let’s make this meal work beautifully."}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#68796E]">
-            {stage === "meal" ? "Start with the meal you already want. Ahuva will understand the idea before asking for anything else." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Tell Ahuva how much of the dish you want to prepare, using a measure that makes sense in your kitchen." : "Your meal details stay together here. You remain in control of every ingredient and change."}
+            {stage === "meal" ? "Start with the meal you already want. Ahuva will make an initial interpretation for you to review before moving on." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Set the amount you intend to prepare for each dish. Use a measure that makes sense in your kitchen; this is not about how much anyone should eat." : "Your meal details stay together here. You remain in control of every ingredient and change."}
           </p>
 
           <div className="mt-7 space-y-4">
@@ -308,7 +309,7 @@ export default function AhuvaKitchenStudio() {
                 <div className="rounded-xl bg-[#F5F8F2] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal</p><p className="mt-1 font-medium">{meal}</p></div>
                 <form onSubmit={addIngredient} className="mt-5">
                   <label htmlFor="ahuva-ingredients" className="block text-sm font-semibold">Which ingredients will you use?</label>
-                  <p className="mt-1 text-xs leading-5 text-[#718477]">Separate ingredients with commas. Add what you have or intend to buy.</p>
+                  <p className="mt-1 text-xs leading-5 text-[#718477]">Separate ingredients with commas, semicolons or new lines. Add what you have or intend to buy.</p>
                   {preparationItems.length > 1 ? (
                     <div className="mt-4">
                       <label htmlFor="ahuva-preparation" className="block text-xs font-semibold text-[#526B5A]">Add ingredients to this preparation</label>
