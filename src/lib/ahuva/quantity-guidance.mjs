@@ -1,0 +1,45 @@
+/**
+ * Return a proportional batch factor only when both batch sizes are explicit,
+ * positive numbers expressed in the same user-selected unit.
+ */
+export function getBatchScaleFactor(originalBatch, targetBatch) {
+  const original = Number(originalBatch);
+  const target = Number(targetBatch);
+  if (!Number.isFinite(original) || !Number.isFinite(target) || original <= 0 || target <= 0) return null;
+  return target / original;
+}
+
+function parseLeadingQuantity(value) {
+  const match = value.trim().match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(.*)$/);
+  if (!match) return null;
+  const token = match[1];
+  let quantity;
+  if (/^\d+\s+\d+\/\d+$/.test(token)) {
+    const [whole, fraction] = token.split(/\s+/);
+    const [numerator, denominator] = fraction.split("/").map(Number);
+    if (denominator === 0) return null;
+    quantity = Number(whole) + numerator / denominator;
+  } else if (/^\d+\/\d+$/.test(token)) {
+    const [numerator, denominator] = token.split("/").map(Number);
+    if (denominator === 0) return null;
+    quantity = numerator / denominator;
+  } else {
+    quantity = Number(token);
+  }
+  return Number.isFinite(quantity) && quantity > 0 ? { quantity, suffix: match[2] } : null;
+}
+
+/**
+ * Scale a user's own numeric ingredient amount. Free text, ranges and "to taste"
+ * are intentionally left unchanged rather than guessed.
+ */
+export function scaleIngredientAmount(amount, factor) {
+  if (typeof amount !== "string" || !Number.isFinite(factor) || factor <= 0) {
+    return { supported: false, value: amount, reason: "invalid_input" };
+  }
+  const parsed = parseLeadingQuantity(amount);
+  if (!parsed) return { supported: false, value: amount, reason: "non_numeric_amount" };
+  const scaled = Math.round(parsed.quantity * factor * 100) / 100;
+  const formatted = String(scaled);
+  return { supported: true, value: formatted + parsed.suffix, reason: null };
+}
