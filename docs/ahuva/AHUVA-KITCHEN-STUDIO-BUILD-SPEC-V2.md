@@ -634,3 +634,12 @@ This verifies the automated code checks and production build for the current PR 
 - The existing cooking-assistant contract and consent-gated `/api/kitchen/assist` route are not integrated into V2 yet.
 - Do not connect V2 to the legacy `/api/kitchen/route.ts`: its current implementation includes a hard-coded sodium dictionary and a 100 mg fallback for unknown ingredients. That is not an acceptable evidence/provenance model for food or clinical guidance.
 - Until the approved intelligence boundary is built and cleared, V2 uses deterministic first-pass meal/ingredient helpers and user-entered cooking steps. It does not claim AI-level meal understanding or generate recipe-specific amounts, nutrient values or food-safety instructions.
+
+
+## User-controlled improvement notes — 17 December 2026
+
+- Ingredient-improvement prompts can now be added to the relevant preparation's cooking notes with an explicit user action.
+- A prompt is not silently inserted into the user's method. The user can leave it unused or add it to their notes.
+- Duplicate additions are prevented, and the user can return to edit the cooking notes.
+- The prompts remain deterministic reminders; they do not prescribe quantities, claim clinical outcomes or replace recipe-specific guidance.
+- This interaction refinement is undergoing CI.
