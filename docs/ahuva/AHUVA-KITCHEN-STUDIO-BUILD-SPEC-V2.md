@@ -492,3 +492,32 @@ This verifies the automated code checks and production build for the current PR 
 - ESLint, TypeScript checking and the Next.js production build also passed.
 - The category guard leaves cooking fats, seasonings, sweeteners, liquids and unknown ingredients for manual adjustment; only recognised staples, vegetables, proteins and legumes are automatically scaled.
 - This confirms automated tests and production compilation, not browser/device QA. The current Preview deployment is still being built.
+
+
+## Quantity scaling and local draft validation — 17 December 2026
+
+### User-controlled batch scaling
+- Optional scaler lets the user supply an original batch size and a new batch size using the same measure.
+- It calculates a deterministic ratio and previews ingredient changes before the user applies them.
+- Only numeric amounts for recognised staples, vegetables, proteins and legumes are scaled.
+- Seasonings, cooking fats, sweeteners, liquids, unclassified ingredients, free text, ranges and "to taste" remain unchanged for the cook's judgement.
+- It does not convert units, invent missing recipe quantities, recommend serving sizes or prescribe how much anyone should eat.
+- After applying, the new batch becomes the current baseline to prevent accidental repeated scaling from the old batch.
+
+### Local save and editable workspace
+- Explicit Save meal / Restore saved meal / Delete saved meal controls use a versioned, bounded local draft.
+- Data stays in this browser's local storage and is not sent to the server. This is one local draft, not account sync or cross-device storage.
+- Ingredients and preparation names can be edited directly in the workspace; ingredients can be added to the correct preparation without returning to the earlier stage.
+- Removing a preparation also removes its attached ingredients, quantities, clarifications, cooking notes, scale plan and steps.
+
+### Verified checks and preview
+- [CI run #61](https://github.com/Babatunmise/persifix/actions/runs/50051689929) passed on commit `7569b9a6d3e24dc16a5873c5b2b786d2969d7294`: 94 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Vercel Preview deployment for that same commit is READY: [Preview](https://persifix-p1huq87fx-babatunmises-projects.vercel.app/kitchen/cooking/short-term).
+- The preview route is protected and could not be inspected by the public web fetch. Browser/device QA and authenticated user testing remain outstanding.
+- No Production deployment, merge, database migration, new dependency, paid provider or subscription has been activated.
+
+### Remaining capability boundary
+- Meal decomposition and ingredient recognition remain deterministic, reviewable first-pass helpers—not AI-level meal understanding.
+- The scaler only scales quantities the user already supplied; it is not a recipe database and does not generate recipe-specific ingredient amounts.
+- Cooking steps are user-entered and checkable. Ahuva does not yet generate verified cooking instructions, times or temperatures.
+- External AI remains disabled. The legacy API route is not connected to this V2 experience; do not reuse it without a separate safety and data-processing review.
