@@ -87,7 +87,7 @@ function improvementNotes(ingredients: Ingredient[]) {
 function DeepSeekDataDisclosure() {
   return (
     <div className="mt-3 space-y-2">
-      <p className="text-[11px] leading-5 text-[#68796E]">Important: DeepSeek's general Privacy Policy says its services may process and store personal data in China, but its Open Platform Terms say that policy does not cover end-user data in downstream apps. The exact data location and retention for this API flow are therefore not clearly specified. API context caching is enabled by default; unused cache entries are usually cleared within hours to days. Its Terms of Use permit limited de-identified service-improvement use. AI outputs can be inaccurate. Do not send personal or sensitive health details.</p>
+      <p className="text-[11px] leading-5 text-[#68796E]">Important: DeepSeek&apos;s general Privacy Policy says its services may process and store personal data in China, but its Open Platform Terms say that policy does not cover end-user data in downstream apps. The exact data location and retention for this API flow are therefore not clearly specified. API context caching is enabled by default; unused cache entries are usually cleared within hours to days. Its Terms of Use permit limited de-identified service-improvement use. AI outputs can be inaccurate. Do not send personal or sensitive health details.</p>
       <details className="rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
       <summary className="cursor-pointer font-semibold text-[#315B49]">Review DeepSeek data handling</summary>
       <div className="mt-2 space-y-2">
