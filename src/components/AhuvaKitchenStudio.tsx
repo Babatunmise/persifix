@@ -7,8 +7,10 @@ import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/c
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
+import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
+import { shouldAskPreparationLifecycle } from "@/lib/ahuva/preparation-lifecycle.mjs";
 
-type Preparation = { id: string; name: string };
+type Preparation = { id: string; name: string; intendedUse: "single_occasion" | "extended_use" | "undecided" | null };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
 type CookingStep = { id: string; preparationId: string; text: string; done: boolean };
 
@@ -69,7 +71,7 @@ export default function AhuvaKitchenStudio() {
   const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
   const [ingredientDetailsByPreparation, setIngredientDetailsByPreparation] = useState<Record<string, string>>({});
   const [clarificationIndex, setClarificationIndex] = useState(0);
-  const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
+  const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "lifecycle" | "quantity" | "workspace">("meal");
   const hasSavedDraft = useSyncExternalStore(subscribeToSavedDraft, getSavedDraftSnapshot, () => false);
   const [saveNotice, setSaveNotice] = useState("");
 
@@ -126,10 +128,15 @@ export default function AhuvaKitchenStudio() {
     return Boolean(cookingFatByPreparation[question.preparationId]?.trim());
   }
 
+  function continueAfterClarification() {
+    const needsLifecycle = shouldAskPreparationLifecycle(meal) && preparationItems.some((item) => item.intendedUse === null);
+    setStage(needsLifecycle ? "lifecycle" : "quantity");
+  }
+
   function continueFromIngredients() {
     const firstUnanswered = clarificationQueue.findIndex((question) => !isClarificationAnswered(question));
     if (firstUnanswered === -1) {
-      setStage("quantity");
+      continueAfterClarification();
       return;
     }
     setClarificationIndex(firstUnanswered);
@@ -141,17 +148,30 @@ export default function AhuvaKitchenStudio() {
     let nextIndex = clarificationIndex + 1;
     while (nextIndex < clarificationQueue.length && isClarificationAnswered(clarificationQueue[nextIndex])) nextIndex += 1;
     if (nextIndex >= clarificationQueue.length) {
-      setStage("quantity");
+      continueAfterClarification();
       return;
     }
     setClarificationIndex(nextIndex);
   }
 
+  function updatePreparationUse(id: string, intendedUse: Preparation["intendedUse"]) {
+    setPreparationItems((current) => current.map((item) => item.id === id ? { ...item, intendedUse } : item));
+  }
+
+  function continueLifecycle() {
+    setStage("quantity");
+  }
+
+  function decideLifecycleLater() {
+    setPreparationItems((current) => current.map((item) => item.intendedUse === null ? { ...item, intendedUse: "undecided" } : item));
+    setStage("quantity");
+  }
+
   function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meal.trim()) return;
-    const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name }));
-    const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim() }];
+    const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name, intendedUse: identifyExplicitPreparationUse(meal, name) }));
+    const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim(), intendedUse: identifyExplicitPreparationUse(meal, meal.trim()) }];
     setPreparationItems(initial);
     setSelectedPreparationId(initial[0].id);
     setStepPreparationId(initial[0].id);
@@ -159,7 +179,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function addPreparation() {
-    const preparation = { id: `preparation-${makeId()}`, name: "" };
+    const preparation = { id: `preparation-${makeId()}`, name: "", intendedUse: null };
     setPreparationItems((current) => [...current, preparation]);
     setSelectedPreparationId(preparation.id);
     if (!stepPreparationId) setStepPreparationId(preparation.id);
@@ -356,10 +376,10 @@ export default function AhuvaKitchenStudio() {
         <section className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#718477]">Cook with Ahuva</p>
           <h2 className="mt-3 max-w-2xl font-serif text-4xl leading-tight tracking-tight sm:text-5xl">
-            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "quantity" ? "How much are you making?" : "Let’s make this meal work beautifully."}
+            {stage === "meal" ? "What are you in the mood to prepare?" : stage === "review" ? "Does this match what you want to make?" : stage === "ingredients" ? "Let’s look at what goes into it." : stage === "clarify" ? "A couple of details will help." : stage === "lifecycle" ? "How do you plan to use each dish?" : stage === "quantity" ? "How much are you making?" : "Let’s make this meal work beautifully."}
           </h2>
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#68796E]">
-            {stage === "meal" ? "Start with the meal you already want. Ahuva will make an initial interpretation for you to review before moving on." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "quantity" ? "Set the amount you intend to prepare for each dish. Use a measure that makes sense in your kitchen; this is not about how much anyone should eat." : "Your meal details stay together here. You remain in control of every ingredient and change."}
+            {stage === "meal" ? "Start with the meal you already want. Ahuva will make an initial interpretation for you to review before moving on." : stage === "review" ? "Ahuva has made an initial interpretation. Check the dishes and preparations, correct their names, add anything missing or remove anything that does not belong." : stage === "ingredients" ? "Tell Ahuva the ingredients you have or plan to use. You can add them in a list; nothing will be assumed." : stage === "clarify" ? "Ahuva only asks about details that affect the cooking guidance. If you are unsure, you can say so." : stage === "lifecycle" ? "Because you mentioned preparing ahead or using food later, Ahuva is checking the intended use of each preparation. This is not a serving-size question." : stage === "quantity" ? "Set the amount you intend to prepare for each dish. Use a measure that makes sense in your kitchen; this is not about how much anyone should eat." : "Your meal details stay together here. You remain in control of every ingredient and change."}
           </p>
 
           <div className="mt-7 space-y-4">
@@ -459,7 +479,34 @@ export default function AhuvaKitchenStudio() {
             {stage === "clarify" && !currentClarification && (
               <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                 <p className="text-sm text-[#526B5A]">No further details are needed.</p>
-                <button type="button" onClick={() => setStage("quantity")} className="mt-4 rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Continue to batch size</button>
+                <button type="button" onClick={continueAfterClarification} className="mt-4 rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Continue</button>
+              </div>
+            )}
+
+            {stage === "lifecycle" && (
+              <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
+                <p className="text-sm leading-6 text-[#526B5A]">Different dishes in the same meal can have different plans. Choose the intended use for each one; Ahuva will not infer it from the dish, cuisine or amount.</p>
+                <div className="mt-5 space-y-4">{preparationItems.map((preparation) => (
+                  <div key={preparation.id} className="rounded-xl bg-[#F5F8F2] p-4">
+                    <p className="text-sm font-semibold text-[#315B49]">{preparation.name}</p>
+                    <label htmlFor={"ahuva-use-" + preparation.id} className="mt-3 block text-xs font-semibold text-[#526B5A]">How will you use this preparation?</label>
+                    <select id={"ahuva-use-" + preparation.id} value={preparation.intendedUse ?? ""} onChange={(event) => updatePreparationUse(preparation.id, (event.target.value || null) as Preparation["intendedUse"])} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-white px-3 py-3 text-sm outline-none focus:border-[#789780]">
+                      <option value="">Choose an intended use</option>
+                      <option value="single_occasion">One eating occasion</option>
+                      <option value="extended_use">Keep for later meals / more than one occasion</option>
+                      <option value="undecided">Not sure yet</option>
+                    </select>
+                    {preparation.intendedUse === "extended_use" && <p className="mt-2 text-[11px] leading-5 text-[#718477]">Ahuva will keep this batch context separate. It will not invent storage times or food-safety instructions.</p>}
+                    {preparation.intendedUse === "undecided" && <p className="mt-2 text-[11px] leading-5 text-[#718477]">You can decide later. No extended-use assumptions will be made.</p>}
+                  </div>
+                ))}</div>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                  <button type="button" onClick={() => setStage(clarificationQueue.length ? "clarify" : "ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={decideLifecycleLater} className="text-xs text-[#718477] underline underline-offset-4">Decide later</button>
+                    <button type="button" onClick={continueLifecycle} disabled={preparationItems.some((item) => item.intendedUse === null)} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue to batch size <span aria-hidden="true">→</span></button>
+                  </div>
+                </div>
               </div>
             )}
 
