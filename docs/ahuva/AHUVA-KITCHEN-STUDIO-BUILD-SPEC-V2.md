@@ -377,3 +377,32 @@ This verifies the automated code checks and production build for the current PR 
 **Validation:** GitHub Actions run #17 was triggered for this increment and is in progress. Do not treat it as passed until it completes. The previous preparation-review increment passed run #15 (all workflow stages successful).
 
 **Preview:** Founder reports that the Vercel project has been unpaused. The old paused deployment remains blocked, but a fresh Preview deployment for commit `d9e7ecfe3fd2ece79bcad95055ea82a1445f16e7` has been created and is queued. No Production deployment has been requested or performed.
+
+
+## Meal workspace expansion — 17 December 2026
+
+### Ingredient recognition
+- A curated deterministic catalogue recognises common ingredients and aliases, including Nigerian and West African foods and terms.
+- Recognised ingredients receive a broad category label. Unknown ingredients remain accepted and retain the user's wording.
+- Recognition does not infer amounts, nutrient values, recipe methods or clinical effects.
+
+### Preparation-aware shopping list
+- Each ingredient can be marked as already available, needing to be bought, or undecided.
+- The shopping list is derived only from ingredients explicitly marked "Need to buy".
+- It remains grouped by preparation and carries forward only user-entered amounts and units. Missing amounts are clearly shown as unset.
+
+### Preparation-specific cooking notes and sequence
+- Cooking method preferences are now captured separately for each preparation.
+- Users can add, edit, remove and tick off their own cooking steps for each preparation.
+- Steps remain attached to stable preparation IDs; removing a preparation removes its associated steps and method notes.
+- This is a user-controlled cooking checklist, not AI-generated instructions. The interface does not invent cooking times, temperatures or food-safety assurances.
+
+### Preparation-specific clarifications
+- Generic cooking-fat and unquantified salty-seasoning questions are evaluated separately for each preparation.
+- Clarification answers are stored and displayed against the preparation they refer to. One dish's answers do not resolve another dish's missing context.
+
+**Code commits:** ingredient recognition helper `a627cb07c5fa2fbda69d7ca14ac4023010270cee`; alias tests `f8c56c8bac7dcdd4d1617dc8d26a97cc57c8a409`; recognition UI `d9e7ecfe3fd2ece79bcad95055ea82a1445f16e7`; shopping list `c951912a9bca6bf85e984764737a1af21a0826b1`; cooking sequence `d9bc789de2ca7a1d363deca1a9049ee999f7d220`; shopping markup correction `341526eb562517ca0fadda1761007fbab32d0bf6`; preparation-specific clarifications `fb276e75c3cb975a0e38768ef8b7d712dfd27d51`.
+
+**Validation status:** The ingredient-recognition helper and tests passed run #20 on commit `5012fb8b397ff354721573368d634efb12dc39e3` (78 tests, ESLint, TypeScript and production build). Runs #23 and #24 are checking the later workspace UI changes; run #23 is checking commit `341526eb562517ca0fadda1761007fbab32d0bf6`, and run #24 is checking `fb276e75c3cb975a0e38768ef8b7d712dfd27d51`. The later changes are not yet marked validated.
+
+**Vercel Preview:** The project is unpaused per founder confirmation. A fresh Preview deployment for commit `fb276e75c3cb975a0e38768ef8b7d712dfd27d51` is building. No Production deployment, merge or release has occurred.
