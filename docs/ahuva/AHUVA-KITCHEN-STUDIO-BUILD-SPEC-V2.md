@@ -709,3 +709,36 @@ This verifies the automated code checks and production build for the current PR 
 - No external provider request was made. No environment flag was changed. External AI approval remains closed.
 - The current Vercel Preview deployment still points to an earlier code commit; no Preview deployment has been created for the latest assistant integration.
 - Authenticated browser/device QA remains outstanding.
+
+
+## AI meal understanding and cooking guidance — 17 December 2026
+
+### Meal understanding
+- Added `POST /api/kitchen/understand` as a new V2 endpoint. The legacy `POST /api/kitchen` route is not used by the V2 UI.
+- The endpoint accepts only the meal description and explicit per-request consent. It authenticates the user, applies rate limiting, redacts direct identifiers, rejects sensitive personal/medical/allergy/medication context, and sends a temporary random request ID rather than a Sanctos account ID.
+- It returns only preparation names, confidence labels and bounded ambiguity questions. It does not invent ingredients, amounts, batch sizes, methods, nutrition values or lifecycle.
+- The UI offers manual setup as a fallback. AI interpretation is optional; the user reviews, edits, adds or removes preparations before continuing. Ambiguity answers require a new explicit consent before re-interpretation.
+
+### Cooking assistant
+- Added the existing strict assistant contract, sensitive-context filter, sanitised DeepSeek failure diagnostics, fail-closed approval helper and `POST /api/kitchen/assist`.
+- The workspace offers “Your Way” and “Ahuva's Way”, meal review, optional improvements, guided cooking and follow-up.
+- Each request requires explicit consent. Suggested ingredients remain separate from confirmed ingredients and are added only when the user chooses Add.
+- The assistant request uses per-preparation `batchSize`, ingredient amounts, cooking method, ingredient notes, cooking steps and recent conversation. V2 rejects `servings` and `portionContext`; neither is sent to the assistant.
+- The response contract requires each plan to echo the user's exact batch size, permits numeric ingredient amounts only when the same amount was supplied for that same ingredient, rejects new measured quantities in narrative text, and rejects unverified cooking times/temperatures, clinical claims and food-safety/storage advice.
+- Until source-backed recipe references exist, AI guidance is qualitative; it cannot invent recipe amounts or cooking times.
+
+### Privacy and approval gates
+- Both AI routes require `VERCEL_ENV=preview`, `SANCTOS_EXTERNAL_AI_APPROVED=true` and their respective scoped Preview approval flag. The client-side feature flags also default to disabled.
+- The consent text discloses DeepSeek processing may occur in China, temporary disk caching is described in its API documentation, and API-specific retention/training terms are not fully clear. No Sanctos profile or health records are sent. Users are instructed not to include personal, medical, allergy or medication details.
+- No AI flags were changed and **no provider request was made**. No external data was sent.
+- The legacy `/api/kitchen/route.ts` remains disconnected from V2; it contains an older sodium fallback and must not be reused.
+
+### Latest verification and status
+- [CI run #136](https://github.com/Babatunmise/persifix/actions/runs/50056418062) passed 166 Ahuva tests, ESLint, TypeScript and Next.js production build on commit `4975f187310ca94b19747ac280b444c5a8d0d5a8`.
+- The latest known Vercel Preview record is an ERROR for earlier commit `a3eaca8aabec7a5b963aadcdd018b772a7d5773e`. There is no Preview deployment for the current head. No manual deployment has been triggered.
+- Browser/device QA and authenticated founder testing remain outstanding.
+
+### Remaining work
+- Build a source-backed recipe-template and quantity-guidance engine. Current batch scaling only scales user-entered quantities; the assistant deliberately cannot invent amounts.
+- Add verified preparation-specific cooking instructions, including any validated cooking times/temperatures and food-safety guidance from appropriate sources.
+- Complete browser/device QA, then request founder acceptance. Keep all AI gates closed until fresh approval for a synthetic Preview request.
