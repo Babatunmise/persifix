@@ -618,3 +618,10 @@ This verifies the automated code checks and production build for the current PR 
 - Local draft validation accepts only the known amount-source values and preserves the previous amount for scaled entries.
 - This makes the quantity origin visible instead of presenting a transformed value as an original or AI-recommended amount.
 - The provenance and draft-validation increment is undergoing CI.
+
+
+### Workspace navigation refinement
+- Added a direct route from the completed workspace back to preparation review, including single-preparation meals.
+- The workspace stage label now identifies the lifecycle and quantity stages explicitly.
+- This lets users correct, add or remove preparations without restarting the meal.
+- The navigation refinement is included in the current CI run.
