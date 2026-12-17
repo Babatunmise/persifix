@@ -406,3 +406,18 @@ This verifies the automated code checks and production build for the current PR 
 **Validation status:** The ingredient-recognition helper and tests passed run #20 on commit `5012fb8b397ff354721573368d634efb12dc39e3` (78 tests, ESLint, TypeScript and production build). Runs #23 and #24 are checking the later workspace UI changes; run #23 is checking commit `341526eb562517ca0fadda1761007fbab32d0bf6`, and run #24 is checking `fb276e75c3cb975a0e38768ef8b7d712dfd27d51`. The later changes are not yet marked validated.
 
 **Vercel Preview:** The project is unpaused per founder confirmation. A fresh Preview deployment for commit `fb276e75c3cb975a0e38768ef8b7d712dfd27d51` is building. No Production deployment, merge or release has occurred.
+
+
+## Per-preparation quantities and clearer meal decomposition — 17 December 2026
+
+- Intended batch quantity is now captured independently for each preparation, rather than applying one batch-size answer to an entire multi-dish meal.
+- Each preparation may have its own amount or remain undecided. The user can describe amounts in familiar kitchen language; no eating portions or serving-size limits are prescribed.
+- The deterministic meal parser now separates clearly named dish pairs when both sides end in recognised preparation types, for example “Jollof rice and tomato chicken soup”.
+- Ambiguous compound dishes such as “Rice and beans” and “Macaroni and cheese” remain together for user review. The parser does not claim AI-level understanding.
+- Added tests for clear dish-pair decomposition and compound-dish preservation.
+
+**Code commits:** per-preparation batch size `f48af9fe2cf7440b0b271a43255908078b666b23`; meal parser `d1e00562d786ac38149438ea00b480ccbe1f956a`; parser tests `52a3453ad368387f19056c77cd25f719ecfd8e02`; clarification TypeScript contract `c779ed60977e61bcb2b23eb472d4990cf2129874`.
+
+**Validation:** Run #23 passed the shopping/cooking workspace UI and markup on commit `341526eb562517ca0fadda1761007fbab32d0bf6`. Runs #28 and #29 are checking the preparation-specific clarification, batch-size and parser changes. Do not treat these later changes as validated until both runs complete.
+
+**Vercel Preview:** A fresh Preview deployment for commit `52a3453ad368387f19056c77cd25f719ecfd8e02` is building. No Production deployment, merge or release has occurred.
