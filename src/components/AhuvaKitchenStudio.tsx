@@ -648,7 +648,7 @@ export default function AhuvaKitchenStudio() {
             {stage === "meal" && (
               <form onSubmit={start} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
-                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: pasta with tomato sauce, vegetable stir-fry, or chicken curry." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                 {mealUnderstandingEnabled ? (
                   <>
                     <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
@@ -722,7 +722,7 @@ export default function AhuvaKitchenStudio() {
                   ) : (
                     <p className="mt-3 rounded-lg bg-[#F5F8F2] px-3 py-2 text-xs text-[#526B5A]">Ingredients for: {preparationItems[0]?.name || meal}</p>
                   )}
-                  <textarea id="ahuva-ingredients" autoFocus rows={4} value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} placeholder="Rice, tomatoes, onions, pepper, chicken..." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780]" />
+                  <textarea id="ahuva-ingredients" autoFocus rows={4} value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} placeholder="Tomatoes, garlic, onions, olive oil, herbs..." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780]" />
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
                 </form>
                 {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients added to each preparation</p><div className="mt-3 space-y-3">{preparationItems.map((preparation) => {
