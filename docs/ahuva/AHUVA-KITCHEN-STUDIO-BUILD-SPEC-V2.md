@@ -477,3 +477,10 @@ This verifies the automated code checks and production build for the current PR 
 - Helper: `src/lib/ahuva/quantity-guidance.mjs`; tests: `src/lib/ahuva/quantity-guidance.test.mjs`.
 - An initial test caught an unsafe parse of numeric ranges (e.g. "1-2 cups"); the parser was tightened to leave ranges unchanged. The corrected implementation is awaiting CI.
 - This is an optional scaling aid for the amount being cooked, not portion policing or a prescription for how much the user should eat.
+
+
+### Conservative scaling boundary refinement
+- Batch scaling is now limited to recognised staples, vegetables, proteins and legumes.
+- Cooking fats, seasonings, sweeteners, liquids and unclassified ingredients remain unchanged for the cook's manual judgement, even when a numeric amount is present.
+- Batch size inputs must be explicit positive quantities; ambiguous ranges and approximate descriptions are not accepted as scale baselines.
+- Added tests for category restrictions and ambiguous batch-size inputs. Latest CI for this refinement is pending.
