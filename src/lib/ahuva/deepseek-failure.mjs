@@ -27,7 +27,7 @@ export function classifyDeepSeekProviderMessage(value) {
   if (typeof value !== "string") return "unclassified_provider_rejection";
   const message = value.toLowerCase();
 
-  if (/model.{0,40}(not found|does not exist|unsupported|not available)|unknown model/.test(message)) {
+  if (/model.{0,40}(not found|does not exist|unsupported|not supported|not available)|unknown model/.test(message)) {
     return "unsupported_model";
   }
   if (/response[_ ]format|json[_ ]object|json mode/.test(message)) {
