@@ -25,7 +25,10 @@ export function createCookingDraft(data, savedAt) {
   if (!Array.isArray(data.ingredients) || data.ingredients.length > 200 ||
       !data.ingredients.every((item) => isRecord(item) && Number.isSafeInteger(item.id) &&
         isText(item.preparationId, 100) && isText(item.name, 160) && isText(item.amount, 80) &&
-        isText(item.unit, 40) && ["undecided", "have", "buy"].includes(item.availability))) return null;
+        isText(item.unit, 40) && ["undecided", "have", "buy"].includes(item.availability) &&
+        (item.amountSource === undefined ||
+          (item.amountSource === "user_entered" && item.previousAmount === undefined) ||
+          (item.amountSource === "scaled_from_user_recipe" && isText(item.previousAmount, 80))))) return null;
   if (!Array.isArray(data.cookingSteps) || data.cookingSteps.length > 200 ||
       !data.cookingSteps.every((item) => isRecord(item) && isText(item.id, 100) &&
         isText(item.preparationId, 100) && isText(item.text, 1_000) && typeof item.done === "boolean")) return null;
