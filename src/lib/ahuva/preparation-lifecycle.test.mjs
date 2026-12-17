@@ -33,6 +33,8 @@ test("asks about lifecycle only when the description signals multi-occasion inte
   assert.equal(shouldAskPreparationLifecycle("I am meal prepping rice for later"), true);
   assert.equal(shouldAskPreparationLifecycle("Cook ahead for the week"), true);
   assert.equal(shouldAskPreparationLifecycle("I want leftovers for several meals"), true);
+  assert.equal(shouldAskPreparationLifecycle("Make vegetable soup for several days"), true);
+  assert.equal(shouldAskPreparationLifecycle("Cook rice for 3 days"), true);
 });
 
 test("does not infer lifecycle from dish identity, cuisine, quantity or household size", () => {
