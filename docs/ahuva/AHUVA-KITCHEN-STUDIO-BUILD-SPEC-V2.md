@@ -465,3 +465,15 @@ This verifies the automated code checks and production build for the current PR 
 - Local persistence is explicit, local-only and versioned. No database migration, cloud storage, new dependency, paid service or subscription was added.
 - Automated validation is pending for the latest UI and local-draft commits. An initial lint failure identified a synchronous state update inside an effect; the implementation was changed to a `useSyncExternalStore` subscription. Do not mark this slice validated until the latest CI run passes.
 - Browser/device QA remains outstanding. Preview is not yet considered user-test ready.
+
+
+## User-controlled batch quantity scaling — 17 December 2026
+
+- Added an optional batch scaler for a preparation when the user already has a recipe and its ingredient measurements.
+- The user supplies the original batch size and intended new batch size in the same selected measure. A deterministic ratio is calculated; no serving-size target or eating portion is requested.
+- Ingredient amounts are scaled only when the entered amount is a simple positive number, decimal, fraction or mixed fraction.
+- Free text, descriptive measures, ranges and "to taste" remain unchanged. The UI previews the calculation and requires the user to apply it; source amounts are not silently overwritten.
+- The helper does not convert between units, invent missing recipe amounts, infer ingredient roles or provide nutrition/clinical calculations.
+- Helper: `src/lib/ahuva/quantity-guidance.mjs`; tests: `src/lib/ahuva/quantity-guidance.test.mjs`.
+- An initial test caught an unsafe parse of numeric ranges (e.g. "1-2 cups"); the parser was tightened to leave ranges unchanged. The corrected implementation is awaiting CI.
+- This is an optional scaling aid for the amount being cooked, not portion policing or a prescription for how much the user should eat.
