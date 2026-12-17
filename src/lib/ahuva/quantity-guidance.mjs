@@ -39,7 +39,7 @@ function parseLeadingQuantity(value) {
  * Scale a user's own numeric ingredient amount. Free text, ranges and "to taste"
  * are intentionally left unchanged rather than guessed.
  */
-export function scaleIngredientAmount(amount, factor, category) {
+export function scaleIngredientAmount(amount, factor, category, options = {}) {
   if (typeof amount !== "string" || !Number.isFinite(factor) || factor <= 0) {
     return { supported: false, value: amount, reason: "invalid_input" };
   }
