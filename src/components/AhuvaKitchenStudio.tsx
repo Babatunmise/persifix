@@ -852,7 +852,7 @@ export default function AhuvaKitchenStudio() {
                       </label>
                       <label className="flex items-start gap-3 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#526B5A]">
                         <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
-                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods and notes to DeepSeek for this request. I will not include personal, medical, allergy or medication details. This consent applies to one request only.</span>
+                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods, notes and recent follow-up conversation to DeepSeek for this request. A temporary random request ID is used instead of my Sanctos account ID. DeepSeek may process requests in China and its API documentation describes temporary disk caching; its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. I will not include personal, medical, allergy or medication details. This consent applies to one request only.</span>
                       </label>
                       <div className="flex flex-wrap gap-2">
                         <button type="button" onClick={() => askCookingAssistant("meal_review")} disabled={!assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">Review my meal</button>
