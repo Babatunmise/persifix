@@ -292,3 +292,17 @@ The deterministic ingredient prompts are lightweight reminders only. They are no
 4. Design a provider-independent, cost-controlled AI boundary and decide the minimum data sent per turn. Do not activate an external provider until the existing privacy and data-processing approval gate is explicitly cleared.
 5. Implement reliable ingredient identity, quantity conversion and evidence-backed recipe guidance before presenting precise recommended amounts.
 6. Continue in small slices and update this log after each verified change.
+
+
+### Follow-up implementation slice — 17 December 2026
+
+**Latest branch commit:** `8d664534ad2c0e95567762adb4d3df1ddd7a05ff`
+
+- Added a targeted clarification stage after ingredient entry.
+- When a generic cooking-fat label such as “oil” is entered, Ahuva asks which oil/fat the user means; it does not assume the type.
+- When recognised salty seasonings are entered without usage context, Ahuva asks how they are used; “I’m not sure” is accepted.
+- Clarification answers remain visible in the meal workspace.
+- The existing `clinical-clarification.mjs` helper is reused; its tests already cover the relevant prompt-triggering and suppression behaviour.
+- No nutrient totals, ingredient quantities or cooking directions are inferred from these answers.
+
+**Still unverified:** TypeScript compilation, lint, automated test execution, browser behaviour and Vercel preview. The repository's existing Ahuva validation workflow does not target this PR's current base branch, and no workflow runs were found. No paid service or paused Vercel project was activated.
