@@ -43,8 +43,8 @@ export default function AhuvaKitchenStudio() {
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
   const [stepPreparationId, setStepPreparationId] = useState("");
-  const [sodiumUse, setSodiumUse] = useState("");
-  const [cookingFat, setCookingFat] = useState("");
+  const [sodiumUseByPreparation, setSodiumUseByPreparation] = useState<Record<string, string>>({});
+  const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
@@ -52,12 +52,17 @@ export default function AhuvaKitchenStudio() {
     ? selectedPreparationId
     : preparationItems[0]?.id ?? "";
   const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
-  const clarificationContext = { ingredients, sodiumUse, cookingFat };
-  const needsSodiumClarification = hasUnquantifiedSodiumSource(clarificationContext);
-  const needsFatClarification = hasGenericCookingFat(clarificationContext);
+  const clarificationByPreparation = useMemo(() => preparationItems.map((preparation) => {
+    const preparationIngredients = ingredients.filter((item) => item.preparationId === preparation.id);
+    return {
+      ...preparation,
+      needsSodium: hasUnquantifiedSodiumSource({ ingredients: preparationIngredients, sodiumUse: sodiumUseByPreparation[preparation.id] ?? "" }),
+      needsFat: hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: cookingFatByPreparation[preparation.id] ?? "" }),
+    };
+  }), [ingredients, preparationItems, sodiumUseByPreparation, cookingFatByPreparation]);
 
   function continueFromIngredients() {
-    setStage(needsSodiumClarification || needsFatClarification ? "clarify" : "quantity");
+    setStage(clarificationByPreparation.some((preparation) => preparation.needsSodium || preparation.needsFat) ? "clarify" : "quantity");
   }
 
   function start(event: FormEvent<HTMLFormElement>) {
@@ -143,8 +148,8 @@ export default function AhuvaKitchenStudio() {
     setCookingSteps([]);
     setStepDraft("");
     setStepPreparationId("");
-    setSodiumUse("");
-    setCookingFat("");
+    setSodiumUseByPreparation({});
+    setCookingFatByPreparation({});
     setStage("meal");
   }
 
@@ -219,20 +224,25 @@ export default function AhuvaKitchenStudio() {
             {stage === "clarify" && (
               <form onSubmit={(event) => { event.preventDefault(); setStage("quantity"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s clarification</p>
-                {hasUnquantifiedSodiumSource({ ingredients }) && (
-                  <div className="mt-4">
-                    <label htmlFor="ahuva-sodium-use" className="block text-sm font-semibold">How do you use the salty seasonings in this meal?</label>
-                    <p className="mt-1 text-xs leading-5 text-[#718477]">For example, how much salt or how many stock cubes do you usually add? Include other salty sauces if relevant. “I’m not sure” is a useful answer too.</p>
-                    <textarea id="ahuva-sodium-use" rows={3} value={sodiumUse} onChange={(event) => setSodiumUse(event.target.value)} placeholder="e.g. One stock cube and a little salt, added to taste" className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                {clarificationByPreparation.map((preparation) => preparation.needsSodium || preparation.needsFat ? (
+                  <div key={preparation.id} className="mt-5 rounded-xl bg-[#F5F8F2] p-4">
+                    <p className="text-sm font-semibold text-[#315B49]">{preparation.name}</p>
+                    {preparation.needsSodium && (
+                      <div className="mt-3">
+                        <label htmlFor={"ahuva-sodium-use-" + preparation.id} className="block text-sm font-semibold">How do you use the salty seasonings in this preparation?</label>
+                        <p className="mt-1 text-xs leading-5 text-[#718477]">For example, how much salt or how many stock cubes do you usually add? “I’m not sure” is a useful answer too.</p>
+                        <textarea id={"ahuva-sodium-use-" + preparation.id} rows={3} value={sodiumUseByPreparation[preparation.id] ?? ""} onChange={(event) => setSodiumUseByPreparation((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. One stock cube and a little salt, added to taste" className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                      </div>
+                    )}
+                    {preparation.needsFat && (
+                      <div className="mt-4">
+                        <label htmlFor={"ahuva-cooking-fat-" + preparation.id} className="block text-sm font-semibold">Which cooking oil or fat do you use for this preparation?</label>
+                        <p className="mt-1 text-xs leading-5 text-[#718477]">Name the one you use, such as palm, groundnut, sunflower or olive oil.</p>
+                        <input id={"ahuva-cooking-fat-" + preparation.id} value={cookingFatByPreparation[preparation.id] ?? ""} onChange={(event) => setCookingFatByPreparation((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-white px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                      </div>
+                    )}
                   </div>
-                )}
-                {hasGenericCookingFat({ ingredients }) && (
-                  <div className="mt-5">
-                    <label htmlFor="ahuva-cooking-fat" className="block text-sm font-semibold">Which cooking oil or fat do you use?</label>
-                    <p className="mt-1 text-xs leading-5 text-[#718477]">“Oil” can mean different things in different kitchens. Name the one you use, such as palm, groundnut, sunflower or olive oil.</p>
-                    <input id="ahuva-cooking-fat" value={cookingFat} onChange={(event) => setCookingFat(event.target.value)} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
-                  </div>
-                )}
+                ) : null)}
                 <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="submit" className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Continue <span aria-hidden="true">→</span></button></div>
               </form>
             )}
@@ -296,7 +306,7 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("quantity")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit details</button></div>
                   <div className="mt-3 space-y-3">{preparationItems.map((preparation) => <div key={preparation.id}><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#526B5A]">{cookingMethods[preparation.id] || "No method preference added."}</p></div>)}</div>
-                  {(sodiumUse || cookingFat) && <div className="mt-4 space-y-2 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{sodiumUse && <p><span className="font-semibold">Seasoning notes:</span> {sodiumUse}</p>}{cookingFat && <p><span className="font-semibold">Cooking fat:</span> {cookingFat}</p>}</div>}
+                  {preparationItems.some((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id]) && <div className="mt-4 space-y-3 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{preparationItems.map((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] ? <div key={preparation.id}><p className="font-semibold">{preparation.name}</p>{sodiumUseByPreparation[preparation.id] && <p className="mt-1">Seasoning notes: {sodiumUseByPreparation[preparation.id]}</p>}{cookingFatByPreparation[preparation.id] && <p className="mt-1">Cooking fat: {cookingFatByPreparation[preparation.id]}</p>}</div> : null)}</div>}
                   <p className="mt-4 text-xs leading-5 text-[#87958A]">These fields record the amounts you choose to use. Ahuva does not prescribe how much you should eat or how large your serving should be. Verified cooking guidance can be added later; this preview does not guess recipe measurements or nutrition values.</p>
                 </section>
                 <div className="flex flex-wrap items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Edit ingredients</button><button type="button" onClick={reset} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-sm font-semibold text-[#315B49]">Start another meal</button></div>
