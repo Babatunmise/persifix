@@ -106,7 +106,8 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     if (!Array.isArray(preparation.ingredients) || preparation.ingredients.length > 30) return { ok: false };
     const contextValue = (key: "sodiumUse" | "cookingFat" | "cookingMethod" | "ingredientDetails"): string | false => {
       const raw = preparation[key] === undefined || preparation[key] === null ? "" : preparation[key];
-      if (typeof raw !== "string" || raw.length > 240) return false;
+      const maxLength = key === "cookingMethod" || key === "ingredientDetails" ? 800 : 240;
+      if (typeof raw !== "string" || raw.length > maxLength) return false;
       return redactDirectIdentifiers(raw.trim());
     };
     const batchSizeRaw = preparation.batchSize === undefined || preparation.batchSize === null ? "" : preparation.batchSize;
@@ -121,7 +122,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     if (preparation.cookingSteps !== undefined && (!Array.isArray(preparation.cookingSteps) || preparation.cookingSteps.length > 20)) return { ok: false };
     const cookingSteps: string[] = [];
     for (const step of preparation.cookingSteps ?? []) {
-      if (typeof step !== "string" || !safeString(step, 240)) return { ok: false };
+      if (typeof step !== "string" || step.length > 500) return { ok: false };
       cookingSteps.push(redactDirectIdentifiers(step.trim()));
     }
 
