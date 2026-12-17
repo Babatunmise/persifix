@@ -18,7 +18,7 @@ export function hasUnquantifiedSodiumSource(preparation) {
 /**
  * Identifies generic cooking-fat labels that do not tell Ahuva which fat is used.
  * A named fat such as olive oil does not need this clarification.
- * @param {{ingredients: Array<{name: string, amount: string}>}} preparation
+ * @param {{ingredients: Array<{name: string, amount: string}>, sodiumUse?: string, cookingFat?: string}} preparation
  */
 export function hasGenericCookingFat(preparation) {
   if (preparation.cookingFat?.trim()) return false;
