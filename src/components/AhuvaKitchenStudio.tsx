@@ -287,7 +287,8 @@ export default function AhuvaKitchenStudio() {
       }
 
       setAssistantResponse(result);
-      setAssistantConversation([...conversation, { role: "assistant", content: result.assistantMessage }].slice(-8));
+      const updatedConversation: AssistantTurn[] = [...conversation, { role: "assistant", content: result.assistantMessage }].slice(-8);
+      setAssistantConversation(updatedConversation);
       setAssistantFollowUp("");
     } catch (error) {
       setAssistantError(error instanceof Error ? error.message : "Ahuva's Cooking assistance is temporarily unavailable.");
