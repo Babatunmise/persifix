@@ -854,3 +854,23 @@ The next assistant/Hephaestus must first read the current Master Product & Engin
 **Current failure:** the founder's exact input produced “Ahuva couldn't process this meal just now. Please try again.” Preview logs at 19:21:41 UTC on 5 December show POST /api/kitchen received DeepSeek HTTP 400, classified provider_rejected. The exact provider rejection reason is unknown because the current handler does not log the provider body. Safely capture only provider error type/code, never meal text, personal data or secrets. Do not speculate, alter provider parameters or weaken safety checks.
 
 **Approval boundaries:** no DeepSeek request, test identity creation, Gate B/Production data write, AI flag change, merge, PR retarget, deployment, migration or spend without applicable fresh founder approval. Preserve authentication, consent, clinical safeguards, deterministic Pot Math and privacy. Update GitHub and Notion handovers/checklist after material changes. Distinguish implemented, tested and independently accepted work. Report blockers and exact evidence plainly.
+
+
+## 17 December 2026 — V2 Kitchen Studio continuation state
+
+Read the latest Master Product & Engineering Handover, Kitchen Studio Acceptance Checklist, and V2 build specification before acting.
+
+- Continue on branch `feature/ahuva-kitchen-studio-v2`; latest head at this checkpoint is `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
+- Draft PR #18 remains open and unmerged; base is `ahuva/phase-1-short-term-cooking`, and GitHub currently reports it as not mergeable. Do not retarget, rebase or merge without founder approval.
+- Latest full CI run [#81](https://github.com/Babatunmise/persifix/actions/runs/50053103662) passed 116 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Vercel Preview is READY for earlier commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; the latest shopping-list copy code commit has no Preview deployment yet. Do not treat the older Preview as the latest code.
+- V2 now includes preparation-specific lifecycle state, local draft persistence, editable meal workspace, shopping-list copy and optional user-controlled batch scaling. See the current V2 build spec for exact boundaries.
+- The lifecycle question appears only when the user's description signals meal prep, batch cooking, advance preparation, leftovers or multi-day use and a preparation remains unresolved. Never infer extended use from dish type, cuisine, household size or quantity.
+- The batch scaler only scales user-entered numeric amounts for recognised staples, vegetables, proteins and legumes. Seasonings, fats, sweeteners, liquids, unknown ingredients, ranges and “to taste” stay unchanged.
+- The current V2 UI does not yet integrate the full Cooking assistant route/contract. The previous completion branch `feat/ahuva-kitchen-studio-completion` contains the gated DeepSeek assistant route and response contract; inspect and port the safe contract/route rather than copying its entire older UI.
+- DeepSeek remains the selected provider under the canonical handover, but the Cooking-assistance Preview gate remains closed. Do not call DeepSeek, change flags, create a test identity, or bypass Preview SSO without fresh founder approval.
+- Do not connect the V2 UI to the legacy `src/app/api/kitchen/route.ts`: it contains a hard-coded sodium dictionary and 100 mg fallback for unknown ingredients. It is not the V2 assistant route.
+- The V2 batch scaler is not a recipe database. Recipe-specific quantity recommendations, generated verified cooking instructions and food-safety guidance remain incomplete.
+- No Production deployment, merge, retarget, migration, new paid provider or subscription has occurred.
+
+**Next work:** Integrate the strict Cooking assistant contract, sensitive-context filter, sanitised DeepSeek diagnostics and consent-gated `/api/kitchen/assist` route into the V2 workspace. Adapt all quantity language to the user's intended batch amount, never eating portions. Build the assistant UI with per-request consent but keep all provider gates closed and make no external request. Then add tests for the request/response contract and fail-closed behaviour. Continue source-backed recipe quantity and cooking guidance work. Update GitHub and Notion continuity documents after verified progress.
