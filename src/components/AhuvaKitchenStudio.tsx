@@ -120,18 +120,31 @@ export default function AhuvaKitchenStudio() {
   }), [ingredients, preparationItems]);
   const currentClarification = clarificationQueue[clarificationIndex] ?? null;
 
+  function isClarificationAnswered(question: (typeof clarificationQueue)[number]) {
+    if (question.type === "ingredient") return Boolean(ingredientDetailsByPreparation[question.preparationId]?.trim());
+    if (question.type === "sodium") return Boolean(sodiumUseByPreparation[question.preparationId]?.trim());
+    return Boolean(cookingFatByPreparation[question.preparationId]?.trim());
+  }
+
   function continueFromIngredients() {
-    setClarificationIndex(0);
-    setStage(clarificationQueue.length ? "clarify" : "quantity");
+    const firstUnanswered = clarificationQueue.findIndex((question) => !isClarificationAnswered(question));
+    if (firstUnanswered === -1) {
+      setStage("quantity");
+      return;
+    }
+    setClarificationIndex(firstUnanswered);
+    setStage("clarify");
   }
 
   function continueClarification(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (clarificationIndex + 1 >= clarificationQueue.length) {
+    let nextIndex = clarificationIndex + 1;
+    while (nextIndex < clarificationQueue.length && isClarificationAnswered(clarificationQueue[nextIndex])) nextIndex += 1;
+    if (nextIndex >= clarificationQueue.length) {
       setStage("quantity");
       return;
     }
-    setClarificationIndex((current) => current + 1);
+    setClarificationIndex(nextIndex);
   }
 
   function start(event: FormEvent<HTMLFormElement>) {
