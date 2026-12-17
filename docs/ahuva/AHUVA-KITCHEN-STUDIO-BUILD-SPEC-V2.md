@@ -344,3 +344,9 @@ This verifies the automated code checks and production build for the current PR 
 - Future verified cooking guidance must be separately sourced, clearly labelled and optional; it must never overwrite the user's own amounts.
 - No new dependency, provider, paid service, database change or external AI activation.
 
+## Ingredient measurement CI verification
+
+- Code commit: `f2282c86d35b13205a7398313a681c0db0a5c78e`.
+- GitHub Actions run #11 completed successfully: locked dependency installation, all 72 Ahuva tests, ESLint, TypeScript checking and Next.js production build all passed.
+- [Successful CI run](https://github.com/Babatunmise/persifix/actions/runs/50047807889).
+- This verifies automated checks and production compilation only. Browser/device QA and real-user testing remain outstanding.
