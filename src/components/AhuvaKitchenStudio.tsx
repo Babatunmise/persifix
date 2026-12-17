@@ -289,6 +289,7 @@ export default function AhuvaKitchenStudio() {
     setCookingFatByPreparation({});
     setIngredientDetailsByPreparation({});
     setStage("meal");
+    setSaveNotice("");
   }
 
   return (
@@ -437,10 +438,10 @@ export default function AhuvaKitchenStudio() {
                             <p className="mt-1 text-[11px] leading-5 text-[#718477]">If you already have ingredient measurements, Ahuva can scale those measurements to a different batch size. This changes the amount being cooked, not anyone’s eating portion.</p>
                             <div className="mt-3 grid grid-cols-2 gap-2">
                               <label className="text-[10px] font-semibold text-[#718477]">Original batch
-                                <input inputMode="decimal" value={scaling.plan.originalBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, originalBatch: event.target.value } }))} placeholder="e.g. 4" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
+                                <input type="number" min="0.01" step="any" value={scaling.plan.originalBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, originalBatch: event.target.value } }))} placeholder="e.g. 4" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
                               </label>
                               <label className="text-[10px] font-semibold text-[#718477]">New batch
-                                <input inputMode="decimal" value={scaling.plan.targetBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, targetBatch: event.target.value } }))} placeholder="e.g. 6" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
+                                <input type="number" min="0.01" step="any" value={scaling.plan.targetBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, targetBatch: event.target.value } }))} placeholder="e.g. 6" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
                               </label>
                             </div>
                             <label className="mt-2 block text-[10px] font-semibold text-[#718477]">Same measure for both batch sizes
