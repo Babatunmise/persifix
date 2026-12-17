@@ -11,10 +11,13 @@ import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity
 import { buildShoppingListText } from "@/lib/ahuva/shopping-list.mjs";
 import { identifyExplicitPreparationUse } from "@/lib/ahuva/preparation-lifecycle-understanding.mjs";
 import { shouldAskPreparationLifecycle } from "@/lib/ahuva/preparation-lifecycle.mjs";
+import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
 
 type Preparation = { id: string; name: string; intendedUse: "single_occasion" | "extended_use" | "undecided" | null };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy"; amountSource?: "user_entered" | "scaled_from_user_recipe"; previousAmount?: string };
 type CookingStep = { id: string; preparationId: string; text: string; done: boolean };
+type MealAmbiguity = { description: string; question: string; options: string[] };
+type MealUnderstandingPreparation = { name: string; confidence: "high" | "medium" | "low" };
 type AssistantAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type AssistantMode = "your-way" | "ahuvas-way";
 type AssistantTurn = { role: "user" | "assistant"; content: string };
@@ -94,6 +97,13 @@ export default function AhuvaKitchenStudio() {
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
   const [stepPreparationId, setStepPreparationId] = useState("");
+  const [mealAiConsent, setMealAiConsent] = useState(false);
+  const [mealAiLoading, setMealAiLoading] = useState(false);
+  const [mealAiError, setMealAiError] = useState("");
+  const [mealAiMessage, setMealAiMessage] = useState("");
+  const [mealAiAmbiguities, setMealAiAmbiguities] = useState<MealAmbiguity[]>([]);
+  const [mealAiAnswers, setMealAiAnswers] = useState<Record<number, string>>({});
+  const mealUnderstandingEnabled = process.env.NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED === "true";
   const [assistantMode, setAssistantMode] = useState<AssistantMode>("your-way");
   const [assistantConsent, setAssistantConsent] = useState(false);
   const [assistantLoading, setAssistantLoading] = useState(false);
