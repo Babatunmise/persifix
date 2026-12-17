@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
@@ -14,6 +14,24 @@ type CookingStep = { id: string; preparationId: string; text: string; done: bool
 const AMOUNT_UNITS = ["g", "kg", "ml", "L", "tsp", "tbsp", "cup", "piece", "handful", "ladle", "serving spoon", "cube", "to taste", "other"];
 
 const makeId = () => Math.random().toString(36).slice(2, 10);
+
+function subscribeToSavedDraft(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("ahuva-draft-change", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("ahuva-draft-change", onChange);
+  };
+}
+
+function getSavedDraftSnapshot() {
+  try {
+    const raw = window.localStorage.getItem(AHUVA_DRAFT_STORAGE_KEY);
+    return Boolean(raw && parseCookingDraft(raw));
+  } catch {
+    return false;
+  }
+}
 
 function improvementNotes(ingredients: Ingredient[]) {
   const names = ingredients.map((item) => item.name.toLowerCase()).join(" ");
@@ -49,17 +67,8 @@ export default function AhuvaKitchenStudio() {
   const [cookingFatByPreparation, setCookingFatByPreparation] = useState<Record<string, string>>({});
   const [ingredientDetailsByPreparation, setIngredientDetailsByPreparation] = useState<Record<string, string>>({});
   const [stage, setStage] = useState<"meal" | "review" | "ingredients" | "clarify" | "quantity" | "workspace">("meal");
-  const [hasSavedDraft, setHasSavedDraft] = useState(false);
+  const hasSavedDraft = useSyncExternalStore(subscribeToSavedDraft, getSavedDraftSnapshot, () => false);
   const [saveNotice, setSaveNotice] = useState("");
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(AHUVA_DRAFT_STORAGE_KEY);
-      setHasSavedDraft(Boolean(raw && parseCookingDraft(raw)));
-    } catch {
-      setHasSavedDraft(false);
-    }
-  }, []);
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
   const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
@@ -185,7 +194,7 @@ export default function AhuvaKitchenStudio() {
     }
     try {
       window.localStorage.setItem(AHUVA_DRAFT_STORAGE_KEY, JSON.stringify(draft));
-      setHasSavedDraft(true);
+      window.dispatchEvent(new Event("ahuva-draft-change"));
       setSaveNotice("Saved on this device. It has not been sent to a server.");
     } catch {
       setSaveNotice("Your browser could not save this meal. Check available device storage.");
@@ -198,7 +207,7 @@ export default function AhuvaKitchenStudio() {
       const draft = parseCookingDraft(raw);
       if (!draft) {
         setSaveNotice("The saved meal could not be read. It may be incomplete or from an older version.");
-        setHasSavedDraft(false);
+        window.dispatchEvent(new Event("ahuva-draft-change"));
         return;
       }
       const data = draft.data;
@@ -226,7 +235,7 @@ export default function AhuvaKitchenStudio() {
   function deleteSavedDraft() {
     try {
       window.localStorage.removeItem(AHUVA_DRAFT_STORAGE_KEY);
-      setHasSavedDraft(false);
+      window.dispatchEvent(new Event("ahuva-draft-change"));
       setSaveNotice("Saved meal removed from this device.");
     } catch {
       setSaveNotice("Your browser could not remove the saved meal.");
