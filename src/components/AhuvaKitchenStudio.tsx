@@ -654,11 +654,13 @@ export default function AhuvaKitchenStudio() {
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
                 <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                 {mealUnderstandingEnabled ? (
-                  <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
-                    <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send only this meal description and a random request-scoped ID (not my Sanctos account ID) to DeepSeek for meal understanding. No Sanctos profile or health records are attached. I will not include personal or sensitive health details.</span>
-                  </label>
-                  <DeepSeekDataDisclosure />
+                  <>
+                    <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+                      <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
+                      <span>I agree to send only this meal description and a random request-scoped ID (not my Sanctos account ID) to DeepSeek for meal understanding. No Sanctos profile or health records are attached. I will not include personal or sensitive health details.</span>
+                    </label>
+                    <DeepSeekDataDisclosure />
+                  </>
                 ) : (
                   <p className="mt-4 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">AI meal understanding is not enabled in this Preview. No meal details are sent to DeepSeek. You can continue with the manual preparation setup.</p>
                 )}
