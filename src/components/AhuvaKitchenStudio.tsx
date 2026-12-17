@@ -501,7 +501,7 @@ export default function AhuvaKitchenStudio() {
                   </div>
                 ))}</div>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  <button type="button" onClick={() => setStage(clarificationQueue.length ? "clarify" : "ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button>
+                  <button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button>
                   <div className="flex flex-wrap items-center gap-3">
                     <button type="button" onClick={decideLifecycleLater} className="text-xs text-[#718477] underline underline-offset-4">Decide later</button>
                     <button type="button" onClick={continueLifecycle} disabled={preparationItems.some((item) => item.intendedUse === null)} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue to batch size <span aria-hidden="true">→</span></button>
