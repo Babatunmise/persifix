@@ -43,7 +43,7 @@ export default function AhuvaKitchenStudio() {
   const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
     ? selectedPreparationId
     : preparationItems[0]?.id ?? "";
-  const suggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
+  const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
   const clarificationContext = { ingredients, sodiumUse, cookingFat };
   const needsSodiumClarification = hasUnquantifiedSodiumSource(clarificationContext);
   const needsFatClarification = hasGenericCookingFat(clarificationContext);
@@ -203,7 +203,7 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ingredient improvements to consider</p>
                   <h3 className="mt-2 font-serif text-2xl">Small choices, made thoughtfully.</h3>
-                  {suggestions.length ? <ul className="mt-4 space-y-3">{suggestions.map((note, index) => <li key={index} className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</li>)}</ul> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
+                  {suggestionsByPreparation.some((preparation) => preparation.notes.length > 0) ? <div className="mt-4 space-y-4">{suggestionsByPreparation.map((preparation) => preparation.notes.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-3">{preparation.notes.map((note, index) => <li key={index} className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</li>)}</ul></div> : null)}</div> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
                 </section>
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("quantity")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit details</button></div>
