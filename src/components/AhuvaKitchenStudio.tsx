@@ -656,7 +656,7 @@ export default function AhuvaKitchenStudio() {
                 {mealUnderstandingEnabled ? (
                   <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send only this meal description and a random request-scoped ID (not my Sanctos account ID) to DeepSeek for meal understanding. No Sanctos profile or health records are included.</span>
+                    <span>I agree to send only this meal description and a random request-scoped ID (not my Sanctos account ID) to DeepSeek for meal understanding. No Sanctos profile or health records are attached. I will not include personal or sensitive health details.</span>
                   </label>
                   <DeepSeekDataDisclosure />
                 ) : (
@@ -673,7 +673,7 @@ export default function AhuvaKitchenStudio() {
             {stage === "review" && (
               <div className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <div className="rounded-xl bg-[#F5F8F2] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal idea</p><p className="mt-1 text-sm font-medium">{meal}</p></div>
-                {mealAiMessage && <div className="mt-4 rounded-xl border border-[#DCE4DA] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva understood</p><p className="mt-1 text-sm leading-6 text-[#315B49]">{mealAiMessage}</p></div>}
+                {mealAiMessage && <div className="mt-4 rounded-xl border border-[#DCE4DA] p-4"><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">AI meal interpretation</p><p className="mt-1 text-sm leading-6 text-[#315B49]">{mealAiMessage}</p><p className="mt-2 text-[10px] leading-5 text-[#87958A]">AI-generated interpretation may be inaccurate. Review and correct the preparations before continuing.</p></div>}
                 {mealAiAmbiguities.length > 0 && <div className="mt-4 rounded-xl border border-[#DCE4DA] p-4">
                   <p className="text-sm font-semibold text-[#315B49]">Ahuva found a detail worth confirming.</p>
                   <p className="mt-1 text-xs leading-5 text-[#718477]">You can answer and ask Ahuva to recheck, or continue with this interpretation and edit the preparations yourself.</p>
@@ -686,7 +686,7 @@ export default function AhuvaKitchenStudio() {
                   </div>)}</div>
                   <label className="mt-4 flex items-start gap-3 rounded-xl bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
-                    <span>I agree to send the original meal description and the clarification answers I selected to DeepSeek for this recheck. No Sanctos profile or health records are included.</span>
+                    <span>I agree to send the original meal description and the clarification answers I selected to DeepSeek for this recheck. No Sanctos profile or health records are attached. I will not include personal or sensitive health details.</span>
                   </label>
                   <DeepSeekDataDisclosure />
                   <div className="mt-4 flex flex-wrap gap-3">
@@ -873,7 +873,7 @@ export default function AhuvaKitchenStudio() {
                       </label>
                       <label className="flex items-start gap-3 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#526B5A]">
                         <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
-                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods, notes and recent follow-up conversation to DeepSeek for this request. A random request-scoped ID is used instead of my Sanctos account ID. No Sanctos profile or health records are included. This consent applies to one request only.</span>
+                        <span>I consent to sending this meal description, preparation names, intended batch amounts, ingredients, seasoning details, cooking methods, notes and recent follow-up conversation to DeepSeek for this request. A random request-scoped ID is used instead of my Sanctos account ID. No Sanctos profile or health records are attached. I will not include personal or sensitive health details. This consent applies to one request only.</span>
                       </label>
                       <DeepSeekDataDisclosure />
                       <div className="flex flex-wrap gap-2">
@@ -890,6 +890,7 @@ export default function AhuvaKitchenStudio() {
                       {assistantError && <p role="alert" className="rounded-lg bg-[#FFF5F2] p-3 text-xs leading-5 text-[#8A4C3B]">{assistantError}</p>}
                       {assistantResponse && (
                         <div className="space-y-4 border-t border-[#E8ECE5] pt-4">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">AI-generated guidance · review before use</p>
                           <div>
                             <p className="text-sm font-semibold text-[#315B49]">{assistantResponse.assistantMessage}</p>
                             {assistantResponse.interpretation && <p className="mt-2 text-xs leading-5 text-[#718477]">{assistantResponse.interpretation}</p>}
