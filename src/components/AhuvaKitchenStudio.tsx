@@ -303,6 +303,7 @@ export default function AhuvaKitchenStudio() {
     if (!meal.trim()) return;
     const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name, intendedUse: identifyExplicitPreparationUse(meal, name) }));
     const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim(), intendedUse: identifyExplicitPreparationUse(meal, meal.trim()) }];
+    setMealAiConsent(false);
     setMealAiMessage("");
     setMealAiAmbiguities([]);
     setMealAiAnswers({});
@@ -577,6 +578,12 @@ export default function AhuvaKitchenStudio() {
     setCookingFatByPreparation({});
     setIngredientDetailsByPreparation({});
     setClarificationIndex(0);
+    setMealAiConsent(false);
+    setMealAiLoading(false);
+    setMealAiError("");
+    setMealAiMessage("");
+    setMealAiAmbiguities([]);
+    setMealAiAnswers({});
     setAssistantMode("your-way");
     setAssistantConsent(false);
     setAssistantLoading(false);
@@ -626,7 +633,7 @@ export default function AhuvaKitchenStudio() {
             {stage === "meal" && (
               <form onSubmit={start} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
-                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                 {mealUnderstandingEnabled ? (
                   <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
                     <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
