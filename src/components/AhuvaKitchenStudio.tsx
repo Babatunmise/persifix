@@ -6,6 +6,7 @@ import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
+import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
 
 type Preparation = { id: string; name: string };
 type Ingredient = { id: number; preparationId: string; name: string; amount: string; unit: string; availability: "undecided" | "have" | "buy" };
@@ -59,6 +60,7 @@ export default function AhuvaKitchenStudio() {
   const [workspaceIngredientDrafts, setWorkspaceIngredientDrafts] = useState<Record<string, string>>({});
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
+  const [scalePlans, setScalePlans] = useState<Record<string, { originalBatch: string; targetBatch: string; unit: string }>>({});
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
@@ -75,6 +77,15 @@ export default function AhuvaKitchenStudio() {
     ? selectedPreparationId
     : preparationItems[0]?.id ?? "";
   const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
+  const scalingByPreparation = useMemo(() => preparationItems.map((preparation) => {
+    const plan = scalePlans[preparation.id] ?? { originalBatch: "", targetBatch: "", unit: "cup" };
+    const factor = getBatchScaleFactor(plan.originalBatch, plan.targetBatch);
+    const items = ingredients.filter((item) => item.preparationId === preparation.id).map((item) => ({
+      ...item,
+      scaled: factor === null ? { supported: false, value: item.amount, reason: "invalid_input" } : scaleIngredientAmount(item.amount, factor),
+    }));
+    return { ...preparation, plan, factor, items, supportedCount: items.filter((item) => item.scaled.supported).length };
+  }), [ingredients, preparationItems, scalePlans]);
   const clarificationByPreparation = useMemo(() => preparationItems.map((preparation) => {
     const preparationIngredients = ingredients.filter((item) => item.preparationId === preparation.id);
     const ingredientClarifications = getIngredientClarifications(preparationIngredients);
@@ -120,6 +131,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
+    setScalePlans((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
@@ -160,6 +172,16 @@ export default function AhuvaKitchenStudio() {
     setWorkspaceIngredientDrafts((current) => ({ ...current, [preparationId]: "" }));
   }
 
+  function applyScaledAmounts(preparationId: string) {
+    const entry = scalingByPreparation.find((item) => item.id === preparationId);
+    if (!entry || entry.factor === null) return;
+    setIngredients((current) => current.map((item) => {
+      if (item.preparationId !== preparationId) return item;
+      const scaled = scaleIngredientAmount(item.amount, entry.factor as number);
+      return scaled.supported ? { ...item, amount: scaled.value } : item;
+    }));
+  }
+
   function updateIngredient(id: number, patch: Partial<Ingredient>) {
     setIngredients((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
   }
@@ -186,7 +208,7 @@ export default function AhuvaKitchenStudio() {
   function saveCurrentDraft() {
     const draft = createCookingDraft({
       meal, stage, preparationItems, ingredients, ingredientDraft, workspaceIngredientDrafts, selectedPreparationId,
-      quantities, cookingMethods, cookingSteps, stepDraft, stepPreparationId,
+      quantities, scalePlans, cookingMethods, cookingSteps, stepDraft, stepPreparationId,
       sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation,
     }, new Date().toISOString());
     if (!draft) {
@@ -220,6 +242,7 @@ export default function AhuvaKitchenStudio() {
       setWorkspaceIngredientDrafts(data.workspaceIngredientDrafts);
       setSelectedPreparationId(data.selectedPreparationId);
       setQuantities(data.quantities);
+      setScalePlans(data.scalePlans);
       setCookingMethods(data.cookingMethods);
       setCookingSteps(data.cookingSteps);
       setStepDraft(data.stepDraft);
@@ -251,6 +274,7 @@ export default function AhuvaKitchenStudio() {
     setWorkspaceIngredientDrafts({});
     setSelectedPreparationId("");
     setQuantities({});
+    setScalePlans({});
     setCookingMethods({});
     setCookingSteps([]);
     setStepDraft("");
@@ -399,6 +423,31 @@ export default function AhuvaKitchenStudio() {
                         <div className="flex items-center justify-between gap-3"><input aria-label={"Preparation name for " + preparation.name} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-1 text-sm font-semibold text-[#315B49] outline-none focus:border-[#DCE4DA]" /><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
                         {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
                         <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(preparation.id); }} className="mt-4 flex gap-2"><input aria-label={"Add ingredient to " + preparation.name} value={workspaceIngredientDrafts[preparation.id] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add another ingredient" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[preparation.id] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
+                        {(() => {
+                          const scaling = scalingByPreparation.find((item) => item.id === preparation.id);
+                          if (!scaling) return null;
+                          return <div className="mt-5 border-t border-[#E8ECE5] pt-4">
+                            <p className="text-xs font-semibold text-[#315B49]">Scale your own recipe</p>
+                            <p className="mt-1 text-[11px] leading-5 text-[#718477]">If you already have ingredient measurements, Ahuva can scale those measurements to a different batch size. This changes the amount being cooked, not anyone’s eating portion.</p>
+                            <div className="mt-3 grid grid-cols-2 gap-2">
+                              <label className="text-[10px] font-semibold text-[#718477]">Original batch
+                                <input inputMode="decimal" value={scaling.plan.originalBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, originalBatch: event.target.value } }))} placeholder="e.g. 4" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
+                              </label>
+                              <label className="text-[10px] font-semibold text-[#718477]">New batch
+                                <input inputMode="decimal" value={scaling.plan.targetBatch} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, targetBatch: event.target.value } }))} placeholder="e.g. 6" className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]" />
+                              </label>
+                            </div>
+                            <label className="mt-2 block text-[10px] font-semibold text-[#718477]">Same measure for both batch sizes
+                              <select value={scaling.plan.unit} onChange={(event) => setScalePlans((current) => ({ ...current, [preparation.id]: { ...scaling.plan, unit: event.target.value } }))} className="mt-1 w-full rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-2 py-2 text-xs text-[#315B49] outline-none focus:border-[#789780]">{["cup", "pot", "kg", "g", "L", "ml", "piece", "other"].map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select>
+                            </label>
+                            {scaling.factor !== null ? <div className="mt-3 rounded-lg bg-[#F5F8F2] p-3">
+                              <p className="text-xs font-semibold text-[#315B49]">Scale factor: {Math.round(scaling.factor * 100) / 100}×</p>
+                              <p className="mt-1 text-[10px] leading-5 text-[#718477]">Only simple numeric amounts and fractions are scaled. Free text, ranges and “to taste” remain unchanged.</p>
+                              <ul className="mt-2 space-y-1">{scaling.items.map((item) => <li key={item.id} className="flex justify-between gap-2 text-[11px]"><span className="text-[#526B5A]">{item.name}</span><span className="shrink-0 text-[#718477]">{item.scaled.supported ? item.amount + (item.unit ? " " + item.unit : "") + " → " + item.scaled.value + (item.unit ? " " + item.unit : "") : item.amount ? "Kept unchanged" : "Add an amount first"}</span></li>)}</ul>
+                              <button type="button" onClick={() => applyScaledAmounts(preparation.id)} disabled={!scaling.supportedCount} className="mt-3 rounded-full bg-[#183D30] px-4 py-2 text-[11px] font-semibold text-white disabled:opacity-40">Apply supported amounts</button>
+                            </div> : <p className="mt-2 text-[10px] leading-5 text-[#87958A]">Enter positive batch sizes in the same measure to preview a scale.</p>}
+                          </div>;
+                        })()}
                       </div>;
                     })}
                   </div>
