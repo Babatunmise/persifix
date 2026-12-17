@@ -1,3 +1,5 @@
+> **Founder decision — current governing direction (17 December 2026):** Ahuva is a global cooking companion, not a country-specific recipe product or recipe database. The core flow is simple: the user describes the meal, provides the ingredients, Ahuva understands both in context, offers practical optional improvements, and helps with preparation. Do not force lifecycle, batch-size, or ingredient-clarification questionnaires before the user can reach the workspace. Ask only when a missing detail materially changes the guidance. Keep batch scaling and preparation details optional tools. Preserve the meal's identity and the user's preferences. No cuisine selector, recipe catalogue, regional dataset, or external recipe API is required for this core experience. This decision supersedes any earlier staged journey in this document that conflicts with it.
+
 # Ahuva Kitchen Studio — Build Specification V2
 
 **Status:** Founder-approved product direction; implementation not yet authorised by this document alone  
