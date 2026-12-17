@@ -1589,3 +1589,48 @@ Treat this section as a product requirement and acceptance contract, not as perm
 ### Copy-ready continuation prompt
 
 You are continuing Sanctos as Hephaestus under Argus executive oversight. Read the latest Sanctos Master Product & Engineering Handover, New Chat Handover Prompt and Kitchen Studio Acceptance Checklist before acting. Do not restart or redesign the project. The founder's explicit requirement is that “Jollof rice and tomato chicken soup” becomes two independent preparations (Jollof rice; Tomato chicken soup), while tomato and chicken remain components of the soup. Each preparation must have its own independently clarified one-occasion versus multi-day intended usage, and its own ingredients, quantities, servings, cooking method, context and resultant guidance. Persist each lifecycle independently; never assume all preparations share one lifecycle. Preserve uncertain states and ask focused clarifications. Storage/food-safety guidance must be evidence-based and validated. A real Preview incident for this input returned DeepSeek HTTP 400 and was classified provider_rejected; the provider's exact rejection reason is not yet known. First inspect the latest code, runtime evidence and CI; implement privacy-safe diagnostics and trace the failure without logging meal text or secrets. Do not guess at provider parameter changes or weaken safety checks. Preserve the existing Kitchen Studio foundation. No DeepSeek request, test identity, Gate B/Production write, flag change, merge, retarget, deployment, migration or spend is authorised without the applicable fresh founder approval. Update GitHub and Notion continuity documents and report only verified evidence.
+
+
+## 17 December 2026 — Kitchen Studio V2 implementation checkpoint (isolated draft branch)
+
+This checkpoint records progress on a separate V2 workspace branch. It does **not** replace the canonical Cooking foundation, satisfy founder acceptance, or authorise a merge.
+
+### Branch and governance
+- Repository: `Babatunmise/persifix`.
+- Branch: `feature/ahuva-kitchen-studio-v2`.
+- Draft PR #18: https://github.com/Babatunmise/persifix/pull/18
+- PR base remains `ahuva/phase-1-short-term-cooking`; GitHub currently reports the PR as not mergeable. Do not retarget, rebase, merge or change ancestry without founder approval.
+- Latest branch head at this checkpoint: `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
+- Latest full CI: [run #81](https://github.com/Babatunmise/persifix/actions/runs/50053103662) passed 116 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- Vercel Preview is READY for earlier code commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`. There is not yet a Preview deployment for the latest shopping-list copy change. No manual deployment has been triggered.
+- No Production deployment, merge, retarget, schema migration, paid service, subscription or provider request has occurred.
+
+### V2 implementation now present
+- Progressive meal description, preparation review, ingredient entry, targeted clarification, intended batch quantity and workspace.
+- Deterministic decomposition separates clear dish pairs such as “Jollof rice and tomato chicken soup”; compound dishes such as “Rice and beans” remain together for review.
+- Ingredient recognition includes local aliases; unknown names remain user-entered.
+- Ingredient lists, amounts, intended batch quantities, cooking methods, clarifications and user-entered cooking steps are scoped independently per preparation.
+- Preparation lifecycle is stored per preparation as `single_occasion`, `extended_use`, `undecided` or unknown. Explicit text may classify a preparation; a question appears only when the meal description signals meal prep, batch cooking, advance preparation, leftovers or multi-day use and a preparation remains unresolved. Dish type, cuisine, household size and quantity alone never imply extended use.
+- Lifecycle remains editable in the workspace and is preserved in local drafts. Extended-use state does not create storage, cooling, refrigeration, reheating or food-safety claims.
+- Preparation-aware shopping list is derived only from items explicitly marked “Need to buy”; copy action preserves preparation grouping and separate amounts.
+- Optional batch scaler previews user-selected original/new batch sizes. It scales only numeric amounts for recognised staples, vegetables, proteins and legumes; seasonings, fats, sweeteners, liquids, unknown items, ranges and “to taste” remain for manual judgement.
+- Explicit Save / Restore / Delete uses a bounded, versioned local-browser draft. It is not server persistence or cross-device sync.
+
+### Remaining capability gaps — do not report V2 as complete
+- The full Cooking assistant contract and gated `/api/kitchen/assist` route on branch `feat/ahuva-kitchen-studio-completion` have not yet been integrated into this V2 workspace.
+- DeepSeek remains the selected provider under the canonical handover. The separate Cooking-assistance Preview approval gate remains closed. Do not make a provider request, change an AI flag or broaden the payload without fresh founder approval.
+- The V2 branch's existing `/api/kitchen/route.ts` is a legacy endpoint containing a hard-coded sodium dictionary and a 100 mg fallback for unknown ingredients. The V2 component does not call it. **Do not connect or reuse this route** for the new experience.
+- The user-facing V2 workspace currently uses deterministic meal/ingredient recognition and user-entered cooking steps. It does not yet provide model-generated meal understanding, verified recipe-specific ingredient quantities, generated cooking instructions, validated cooking times/temperatures, or food-safety guidance.
+- The batch scaler only scales user-supplied quantities; it is not a recipe database or recommendation engine.
+- Browser/device QA and authenticated founder testing remain outstanding. The Preview route is protected; no Vercel SSO bypass or test identity has been created.
+
+### Next engineering sequence
+1. Finish and verify the latest shopping-list copy increment on the exact current branch head.
+2. Port the existing strict Cooking-assistant response contract, sensitive-context filter, sanitised DeepSeek diagnostics and consent-gated `/api/kitchen/assist` route into the V2 branch. Adapt the prompt/request to the user's intended batch amount, not eating portions or prescribed servings.
+3. Build the V2 assistant surface (“Your Way” / “Ahuva's Way”, meal review, optional improvements, guided cooking and follow-up) with explicit per-request consent. Keep client and server gates closed; no provider request.
+4. Add tests for the exact request schema, sensitive-context rejection, response contract and fail-closed Preview gate.
+5. Build source-backed recipe quantity guidance and verified cooking instructions without inventing measurements or safety advice.
+6. Obtain fresh founder approval before any synthetic DeepSeek Preview request, test identity, SSO bypass, flag change, merge, retarget, database migration, Production deployment or spend.
+7. Update this handover, the acceptance checklist, the new-chat prompt and Notion after each material verified increment.
+
+**Current status:** V2 workspace implementation is active work, not completed or accepted. Preserve the canonical branch and all approval gates.
