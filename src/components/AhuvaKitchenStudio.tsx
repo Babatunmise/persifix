@@ -302,10 +302,73 @@ export default function AhuvaKitchenStudio() {
     if (!meal.trim()) return;
     const detected = identifyPreparations(meal).map((name) => ({ id: `preparation-${makeId()}`, name, intendedUse: identifyExplicitPreparationUse(meal, name) }));
     const initial = detected.length ? detected : [{ id: `preparation-${makeId()}`, name: meal.trim(), intendedUse: identifyExplicitPreparationUse(meal, meal.trim()) }];
+    setMealAiMessage("");
+    setMealAiAmbiguities([]);
+    setMealAiAnswers({});
+    setMealAiError("");
     setPreparationItems(initial);
     setSelectedPreparationId(initial[0].id);
     setStepPreparationId(initial[0].id);
     setStage("review");
+  }
+
+  async function understandMealWithAI() {
+    if (!mealUnderstandingEnabled || !mealAiConsent || mealAiLoading || !meal.trim()) return;
+    setMealAiLoading(true);
+    setMealAiError("");
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session?.access_token) throw new Error("Please sign in again before asking Ahuva to understand your meal.");
+      const clarificationNotes = mealAiAmbiguities.map((ambiguity, index) => {
+        const answer = mealAiAnswers[index];
+        return answer ? `Clarification: ${ambiguity.question} Answer: ${answer}` : "";
+      }).filter(Boolean);
+      const description = [meal.trim(), ...clarificationNotes].join("\\n");
+      const response = await fetch("/api/kitchen/understand", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + data.session.access_token,
+        },
+        body: JSON.stringify({ description, consent: true }),
+      });
+      const result = await response.json().catch(() => null) as {
+        status?: string;
+        message?: string;
+        preparations?: MealUnderstandingPreparation[];
+        ambiguities?: MealAmbiguity[];
+        error?: string;
+      } | null;
+      if (!response.ok) throw new Error(result?.error || "Ahuva could not understand the meal just now. Please try again.");
+      if (
+        !result ||
+        result.status !== "ready" ||
+        typeof result.message !== "string" ||
+        !Array.isArray(result.preparations) ||
+        result.preparations.length < 1 ||
+        result.preparations.length > 8 ||
+        result.preparations.some((item) => !item || typeof item.name !== "string" || !item.name.trim() || !["high", "medium", "low"].includes(item.confidence))
+      ) {
+        throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
+      }
+      const next = result.preparations.map((item) => ({
+        id: `preparation-${makeId()}`,
+        name: item.name.trim(),
+        intendedUse: identifyExplicitPreparationUse(description, item.name),
+      }));
+      setPreparationItems(next);
+      setSelectedPreparationId(next[0].id);
+      setStepPreparationId(next[0].id);
+      setMealAiMessage(result.message.trim());
+      setMealAiAmbiguities(Array.isArray(result.ambiguities) ? result.ambiguities : []);
+      setMealAiAnswers({});
+      setStage("review");
+    } catch (error) {
+      setMealAiError(mealUnderstandingErrorMessage(error));
+    } finally {
+      setMealAiLoading(false);
+      setMealAiConsent(false);
+    }
   }
 
   function addPreparation() {
