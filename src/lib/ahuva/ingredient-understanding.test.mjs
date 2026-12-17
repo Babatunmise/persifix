@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { understandIngredient } from "./ingredient-understanding.mjs";
+
+test("recognises common Nigerian and West African staples", () => {
+  assert.equal(understandIngredient("parboiled rice").category, "Staple");
+  assert.equal(understandIngredient("garri").category, "Staple");
+  assert.equal(understandIngredient("pounded yam").category, "Staple");
+});
+
+test("recognises local vegetables and aromatics", () => {
+  assert.equal(understandIngredient("ugu").category, "Vegetable & aromatic");
+  assert.equal(understandIngredient("ata rodo").category, "Vegetable & aromatic");
+  assert.equal(understandIngredient("waterleaf").category, "Vegetable & aromatic");
+});
+
+test("recognises common proteins, fats and seasonings", () => {
+  assert.equal(understandIngredient("goat meat").category, "Protein");
+  assert.equal(understandIngredient("red palm oil").category, "Cooking fat");
+  assert.equal(understandIngredient("crayfish").category, "Seasoning & flavour");
+});
+
+test("normalises case, punctuation and whitespace for aliases", () => {
+  assert.deepEqual(understandIngredient("  Fresh-TOMATOES "), {
+    recognised: true,
+    category: "Vegetable & aromatic",
+    canonicalName: "fresh tomatoes",
+  });
+});
+
+test("leaves unfamiliar or compound names unclassified without rejecting them", () => {
+  assert.deepEqual(understandIngredient("my family spice mix"), {
+    recognised: false,
+    category: null,
+    canonicalName: null,
+  });
+  assert.deepEqual(understandIngredient(""), {
+    recognised: false,
+    category: null,
+    canonicalName: null,
+  });
+});
+
+test("does not rewrite the entered ingredient or invent quantities", () => {
+  const result = understandIngredient("Ata Rodo");
+  assert.equal(result.canonicalName, "ata rodo");
+  assert.equal("amount" in result, false);
+  assert.equal("nutrients" in result, false);
+});
