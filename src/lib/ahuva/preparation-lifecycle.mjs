@@ -40,5 +40,5 @@ export function requiresExtendedUseHandling(value) {
  */
 export function shouldAskPreparationLifecycle(description) {
   if (typeof description !== "string") return false;
-  return /\b(?:meal[ -]?prep|batch[ -]?cook(?:ing)?|cook(?:ing)? ahead|prepare(?:d|ing)? ahead|for later|leftovers?|multiple meals|several meals|for the week|for (?:a few|several|multiple|\d+) days?|across (?:several|multiple|\d+) days|over (?:the )?next (?:few|several|multiple|\d+) days?)\b/i.test(description);
+  return /\b(?:meal[ -]?prep|batch[ -]?cook(?:ing)?|cook(?:ing)? ahead|make ahead|prepare(?:d|ing)? ahead|for later|leftovers?|multiple meals|several meals|for the week|for (?:the )?next (?:few|several|multiple|\d+) days?|for (?:a few|several|multiple|\d+|one|two|three|four|five|six|seven) days?|across (?:several|multiple|\d+) days?|over (?:the )?next (?:few|several|multiple|\d+) days?)\b/i.test(description);
 }
