@@ -1,0 +1,251 @@
+# Ahuva Kitchen Studio — Build Specification V2
+
+**Status:** Founder-approved product direction; implementation not yet authorised by this document alone  
+**Product:** Sanctos → My Sanctos → Ahuva → Kitchen Studio  
+**Repository:** `Babatunmise/persifix`  
+**Working implementation branch:** `ahuva/phase-1-short-term-cooking`  
+**Document purpose:** Authoritative continuity record for future chats, product decisions and engineering work  
+**Commercial constraint:** Bootstrapped. No new paid subscriptions, upgrades, trials, or recurring services without explicit founder approval.
+
+> **Continuity rule:** Read this document before proposing changes to Ahuva Kitchen Studio. It captures the current agreed direction. Do not restart discovery, revert to an older flow, or treat historical proposals as current decisions unless the founder explicitly changes direction.
+
+---
+
+## 1. Executive product definition
+
+Ahuva is the food and consumption companion inside Sanctos. It helps people make better everyday decisions about what they consume and how they prepare it.
+
+Kitchen Studio is Ahuva's cooking environment. It helps a person make the meal they already want to eat better through practical ingredient choices, quantities, substitutions and cooking guidance.
+
+**Core principle: Ahuva is a guardian of the meal, not a director of the eater.**
+
+Ahuva does not take control of what the user wants to eat, shame them, impose rigid portions or turn cooking into a clinical consultation. It understands the user's intention, works with their appetite and desired quantity, then helps improve the meal at the ingredient and preparation level.
+
+Working expression: **Your meal, made better.**
+
+## 2. Product experience principles
+
+1. **Understand before advising.** Identify the meal and intended preparation before suggesting changes.
+2. **Respect the user's meal.** Preserve its identity, cultural context, taste and preferred cooking style wherever practical.
+3. **Respect appetite and satisfaction.** Understand how much the user wants to prepare and eat. Do not make portion enforcement the centre of the experience.
+4. **Improve at the source.** Help users choose better ingredients, proportions, cooking fats, seasonings and substitutions, including what to buy next time.
+5. **Be practical.** Give usable quantities and instructions, not vague advice such as “eat healthier”.
+6. **Ask progressively.** Ask only the next necessary question, naturally and one at a time. Do not front-load a long form.
+7. **Keep the user in control.** Recommendations are optional; the user confirms decisions.
+8. **No guilt or moralising.** Do not label foods or people as good, bad, disciplined or undisciplined.
+9. **Be truthful.** Never invent ingredients, quantities, nutrient values, food safety assurances or clinical benefits.
+10. **Make the workspace useful.** The user should not need to search a long chat transcript to find the current ingredient list, measurements or cooking steps.
+
+## 3. Agreed core journey
+
+The experience is conversational, progressive and stateful.
+
+1. **Meal intention:** The user says what they want to cook or eat, in their own words.
+2. **Meal understanding:** Ahuva identifies the likely meal and preparation. If ambiguous in a way that changes the advice, it asks a concise clarifying question.
+3. **Ingredients:** Ahuva asks what ingredients the user has or intends to use. It must distinguish confirmed ingredients from suggested additions.
+4. **Context and quantity:** Ahuva learns the relevant preparation details and how much the user wants to make/eat. It asks only for details that affect the next recommendation.
+5. **Ingredient guidance:** Ahuva proposes practical quantities for relevant ingredients, scaled to the user's intended preparation, and explains important choices.
+6. **Meal improvement:** Ahuva identifies useful improvements or substitutions while preserving taste, satisfaction and meal identity. It distinguishes essential safety constraints from optional improvements.
+7. **Cooking guidance:** Ahuva presents a clear ingredient list and practical preparation steps. The user can ask for more detail when needed.
+8. **Shopping clarity:** Clearly identify optional ingredients or substitutions the user does not currently have, so the user can use the guidance when shopping.
+
+The interaction should feel like a capable cooking companion guiding a real cooking session, not a rigid multi-page wizard.
+
+## 4. The Kitchen Studio workspace
+
+**Product requirement:** This must feel like a digital cooking workspace, not merely a chatbot.
+
+Conversation drives the experience; the workspace organises it. The interface should progressively maintain a structured, glanceable meal workspace as information is confirmed.
+
+The workspace should be able to show:
+
+- Meal name and selected preparation.
+- User's intended cooking method and desired quantity.
+- Confirmed ingredients and their quantities.
+- Suggested additions and substitutions, visibly separate from confirmed ingredients.
+- Clarifications still needed, if any.
+- A concise summary of recommended improvements and why they matter.
+- Items the user may need to buy.
+- Cooking steps and relevant timings, when requested or useful.
+
+The user should be able to correct a meal detail or ingredient without restarting the whole session. Do not build a complex workspace framework before the smallest useful experience works. On mobile, prioritise a clear current conversation and a compact, easy-to-open meal summary.
+
+## 5. Quantity and portion philosophy
+
+Ahuva must understand quantity, but quantity guidance serves the meal rather than policing the eater.
+
+- Ask how much the user intends to prepare when this is needed to calculate ingredient amounts.
+- Where relevant, ask how much they personally intend to eat, without making this a mandatory calorie or portion-control step.
+- Calculate and explain ingredient amounts in practical units the user can use.
+- Scale ingredients consistently when the intended batch size changes.
+- Do not silently assume serving counts or invent measurements.
+- Do not impose a prescribed portion as the primary health intervention.
+- Where total quantity materially affects a nutritional consideration, explain the trade-off neutrally and honestly.
+- Preserve the user's freedom to decide what and how much to eat.
+
+## 6. Ingredient improvement philosophy
+
+Ingredient-level improvements are central to Ahuva's value.
+
+Potential areas include:
+
+- Cooking fats: type, amount and practical alternatives.
+- Salt and sodium sources: identify where relevant, including seasoning mixes, stock cubes, sauces and packaged ingredients.
+- Added sugar and sweetness: identify sources and practical ways to adjust.
+- Ingredient proportions and balance.
+- Vegetable, legume, whole-grain or other useful additions where appropriate to the meal.
+- Preparation method and cooking technique.
+- Substitutions that preserve the dish's intended role, taste and texture.
+
+Recommendations must be culturally aware, affordable where possible and realistic for the user's location and food availability. Do not assume a Western pantry or require expensive specialty products. Do not recommend a substitution unless Ahuva understands the ingredient's identity and functional role sufficiently.
+
+Every recommendation should make clear:
+- What to change.
+- A practical amount or method, when supportable.
+- Why the change may help.
+- Whether it is optional or necessary.
+- What trade-off in taste, texture, convenience or cost may result.
+
+## 7. AI and deterministic architecture
+
+Use the simplest architecture that can deliver the experience reliably. Avoid unnecessary services, abstractions and duplicated orchestration.
+
+**AI is appropriate for:**
+- Understanding natural-language meal descriptions.
+- Resolving meal/preparation ambiguity through concise follow-up questions.
+- Interpreting ingredient descriptions and cooking context.
+- Producing clear, contextual explanations and cooking instructions.
+- Suggesting ingredient improvements where supported by reliable rules and evidence.
+
+**Deterministic application logic must own:**
+- Request validation, authentication and rate limits.
+- Session state and confirmed-versus-suggested ingredient status.
+- Quantity scaling and unit conversion.
+- Ingredient identity and alias matching where possible.
+- Allergy and restriction checks.
+- Nutrition calculations and evidence/provenance handling.
+- Output schema validation and safe failure behaviour.
+- Cost controls, usage limits and data minimisation.
+
+The model must not be the clinical guard or the source of truth for nutrient calculations. Validate model output against a strict server-side schema before returning it to the interface. Treat user text and model output as untrusted input.
+
+Prefer one provider-independent AI boundary, not provider-specific logic spread through the UI. Do not send full profiles or full conversation histories by default; send only the minimum context needed for the current turn.
+
+## 8. Bootstrapped operating constraints — mandatory
+
+The founder is bootstrapping and has explicitly directed that money must not be wasted on subscriptions at this stage.
+
+- Do not purchase or recommend a paid subscription as a prerequisite for progress.
+- Do not upgrade hosting, databases, AI providers, analytics, email, design or other services without explicit founder approval.
+- Do not start free trials that may convert to paid plans without approval.
+- Prefer existing infrastructure, free tiers and free/open-source tools where they meet the actual requirement.
+- Before introducing any service, check whether the current stack already solves the problem.
+- Avoid adding a new vendor for a convenience that can be handled with a small amount of application code.
+- Make cost and free-tier limits visible, including usage caps, inactivity pauses, storage, bandwidth, rate limits and commercial-use restrictions.
+- Design for provider portability and low variable cost.
+- Use deterministic logic where it is cheaper, more reliable and more appropriate than AI.
+- Set usage limits and monitor per-session/per-user AI cost before any live AI activation.
+- Never weaken privacy, security, data integrity or clinical safeguards merely to stay on a free tier.
+
+**Default decision rule:** No new recurring cost. If a feature cannot be delivered safely within the current free/approved stack, defer it or present a costed decision to the founder. Do not silently spend.
+
+## 9. Clinical, nutrition and safety boundaries
+
+- Do not diagnose, prescribe treatment or claim a meal is safe or suitable for a medical condition without appropriate validated rules and evidence.
+- Distinguish allergy, intolerance, medical restriction, religious restriction, dislike and personal preference. Never conflate them.
+- Ambiguous ingredient identity or derivative information must not produce a safety assurance.
+- Nutrition values require traceable food records, preparation state, quantity conversion, source/version and calculation method.
+- Missing data remains missing. No fabricated values, generic fallbacks presented as facts, or false precision.
+- Any clinical rule requires appropriate review before it is used to make user-facing health claims.
+- External AI processing of sensitive health data remains subject to provider, privacy, retention, security and consent review and explicit approval.
+- Preserve existing authentication, validation, rate-limit, privacy and fail-closed controls.
+
+## 10. Data and persistence
+
+The cooking session should be temporary by default.
+
+- Do not persist every meal or full AI transcript automatically.
+- Persist only what is necessary for the active session, explicit user saves, or a clearly justified user-facing function.
+- Saved meals/favourites or reusable meal templates are future options, not assumed launch requirements.
+- Do not add database tables or migrations without a demonstrated need and explicit review.
+- Keep data minimised and make confirmed user input distinct from AI suggestions.
+- Do not use client-supplied user IDs or client assertions as trusted safety classifications.
+
+## 11. Existing implementation: retain, simplify, replace, defer
+
+The existing code is a starting point, not a reason to preserve unnecessary complexity. Audit the current branch before changing it.
+
+| Existing capability / pattern | V2 direction |
+| --- | --- |
+| Meal identification and decomposition | Retain useful logic; improve natural-language understanding and ambiguity handling. |
+| Multiple preparations | Retain only where it genuinely helps; simplify presentation and session management. |
+| Ingredient collection | Retain; make it conversational and progressively confirmed. |
+| Ingredient quantities | Retain and strengthen; make quantity guidance central to the workspace. |
+| Separate proportions stage/form | Replace with contextual quantity questions and live workspace updates. |
+| Shared ingredient assignment complexity | Remove from the initial experience unless a tested user need requires it. |
+| Salt and cooking-fat clarification | Retain as contextual, selective questions. |
+| Meal/session validation | Retain and preserve security boundaries. |
+| Strict output validation and fail-closed behaviour | Retain; do not weaken. |
+| Nutrition calculation | Connect only when traceable data and validated conversions are available. |
+| Long-term cooking journeys, extensive recipe discovery and nonessential features | Defer until the core cooking session is useful and tested. |
+
+Known implementation reference points from the inspected project include `src/components/AhuvaKitchen.tsx`, `src/components/CookingHub.tsx`, the Ahuva meal/session/clarification modules under `src/lib/ahuva/`, and the Kitchen API routes under `src/app/api/kitchen/`. Confirm exact current contents and branch state before editing; file names and behaviour may differ across branches.
+
+The older `docs/ahuva/AHUVA-COOKING-INTELLIGENCE-CONTRACT-v1.md` remains useful for request validation, response contracts, evidence, safety and security principles. Its older fixed `Your Way / Ahuva's Way` and serving-count-first journey are historical design choices where they conflict with this V2 experience. Do not discard its safety requirements.
+
+## 12. Lean implementation sequence
+
+Build in small, testable slices. Do not begin a broad rewrite.
+
+1. **Branch and code audit:** Confirm the working branch, current component boundaries, API routes, existing tests and reusable deterministic logic. Record what is actually present.
+2. **Experience skeleton:** Reshape the current screen into a simple conversational cooking workspace with a persistent meal summary. Use existing styling and dependencies where possible.
+3. **Meal understanding:** Implement the meal-intention turn, meal/preparation identification and only necessary ambiguity questions.
+4. **Ingredient and quantity understanding:** Collect ingredients progressively, confirm intended quantity, and maintain clear confirmed/suggested state.
+5. **Improvement guidance:** Add evidence-aware ingredient recommendations, substitutions and practical measurements. Keep unsupported nutrition claims out.
+6. **Cooking output:** Present the agreed ingredients, shopping additions and clear cooking steps.
+7. **End-to-end validation:** Test representative meals, ambiguity, missing ingredients, quantity changes, restrictions, failure paths, mobile usability and cost limits.
+8. **Founder review:** Demonstrate the complete journey before any release or paid-service decision.
+
+Do not implement all stages in one oversized change. Keep each slice reviewable and reversible.
+
+## 13. Minimum acceptance criteria
+
+The first useful Kitchen Studio release is not complete until:
+
+- A user can describe a meal naturally.
+- Ahuva correctly identifies the likely meal/preparation or asks a useful clarification.
+- Ahuva asks for ingredients without assuming pantry contents.
+- The user can clarify how much they want to prepare.
+- Ahuva gives coherent, practical ingredient quantities for that intended amount.
+- Confirmed ingredients are visibly distinct from suggested additions.
+- Improvements preserve the meal's identity and are explained without judgement.
+- The user can see what to buy, what to use and how to cook the meal.
+- The workspace remains understandable without rereading the full conversation.
+- Changing a key detail updates the relevant guidance without forcing a full restart.
+- Missing evidence is disclosed; no invented nutrient values or clinical assurances appear.
+- Authentication, validation, rate limiting, privacy and fail-closed behaviour remain intact.
+- The core journey works within the existing approved infrastructure and does not introduce unapproved recurring costs.
+- Mobile usability and normal/error/edge cases have been tested.
+
+## 14. Governance and current status
+
+**Approved by founder in this conversation:**
+- Create this V2 continuity/build specification in GitHub and record it in the existing Notion master handover.
+- The cooking experience principles and progressive meal → ingredients → clarification/quantity → improvement → cooking flow described here.
+- Bootstrapped cost discipline: do not waste money on subscriptions; no new paid service or upgrade without explicit approval.
+
+**Not approved by this document:**
+- Any production deployment or release.
+- Any database migration or schema change.
+- Any new paid plan, subscription, upgrade or trial.
+- Any provider activation or sending sensitive health data to an external AI service.
+- Any destructive removal of existing code or data.
+- A wholesale rewrite before the code audit and founder review.
+
+**Implementation status:** Not started by creation of this document. This document records direction; it is not evidence that code has changed or tests have passed.
+
+**Founder authority:** The founder retains final approval. Argus coordinates; engineering executes only against approved requirements. If a future conversation proposes a conflicting direction, surface the conflict and ask the founder rather than silently replacing this specification.
+
+## 15. Change log
+
+- **2026-12-17 — V2 created:** Consolidated the founder's updated Kitchen Studio experience, ingredient-first improvement philosophy, conversational workspace requirement, quantity-respecting approach, safety boundaries and bootstrapped cost constraints. V2 supersedes conflicting V1 interaction-flow choices, while retaining V1's applicable validation, security and evidence safeguards.
