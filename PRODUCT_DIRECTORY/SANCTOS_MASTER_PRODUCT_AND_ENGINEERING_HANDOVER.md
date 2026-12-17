@@ -1599,7 +1599,7 @@ This checkpoint records progress on a separate V2 workspace branch. It does **no
 - Repository: `Babatunmise/persifix`.
 - Branch: `feature/ahuva-kitchen-studio-v2`.
 - Draft PR #18: https://github.com/Babatunmise/persifix/pull/18
-- PR base remains `ahuva/phase-1-short-term-cooking`; GitHub currently reports the PR as not mergeable. Do not retarget, rebase, merge or change ancestry without founder approval.
+- PR base remains `ahuva/phase-1-short-term-cooking`; GitHub currently reports the PR as mergeable, but it remains draft and unmerged. Do not retarget, rebase, merge or change ancestry without founder approval.
 - Latest branch head at this checkpoint: `1b03a43559474153bb7c7f317ffa2f6226bc80c3`.
 - Latest full CI: [run #81](https://github.com/Babatunmise/persifix/actions/runs/50053103662) passed 116 Ahuva tests, ESLint, TypeScript and Next.js production build.
 - Vercel Preview is READY for earlier code commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`. There is not yet a Preview deployment for the latest shopping-list copy change. No manual deployment has been triggered.
