@@ -284,7 +284,7 @@ export function normalizeCookingAssistantResponse(value, options = {}) {
   if (extractMeasuredQuantities(narrativeText).length) {
     return { ok: false, reason: "unverified_quantity_in_response" };
   }
-  if (/\\b\\d+\\s*(?:minutes?|mins?|hours?|hrs?|°\\s?[cf]|degrees?\\s*[cf]?)\\b/i.test(narrativeText)) {
+  if (/\b\d+\s*(?:minutes?|mins?|hours?|hrs?|°\s?[cf]|degrees?\s*[cf]?)\b/i.test(narrativeText)) {
     return { ok: false, reason: "unverified_cooking_time_or_temperature" };
   }
 
