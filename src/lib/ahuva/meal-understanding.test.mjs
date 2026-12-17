@@ -92,3 +92,15 @@ test("separates clearly named dish preparations while preserving compound dishes
     ["Macaroni and cheese"],
   );
 });
+
+test("accepts representative meal names from different cuisines without region-specific routing", () => {
+  for (const meal of [
+    "Pasta alla norma",
+    "Vegetable stir-fry",
+    "Chicken tikka masala",
+    "Fish tacos",
+    "Jollof rice",
+  ]) {
+    assert.deepEqual(identifyPreparations(meal), [meal]);
+  }
+});
