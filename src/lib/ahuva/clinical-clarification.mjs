@@ -2,7 +2,7 @@
  * Identifies sodium-contributing ingredients whose amount has not been supplied.
  * This only determines whether a contextual question should be shown; it does
  * not estimate sodium intake or assess the meal clinically.
- * @param {{ingredients: Array<{name: string, amount: string}>}} preparation
+ * @param {{ingredients: Array<{name: string, amount: string}>, sodiumUse?: string, cookingFat?: string}} preparation
  */
 export function hasUnquantifiedSodiumSource(preparation) {
   if (preparation.sodiumUse?.trim()) return false;
