@@ -1,65 +1,79 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findRecipeTemplates, getRecipeTemplateById, scaleRecipeTemplate, validateRecipeTemplate } from "./recipe-template-engine.mjs";
+import { findRecipeTemplates, scaleRecipeTemplate, validateRecipeTemplate } from "./recipe-template-engine.mjs";
 import { RECIPE_TEMPLATE_REGISTRY } from "./recipe-template-registry.mjs";
 
-test("registry contains source-checked references without serving-count fields", () => {
+const approvedFixture = {
+  id: "test-jollof",
+  name: "Test Jollof",
+  aliases: ["test jollof"],
+  variantNote: "Synthetic test fixture; not a real recipe recommendation.",
+  reviewStatus: "source_checked",
+  baseBatch: { amount: 500, unit: "g", ingredient: "rice" },
+  source: {
+    kind: "published_recipe",
+    title: "Synthetic test source",
+    publisher: "Ahuva test fixture",
+    url: "https://example.test/recipe",
+    checkedAt: "2026-12-17",
+    commercialUse: "approved",
+    derivativeUse: "approved",
+  },
+  ingredients: [
+    { name: "Rice", amount: "500", unit: "g", category: "Staple", scalingPolicy: "linear" },
+    { name: "Tomatoes", amount: "400", unit: "g", category: "Vegetable & aromatic", scalingPolicy: "linear" },
+    { name: "Stock", amount: "700", unit: "ml", category: "Liquid", scalingPolicy: "linear" },
+    { name: "Seasoning", amount: "to taste", unit: "", category: "Seasoning & flavour", scalingPolicy: "manual" },
+    { name: "Oil", amount: "2", unit: "tbsp", category: "Cooking fat", scalingPolicy: "manual" },
+  ],
+  steps: [{ instruction: "Follow the synthetic test method.", duration: "" }],
+};
+
+test("live recipe registry remains unavailable until commercial and derivative rights are cleared", () => {
   assert.equal(RECIPE_TEMPLATE_REGISTRY.length, 4);
   for (const template of RECIPE_TEMPLATE_REGISTRY) {
-    assert.equal(validateRecipeTemplate(template).ok, true);
-    assert.equal(Object.hasOwn(template, "servings"), false);
-    assert.equal(Object.hasOwn(template.baseBatch, "servings"), false);
+    assert.deepEqual(validateRecipeTemplate(template), { ok: false, reason: "source_rights_not_cleared" });
   }
+  assert.deepEqual(findRecipeTemplates("Nigerian jollof rice"), []);
 });
 
-test("finds both jollof references so the user can choose a variant", () => {
-  const matches = findRecipeTemplates("Nigerian jollof rice");
-  assert.deepEqual(matches.map((template) => template.id), ["jollof-rice-nhs-easy-v1", "jollof-rice-ayo-adeyemi-v1"]);
+test("rejects a recipe source without explicit commercial and derivative-use approval", () => {
+  assert.deepEqual(
+    validateRecipeTemplate({ ...approvedFixture, source: { ...approvedFixture.source, commercialUse: "not_cleared" } }),
+    { ok: false, reason: "source_rights_not_cleared" },
+  );
+  assert.deepEqual(
+    validateRecipeTemplate({ ...approvedFixture, source: { ...approvedFixture.source, derivativeUse: "not_cleared" } }),
+    { ok: false, reason: "source_rights_not_cleared" },
+  );
 });
 
-test("finds source-specific Nigerian soup references", () => {
-  assert.equal(findRecipeTemplates("Egusi soup").length, 1);
-  assert.equal(findRecipeTemplates("Efo riro").length, 1);
-  assert.equal(findRecipeTemplates("vegetable soup").length, 0);
+test("accepts a reviewed template only when its source rights are explicitly approved", () => {
+  assert.equal(validateRecipeTemplate(approvedFixture).ok, true);
 });
 
-test("scales source-checked linear amounts while leaving seasonings manual", () => {
-  const template = getRecipeTemplateById("jollof-rice-nhs-easy-v1");
-  const result = scaleRecipeTemplate(template, 750);
+test("scales only permitted source-backed ingredients and leaves subjective amounts manual", () => {
+  const result = scaleRecipeTemplate(approvedFixture, 750);
   assert.equal(result.supported, true);
   assert.equal(result.factor, 1.5);
   assert.equal(result.targetBatch, "750 g");
-  assert.equal(result.ingredients.find((item) => item.name === "Plum tomatoes").scaledAmount, "600 g");
-  assert.equal(result.ingredients.find((item) => item.name === "Reduced-salt vegetable or chicken stock").scaledAmount, "1050 ml");
-  assert.equal(result.ingredients.find((item) => item.name === "Curry powder").scaled, false);
-  assert.equal(result.ingredients.find((item) => item.name === "Curry powder").scaledAmount, "0.5 tsp");
+  assert.equal(result.ingredients.find((item) => item.name === "Tomatoes").scaledAmount, "600 g");
+  assert.equal(result.ingredients.find((item) => item.name === "Stock").scaledAmount, "1050 ml");
+  assert.equal(result.ingredients.find((item) => item.name === "Seasoning").scaled, false);
+  assert.equal(result.ingredients.find((item) => item.name === "Oil").scaled, false);
 });
 
-test("scales a different Nigerian reference from its own base ingredient", () => {
-  const template = getRecipeTemplateById("efo-riro-unesco-ref-v1");
-  const result = scaleRecipeTemplate(template, 1000);
-  assert.equal(result.supported, true);
-  assert.equal(result.factor, 1.25);
-  assert.equal(result.ingredients.find((item) => item.name === "Assorted meat").scaledAmount, "625 g");
-  assert.equal(result.ingredients.find((item) => item.name === "Palm oil").scaled, false);
+test("carries explicit source and quantity provenance with every scaled result", () => {
+  const result = scaleRecipeTemplate(approvedFixture, 1000);
+  assert.equal(result.quantityProvenance.type, "verified_recipe_source");
+  assert.equal(result.quantityProvenance.sourceTitle, "Synthetic test source");
+  assert.equal(result.quantityProvenance.baseBatch, "500 g");
+  assert.equal(result.quantityProvenance.targetBatch, "1000 g");
+  assert.equal(result.quantityProvenance.factor, 2);
 });
 
-test("rejects unreviewed or untraceable templates", () => {
-  const template = getRecipeTemplateById("jollof-rice-nhs-easy-v1");
-  assert.deepEqual(validateRecipeTemplate({ ...template, reviewStatus: "draft" }), { ok: false, reason: "unverified_source" });
-  assert.deepEqual(validateRecipeTemplate({ ...template, source: { ...template.source, url: "http://example.com" } }), { ok: false, reason: "unverified_source" });
-});
-
-test("rejects invalid target batch sizes", () => {
-  const template = getRecipeTemplateById("jollof-rice-nhs-easy-v1");
-  assert.deepEqual(scaleRecipeTemplate(template, 0), { supported: false, reason: "invalid_target_batch" });
-  assert.deepEqual(scaleRecipeTemplate(template, Number.NaN), { supported: false, reason: "invalid_target_batch" });
-});
-
-test("keeps source attribution and source-backed method steps with the scaled result", () => {
-  const result = scaleRecipeTemplate(getRecipeTemplateById("egusi-soup-unesco-ref-v1"), 3);
-  assert.equal(result.supported, true);
-  assert.equal(result.source.publisher, "UNESCO REF Media Centre — Flavours and Voices");
-  assert.equal(result.source.url, "https://unescoref.org/flavour-and-voices/recipes/egusi/");
-  assert.equal(result.steps.some((step) => step.duration === "15 minutes"), true);
+test("rejects unreviewed templates and invalid target batch sizes", () => {
+  assert.deepEqual(validateRecipeTemplate({ ...approvedFixture, reviewStatus: "draft" }), { ok: false, reason: "source_not_reviewed" });
+  assert.deepEqual(scaleRecipeTemplate(approvedFixture, 0), { supported: false, reason: "invalid_target_batch" });
+  assert.deepEqual(scaleRecipeTemplate(approvedFixture, Number.NaN), { supported: false, reason: "invalid_target_batch" });
 });
