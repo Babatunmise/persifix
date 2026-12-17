@@ -191,3 +191,13 @@ The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, ma
 - The server requires Preview environment, the global approval flag, the feature-specific Preview approval flag and per-request consent.
 - The panel's public feature flag is a visibility control only; it does not bypass the server-side gates.
 - No environment flag has been changed and no provider request has been made.
+
+
+## 15. Separate meal-understanding endpoint
+- The initial meal screen can request meal decomposition through the authenticated /api/kitchen/understand route.
+- Only the meal description and the user's explicit ambiguity answers are sent for that task; no ingredients, health profile or unrelated account data are included.
+- The route requires Preview, the global external-AI approval flag, the meal-understanding-specific Preview flag and per-request consent.
+- Cooking assistance uses a separate feature-specific Preview flag and the same global approval flag.
+- Public UI flags only control visibility. Server-side gates remain authoritative.
+- Manual deterministic setup remains available when the AI task is disabled.
+- No provider request or environment change has occurred.
