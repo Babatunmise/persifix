@@ -690,3 +690,13 @@ This verifies the automated code checks and production build for the current PR 
 - The assistant panel remains disabled by default unless its public feature flag is enabled. No environment flag was changed and no provider request has been made.
 - The external AI approval gate remains closed. The deterministic/manual cooking workspace remains usable without the provider.
 - The latest request-context and assistant-panel refinements are undergoing CI.
+
+
+### Separate meal-understanding task integration
+- Added a dedicated meal-understanding action on the initial meal screen. It sends only the current meal description and the user's explicit ambiguity answers.
+- The route is authenticated, rate-limited, consent-gated and Preview-only.
+- Its server gate requires VERCEL_ENV=preview, SANCTOS_EXTERNAL_AI_APPROVED=true and SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true.
+- The cooking-assistance route has its own feature-specific Preview gate, SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED=true. Both routes also require the global external-AI gate.
+- Public UI flags control visibility only; they do not bypass server approval checks.
+- The user can continue with deterministic manual preparation setup when meal understanding is disabled.
+- No environment flag was changed and no provider request has been made. Current route/component changes are undergoing CI.
