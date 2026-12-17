@@ -201,3 +201,10 @@ The helper src/lib/ahuva/cooking-assist-gate.mjs enforces all three. Missing, ma
 - Public UI flags only control visibility. Server-side gates remain authoritative.
 - Manual deterministic setup remains available when the AI task is disabled.
 - No provider request or environment change has occurred.
+
+
+## 16. Current validation evidence
+- CI run #135 passed on commit d8071ff08e900e9226d6ac7abf703bf806b569fa.
+- 166 Ahuva tests passed; ESLint, TypeScript and Next.js production build passed.
+- These checks validate the code and compilation only. They do not constitute provider approval, data-processing approval, browser QA or production readiness.
+- No provider request or environment flag change has occurred.
