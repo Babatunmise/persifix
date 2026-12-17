@@ -608,3 +608,13 @@ This verifies the automated code checks and production build for the current PR 
 - The batch scaler only scales user-supplied amounts; recipe-specific quantity recommendations are not implemented.
 - Cooking steps remain user-entered; generated, verified cooking instructions are not implemented.
 - No Production deployment, merge, database migration, new dependency, paid provider or subscription has been activated.
+
+
+## Quantity provenance — 17 December 2026
+
+- When a user applies batch scaling, the ingredient retains the previous amount and is marked as `scaled_from_user_recipe`.
+- The workspace labels the current value as scaled from the previous user-entered amount.
+- If the user manually edits the amount afterward, the source changes back to `user_entered` and the prior scaled reference is cleared.
+- Local draft validation accepts only the known amount-source values and preserves the previous amount for scaled entries.
+- This makes the quantity origin visible instead of presenting a transformed value as an original or AI-recommended amount.
+- The provenance and draft-validation increment is undergoing CI.
