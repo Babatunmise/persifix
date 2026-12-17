@@ -300,3 +300,14 @@ A passing build or completed code task is not product acceptance.
 The source-backed recipe engine was already present in the V2 branch. Review identified that the initial registry's “source_checked” status did not establish commercial or derivative-use permission. The engine has now been hardened to require both rights approvals and to carry explicit quantity provenance. Four recipe entries remain metadata-only and blocked; their copied ingredient/method content was removed pending rights review.
 
 **Status:** Engine foundation and rights gate implemented; no currently eligible recipe dataset. CI is pending for the latest code commit. This does not complete ingredient quantity guidance or cooking instructions. Next work is to identify a source with explicit commercial and derivative-use rights, document evidence and regional coverage, then add reviewed recipe records and test representative Nigerian and international preparations. No paid data source, provider, database migration or AI activation is authorised.
+
+
+## Founder clarification — global and simple Kitchen Studio (17 December 2026)
+
+The recipe-catalogue / source-selection work recorded above is superseded as a product direction. Ahuva is a global cooking companion, not a Nigerian recipe product and not a recipe database.
+
+**Approved core loop:** user describes the meal → user provides ingredients → Ahuva understands both in context → Ahuva offers practical, optional improvements → Ahuva guides preparation.
+
+Do not build a regional recipe catalogue, source-selection workflow, external recipe API or recipe dataset as a prerequisite. Do not force cuisine selection or a long sequence of forms. Preserve the user's dish identity and ingredient choices; clearly distinguish suggestions from confirmed ingredients. Quantity guidance supports cooking only and must never police how much a person eats. Exact quantities and safety/nutrition claims must not be invented.
+
+**Next implementation task:** simplify `AhuvaKitchenStudio.tsx` around this conversational loop, reusing the existing meal understanding, ingredient understanding, AI assistant contract and ingredient state where appropriate. Remove unnecessary intermediate stages rather than adding another subsystem. Validate across multiple global cuisines and cooking methods. AI provider gates remain closed; do not activate DeepSeek or change deployment/billing settings.
