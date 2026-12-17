@@ -249,7 +249,7 @@ export default function AhuvaKitchenStudio() {
           : action === "guided_cooking"
             ? "Guide me through cooking this meal."
             : followUp;
-      const conversation: AssistantTurn[] = [...assistantConversation, { role: "user", content: actionPrompt }].slice(-8);
+      const conversation: AssistantTurn[] = [...assistantConversation, { role: "user" as const, content: actionPrompt }].slice(-8);
       const payload = {
         consent: true,
         description: meal,
@@ -287,7 +287,7 @@ export default function AhuvaKitchenStudio() {
       }
 
       setAssistantResponse(result);
-      const updatedConversation: AssistantTurn[] = [...conversation, { role: "assistant", content: result.assistantMessage }].slice(-8);
+      const updatedConversation: AssistantTurn[] = [...conversation, { role: "assistant" as const, content: result.assistantMessage }].slice(-8);
       setAssistantConversation(updatedConversation);
       setAssistantFollowUp("");
     } catch (error) {
