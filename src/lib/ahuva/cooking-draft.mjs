@@ -31,6 +31,7 @@ export function createCookingDraft(data, savedAt) {
   for (const key of ["quantities", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
     if (!isTextMap(data[key])) return null;
   }
+  if (!Number.isSafeInteger(data.clarificationIndex) || data.clarificationIndex < 0 || data.clarificationIndex > 60) return null;
   if (!isText(data.ingredientDraft, 2_000) || !isText(data.selectedPreparationId, 100) ||
       !isText(data.stepDraft, 1_000) || !isText(data.stepPreparationId, 100)) return null;
 
