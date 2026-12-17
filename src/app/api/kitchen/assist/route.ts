@@ -12,6 +12,7 @@ import {
 import { normalizeCookingAssistantResponse } from "@/lib/ahuva/cooking-assistant-contract.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
 import { classifyDeepSeekFailure, deepSeekFailureMessage, safeProviderDiagnosticField } from "@/lib/ahuva/deepseek-failure.mjs";
+import { isAhuvaCookingAssistEnabled } from "@/lib/ahuva/cooking-assist-gate.mjs";
 
 export const runtime = "nodejs";
 
@@ -195,10 +196,7 @@ export async function POST(req: NextRequest) {
 
   // This separate gate is deliberately fail-closed. The existing meal-name
   // decomposition approval does not authorise this broader cooking payload.
-  if (
-    process.env.VERCEL_ENV !== "preview" ||
-    process.env.SANCTOS_AHUVA_COOKING_ASSISTANCE_PREVIEW_APPROVED !== "true"
-  ) {
+  if (!isAhuvaCookingAssistEnabled(process.env)) {
     return jsonError("Ahuva's full Cooking assistance is not enabled in this Preview yet.", 503);
   }
 
