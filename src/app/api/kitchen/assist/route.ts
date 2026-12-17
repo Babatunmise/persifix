@@ -35,7 +35,7 @@ You must:
 - preserve separate preparations and do not silently merge or split them;
 - return one independent guidance object for every supplied preparation, preserving its exact id, name and intendedUse;
 - keep each preparation's questions, ingredients, recommendations and cooking plan scoped to that preparation; never combine plans;
-- use intendedUse single_occasion or extended_use only as explicitly supplied; if undecided, ask one focused lifecycle question for that preparation and do not provide its plan yet;
+- use intendedUse only as explicitly supplied; if undecided, ask a lifecycle question only when the user description signals meal prep, batch cooking, advance preparation, leftovers, multiple meals or days; otherwise proceed without assuming extended use;
 - for single_occasion, keep guidance focused on preparing that dish for one occasion; for extended_use, shape that dish's workflow around the user's stated multi-occasion intention and ask only for missing intended batch-size context, never eating portion or serving count; if intendedUse is undecided, ask a lifecycle question only when the description signals meal prep, batch cooking, advance preparation, leftovers, multiple meals or days; otherwise proceed with ordinary cooking context without assuming extended use; lifecycle may shape preparation workflow and user-requested batch planning, but never generate storage, cooling, refrigeration, reheating or food-safety instructions;
 - never ask how much the user plans to eat, how many servings they want, or prescribe portions; batchSize is the amount they intend to cook, not an eating amount; if no batchSize was supplied, leave it blank and ask only if exact ingredient guidance materially depends on it;
 - ask at most one high-value clarification question in a turn;
@@ -54,21 +54,21 @@ Return only one JSON object with exactly these keys:
   "interpretation": "A concise interpretation, or an empty string",
   "questions": [],
   "recommendations": [{"title": "Short title", "detail": "Practical optional suggestion"}],
-  "preparationGuidance": [{"preparationId":"Exact supplied id","preparationName":"Exact supplied name","intendedUse":"single_occasion" or "extended_use" or "undecided","status":"ready" or "needs_clarification","assistantMessage":"Preparation-specific response","questions":[],"recommendations":[{"title":"Title","detail":"Detail"}],"plan":null or {"servings":"","preparation":["Step"],"ingredients":[{"name":"Ingredient","amount":"Amount or empty string","availability":"missing" or "optional"}]}}],
+  "preparationGuidance": [{"preparationId":"Exact supplied id","preparationName":"Exact supplied name","intendedUse":"single_occasion" or "extended_use" or "undecided","status":"ready" or "needs_clarification","assistantMessage":"Preparation-specific response","questions":[],"recommendations":[{"title":"Title","detail":"Detail"}],"plan":null or {"batchSize":"Exact supplied batch size or empty string","preparation":["Step"],"ingredients":[{"name":"Ingredient","amount":"Amount or empty string","availability":"missing" or "optional"}]}}],
   "plan": null or {
-    "servings": "",
+    "batchSize": "Exact supplied batch size or empty string",
     "preparation": ["A practical cooking step"],
     "ingredients": [{"name": "Ingredient", "amount": "Amount or empty string", "availability": "missing" or "optional"}]
   }
 }
 
-Return exactly one preparationGuidance object for every supplied preparation, in the same order and with exact id, name and intendedUse. Each item's plan and ingredients must remain independent. A needs_clarification item has exactly one question and plan null; a ready item has no questions. If intendedUse is undecided, ask one focused question for that preparation. Ahuva's Way requires a separate plan for each ready preparation. The top-level response must always have status ready, questions [], and plan null; put all preparation-specific clarification only inside preparationGuidance. Each preparation may have one question, three recommendations, eight preparation steps and thirty plan ingredients maximum. Your Way uses plan null for each preparation unless guided steps were explicitly requested. Do not add any extra keys or prose outside the JSON object.`;
+Return exactly one preparationGuidance object for every supplied preparation, in the same order and with exact id, name and intendedUse. Each item's plan and ingredients must remain independent. A needs_clarification item has exactly one question and plan null; a ready item has no questions. If intendedUse is undecided and the description signals multi-occasion use, ask one focused question for that preparation; otherwise do not ask a lifecycle question. Ahuva's Way requires a separate plan for each ready preparation. The top-level response must always have status ready, questions [], and plan null; put all preparation-specific clarification only inside preparationGuidance. Each preparation may have one question, three recommendations, eight preparation steps and thirty plan ingredients maximum. Your Way uses plan null for each preparation unless guided steps were explicitly requested. Do not add any extra keys or prose outside the JSON object.`;
 
 type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type IntendedUse = "single_occasion" | "extended_use" | "undecided";
 type IngredientState = "raw" | "cooked" | "processed" | "prepared";
 
-function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; servings: null; action: CookingAction; preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; portionContext: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
+function validateRequest(body: unknown): { ok: true; value: { description: string; mode: "your-way" | "ahuvas-way"; action: CookingAction; preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }>; conversation: Turn[] } } | { ok: false } {
   if (!isRecord(body) || body.consent !== true) return { ok: false };
   if (typeof body.description !== "string" || !safeString(body.description, 1_200)) return { ok: false };
   const description = body.description.trim();
@@ -84,12 +84,11 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   ) return { ok: false };
   const action = body.action;
 
-  // Serving/portion inputs are intentionally not accepted by the V2 cooking flow.
-  if (body.servings !== undefined && body.servings !== null && body.servings !== "") return { ok: false };
-  const servings = null;
+  // Serving and portion inputs are intentionally not part of the V2 cooking flow.
+  if (body.servings !== undefined || body.portionContext !== undefined) return { ok: false };
 
   if (!Array.isArray(body.preparations) || body.preparations.length < 1 || body.preparations.length > 8) return { ok: false };
-  const preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; portionContext: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }> = [];
+  const preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }> = [];
   for (const preparation of body.preparations) {
     if (!isRecord(preparation) || typeof preparation.id !== "string" || !safeString(preparation.id, 100) || typeof preparation.name !== "string" || !safeString(preparation.name, 100)) return { ok: false };
 
@@ -104,7 +103,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     }
 
     if (!Array.isArray(preparation.ingredients) || preparation.ingredients.length > 30) return { ok: false };
-    const contextValue = (key: "portionContext" | "sodiumUse" | "cookingFat"): string | false => {
+    const contextValue = (key: "sodiumUse" | "cookingFat"): string | false => {
       const raw = preparation[key] === undefined || preparation[key] === null ? "" : preparation[key];
       if (typeof raw !== "string" || raw.length > 240) return false;
       return redactDirectIdentifiers(raw.trim());
@@ -112,10 +111,10 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     const batchSizeRaw = preparation.batchSize === undefined || preparation.batchSize === null ? "" : preparation.batchSize;
     if (typeof batchSizeRaw !== "string" || batchSizeRaw.length > 160) return { ok: false };
     const batchSize = redactDirectIdentifiers(batchSizeRaw.trim());
-    const portionContext = contextValue("portionContext");
+    if (preparation.portionContext !== undefined) return { ok: false };
     const sodiumUse = contextValue("sodiumUse");
     const cookingFat = contextValue("cookingFat");
-    if (portionContext === false || sodiumUse === false || cookingFat === false) return { ok: false };
+    if (sodiumUse === false || cookingFat === false) return { ok: false };
 
     const ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> = [];
     for (const ingredient of preparation.ingredients) {
@@ -139,7 +138,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
     }
     const safePreparationName = redactDirectIdentifiers(preparation.name.trim());
     if (!safeString(safePreparationName, 100)) return { ok: false };
-    preparations.push({ id: preparation.id.trim(), name: safePreparationName, intendedUse, batchSize, portionContext, sodiumUse, cookingFat, ingredients });
+    preparations.push({ id: preparation.id.trim(), name: safePreparationName, intendedUse, batchSize, sodiumUse, cookingFat, ingredients });
   }
 
   if (!Array.isArray(body.conversation) || body.conversation.length > 8) return { ok: false };
@@ -184,7 +183,6 @@ export async function POST(req: NextRequest) {
     ...request.preparations.flatMap((preparation) => [
       preparation.name,
       preparation.batchSize,
-      preparation.portionContext,
       preparation.sodiumUse,
       preparation.cookingFat,
       ...preparation.ingredients.flatMap((ingredient) => [ingredient.name, ingredient.amount, ingredient.preparationState ?? ""]),
@@ -217,7 +215,6 @@ export async function POST(req: NextRequest) {
     action: request.action,
     mode: request.mode,
     description: request.description,
-    servings: null,
     preparations: request.preparations.map((preparation) => ({ ...preparation, intendedUse: preparation.intendedUse ?? "undecided" })),
     conversation: request.conversation,
     instruction: request.action === "improve"
@@ -294,7 +291,7 @@ export async function POST(req: NextRequest) {
     const normalized = normalizeCookingAssistantResponse(parsed, {
       requirePlan,
       expectedServings: request.servings,
-      expectedPreparations: request.preparations.map(({ id, name, intendedUse }) => ({ id, name, intendedUse: intendedUse ?? "undecided" })),
+      expectedPreparations: request.preparations.map(({ id, name, intendedUse, batchSize }) => ({ id, name, intendedUse: intendedUse ?? "undecided", batchSize })),
     });
     if (!normalized.ok) {
       console.error("[ahuva-cooking] response contract rejected", { reason: normalized.reason });
