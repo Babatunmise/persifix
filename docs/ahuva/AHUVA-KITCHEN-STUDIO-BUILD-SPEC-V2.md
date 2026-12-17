@@ -649,3 +649,10 @@ This verifies the automated code checks and production build for the current PR 
 - Added `docs/ahuva/AHUVA-KITCHEN-STUDIO-INTELLIGENCE-BOUNDARY-V2.md` as a provider-independent, consent-first contract for future meal understanding, ingredient clarifications, optional improvements and grounded quantity guidance.
 - The contract explicitly keeps external AI approval closed. It does not activate DeepSeek, change environment flags or send user data.
 - It defines data minimisation, consent, strict request/response schemas, quantity provenance, failure behaviour, food-safety boundaries, cost controls and pre-activation acceptance criteria.
+
+
+### Quantity-stage navigation
+- When the meal description triggered an intended-use question, the quantity stage now returns to that lifecycle choice rather than skipping it.
+- Otherwise, Back returns to ingredient review.
+- This keeps the path consistent while preserving already-entered answers.
+- Included in the current CI run.
