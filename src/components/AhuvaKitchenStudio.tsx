@@ -323,7 +323,7 @@ export default function AhuvaKitchenStudio() {
         const answer = mealAiAnswers[index];
         return answer ? `Clarification: ${ambiguity.question} Answer: ${answer}` : "";
       }).filter(Boolean);
-      const description = [meal.trim(), ...clarificationNotes].join("\\n");
+      const description = [meal.trim(), ...clarificationNotes].join("\n");
       const response = await fetch("/api/kitchen/understand", {
         method: "POST",
         headers: {
