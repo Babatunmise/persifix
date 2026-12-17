@@ -749,3 +749,11 @@ This verifies the automated code checks and production build for the current PR 
 - A new Preview deployment was requested for the current branch head, but Vercel rejected it with HTTP 402: `api-deployments-free-per-day` limit exceeded (retry after 24 hours).
 - No deployment was created, no billing/plan setting was changed and no Production action was attempted.
 - Continue implementation and CI validation without deployment. Revisit Preview after the daily limit resets, or after the account owner resolves the limit.
+
+
+### AI-guided cooking capability boundary
+- The cooking-assistance response schema supports optional general cooking steps and ingredient/method suggestions when the user explicitly requests them and all approval gates are open.
+- This capability is integrated but not active. Any generated steps are not source-verified recipe instructions.
+- The response contract prohibits invented numeric ingredient amounts, unit conversions, cooking times, temperatures, nutrient values, clinical claims and food-safety/storage advice.
+- Exact numeric ingredient amounts may only repeat user-supplied amounts; the separate batch scaler is deterministic and preserves provenance.
+- Recipe-specific quantity recommendations from scratch and source-verified cooking instructions remain future work.
