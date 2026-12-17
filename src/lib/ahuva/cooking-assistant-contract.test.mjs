@@ -240,3 +240,25 @@ test("allows qualitative cooking guidance without inventing a numeric amount", (
   }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "", ingredients: [] }] });
   assert.equal(result.ok, true);
 });
+
+test("does not reuse a supplied quantity for a different ingredient", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
+      plan: { batchSize: "", preparation: ["Cook gently."], ingredients: [{ name: "Oil", amount: "2 cups", availability: "optional" }] },
+    }],
+  }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "", ingredients: [{ name: "Rice", amount: "2 cups" }] }] });
+  assert.deepEqual(result, { ok: false, reason: "unverified_ingredient_amount" });
+});
+
+test("rejects unverified cooking times and temperatures", () => {
+  const result = normalizeCookingAssistantResponse(ready({
+    preparationGuidance: [{
+      preparationId: "prep-1", preparationName: "Rice", intendedUse: "single_occasion",
+      status: "ready", assistantMessage: "Ready.", questions: [], recommendations: [],
+      plan: { batchSize: "", preparation: ["Cook for 20 minutes."], ingredients: [] },
+    }],
+  }), { requirePlan: true, expectedPreparations: [{ id: "prep-1", name: "Rice", intendedUse: "single_occasion", batchSize: "", ingredients: [] }] });
+  assert.deepEqual(result, { ok: false, reason: "unverified_cooking_time_or_temperature" });
+});
