@@ -700,3 +700,12 @@ This verifies the automated code checks and production build for the current PR 
 - Public UI flags control visibility only; they do not bypass server approval checks.
 - The user can continue with deterministic manual preparation setup when meal understanding is disabled.
 - No environment flag was changed and no provider request has been made. Current route/component changes are undergoing CI.
+
+
+### Assistant panel and request-boundary validation
+- CI run [#135](https://github.com/Babatunmise/persifix/actions/runs/50056309844) passed on code commit `d8071ff08e900e9226d6ac7abf703bf806b569fa`.
+- All 166 Ahuva tests passed. ESLint, TypeScript checking and the Next.js production build also passed.
+- This run includes the meal-understanding and cooking-assistance UI, both fail-closed approval gates, validated request context, response normalisation and the consent UI.
+- No external provider request was made. No environment flag was changed. External AI approval remains closed.
+- The current Vercel Preview deployment still points to an earlier code commit; no Preview deployment has been created for the latest assistant integration.
+- Authenticated browser/device QA remains outstanding.
