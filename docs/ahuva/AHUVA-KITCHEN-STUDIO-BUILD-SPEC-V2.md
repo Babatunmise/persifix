@@ -532,3 +532,22 @@ This verifies the automated code checks and production build for the current PR 
 - Clarification progress is included in the validated local draft, so restoring a saved session returns to the correct question.
 - Component commit: `63c4b0c7ecb7ae9287cfc42d9b732a542d7bbed6`; draft validation/test updates: `d752bbb2d435590be26382e9a9039e780c103e80`, `62d7781c194656195e56e8212d957d303c06b4e3`.
 - CI run #65 passed the component changes. Run #66 is checking the follow-on draft-validation changes; do not mark the entire clarification slice complete until it passes.
+
+
+## Preparation intended-use clarification — 17 December 2026
+
+- When the user's meal description signals meal prep, batch cooking, leftovers, cooking ahead or multi-day use, Ahuva asks how each preparation is intended to be used.
+- The question is preparation-specific: one eating occasion, more than one occasion, or undecided. It does not infer intent from cuisine, dish identity, pot size or household size.
+- Explicit wording in the meal description can prefill an intended-use classification when it clearly refers to that preparation; the user can review it.
+- The selected intent is retained in the preparation workspace and local draft. Removing a preparation removes its associated intent.
+- This records intended use only. It does not determine safe storage duration, reheating requirements or food safety. Ahuva does not invent such instructions.
+- Added tests for explicit single/multiple-occasion wording, ambiguous descriptions, multi-day triggers and saving/restoring the lifecycle stage.
+- Helper files: `preparation-lifecycle.mjs`, `preparation-lifecycle-understanding.mjs`; draft validation supports the lifecycle stage and intent value.
+
+### Validation and preview status
+- CI run #66 passed the one-at-a-time clarification and draft validation changes.
+- CI run #70 passed the preparation-level intended-use UI integration.
+- CI run #74 passed on commit `01a767629acab3053157d6da85d47b3336fe4003`: tests, ESLint, TypeScript and Next.js production build.
+- Runs #75 and #76 are validating the final multi-day trigger and lifecycle draft tests; await their results before declaring the latest lifecycle slice fully validated.
+- Vercel Preview is READY at commit `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`: [Preview deployment](https://persifix-1rdbp3b3x-babatunmises-projects.vercel.app).
+- The preview route is not accessible through public web fetch. Authenticated browser/device QA and founder testing remain outstanding.
