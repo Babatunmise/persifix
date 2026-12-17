@@ -38,3 +38,10 @@ test("rejects invalid scale factors without changing the source amount", () => {
     reason: "invalid_input",
   });
 });
+
+test("scales only when both batch descriptions use the same unit", () => {
+  assert.equal(getBatchScaleFactor("4 cups", "6 cups"), 1.5);
+  assert.equal(getBatchScaleFactor("2 medium pots", "3 medium pots"), 1.5);
+  assert.equal(getBatchScaleFactor("4 cups", "6 tablespoons"), null);
+  assert.equal(getBatchScaleFactor("4", "6 cups"), null);
+});
