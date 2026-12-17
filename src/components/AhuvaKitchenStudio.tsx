@@ -86,7 +86,9 @@ function improvementNotes(ingredients: Ingredient[]) {
 
 function DeepSeekDataDisclosure() {
   return (
-    <details className="mt-3 rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
+    <div className="mt-3 space-y-2">
+      <p className="text-[11px] leading-5 text-[#68796E]">Important: DeepSeek may process and store data in China. Its API context caching is enabled by default, and its terms permit limited de-identified service-improvement use. API-specific retention and training rules for downstream app users are not fully clear. AI outputs can be inaccurate. Do not send personal or sensitive health details.</p>
+      <details className="rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
       <summary className="cursor-pointer font-semibold text-[#315B49]">Review DeepSeek data handling</summary>
       <div className="mt-2 space-y-2">
         <p>DeepSeek&apos;s API documentation says disk context caching is enabled by default; unused cache entries are usually cleared within a few hours to a few days. A random request-scoped ID is sent for cache and safety isolation; it is not your Sanctos account ID.</p>
@@ -99,7 +101,8 @@ function DeepSeekDataDisclosure() {
           <a href="https://api-docs.deepseek.com/guides/kv_cache/" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline underline-offset-2">API cache details</a>
         </p>
       </div>
-    </details>
+      </details>
+    </div>
   );
 }
 
