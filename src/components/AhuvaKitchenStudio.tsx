@@ -625,8 +625,20 @@ export default function AhuvaKitchenStudio() {
             {stage === "meal" && (
               <form onSubmit={start} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
-                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => setMeal(event.target.value)} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
-                <div className="mt-5 flex justify-end"><button type="submit" disabled={!meal.trim()} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
+                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: Jollof rice, vegetable soup and grilled chicken." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+                {mealUnderstandingEnabled ? (
+                  <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+                    <input type="checkbox" checked={mealAiConsent} onChange={(event) => setMealAiConsent(event.target.checked)} className="mt-1" />
+                    <span>I agree to send only this meal description and a temporary random request ID to DeepSeek for meal understanding. The ID is not linked to my Sanctos account and is used to isolate this request's provider cache. DeepSeek may process requests in China and its API documentation describes temporary disk caching. Its API-specific retention and training terms are not fully clear. No Sanctos profile or health records are sent. Do not include personal, medical, allergy or medication details.</span>
+                  </label>
+                ) : (
+                  <p className="mt-4 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">AI meal understanding is not enabled in this Preview. No meal details are sent to DeepSeek. You can continue with the manual preparation setup.</p>
+                )}
+                {mealAiError && <p role="alert" className="mt-3 text-xs leading-5 text-[#8A4C3B]">{mealAiError}</p>}
+                <div className="mt-5 flex flex-wrap justify-end gap-3">
+                  <button type="submit" disabled={!meal.trim() || mealAiLoading} className="rounded-full border border-[#AABBAA] px-5 py-3 text-sm font-semibold text-[#315B49] transition hover:bg-[#F1F5EF] disabled:cursor-not-allowed disabled:opacity-40">Set up manually</button>
+                  {mealUnderstandingEnabled && <button type="button" onClick={understandMealWithAI} disabled={!meal.trim() || !mealAiConsent || mealAiLoading} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-40">{mealAiLoading ? "Ahuva is understanding…" : "Understand my meal"} <span aria-hidden="true">→</span></button>}
+                </div>
               </form>
             )}
 
