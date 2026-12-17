@@ -89,7 +89,7 @@ function validateRequest(body: unknown): { ok: true; value: { description: strin
   if (body.servings !== undefined || body.portionContext !== undefined) return { ok: false };
 
   if (!Array.isArray(body.preparations) || body.preparations.length < 1 || body.preparations.length > 8) return { ok: false };
-  const preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }> = [];
+  const preparations: Array<{ id: string; name: string; intendedUse: IntendedUse | null; batchSize: string; cookingMethod: string; ingredientDetails: string; cookingSteps: string[]; sodiumUse: string; cookingFat: string; ingredients: Array<{ name: string; amount: string; preparationState?: IngredientState }> }> = [];
   for (const preparation of body.preparations) {
     if (!isRecord(preparation) || typeof preparation.id !== "string" || !safeString(preparation.id, 100) || typeof preparation.name !== "string" || !safeString(preparation.name, 100)) return { ok: false };
 
