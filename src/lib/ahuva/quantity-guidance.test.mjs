@@ -22,7 +22,7 @@ test("preserves the user's unit suffix when scaling an amount", () => {
 });
 
 test("does not guess ranges, taste-based amounts or descriptive quantities", () => {
-  for (const amount of ["to taste", "a handful", "1-2 cups", "one medium onion", ""]) {
+  for (const amount of ["to taste", "a handful", "1-2 cups", "1–2 cups", "1 to 2 cups", "one medium onion", ""]) {
     assert.deepEqual(scaleIngredientAmount(amount, 2), {
       supported: false,
       value: amount,
