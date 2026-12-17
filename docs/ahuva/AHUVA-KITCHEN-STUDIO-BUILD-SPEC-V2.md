@@ -306,3 +306,15 @@ The deterministic ingredient prompts are lightweight reminders only. They are no
 - No nutrient totals, ingredient quantities or cooking directions are inferred from these answers.
 
 **Still unverified:** TypeScript compilation, lint, automated test execution, browser behaviour and Vercel preview. The repository's existing Ahuva validation workflow does not target this PR's current base branch, and no workflow runs were found. No paid service or paused Vercel project was activated.
+
+
+### Preparation-specific ingredient workspace — 17 December 2026
+
+- Ingredient entry now targets one identified preparation at a time.
+- Ingredients are stored with a preparation assignment; the same ingredient may be added to multiple preparations and keeps a separate amount in each.
+- The entry screen groups added ingredients by preparation.
+- The workspace presents each preparation with its own confirmed ingredient list and editable amount fields.
+- Ingredient improvement prompts are evaluated and displayed per preparation rather than across the entire meal, so one dish's ingredients do not suppress another dish's prompts.
+- Added a dedicated, read-only GitHub Actions workflow for this PR target. It runs the existing Ahuva test suite, ESLint, TypeScript checking and the Next.js build using the lockfile. It does not modify dependencies or the lockfile and does not require secrets or paid services.
+
+**Validation evidence:** The first CI attempt ran all 72 existing Ahuva tests successfully, then caught one JSX apostrophe lint error. That issue was corrected. The follow-up CI run is pending; TypeScript and build have not yet been confirmed on the latest commit.
