@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
-  const body = await readJsonBody(req, 12_288);
+  const body = await readJsonBody(req, 64_000);
   if (body instanceof Response) return body;
   const validated = validateRequest(body);
   if (!validated.ok) {
