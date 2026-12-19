@@ -30,6 +30,8 @@ export function createCookingDraft(data, savedAt) {
   }
   const eatingAmounts = data.eatingAmounts ?? {};
   if (!isTextMap(eatingAmounts)) return null;
+  const quantityContextByPreparation = data.quantityContextByPreparation ?? {};
+  if (!isTextMap(quantityContextByPreparation)) return null;
   if (!Number.isSafeInteger(data.clarificationIndex) || data.clarificationIndex < 0 || data.clarificationIndex > 60) return null;
   if (!isText(data.ingredientDraft, 2_000) || !isText(data.selectedPreparationId, 100) ||
       !isText(data.stepDraft, 1_000) || !isText(data.stepPreparationId, 100)) return null;
@@ -37,6 +39,7 @@ export function createCookingDraft(data, savedAt) {
   const normalizedData = {
     ...data,
     eatingAmounts,
+    quantityContextByPreparation,
     preparationItems: data.preparationItems.map((item) => ({ id: item.id, name: item.name })),
   };
   return { version: 1, savedAt, data: normalizedData };
