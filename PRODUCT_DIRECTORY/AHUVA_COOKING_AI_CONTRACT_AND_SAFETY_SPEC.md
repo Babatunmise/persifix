@@ -209,3 +209,24 @@ The earlier UI already contained an assistant request handler and response state
 - Provider activation, credentials, external data processing, merge and Production deployment remain unauthorised.
 
 Do not mark any acceptance criteria passed until the relevant evidence is captured.
+
+
+## 11. Additional validation and continuity update (19 December 2026)
+
+- Added `.github/workflows/ahuva-foundation-validation.yml` to run the Ahuva Node test suite, ESLint and TypeScript checking on the working branch and draft PR.
+- Added a response-contract test for a meal-wide ambiguity that must not be falsely attributed to a preparation.
+- Updated the prompt so meal-wide clarifications are top-level; preparation-specific clarifications are attached only to the relevant preparation.
+- Deferred cooking plans while a material clarification is unresolved.
+- Expanded stale-response invalidation to include meal, ingredient, quantity, clarification, cooking-note and cooking-step edits.
+- Created a detailed Notion child page: [Ahuva AI Foundation — Engineering Log](https://app.notion.com/p/43bacb0c9e2c81f6981cf02196037434). This records data contracts, route safeguards, UI behaviour, tests, build history, unresolved work and governance.
+
+### Latest evidence at time of update
+
+- Working branch: `feature/ahuva-ai-foundation-v1`.
+- Latest code commit: `7e6e96026c4f0390d49f79129a8b5d2adf6e61f5`.
+- Vercel Preview deployment for this commit: `dpl_9GfeGg6R2wrshLJkpE9A7NHxuxci`; state was BUILDING at last check. No successful result yet.
+- The prior Vercel build reached successful application compilation but failed TypeScript due to a broad inferred type from the JavaScript contract module. The route now has an explicit TypeScript boundary. The next build is the verification of that correction.
+- GitHub Actions run for the new workflow has not yet been observed.
+- No automated test suite, lint, type-check, browser QA or founder acceptance is claimed passed.
+
+Continue to record actual evidence, including failures and corrective commits. Do not mark the foundation complete until the outstanding criteria pass.
