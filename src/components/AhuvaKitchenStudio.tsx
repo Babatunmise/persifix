@@ -822,6 +822,48 @@ export default function AhuvaKitchenStudio() {
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s guidance</p>
                   <h3 className="mt-2 font-serif text-2xl">Make this meal work better for your heart.</h3><p className="mt-2 text-xs leading-5 text-[#718477]">Practical suggestions based on the ingredients you listed. Use what fits your meal, cooking style and budget; you remain in control.</p>
                   {mealSuggestions.length ? <ul className="mt-4 space-y-3">{mealSuggestions.map((note, index) => <li key={index} className="rounded-lg bg-[#F7F9F5] p-3"><div className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</div><button type="button" onClick={() => addImprovementToNotes(clarificationOwnerId, note)} disabled={(cookingMethods[clarificationOwnerId] ?? "").includes(note)} className="ml-4 mt-2 text-[10px] font-semibold text-[#315B49] underline underline-offset-4 disabled:text-[#87958A] disabled:no-underline">{(cookingMethods[clarificationOwnerId] ?? "").includes(note) ? "Added to cooking notes" : "Add to cooking notes"}</button></li>)}</ul> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
+                  <div className="mt-6 border-t border-[#E8ECE5] pt-5">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva AI cooking assistance</p>
+                    {assistantEnabled ? (
+                      <div className="mt-3 space-y-3">
+                        <label className="block text-xs font-semibold text-[#526B5A]">How should Ahuva help?</label>
+                        <select value={assistantMode} onChange={(event) => setAssistantMode(event.target.value as AssistantMode)} className="w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]">
+                          <option value="your-way">Your Way — work with my method</option>
+                          <option value="ahuvas-way">Ahuva’s Way — show an optional approach</option>
+                        </select>
+                        <label className="flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
+                          <input type="checkbox" checked={assistantConsent} onChange={(event) => setAssistantConsent(event.target.checked)} className="mt-1" />
+                          <span>I agree to send this meal description, preparation details, ingredient list, quantity notes and conversation to the external AI provider for this request. I will not include personal, medical, allergy or medication details.</span>
+                        </label>
+                        <DeepSeekDataDisclosure />
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => askCookingAssistant("meal_review")} disabled={!assistantConsent || assistantLoading} className="rounded-full bg-[#183D30] px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-40">{assistantLoading ? "Ahuva is reviewing…" : "Review my meal"}</button>
+                          <button type="button" onClick={() => askCookingAssistant("improve")} disabled={!assistantConsent || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-40">Suggest improvements</button>
+                          <button type="button" onClick={() => askCookingAssistant("guided_cooking")} disabled={!assistantConsent || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-40">Guide me through cooking</button>
+                        </div>
+                        {assistantError && <p role="alert" className="rounded-lg bg-[#FFF4E8] px-3 py-2 text-xs leading-5 text-[#8A5635]">{assistantError}</p>}
+                        {assistantResponse && <div className="space-y-3 rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] p-4">
+                          <p className="text-sm font-semibold text-[#315B49]">{assistantResponse.assistantMessage}</p>
+                          {assistantResponse.interpretation && <p className="text-xs leading-5 text-[#68796E]">{assistantResponse.interpretation}</p>}
+                          {assistantResponse.questions.map((question, index) => <p key={index} className="rounded-lg bg-white p-3 text-sm leading-5 text-[#526B5A]">{question}</p>)}
+                          {assistantResponse.recommendations.map((item, index) => <div key={index}><p className="text-xs font-semibold text-[#315B49]">{item.title}</p><p className="mt-1 text-xs leading-5 text-[#68796E]">{item.detail}</p></div>)}
+                          {assistantResponse.preparationGuidance.map((item) => <div key={item.preparationId} className="border-t border-[#E8ECE5] pt-3">
+                            <p className="text-xs font-semibold text-[#315B49]">{item.preparationName}</p>
+                            <p className="mt-1 text-xs leading-5 text-[#68796E]">{item.assistantMessage}</p>
+                            {item.questions.map((question, index) => <p key={index} className="mt-2 rounded-lg bg-white p-3 text-xs leading-5 text-[#526B5A]">{question}</p>)}
+                            {item.recommendations.map((entry, index) => <p key={index} className="mt-2 text-xs leading-5 text-[#68796E]"><span className="font-semibold text-[#315B49]">{entry.title}: </span>{entry.detail}</p>)}
+                            {item.plan && <div className="mt-2"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#87958A]">Suggested steps</p><ol className="mt-1 list-decimal space-y-1 pl-4 text-xs leading-5 text-[#526B5A]">{item.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}</ol>{item.plan.ingredients.length > 0 && <ul className="mt-2 space-y-1 text-xs text-[#526B5A]">{item.plan.ingredients.map((ingredient, index) => <li key={index}>{ingredient.name}{ingredient.amount ? " — " + ingredient.amount : ""}</li>)}</ul>}</div>}
+                          </div>)}
+                          <p className="text-[10px] leading-4 text-[#87958A]">AI-generated guidance can be inaccurate. Review suggestions and decide what fits your meal.</p>
+                        </div>}
+                        <div className="space-y-2">
+                          <label htmlFor="ahuva-ai-follow-up" className="block text-xs font-semibold text-[#526B5A]">Ask Ahuva a follow-up</label>
+                          <textarea id="ahuva-ai-follow-up" rows={2} value={assistantFollowUp} onChange={(event) => setAssistantFollowUp(event.target.value)} placeholder="Ask about an ingredient or a practical change…" className="w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]" />
+                          <div className="flex justify-end"><button type="button" onClick={() => askCookingAssistant("follow_up")} disabled={!assistantConsent || !assistantFollowUp.trim() || assistantLoading} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Send follow-up</button></div>
+                        </div>
+                      </div>
+                    ) : <p className="mt-2 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">AI cooking assistance is not enabled in this Preview. Your meal, ingredients and quantity notes are not being sent to an external AI provider.</p>}
+                  </div>
                 </section>
               )}
                 {workspacePage === "notes" && (
