@@ -4,7 +4,7 @@ import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { supabase } from "@/supabase";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
-import { hasGenericCookingFat, hasUnquantifiedSodiumSource } from "@/lib/ahuva/clinical-clarification.mjs";
+import { hasGenericCookingFat } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { getBatchScaleFactor, scaleIngredientAmount } from "@/lib/ahuva/quantity-guidance.mjs";
@@ -173,12 +173,6 @@ export default function AhuvaKitchenStudio() {
       preparationName: preparation.name,
       type: "ingredient",
       ingredientClarifications,
-    });
-    if (hasUnquantifiedSodiumSource({ ingredients: preparationIngredients, sodiumUse: "" })) questions.push({
-      id: preparation.id + ":sodium",
-      preparationId: preparation.id,
-      preparationName: preparation.name,
-      type: "sodium",
     });
     if (hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: "" })) questions.push({
       id: preparation.id + ":fat",
@@ -972,7 +966,7 @@ export default function AhuvaKitchenStudio() {
                   {suggestionsByPreparation.some((preparation) => preparation.notes.length > 0) ? <div className="mt-4 space-y-4">{suggestionsByPreparation.map((preparation) => preparation.notes.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-3">{preparation.notes.map((note, index) => <li key={index} className="rounded-lg bg-[#F7F9F5] p-3"><div className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</div><button type="button" onClick={() => addImprovementToNotes(preparation.id, note)} disabled={(cookingMethods[preparation.id] ?? "").includes(note)} className="ml-4 mt-2 text-[10px] font-semibold text-[#315B49] underline underline-offset-4 disabled:text-[#87958A] disabled:no-underline">{(cookingMethods[preparation.id] ?? "").includes(note) ? "Added to cooking notes" : "Add to cooking notes"}</button></li>)}</ul></div> : null)}</div> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
                 </section>
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
-                  <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("quantity")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit details</button></div>
+                  <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("ingredients")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit ingredients</button></div>
                   <div className="mt-3 space-y-3">{preparationItems.map((preparation) => <div key={preparation.id}><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><p className="mt-1 text-xs text-[#718477]">Intended use: {preparation.intendedUse === "single_occasion" ? "One eating occasion" : preparation.intendedUse === "extended_use" ? "More than one occasion" : preparation.intendedUse === "undecided" ? "Not decided" : "Not specified"}</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#526B5A]">{cookingMethods[preparation.id] || "No method preference added."}</p></div>)}</div>
                   {preparationItems.some((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] || ingredientDetailsByPreparation[preparation.id]) && <div className="mt-4 space-y-3 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{preparationItems.map((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] || ingredientDetailsByPreparation[preparation.id] ? <div key={preparation.id}><p className="font-semibold">{preparation.name}</p>{ingredientDetailsByPreparation[preparation.id] && <p className="mt-1">Ingredient details: {ingredientDetailsByPreparation[preparation.id]}</p>}{sodiumUseByPreparation[preparation.id] && <p className="mt-1">Seasoning notes: {sodiumUseByPreparation[preparation.id]}</p>}{cookingFatByPreparation[preparation.id] && <p className="mt-1">Cooking fat: {cookingFatByPreparation[preparation.id]}</p>}</div> : null)}</div>}
                   <p className="mt-4 text-xs leading-5 text-[#87958A]">These fields record the amounts you choose to use. Ahuva does not prescribe how much you should eat or how large your serving should be. Verified cooking guidance can be added later; this preview does not guess recipe measurements or nutrition values.</p>
