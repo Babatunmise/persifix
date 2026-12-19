@@ -1,7 +1,7 @@
 const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = (value, max) => typeof value === "string" && value.trim().length > 0 && value.length <= max;
 const isOptionalText = (value, max) => value === undefined || value === null || (typeof value === "string" && value.length <= max);
-const ALLOWED_ROOT = new Set(["consent", "description", "mode", "action", "preparations", "mealIngredients", "conversation"]);
+const ALLOWED_ROOT = new Set(["consent", "description", "mode", "action", "preparations", "mealIngredients", "mealContext", "conversation"]);
 const ALLOWED_PREPARATION = new Set(["id", "name", "quantityContext", "cookingMethod", "ingredientDetails", "cookingSteps", "sodiumUse", "cookingFat"]);
 const ALLOWED_INGREDIENT = new Set(["name", "amount", "preparationState"]);
 const ALLOWED_TURN = new Set(["role", "content"]);
@@ -65,6 +65,16 @@ export function normalizeCookingAssistantRequest(value) {
     });
   }
 
+  const rawMealContext = value.mealContext ?? {};
+  if (!isRecord(rawMealContext) || Object.keys(rawMealContext).some((key) => !["ingredientDetails", "cookingFat"].includes(key)) ||
+      !isOptionalText(rawMealContext.ingredientDetails, 800) || !isOptionalText(rawMealContext.cookingFat, 240)) {
+    return { ok: false, reason: "invalid_meal_context" };
+  }
+  const mealContext = {
+    ingredientDetails: (rawMealContext.ingredientDetails ?? "").trim(),
+    cookingFat: (rawMealContext.cookingFat ?? "").trim(),
+  };
+
   if (!Array.isArray(value.conversation) || value.conversation.length > 8) return { ok: false, reason: "invalid_conversation" };
   const conversation = [];
   for (const turn of value.conversation) {
@@ -82,6 +92,7 @@ export function normalizeCookingAssistantRequest(value) {
       action: value.action,
       preparations,
       mealIngredients,
+      mealContext,
       conversation,
     },
   };
