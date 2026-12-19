@@ -118,7 +118,7 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
   const knownIngredients = Array.isArray(options.mealIngredients) ? options.mealIngredients : [];
   const guidance = [];
   const seen = new Set();
-  let clarificationCount = questions.length;
+  const clarificationQuestions = [...questions];
 
   for (let index = 0; index < rawGuidance.length; index += 1) {
     const item = rawGuidance[index];
@@ -131,7 +131,7 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
     if (!Array.isArray(itemQuestions) || itemQuestions.length > 1 || itemQuestions.some((question) => !isText(question, 300)) ||
         (item.status === "needs_clarification" && itemQuestions.length !== 1) ||
         (item.status === "ready" && itemQuestions.length !== 0)) return { ok: false, reason: "invalid_preparation_questions" };
-    clarificationCount += itemQuestions.length;
+    clarificationQuestions.push(...itemQuestions);
     const itemRecommendations = item.recommendations ?? [];
     if (!Array.isArray(itemRecommendations) || itemRecommendations.length > 3 || itemRecommendations.some((entry) => !isRecord(entry) || Object.keys(entry).some((key) => !["title", "detail"].includes(key)) || !isText(entry.title, 120) || !isText(entry.detail, 400))) return { ok: false, reason: "invalid_preparation_recommendations" };
 
@@ -172,7 +172,7 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
     });
   }
 
-  if (clarificationCount > 1) return { ok: false, reason: "too_many_clarification_questions" };
+  if (new Set(clarificationQuestions.map((question) => question.trim().toLocaleLowerCase())).size > 1) return { ok: false, reason: "too_many_clarification_questions" };
   const narrative = [value.assistantMessage, interpretation, ...questions, ...recommendations.flatMap((item) => [item.title, item.detail]),
     ...guidance.flatMap((item) => [item.assistantMessage, ...item.questions, ...item.recommendations.flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation] : [])])].join(" ");
   if (RESPONSE_RESTRICTED.test(narrative)) return { ok: false, reason: "unreviewed_health_or_safety_claim" };
