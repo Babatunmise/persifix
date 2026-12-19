@@ -244,3 +244,16 @@ Continue to record actual evidence, including failures and corrective commits. D
 - The latest code after warning cleanup still requires a fresh Vercel build result and completed CI run.
 
 The full test suite pass and the failed repository-wide lint run are both preserved as separate facts. Do not report the entire pipeline as green until the scoped rerun passes.
+
+
+## 13. Dedicated CI result (19 December 2026)
+
+- GitHub Actions run #9, ID `50545871853`, on commit `d51418f38a309a8f63e7cdfb82b6b151c3d6819a`: **success**.
+- Dependency installation: passed.
+- Full Ahuva Node test suite: passed.
+- ESLint on the changed Ahuva files: passed.
+- TypeScript check: passed.
+- The earlier repository-wide lint failure remains documented as unrelated baseline errors; the dedicated workflow now scopes lint to the files changed in this workstream.
+- After this successful run, two more response-contract tests were added to ensure a preparation-specific clarification exactly matches the top-level question. A fresh run #15, ID `50545961511`, was queued for commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98`.
+
+Vercel Preview for commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98` was still building at the time of this entry. Browser/device QA and founder acceptance remain outstanding.
