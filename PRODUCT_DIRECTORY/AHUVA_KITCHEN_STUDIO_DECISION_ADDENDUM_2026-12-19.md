@@ -87,3 +87,21 @@ On 19 December 2026, the Cooking UI was revised to reduce forced intake:
 Code branch: `feature/ahuva-kitchen-studio-v2`. Latest commit at documentation time: `149f24f0d8f7ab6984fde783e54469f516ebc9e9`.
 
 **Not yet verified:** successful Vercel build for the latest commit, automated CI, authenticated mobile/browser flow, and founder acceptance. Earlier intermediate Preview build attempts included a failed build caused by a JSX interpolation typo; that typo was corrected in the subsequent commit. The latest deployment is queued/building and must be checked before presenting it as usable. PR #18 remains draft and unmerged. No Production deployment, merge, DeepSeek activation, or external provider request was made.
+
+
+## Implementation checkpoint — simplified quantity, guidance and workspace pages (19 December 2026)
+
+**Status: implemented on feature branch; automated validation passed; founder/browser acceptance pending.**
+
+This checkpoint supersedes the earlier note above that optional batch scaling remains a workspace tool.
+
+- Removed the preparation “intended use” / lifecycle question from the active Cooking journey, its UI handlers, and saved-draft data model. The retired lifecycle stage is no longer accepted for new drafts.
+- Removed the confusing “Scale your own recipe” workspace panel and its active scaling state/handlers. The user is not asked to scale a recipe.
+- Replaced the old batch-only quantity step with two simple per-preparation context fields: the total amount the user is making and the amount they expect to eat. Familiar household descriptions are accepted; estimates are sufficient. This context is saved locally and included in the future assistant request payload.
+- After any genuinely material clarification, the flow continues to quantity context and then opens Ahuva’s guidance first.
+- Split the former long workspace into separate destinations: **Ahuva’s guidance**, **Ingredients**, **Shopping list**, **Cooking sequence**, and **Cooking notes**. The old technical meal-workspace sidebar is hidden while using these pages. Cooking notes are editable on their own page.
+- Removed the AI-disabled placeholder panel from the workspace. This does not mean AI is enabled; external AI remains disabled and no provider request has been made.
+
+**Validation:** latest feature-branch commit at this checkpoint: `37546ed6622b38dc48f6b4d48af05a04f5382650`. GitHub Actions run [#191](https://github.com/Babatunmise/persifix/actions/runs/50541151544) passed the Ahuva test suite, ESLint, TypeScript and Next.js production build. Vercel Preview deployment `dpl_BB62LQvHwSmQYgMrCtgizCBkpiYu` is READY for this commit: https://persifix-hq0gqihg3-babatunmises-projects.vercel.app/kitchen/cooking/short-term .
+
+**Still not verified:** authenticated browser/mobile interaction, visual usability of the five-page navigation, end-to-end relationship between total batch and personal eating amount, and founder acceptance. AI integration remains a later, separately approved step; the current backend assistant contract still needs to be aligned with the new quantity context before AI is enabled. PR #18 remains draft/unmerged. No Production deployment or provider activation occurred.
