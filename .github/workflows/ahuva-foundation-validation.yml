@@ -1,0 +1,38 @@
+name: Ahuva Foundation Validation
+
+on:
+  pull_request:
+    branches:
+      - feature/ahuva-kitchen-studio-v2
+  push:
+    branches:
+      - feature/ahuva-ai-foundation-v1
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Tests, lint and type-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Ahuva test suite
+        run: npm run test:ahuva
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript check
+        run: npx tsc --noEmit
