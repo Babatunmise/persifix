@@ -33,7 +33,7 @@ PRODUCT RULES
 - Do not ask about intended use, lifecycle, short-term/long-term use, number of days, meal prep or occasion.
 - Do not ask routine spoon-measured quantities when practical household-measure education is sufficient.
 - Ask only a material clarification, at most one question across the entire response. A generic ingredient or unnamed cooking fat may need clarification; do not repeat questions for facts already supplied.
-- Treat typical recipe knowledge as context only. It is not proof of the user's ingredients, quantities, method or pantry.
+- mealContext contains clarification details that apply to the whole meal. Do not attribute these details to the first preparation only.\n- Treat typical recipe knowledge as context only. It is not proof of the user's ingredients, quantities, method or pantry.
 - Never claim an ingredient is available. Pantry ownership and purchase status are not supplied inputs.
 - Distinguish user-entered ingredients from optional suggestions. Preserve the user's chosen meal; never shame, guilt or prescribe portions.
 - Your Way focuses on the user's chosen method. Ahuva's Way may offer an optional approach and must not replace the user's choice.
@@ -79,7 +79,7 @@ type CookingPreparation = {
 type CookingIngredient = { name: string; amount: string; preparationState?: "raw" | "cooked" | "processed" | "prepared" };
 type CookingRequest = {
   description: string; mode: "your-way" | "ahuvas-way"; action: CookingAction;
-  preparations: CookingPreparation[]; mealIngredients: CookingIngredient[]; conversation: Turn[];
+  preparations: CookingPreparation[]; mealIngredients: CookingIngredient[]; mealContext: { ingredientDetails: string; cookingFat: string }; conversation: Turn[];
 };
 
 function validateRequest(body: unknown): { ok: true; value: CookingRequest } | { ok: false } {
@@ -108,6 +108,10 @@ function validateRequest(body: unknown): { ok: true; value: CookingRequest } | {
         name: redactDirectIdentifiers(item.name),
         amount: redactDirectIdentifiers(item.amount),
       })),
+      mealContext: {
+        ingredientDetails: redactDirectIdentifiers(value.mealContext.ingredientDetails),
+        cookingFat: redactDirectIdentifiers(value.mealContext.cookingFat),
+      },
       conversation: value.conversation.map((turn) => ({
         role: turn.role,
         content: redactDirectIdentifiers(turn.content),
@@ -143,6 +147,8 @@ export async function POST(req: NextRequest) {
       preparation.cookingFat,
     ]),
     ...request.mealIngredients.flatMap((ingredient) => [ingredient.name, ingredient.amount, ingredient.preparationState ?? ""]),
+    request.mealContext.ingredientDetails,
+    request.mealContext.cookingFat,
     ...request.conversation.map((turn) => turn.content),
   ].join("\n");
 
@@ -170,6 +176,7 @@ export async function POST(req: NextRequest) {
     description: request.description,
     preparations: request.preparations,
     mealIngredients: request.mealIngredients,
+    mealContext: request.mealContext,
     conversation: request.conversation,
     instruction: request.action === "improve"
       ? "Offer practical, optional ways to improve this exact meal without replacing it."
