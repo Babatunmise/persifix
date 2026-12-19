@@ -6,6 +6,7 @@ import { supabase } from "@/supabase";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
+import { parseMealIngredientList } from "@/lib/ahuva/meal-ingredient-list.mjs";
 import { splitCookingQuantityContext } from "@/lib/ahuva/cooking-quantity-context.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { buildShoppingListText } from "@/lib/ahuva/shopping-list.mjs";
@@ -415,10 +416,7 @@ export default function AhuvaKitchenStudio() {
     // The user supplies one free-form, meal-wide list. Ahuva receives the full
     // meal description alongside it and can interpret which ingredients belong
     // to which preparation; users are never required to label lines by dish.
-    const names = ingredientDraft
-      .split(/[,;\n]+/)
-      .map((value) => value.trim().replace(/^[•*-]\s*/, ""))
-      .filter(Boolean);
+    const names = parseMealIngredientList(ingredientDraft);
     if (!names.length) return;
     setIngredients((current) => {
       const next = [...current];
