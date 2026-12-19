@@ -407,37 +407,24 @@ export default function AhuvaKitchenStudio() {
 
   function addIngredient(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    const lines = ingredientDraft.split(/\n/).map((line) => line.trim()).filter(Boolean);
-    if (!lines.length) return;
-    const grouped: Array<{ preparationId: string; name: string }> = [];
-    for (const line of lines) {
-      let preparationId = preparationItems[0]?.id;
-      let ingredientText = line;
-      if (preparationItems.length > 1) {
-        const separator = line.indexOf(":");
-        const label = separator >= 0 ? line.slice(0, separator).trim().toLocaleLowerCase() : "";
-        const matchedPreparation = preparationItems.find((item) => item.name.trim().toLocaleLowerCase() === label);
-        if (!matchedPreparation) {
-          setSaveNotice("For several dishes, put the dish name before a colon on each line, then list its ingredients. Example: Rice: rice, onions, oil.");
-          return;
-        }
-        preparationId = matchedPreparation.id;
-        ingredientText = line.slice(separator + 1);
-      }
-      if (!preparationId) {
-        setSaveNotice("Add a preparation before entering its ingredients.");
-        return;
-      }
-      for (const name of ingredientText.split(/[,;]/).map((value) => value.trim()).filter(Boolean)) {
-        grouped.push({ preparationId, name });
-      }
+    const preparationId = preparationItems[0]?.id;
+    if (!preparationId) {
+      setSaveNotice("Add your meal first, then enter its ingredients.");
+      return;
     }
-    if (!grouped.length) return;
+    // The user supplies one free-form, meal-wide list. Ahuva receives the full
+    // meal description alongside it and can interpret which ingredients belong
+    // to which preparation; users are never required to label lines by dish.
+    const names = ingredientDraft
+      .split(/[,;\n]+/)
+      .map((value) => value.trim().replace(/^[•*-]\s*/, ""))
+      .filter(Boolean);
+    if (!names.length) return;
     setIngredients((current) => {
       const next = [...current];
-      for (const item of grouped) {
-        if (!next.some((existing) => existing.preparationId === item.preparationId && existing.name.toLocaleLowerCase() === item.name.toLocaleLowerCase())) {
-          next.push({ id: Number.parseInt(makeId(), 36), preparationId: item.preparationId, name: item.name, amount: "", unit: "", availability: "undecided" });
+      for (const name of names) {
+        if (!next.some((existing) => existing.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId, name, amount: "", unit: "", availability: "undecided" });
         }
       }
       return next;
@@ -711,13 +698,13 @@ export default function AhuvaKitchenStudio() {
                 </div>
                 <form onSubmit={addIngredient} className="mt-5">
                   <label htmlFor="ahuva-ingredients" className="block text-sm font-semibold">Which ingredients will you use?</label>
-                  <p className="mt-1 text-xs leading-5 text-[#718477]">Add ingredients for the whole meal in one place. For multiple dishes, put each dish on its own line: dish name, colon, then its ingredients. If an ingredient is too general to assess, Ahuva will ask only for the detail that matters.</p>
-                  {preparationItems.length > 1 && <p className="mt-3 rounded-lg bg-[#F5F8F2] px-3 py-2 text-xs leading-5 text-[#526B5A]">Example: {preparationItems[0]?.name}: ingredient one, ingredient two. {preparationItems[1]?.name}: ingredient three, ingredient four.</p>}
-                  <textarea id="ahuva-ingredients" autoFocus rows={5} value={ingredientDraft} onChange={(event) => { setIngredientDraft(event.target.value); setSaveNotice(""); }} placeholder={preparationItems.length > 1 ? preparationItems.map((item) => item.name + ": ").join("\n") : "Tomatoes, garlic, onions, cooking oil, herbs..."} className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+                  <p className="mt-1 text-xs leading-5 text-[#718477]">Write your ingredients however you like. Use a long list, commas, separate lines or bullet points. Ahuva will consider the list alongside your meal and work out what needs clarifying.</p>
+                  
+                  <textarea id="ahuva-ingredients" autoFocus rows={5} value={ingredientDraft} onChange={(event) => { setIngredientDraft(event.target.value); setSaveNotice(""); }} placeholder={"Rice, tomatoes, onions, chicken, garlic, cooking oil, pepper, seasoning..."} className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                   {saveNotice && <p role="alert" className="mt-3 rounded-lg bg-[#FFF4E8] px-3 py-2 text-xs leading-5 text-[#8A5635]">{saveNotice}</p>}
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
                 </form>
-                {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients added to each preparation</p><div className="mt-3 space-y-3">{preparationItems.map((preparation) => {
+                {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients you entered</p><div className="mt-3 space-y-3">{preparationItems.map((preparation) => {
                   const group = ingredients.filter((item) => item.preparationId === preparation.id);
                   if (!group.length) return null;
                   return <div key={preparation.id} className="rounded-xl bg-[#F5F8F2] p-3"><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><div className="mt-2 flex flex-wrap gap-2">{group.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#315B49]"><span className="min-w-0"><span className="block">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><button type="button" aria-label={"Remove " + item.name + " from " + preparation.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>;
