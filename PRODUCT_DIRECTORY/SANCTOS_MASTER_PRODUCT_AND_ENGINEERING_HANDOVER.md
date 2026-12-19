@@ -1,3 +1,58 @@
+# Next product priority — Context-aware self-care intelligence (19 December 2026)
+
+**Founder-approved sequencing: NEXT PRIORITY AFTER AHUVA IS COMPLETED.** This is not the current first priority. Finish the Ahuva build, testing and founder acceptance first. Once Ahuva is complete, context-aware self-care intelligence becomes the next product-development priority. Keep this item visible and do not allow it to displace Ahuva work.
+
+## Strategic direction
+
+Evolve Sanctos into a coherent, context-aware self-care system. Recommendations across nutrition/cooking, movement, sleep/recovery and medication safety should reflect the individual's health context, circumstances, preferences, goals and progress. Personalisation must be coordinated across the experience, not implemented as isolated recommendations.
+
+**Core principle:** Every recommendation must be appropriate to the person's health context, circumstances, objectives and current stage of progress.
+
+## Shared intelligence architecture — proposed design
+
+1. **Personal health context:** relevant measurements (including height, weight, BMI and, where appropriate, waist measures), cardiovascular indicators, medical history, medication context, lifestyle, preferences, access/resources and user-agreed goals. Track whether information is measured, self-reported, estimated or unknown.
+2. **Clinical rules engine:** explicit, reviewed rules for appropriateness, contraindications, escalation and safety. Do not let a generative model invent clinical rules.
+3. **Personalisation engine:** translate context into coordinated recommendations across the product.
+4. **Behaviour engine:** identify realistic, user-agreed next habits and introduce them progressively.
+5. **Progress engine:** use trends, feedback, adherence and changing circumstances to adapt future recommendations.
+
+AI may assist with language understanding, explanation and conversational delivery. Deterministic logic and clinically governed rules must control calculations and safety-critical decisions. Apply data minimisation, consent and clear user controls.
+
+## Cross-product implications
+
+- **Ahuva / nutrition and cooking:** assess cardiovascular suitability, energy balance where relevant, nutritional adequacy, portions, preferences, culture, budget and available ingredients. Where a user agrees to weight management, support gradual sustainable changes without stigma. Do not infer a weight-loss goal from BMI alone or impose unnecessary restriction on someone at a healthy weight.
+- **Movement / Body:** adapt activity to baseline capacity, goals, symptoms, mobility, medical restrictions and progress.
+- **Mind / Restoration:** account for sleep, stress, fatigue and recovery, including their interactions with eating and activity.
+- **Essentials / medication and health context:** account for relevant conditions, medication effects and contraindications; never independently change medication or override clinician instructions.
+- **Home and daily actions:** coordinate recommendations so they reinforce rather than contradict one another.
+
+## Progressive behaviour change
+
+Establish a baseline, agree on a manageable first change, reinforce consistency, review barriers and outcomes, and adjust pace based on the individual. Evaluate health multidimensionally; weight change is not the only measure of success. Support must be consensual and non-shaming.
+
+## Safeguards
+
+BMI is one screening measure, not a complete clinical assessment or sole decision-maker. Consider central adiposity measures where appropriate and account for BMI limitations. Do not automatically prescribe weight loss. Underweight, pregnancy, eating-disorder risk, frailty and significant medical conditions require different handling and potentially professional assessment. Recommendations must be evidence-based, uncertainty-aware and appropriately reviewed.
+
+## Proposed implementation sequence after Ahuva
+
+1. Define and validate the shared personal health context and data model.
+2. Map clinical rules, safety boundaries, consent and privacy requirements.
+3. Make Ahuva meal understanding and cooking guidance context-aware.
+4. Add context-aware movement recommendations.
+5. Integrate sleep, recovery and medication considerations.
+6. Connect feedback and progress to continuous adaptation.
+7. Test representative user contexts, edge cases and safety scenarios before release.
+
+## Governance and status
+
+- **Priority sequencing: FOUNDER-APPROVED.** Ahuva remains the immediate active priority; this work starts after Ahuva is completed and accepted.
+- **Product/technical design: PROPOSED.** This is a strategic direction for discovery and specification, not blanket approval to implement every feature.
+- No clinical rules, weight-loss targets, automated interventions, expanded data collection, provider activation, spending, deployment or release are authorised by this note.
+- Before implementation, define acceptance criteria, evidence requirements, clinical review, privacy/security controls and measurable user outcomes.
+
+---
+
 # Sanctos reshape foundation — approved information architecture (15 December 2026)
 
 **Status:** Founder-approved product-structure foundation for the lean reshape. This approves the high-level navigation and capability grouping only. It does not approve detailed feature scope, technical implementation, migrations, provider changes, deployment, spending or release.
