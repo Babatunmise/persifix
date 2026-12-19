@@ -143,10 +143,11 @@ export default function AhuvaKitchenStudio() {
   const [saveNotice, setSaveNotice] = useState("");
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
-  const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
+  const mealSuggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
   const shoppingListText = useMemo(() => buildShoppingListText(preparationItems, ingredients), [ingredients, preparationItems]);
-  const clarificationQueue = useMemo(() => preparationItems.flatMap((preparation) => {
-    const preparationIngredients = ingredients.filter((item) => item.preparationId === preparation.id);
+  const clarificationOwnerId = preparationItems[0]?.id ?? "";
+  const clarificationQueue = useMemo(() => {
+    if (!clarificationOwnerId) return [];
     const questions: Array<{
       id: string;
       preparationId: string;
@@ -154,22 +155,23 @@ export default function AhuvaKitchenStudio() {
       type: "ingredient" | "sodium" | "fat";
       ingredientClarifications?: Array<{ name: string; prompt: string }>;
     }> = [];
-    const ingredientClarifications = getIngredientClarifications(preparationIngredients);
+    const ingredientClarifications = getIngredientClarifications(ingredients);
     if (ingredientClarifications.length) questions.push({
-      id: preparation.id + ":ingredient",
-      preparationId: preparation.id,
-      preparationName: preparation.name,
+      id: "meal:ingredient",
+      preparationId: clarificationOwnerId,
+      preparationName: "Your meal",
       type: "ingredient",
       ingredientClarifications,
     });
-    if (hasGenericCookingFat({ ingredients: preparationIngredients, cookingFat: "" })) questions.push({
-      id: preparation.id + ":fat",
-      preparationId: preparation.id,
-      preparationName: preparation.name,
+    const hasFatAnswer = Object.values(cookingFatByPreparation).some((value) => value.trim());
+    if (!hasFatAnswer && hasGenericCookingFat({ ingredients, cookingFat: "" })) questions.push({
+      id: "meal:fat",
+      preparationId: clarificationOwnerId,
+      preparationName: "Your meal",
       type: "fat",
     });
     return questions;
-  }), [ingredients, preparationItems]);
+  }, [ingredients, clarificationOwnerId, cookingFatByPreparation]);
   const currentClarification = clarificationQueue[clarificationIndex] ?? null;
 
   function isClarificationAnswered(question: (typeof clarificationQueue)[number]) {
@@ -701,11 +703,7 @@ export default function AhuvaKitchenStudio() {
                   {saveNotice && <p role="alert" className="mt-3 rounded-lg bg-[#FFF4E8] px-3 py-2 text-xs leading-5 text-[#8A5635]">{saveNotice}</p>}
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
                 </form>
-                {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients you entered</p><div className="mt-3 space-y-3">{preparationItems.map((preparation) => {
-                  const group = ingredients.filter((item) => item.preparationId === preparation.id);
-                  if (!group.length) return null;
-                  return <div key={preparation.id} className="rounded-xl bg-[#F5F8F2] p-3"><p className="text-xs font-semibold text-[#315B49]">{preparation.name}</p><div className="mt-2 flex flex-wrap gap-2">{group.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs text-[#315B49]"><span className="min-w-0"><span className="block">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><button type="button" aria-label={"Remove " + item.name + " from " + preparation.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>;
-                })}</div></div>}
+                {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients you entered · {ingredients.length}</p><div className="mt-3 flex flex-wrap gap-2">{ingredients.map((item) => <span key={item.id} className="inline-flex items-center gap-2 rounded-xl bg-[#F5F8F2] px-3 py-2 text-xs text-[#315B49]"><span className="min-w-0"><span className="block">{item.name}</span><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><button type="button" aria-label={"Remove " + item.name} onClick={() => removeIngredient(item.id)} className="text-[#718477]">×</button></span>)}</div></div>}
                 <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("meal")} className="text-sm text-[#718477] underline underline-offset-4">Edit meal</button><button type="button" onClick={continueFromIngredients} disabled={!ingredients.length} className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">Continue <span aria-hidden="true">→</span></button></div>
               </div>
             )}
@@ -714,7 +712,7 @@ export default function AhuvaKitchenStudio() {
               <form onSubmit={continueClarification} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s clarification · {clarificationIndex + 1} of {clarificationQueue.length}</p>
                 <div className="mt-4 rounded-xl bg-[#F5F8F2] p-4">
-                  <p className="text-xs font-semibold text-[#718477]">For this preparation</p>
+                  <p className="text-xs font-semibold text-[#718477]">For this meal</p>
                   <p className="mt-1 text-sm font-semibold text-[#315B49]">{currentClarification.preparationName}</p>
                 </div>
                 {currentClarification.type === "ingredient" && (
@@ -733,7 +731,7 @@ export default function AhuvaKitchenStudio() {
                 )}
                 {currentClarification.type === "fat" && (
                   <div className="mt-5">
-                    <label htmlFor="ahuva-cooking-fat" className="block text-sm font-semibold">Which cooking oil or fat do you use for this preparation?</label>
+                    <label htmlFor="ahuva-cooking-fat" className="block text-sm font-semibold">Which cooking oil or fat do you use for this meal?</label>
                     <p className="mt-1 text-xs leading-5 text-[#718477]">Name the one you use, such as palm, groundnut, sunflower or olive oil.</p>
                     <input id="ahuva-cooking-fat" autoFocus value={cookingFatByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => setCookingFatByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value }))} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
                   </div>
@@ -776,35 +774,27 @@ export default function AhuvaKitchenStudio() {
                 <nav aria-label="Meal workspace pages" className="flex flex-wrap gap-2 rounded-2xl border border-[#E8ECE5] bg-white p-3">{([{id:"guidance",label:"Ahuva’s guidance"},{id:"ingredients",label:"Ingredients"},{id:"shopping",label:"Shopping list"},{id:"sequence",label:"Cooking sequence"},{id:"notes",label:"Cooking notes"}] as const).map((item) => <button key={item.id} type="button" onClick={() => setWorkspacePage(item.id)} aria-current={workspacePage === item.id ? "page" : undefined} className={"rounded-full px-3 py-2 text-xs font-semibold " + (workspacePage === item.id ? "bg-[#183D30] text-white" : "bg-[#F5F8F2] text-[#526B5A]")}>{item.label}</button>)}</nav>
                 {workspacePage === "ingredients" && (
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your confirmed ingredients</p>
-                  <h3 className="mt-2 font-serif text-2xl">Each dish, kept in its place.</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#718477]">Enter the amount and unit you actually use for each preparation. A shared ingredient can have a different measurement in each dish. These are your measurements, not prescribed portions.</p>
-                  <div className="mt-5 space-y-4">
-                    {preparationItems.map((preparation) => {
-                      const group = ingredients.filter((item) => item.preparationId === preparation.id);
-                      return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
-                        <div className="flex items-center justify-between gap-3"><input aria-label={"Preparation name for " + preparation.name} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-1 text-sm font-semibold text-[#315B49] outline-none focus:border-[#DCE4DA]" /><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
-                        
-                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" />{item.amountSource === "scaled_from_user_recipe" && <span className="text-[9px] text-[#718477]">Scaled from {item.previousAmount || "your previous amount"}</span>}<select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
-                        <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(preparation.id); }} className="mt-4 flex gap-2"><input aria-label={"Add ingredient to " + preparation.name} value={workspaceIngredientDrafts[preparation.id] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add another ingredient" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[preparation.id] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
-                      </div>;
-                    })}
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your meal ingredients</p>
+                  <h3 className="mt-2 font-serif text-2xl">Everything in one list.</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">These are the ingredients you entered for the complete meal. Ahuva will only associate an ingredient with a particular preparation when that relationship is clear.</p>
+                  <div className="mt-5 space-y-3">
+                    {ingredients.map((item) => <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#E8ECE5] p-3">
+                      <span className="min-w-0 flex-1"><input aria-label={"Ingredient name: " + item.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span>
+                      <div className="flex w-40 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" /><select aria-label={"Unit for " + item.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div>
+                      <button type="button" onClick={() => removeIngredient(item.id)} aria-label={"Remove " + item.name} className="px-1 text-[#87958A]">×</button>
+                    </div>)}
                   </div>
+                  <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(clarificationOwnerId); }} className="mt-4 flex gap-2"><input aria-label="Add ingredient to this meal" value={workspaceIngredientDrafts[clarificationOwnerId] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [clarificationOwnerId]: event.target.value }))} placeholder="Add ingredients to this meal" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[clarificationOwnerId] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
                 </section>
               )}
                 
                 {workspacePage === "shopping" && (
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Shopping list</p>
-                  <h3 className="mt-2 font-serif text-2xl">Only what you still need.</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#718477]">All ingredients for this meal, grouped by preparation. Check what you already have before shopping; you do not need to label every ingredient in advance.</p>
+                  <h3 className="mt-2 font-serif text-2xl">Your complete ingredient list.</h3>
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">All ingredients entered for this meal appear here. Check what you already have before shopping; you do not need to label pantry status or assign ingredients to individual dishes.</p>
                   <div className="mt-3 flex justify-end"><button type="button" onClick={copyShoppingList} disabled={!shoppingListText} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Copy ingredient list</button></div>
-                  {ingredients.length ? (
-                    <div className="mt-4 space-y-4">{preparationItems.map((preparation) => {
-                      const items = ingredients.filter((item) => item.preparationId === preparation.id);
-                      return items.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-2">{items.map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm text-[#526B5A]"><span>{item.name}</span><span className="shrink-0 text-xs text-[#718477]">{item.amount && item.unit ? item.amount + " " + item.unit : item.amount || item.unit || "Amount not set"}</span></li>)}</ul></div> : null;
-                    })}</div>
-                  ) : <p className="mt-3 text-sm text-[#718477]">Add ingredients to see your list here.</p>}
+                  {ingredients.length ? <ul className="mt-4 space-y-2">{ingredients.map((item) => <li key={item.id} className="flex justify-between gap-3 rounded-lg bg-[#F7F9F5] px-3 py-2 text-sm text-[#526B5A]"><span>{item.name}</span><span className="shrink-0 text-xs text-[#718477]">{item.amount && item.unit ? item.amount + " " + item.unit : item.amount || item.unit || "Amount not set"}</span></li>)}</ul> : <p className="mt-3 text-sm text-[#718477]">Add ingredients to see your list here.</p>}
                 </section>
               )}
                 {workspacePage === "sequence" && (
@@ -827,7 +817,7 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Ahuva’s guidance</p>
                   <h3 className="mt-2 font-serif text-2xl">Make this meal work better for your heart.</h3><p className="mt-2 text-xs leading-5 text-[#718477]">Practical suggestions based on the ingredients you listed. Use what fits your meal, cooking style and budget; you remain in control.</p>
-                  {suggestionsByPreparation.some((preparation) => preparation.notes.length > 0) ? <div className="mt-4 space-y-4">{suggestionsByPreparation.map((preparation) => preparation.notes.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-3">{preparation.notes.map((note, index) => <li key={index} className="rounded-lg bg-[#F7F9F5] p-3"><div className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</div><button type="button" onClick={() => addImprovementToNotes(preparation.id, note)} disabled={(cookingMethods[preparation.id] ?? "").includes(note)} className="ml-4 mt-2 text-[10px] font-semibold text-[#315B49] underline underline-offset-4 disabled:text-[#87958A] disabled:no-underline">{(cookingMethods[preparation.id] ?? "").includes(note) ? "Added to cooking notes" : "Add to cooking notes"}</button></li>)}</ul></div> : null)}</div> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
+                  {mealSuggestions.length ? <ul className="mt-4 space-y-3">{mealSuggestions.map((note, index) => <li key={index} className="rounded-lg bg-[#F7F9F5] p-3"><div className="flex gap-3 text-sm leading-6 text-[#526B5A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789780]" />{note}</div><button type="button" onClick={() => addImprovementToNotes(clarificationOwnerId, note)} disabled={(cookingMethods[clarificationOwnerId] ?? "").includes(note)} className="ml-4 mt-2 text-[10px] font-semibold text-[#315B49] underline underline-offset-4 disabled:text-[#87958A] disabled:no-underline">{(cookingMethods[clarificationOwnerId] ?? "").includes(note) ? "Added to cooking notes" : "Add to cooking notes"}</button></li>)}</ul> : <p className="mt-3 text-sm leading-6 text-[#718477]">No ingredient-specific suggestion is triggered by the names entered. Ahuva will not invent changes; you can review or edit your ingredients below.</p>}
                 </section>
               )}
                 {workspacePage === "notes" && (
@@ -848,7 +838,7 @@ export default function AhuvaKitchenStudio() {
           <div className="flex items-center justify-between"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#718477]">Meal workspace</p><span className="rounded-full bg-[#EEF3EA] px-2.5 py-1 text-[10px] font-semibold text-[#526B5A]">{stage === "meal" ? "Starting" : stage === "review" ? "Review" : stage === "ingredients" ? "Ingredients" : stage === "clarify" ? "Clarifying" : stage === "quantity" ? "Quantity" : stage === "workspace" ? "Workspace" : "In progress"}</span></div>
           <h3 className="mt-3 font-serif text-2xl">{meal.trim() || "Your meal will appear here"}</h3>
           {meal.trim() && preparations.length > 1 && <div className="mt-3"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Preparations identified</p><ul className="mt-2 space-y-1 text-sm text-[#526B5A]">{preparations.map((name, index) => <li key={index}>{index + 1}. {name}</li>)}</ul></div>}{stage === "workspace" && <button type="button" onClick={() => setStage("ingredients")} className="mt-3 text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit preparations</button>}
-          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Ingredients · {ingredients.length}</p>{preparationItems.map((preparation) => { const count = ingredients.filter((item) => item.preparationId === preparation.id).length; return <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="shrink-0 text-[#87958A]">{count}</span></p>; })}</div>
+          <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Meal ingredients · {ingredients.length}</p><p className="mt-2 text-xs text-[#526B5A]">One complete list</p></div>
           <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#87958A]">Amount to prepare</p>{preparationItems.map((preparation) => <p key={preparation.id} className="mt-2 flex justify-between gap-2 text-xs text-[#526B5A]"><span>{preparation.name}</span><span className="text-right text-[#718477]">{quantities[preparation.id] || "Not set"}</span></p>)}</div>
           <div className="mt-5 rounded-xl bg-[#F5F8F2] p-3 text-xs leading-5 text-[#718477]">You decide what goes into your meal. Ahuva helps you understand your options.</div>
         </aside>
