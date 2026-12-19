@@ -89,10 +89,10 @@ export function normalizeCookingAssistantRequest(value) {
 
 
 const RESPONSE_KEYS = new Set(["status", "assistantMessage", "interpretation", "questions", "recommendations", "preparationGuidance", "plan"]);
-const RESPONSE_RESTRICTED = /\\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\\b|\\b(?:heart[- ]healthy|blood[- ]pressure[- ]friendly|bp[- ]friendly|low[- ]sodium|low[- ]salt)\\b|\\b(?:supports?|improves?|benefits?|promotes?)\\s+(?:your\\s+)?(?:heart|cardiovascular)\\s+health\\b|\\b(?:good|better|best|healthier|safe|suitable|beneficial)\\s+for\\s+(?:(?:people|someone|those)\\s+with\\s+)?(?:your\\s+)?(?:blood pressure|hypertension|cholesterol|heart health|cardiovascular health)\\b|\\b\\d+(?:\\.\\d+)?\\s?(?:mg|mcg|µg|mmol|kcal)\\b|\\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\\b/i;
-const RESPONSE_MEASURED = /\\b(?:\\d+(?:[.,]\\d+)?(?:\\/\\d+)?|½|¼|¾|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half(?: a)?|quarter(?: a)?)\\s*(?:kg|g|mg|ml|l|cups?|tablespoons?|tbsp|teaspoons?|tsp|pinches?|dashes?|handfuls?|cloves?|bulbs?|pieces?|cubes?|ladles?|splashes?)\\b/gi;
-const normalizeName = (value) => String(value ?? "").toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
-const normalizeAmount = (value) => String(value ?? "").toLocaleLowerCase().replace(/[½]/g, "1/2").replace(/[¼]/g, "1/4").replace(/[¾]/g, "3/4").replace(/\\s+/g, " ").replace(/\\bcups?\\b/g, "cup").replace(/\\btablespoons?\\b|\\btbsp\\b/g, "tbsp").replace(/\\bteaspoons?\\b|\\btsp\\b/g, "tsp").replace(/\\bgrams?\\b/g, "g").replace(/\\bkilograms?\\b/g, "kg").replace(/\\bmillilit(?:er|re)s?\\b/g, "ml").replace(/\\blit(?:er|re)s?\\b/g, "l").trim();
+const RESPONSE_RESTRICTED = /\b(?:lowers?|reduces?|treats?|prevents?|cures?|controls?)\s+(?:blood pressure|hypertension|cholesterol|heart disease|cardiovascular disease)\b|\b(?:heart[- ]healthy|blood[- ]pressure[- ]friendly|bp[- ]friendly|low[- ]sodium|low[- ]salt)\b|\b(?:supports?|improves?|benefits?|promotes?)\s+(?:your\s+)?(?:heart|cardiovascular)\s+health\b|\b(?:good|better|best|healthier|safe|suitable|beneficial)\s+for\s+(?:(?:people|someone|those)\s+with\s+)?(?:your\s+)?(?:blood pressure|hypertension|cholesterol|heart health|cardiovascular health)\b|\b\d+(?:\.\d+)?\s?(?:mg|mcg|µg|mmol|kcal)\b|\b(?:internal temperature|safe to eat|food safety|refrigerat(?:e|ion)|storage instructions|leftovers)\b/i;
+const RESPONSE_MEASURED = /\b(?:\d+(?:[.,]\d+)?(?:\/\d+)?|½|¼|¾|a|an|one|two|three|four|five|six|seven|eight|nine|ten|half(?: a)?|quarter(?: a)?)\s*(?:kg|g|mg|ml|l|cups?|tablespoons?|tbsp|teaspoons?|tsp|pinches?|dashes?|handfuls?|cloves?|bulbs?|pieces?|cubes?|ladles?|splashes?)\b/gi;
+const normalizeName = (value) => String(value ?? "").toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const normalizeAmount = (value) => String(value ?? "").toLocaleLowerCase().replace(/[½]/g, "1/2").replace(/[¼]/g, "1/4").replace(/[¾]/g, "3/4").replace(/\s+/g, " ").replace(/\bcups?\b/g, "cup").replace(/\btablespoons?\b|\btbsp\b/g, "tbsp").replace(/\bteaspoons?\b|\btsp\b/g, "tsp").replace(/\bgrams?\b/g, "g").replace(/\bkilograms?\b/g, "kg").replace(/\bmillilit(?:er|re)s?\b/g, "ml").replace(/\blit(?:er|re)s?\b/g, "l").trim();
 
 /**
  * Validate model output against the V2 request context. Ingredient names may
@@ -177,7 +177,7 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
     ...guidance.flatMap((item) => [item.assistantMessage, ...item.questions, ...item.recommendations.flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation] : [])])].join(" ");
   if (RESPONSE_RESTRICTED.test(narrative)) return { ok: false, reason: "unreviewed_health_or_safety_claim" };
   if ([...narrative.matchAll(new RegExp(RESPONSE_MEASURED.source, "gi"))].length) return { ok: false, reason: "unverified_quantity_in_response" };
-  if (/\\b\\d+\\s*(?:minutes?|mins?|hours?|hrs?|°\\s?[cf]|degrees?\\s*[cf]?)\\b/i.test(narrative)) return { ok: false, reason: "unverified_cooking_time_or_temperature" };
+  if (/\b\d+\s*(?:minutes?|mins?|hours?|hrs?|°\s?[cf]|degrees?\s*[cf]?)\b/i.test(narrative)) return { ok: false, reason: "unverified_cooking_time_or_temperature" };
 
   return {
     ok: true,
