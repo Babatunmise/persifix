@@ -24,7 +24,6 @@ type AssistantPlan = { batchSize: string; preparation: string[]; ingredients: As
 type PreparationGuidance = {
   preparationId: string;
   preparationName: string;
-  intendedUse: "single_occasion" | "extended_use" | "undecided";
   status: "ready" | "needs_clarification";
   assistantMessage: string;
   questions: string[];
@@ -391,7 +390,6 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
-    setScalePlans((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
@@ -455,22 +453,6 @@ export default function AhuvaKitchenStudio() {
       return next;
     });
     setWorkspaceIngredientDrafts((current) => ({ ...current, [preparationId]: "" }));
-  }
-
-  function applyScaledAmounts(preparationId: string) {
-    const entry = scalingByPreparation.find((item) => item.id === preparationId);
-    if (!entry || entry.factor === null || !entry.supportedCount) return;
-    setIngredients((current) => current.map((item) => {
-      if (item.preparationId !== preparationId) return item;
-      const scaled = scaleIngredientAmount(item.amount, entry.factor as number, understandIngredient(item.name).category);
-      return scaled.supported ? { ...item, previousAmount: item.amount, amount: scaled.value, amountSource: "scaled_from_user_recipe" } : item;
-    }));
-    setQuantities((current) => ({ ...current, [preparationId]: entry.plan.targetBatch + " " + entry.plan.unit }));
-    setScalePlans((current) => ({
-      ...current,
-      [preparationId]: { ...entry.plan, originalBatch: entry.plan.targetBatch, targetBatch: "" },
-    }));
-    setSaveNotice("Numeric ingredient amounts were scaled. Descriptive amounts were left unchanged for you to adjust.");
   }
 
   function updateIngredient(id: number, patch: Partial<Ingredient>) {
@@ -594,7 +576,8 @@ export default function AhuvaKitchenStudio() {
     setWorkspaceIngredientDrafts({});
     setSelectedPreparationId("");
     setQuantities({});
-    setScalePlans({});
+    setEatingAmounts({});
+    setWorkspacePage("guidance");
     setCookingMethods({});
     setCookingSteps([]);
     setStepDraft("");
