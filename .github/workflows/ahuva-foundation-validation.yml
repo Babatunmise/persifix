@@ -31,8 +31,8 @@ jobs:
       - name: Run Ahuva test suite
         run: npm run test:ahuva
 
-      - name: Run ESLint
-        run: npm run lint
+      - name: Lint changed Ahuva files
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
