@@ -431,18 +431,38 @@ export default function AhuvaKitchenStudio() {
 
   function addIngredient(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
-    const values = ingredientDraft.split(/[,;\n]/).map((value) => value.trim()).filter(Boolean);
-    if (!values.length) return;
+    const lines = ingredientDraft.split(/\n/).map((line) => line.trim()).filter(Boolean);
+    if (!lines.length) return;
+    const grouped: Array<{ preparationId: string; name: string }> = [];
+    for (const line of lines) {
+      let preparation = preparationItems[0];
+      let ingredientText = line;
+      if (preparationItems.length > 1) {
+        const separator = line.indexOf(":");
+        const label = separator >= 0 ? line.slice(0, separator).trim().toLocaleLowerCase() : "";
+        preparation = preparationItems.find((item) => item.name.trim().toLocaleLowerCase() === label);
+        if (!preparation) {
+          setSaveNotice("For several dishes, put the dish name before a colon on each line, then list its ingredients. Example: Rice: rice, onions, oil.");
+          return;
+        }
+        ingredientText = line.slice(separator + 1);
+      }
+      for (const name of ingredientText.split(/[,;]/).map((value) => value.trim()).filter(Boolean)) {
+        grouped.push({ preparationId: preparation.id, name });
+      }
+    }
+    if (!grouped.length) return;
     setIngredients((current) => {
       const next = [...current];
-      for (const value of values) {
-        if (!next.some((item) => item.preparationId === activePreparationId && item.name.toLowerCase() === value.toLowerCase())) {
-          next.push({ id: Number.parseInt(makeId(), 36), preparationId: activePreparationId, name: value, amount: "", unit: "", availability: "undecided" });
+      for (const item of grouped) {
+        if (!next.some((existing) => existing.preparationId === item.preparationId && existing.name.toLocaleLowerCase() === item.name.toLocaleLowerCase())) {
+          next.push({ id: Number.parseInt(makeId(), 36), preparationId: item.preparationId, name: item.name, amount: "", unit: "", availability: "undecided" });
         }
       }
       return next;
     });
     setIngredientDraft("");
+    setSaveNotice("");
   }
 
   function addWorkspaceIngredient(preparationId: string) {
@@ -722,19 +742,9 @@ export default function AhuvaKitchenStudio() {
                 </div>
                 <form onSubmit={addIngredient} className="mt-5">
                   <label htmlFor="ahuva-ingredients" className="block text-sm font-semibold">Which ingredients will you use?</label>
-                  <p className="mt-1 text-xs leading-5 text-[#718477]">Separate ingredients with commas, semicolons or new lines. Add what you have or intend to buy.</p>
-                  {preparationItems.length > 1 ? (
-                    <div className="mt-4">
-                      <label htmlFor="ahuva-preparation" className="block text-xs font-semibold text-[#526B5A]">Add ingredients to this preparation</label>
-                      <select id="ahuva-preparation" value={activePreparationId} onChange={(event) => setSelectedPreparationId(event.target.value)} className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm outline-none focus:border-[#789780]">
-                        {preparationItems.map((preparation) => <option key={preparation.id} value={preparation.id}>{preparation.name}</option>)}
-                      </select>
-                      <p className="mt-2 text-xs leading-5 text-[#87958A]">Add each ingredient to the dish it belongs to. If an ingredient is used in two dishes, add it to each one so their amounts can be handled separately.</p>
-                    </div>
-                  ) : (
-                    <p className="mt-3 rounded-lg bg-[#F5F8F2] px-3 py-2 text-xs text-[#526B5A]">Ingredients for: {preparationItems[0]?.name || meal}</p>
-                  )}
-                  <textarea id="ahuva-ingredients" autoFocus rows={4} value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} placeholder="Tomatoes, garlic, onions, olive oil, herbs..." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780]" />
+                  <p className="mt-1 text-xs leading-5 text-[#718477]">Add ingredients for the whole meal in one place. For multiple dishes, put each dish on its own line: dish name, colon, then its ingredients.</p>
+                  {preparationItems.length > 1 && <p className="mt-3 rounded-lg bg-[#F5F8F2] px-3 py-2 text-xs leading-5 text-[#526B5A]">Example: {preparationItems[0]?.name{'}'}: ingredient one, ingredient two. {preparationItems[1]?.name{'}'}: ingredient three, ingredient four.</p>}
+                  <textarea id="ahuva-ingredients" autoFocus rows={5} value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} placeholder={preparationItems.length > 1 ? preparationItems.map((item) => item.name + ": ").join("\n") : "Tomatoes, garlic, onions, cooking oil, herbs..."} className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
                 </form>
                 {ingredients.length > 0 && <div className="mt-5 border-t border-[#E8ECE5] pt-4"><p className="text-xs font-semibold text-[#526B5A]">Ingredients added to each preparation</p><div className="mt-3 space-y-3">{preparationItems.map((preparation) => {
