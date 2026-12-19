@@ -62,6 +62,18 @@ test("asks focused questions for generic ingredient labels", () => {
   );
 });
 
+test("clarifies broad ingredient groups without questioning specific ingredients", () => {
+  assert.deepEqual(
+    getIngredientClarifications([{ name: "vegetables" }, { name: "greens" }, { name: "spices" }, { name: "sauce" }]),
+    [
+      { name: "vegetables", prompt: "Which vegetables are you planning to use?" },
+      { name: "greens", prompt: "Which leafy greens are you using?" },
+      { name: "spices", prompt: "Which spices or seasoning blend do you mean?" },
+      { name: "sauce", prompt: "What sauce are you using, and what is in it?" },
+    ],
+  );
+});
+
 test("does not repeat a clarification for duplicate generic ingredient names", () => {
   assert.equal(
     getIngredientClarifications([{ name: "fish" }, { name: "Fish" }]).length,
