@@ -101,3 +101,78 @@ test("does not mutate the caller's free-form ingredient values", () => {
   normalizeCookingAssistantRequest(input);
   assert.deepEqual(input, before);
 });
+
+
+import { normalizeCookingAssistantV2Response } from "./cooking-assistant-v2-contract.mjs";
+
+const responseReady = (overrides = {}) => ({
+  status: "ready",
+  assistantMessage: "I understand the meal you want to prepare.",
+  interpretation: "Jollof rice with vegetable soup.",
+  questions: [],
+  recommendations: [{ title: "Keep your method", detail: "We can work with the ingredients you listed." }],
+  preparationGuidance: [
+    { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Keep the rice preparation as you described.", questions: [], recommendations: [], plan: { quantityContext: "A medium pot for four; I'll eat one plate.", preparation: ["Follow your chosen stovetop method."], ingredients: [{ name: "Rice", amount: "3 cups", availability: "missing" }] } },
+    { preparationId: "soup-1", preparationName: "Vegetable soup", status: "ready", assistantMessage: "Keep the soup preparation separate.", questions: [], recommendations: [], plan: { quantityContext: "A small pot; I'll have one bowl.", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Spinach", amount: "", availability: "optional" }] } },
+  ],
+  plan: null,
+  ...overrides,
+});
+const responseOptions = {
+  requirePlan: true,
+  expectedPreparations: [
+    { id: "rice-1", name: "Jollof rice", quantityContext: "A medium pot for four; I'll eat one plate." },
+    { id: "soup-1", name: "Vegetable soup", quantityContext: "A small pot; I'll have one bowl." },
+  ],
+  mealIngredients: [{ name: "Rice", amount: "3 cups" }, { name: "Spinach", amount: "" }, { name: "Tomatoes", amount: "" }],
+};
+
+test("validates meal-wide ingredient references and exact preparation identity", () => {
+  const result = normalizeCookingAssistantV2Response(responseReady(), responseOptions);
+  assert.equal(result.ok, true);
+  assert.equal(result.value.preparationGuidance.length, 2);
+  assert.equal(result.value.preparationGuidance[0].plan.quantityContext, responseOptions.expectedPreparations[0].quantityContext);
+});
+
+test("rejects legacy lifecycle fields in model output", () => {
+  const output = responseReady();
+  output.preparationGuidance[0].intendedUse = "single_occasion";
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "invalid_preparation_guidance_item" });
+});
+
+test("rejects model-invented ingredient amounts", () => {
+  const output = responseReady();
+  output.preparationGuidance[0].plan.ingredients[0].amount = "4 cups";
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "unverified_ingredient_amount" });
+});
+
+test("rejects ingredient names absent from the meal-wide list", () => {
+  const output = responseReady();
+  output.preparationGuidance[0].plan.ingredients[0].name = "Butter";
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "ingredient_not_in_meal_list" });
+});
+
+test("rejects invented or altered quantity context", () => {
+  const output = responseReady();
+  output.preparationGuidance[0].plan.quantityContext = "Four large servings";
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "invalid_preparation_plan" });
+});
+
+test("allows only one material clarification across the whole response", () => {
+  const output = responseReady({
+    status: "needs_clarification",
+    questions: ["Which fish do you mean?"],
+    preparationGuidance: [
+      { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Rice context understood.", questions: [], recommendations: [], plan: null },
+      { preparationId: "soup-1", preparationName: "Vegetable soup", status: "needs_clarification", assistantMessage: "One detail is needed.", questions: ["Which greens are these?"], recommendations: [], plan: null },
+    ],
+  });
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "too_many_clarification_questions" });
+});
+
+test("rejects unsupported health claims and generated cooking times", () => {
+  const health = responseReady({ assistantMessage: "This meal is heart-healthy." });
+  assert.deepEqual(normalizeCookingAssistantV2Response(health, responseOptions), { ok: false, reason: "unreviewed_health_or_safety_claim" });
+  const time = responseReady({ assistantMessage: "Cook for 20 minutes." });
+  assert.deepEqual(normalizeCookingAssistantV2Response(time, responseOptions), { ok: false, reason: "unverified_cooking_time_or_temperature" });
+});
