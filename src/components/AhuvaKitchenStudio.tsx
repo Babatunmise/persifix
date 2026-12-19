@@ -6,6 +6,7 @@ import { supabase } from "@/supabase";
 import { identifyPreparations } from "@/lib/ahuva/meal-understanding.mjs";
 import { hasGenericCookingFat } from "@/lib/ahuva/clinical-clarification.mjs";
 import { getIngredientClarifications, understandIngredient } from "@/lib/ahuva/ingredient-understanding.mjs";
+import { splitCookingQuantityContext } from "@/lib/ahuva/cooking-quantity-context.mjs";
 import { AHUVA_DRAFT_STORAGE_KEY, createCookingDraft, parseCookingDraft } from "@/lib/ahuva/cooking-draft.mjs";
 import { buildShoppingListText } from "@/lib/ahuva/shopping-list.mjs";
 import { mealUnderstandingErrorMessage } from "@/lib/ahuva/meal-understanding-errors.mjs";
@@ -66,10 +67,10 @@ function improvementNotes(ingredients: Ingredient[]) {
   const names = ingredients.map((item) => item.name.toLowerCase()).join(" ");
   const notes: string[] = [];
   if (/\b(stock cube|bouillon|seasoning cube|salt|soy sauce|fish sauce|miso|ketchup)\b/.test(names)) {
-    notes.push("Check the amount of salty seasonings going into the pot. Where practical, build flavour with onions, garlic, ginger, herbs, spices, citrus or fresh pepper before adding more salty seasoning.");
+    notes.push("If you already have these seasonings, you can still use them—start with less and taste before adding more. If you are shopping, compare lower-sodium options where available. Build flavour with onions, garlic, ginger, herbs, spices, citrus or fresh pepper.");
   }
   if (/\b(oil|vegetable oil|palm oil|butter|margarine|shortening)\b/.test(names)) {
-    notes.push("Consider the type and amount of cooking fat. Use only what the preparation needs, and choose an unsaturated oil where it works for the dish and your budget.");
+    notes.push("If you already have this oil, use only what the dish needs. If you are shopping, consider an unsaturated oil that suits the dish and your budget.");
   }
   if (/\b(sugar|syrup|honey|sweetener)\b/.test(names)) {
     notes.push("If this ingredient is mainly for sweetness, taste as you go and consider whether a little less will still give you the result you want.");
@@ -111,6 +112,7 @@ export default function AhuvaKitchenStudio() {
   const [selectedPreparationId, setSelectedPreparationId] = useState("");
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [eatingAmounts, setEatingAmounts] = useState<Record<string, string>>({});
+  const [quantityContextByPreparation, setQuantityContextByPreparation] = useState<Record<string, string>>({});
   const [workspacePage, setWorkspacePage] = useState<"guidance" | "ingredients" | "shopping" | "sequence" | "notes">("guidance");
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
@@ -199,6 +201,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => retainedIds.has(item.preparationId)));
     setCookingMethods(retainKeys);
     setQuantities(retainKeys);
+    setQuantityContextByPreparation(retainKeys);
     setSodiumUseByPreparation(retainKeys);
     setCookingFatByPreparation(retainKeys);
     setIngredientDetailsByPreparation(retainKeys);
@@ -390,6 +393,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
+    setQuantityContextByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
@@ -507,7 +511,7 @@ export default function AhuvaKitchenStudio() {
   function saveCurrentDraft() {
     const draft = createCookingDraft({
       meal, stage, preparationItems, ingredients, ingredientDraft, workspaceIngredientDrafts, selectedPreparationId,
-      quantities, eatingAmounts, cookingMethods, cookingSteps, stepDraft, stepPreparationId, clarificationIndex,
+      quantities, eatingAmounts, quantityContextByPreparation, cookingMethods, cookingSteps, stepDraft, stepPreparationId, clarificationIndex,
       sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation,
     }, new Date().toISOString());
     if (!draft) {
@@ -543,6 +547,7 @@ export default function AhuvaKitchenStudio() {
       setSelectedPreparationId(data.selectedPreparationId);
       setQuantities(data.quantities);
       setEatingAmounts(data.eatingAmounts ?? {});
+      setQuantityContextByPreparation(data.quantityContextByPreparation ?? {});
 
       setCookingMethods(data.cookingMethods);
       setCookingSteps(data.cookingSteps);
@@ -577,6 +582,7 @@ export default function AhuvaKitchenStudio() {
     setSelectedPreparationId("");
     setQuantities({});
     setEatingAmounts({});
+    setQuantityContextByPreparation({});
     setWorkspacePage("guidance");
     setCookingMethods({});
     setCookingSteps([]);
@@ -703,7 +709,7 @@ export default function AhuvaKitchenStudio() {
                 </div>
                 <form onSubmit={addIngredient} className="mt-5">
                   <label htmlFor="ahuva-ingredients" className="block text-sm font-semibold">Which ingredients will you use?</label>
-                  <p className="mt-1 text-xs leading-5 text-[#718477]">Add ingredients for the whole meal in one place. For multiple dishes, put each dish on its own line: dish name, colon, then its ingredients.</p>
+                  <p className="mt-1 text-xs leading-5 text-[#718477]">Add ingredients for the whole meal in one place. For multiple dishes, put each dish on its own line: dish name, colon, then its ingredients. If an ingredient is too general to assess, Ahuva will ask only for the detail that matters.</p>
                   {preparationItems.length > 1 && <p className="mt-3 rounded-lg bg-[#F5F8F2] px-3 py-2 text-xs leading-5 text-[#526B5A]">Example: {preparationItems[0]?.name}: ingredient one, ingredient two. {preparationItems[1]?.name}: ingredient three, ingredient four.</p>}
                   <textarea id="ahuva-ingredients" autoFocus rows={5} value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} placeholder={preparationItems.length > 1 ? preparationItems.map((item) => item.name + ": ").join("\n") : "Tomatoes, garlic, onions, cooking oil, herbs..."} className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                   <div className="mt-3 flex justify-end"><button type="submit" disabled={!ingredientDraft.trim()} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add ingredients</button></div>
@@ -761,10 +767,19 @@ export default function AhuvaKitchenStudio() {
 
             {stage === "quantity" && (
               <form onSubmit={(event) => { event.preventDefault(); setWorkspacePage("guidance"); setStage("workspace"); }} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
-                <p className="block text-sm font-semibold">How much are you making, and how much do you plan to eat?</p>
-                <p className="mt-1 text-xs leading-5 text-[#718477]">Describe the amount in the way that makes sense in your kitchen: cups, a small pot, a family pot or another familiar measure. This helps Ahuva relate the ingredients in the whole preparation to the amount you expect to eat. Estimates in familiar household measures are fine.</p>
-                <div className="mt-4 space-y-3">{preparationItems.map((preparation, index) => <div key={preparation.id}><label htmlFor={"ahuva-quantity-" + preparation.id} className="block text-xs font-semibold text-[#526B5A]">{preparation.name}</label><input id={"ahuva-quantity-" + preparation.id} autoFocus={index === 0} value={quantities[preparation.id] ?? ""} onChange={(event) => setQuantities((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. 4 cups, a medium pot, or 6 pieces" className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" /></div>)}</div>
-                <div className="mt-5 space-y-3">{preparationItems.map((preparation) => <div key={preparation.id}><label htmlFor={"ahuva-eating-" + preparation.id} className="block text-xs font-semibold text-[#526B5A]">How much do you expect to eat?</label><input id={"ahuva-eating-" + preparation.id} value={eatingAmounts[preparation.id] ?? ""} onChange={(event) => setEatingAmounts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="e.g. one plate, one cup, two pieces" className="mt-2 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" /></div>)}</div>
+                <p className="block text-sm font-semibold">Tell Ahuva roughly how much you’re making and how much you expect to eat.</p>
+                <p className="mt-1 text-xs leading-5 text-[#718477]">One short description is enough. Use familiar measures or everyday estimates—there is no need to calculate exact amounts.</p>
+                <div className="mt-4 space-y-4">{preparationItems.map((preparation, index) => <div key={preparation.id}>
+                  <label htmlFor={"ahuva-quantity-context-" + preparation.id} className="block text-xs font-semibold text-[#526B5A]">{preparation.name}</label>
+                  <textarea id={"ahuva-quantity-context-" + preparation.id} autoFocus={index === 0} rows={2} value={quantityContextByPreparation[preparation.id] ?? [quantities[preparation.id], eatingAmounts[preparation.id] ? "I’ll eat " + eatingAmounts[preparation.id] : ""].filter(Boolean).join("; ")} onChange={(event) => {
+                    const value = event.target.value;
+                    const parsed = splitCookingQuantityContext(value);
+                    setQuantityContextByPreparation((current) => ({ ...current, [preparation.id]: value }));
+                    setQuantities((current) => ({ ...current, [preparation.id]: parsed.batchSize }));
+                    setEatingAmounts((current) => ({ ...current, [preparation.id]: parsed.eatingAmount }));
+                  }} placeholder="A medium pot for four; I’ll eat one plate." className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm leading-6 outline-none focus:border-[#789780]" />
+                </div>)}</div>
+                <p className="mt-3 text-[11px] leading-5 text-[#87958A]">For example: “A medium pot for four; I’ll eat one plate.” Ahuva will use your estimate as context, not as a prescribed portion.</p>
                 <div className="mt-6 flex items-center justify-between gap-3"><button type="button" onClick={() => setStage("ingredients")} className="text-sm text-[#718477] underline underline-offset-4">Back</button><button type="submit" className="rounded-full bg-[#183D30] px-6 py-3 text-sm font-semibold text-white">Continue to Ahuva’s guidance <span aria-hidden="true">→</span></button></div>
               </form>
             )}
@@ -783,7 +798,7 @@ export default function AhuvaKitchenStudio() {
                       return <div key={preparation.id} className="rounded-xl border border-[#E8ECE5] p-4">
                         <div className="flex items-center justify-between gap-3"><input aria-label={"Preparation name for " + preparation.name} value={preparation.name} onChange={(event) => updatePreparation(preparation.id, event.target.value)} className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-1 text-sm font-semibold text-[#315B49] outline-none focus:border-[#DCE4DA]" /><span className="text-[10px] text-[#87958A]">{group.length} ingredient{group.length === 1 ? "" : "s"}</span></div>
                         
-                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" />{item.amountSource === "scaled_from_user_recipe" && <span className="text-[9px] text-[#718477]">Scaled from {item.previousAmount || "your previous amount"}</span>}<select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select><select aria-label={"Shopping status for " + item.name + " in " + preparation.name} value={item.availability} onChange={(event) => updateIngredient(item.id, { availability: event.target.value as Ingredient["availability"] })} className="mt-2 w-full rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-[11px] outline-none focus:border-[#789780]"><option value="undecided">Shopping: not decided</option><option value="have">Already have</option><option value="buy">Need to buy</option></select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
+                        {group.length ? <ul className="mt-3 space-y-3">{group.map((item) => <li key={item.id} className="flex items-center justify-between gap-3"><span className="min-w-0"><input aria-label={"Ingredient name in " + preparation.name} value={item.name} onChange={(event) => updateIngredient(item.id, { name: event.target.value })} className="block w-full min-w-0 rounded-md border border-transparent bg-transparent py-1 text-sm text-[#526B5A] outline-none focus:border-[#DCE4DA]" /><span className="mt-0.5 block text-[10px] text-[#87958A]">{understandIngredient(item.name).category ?? "Custom ingredient · kept as entered"}</span></span><div className="flex w-44 shrink-0 flex-col gap-1.5"><input aria-label={"Amount of " + item.name + " for " + preparation.name} inputMode="decimal" value={item.amount} onChange={(event) => updateIngredient(item.id, { amount: event.target.value })} placeholder="Amount" className="min-w-0 w-20 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-2 py-2 text-right text-xs outline-none focus:border-[#789780]" />{item.amountSource === "scaled_from_user_recipe" && <span className="text-[9px] text-[#718477]">Scaled from {item.previousAmount || "your previous amount"}</span>}<select aria-label={"Unit for " + item.name + " in " + preparation.name} value={item.unit} onChange={(event) => updateIngredient(item.id, { unit: event.target.value })} className="min-w-0 flex-1 rounded-lg border border-[#E2E9DF] bg-[#FBFCF9] px-1.5 py-2 text-xs outline-none focus:border-[#789780]"><option value="">Unit</option>{AMOUNT_UNITS.map((unit) => <option key={unit} value={unit}>{unit}</option>)}</select></div></li>)}</ul> : <p className="mt-3 text-xs text-[#87958A]">No ingredients added to this preparation yet.</p>}
                         <form onSubmit={(event) => { event.preventDefault(); addWorkspaceIngredient(preparation.id); }} className="mt-4 flex gap-2"><input aria-label={"Add ingredient to " + preparation.name} value={workspaceIngredientDrafts[preparation.id] ?? ""} onChange={(event) => setWorkspaceIngredientDrafts((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add another ingredient" className="min-w-0 flex-1 rounded-lg border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-2 text-xs outline-none focus:border-[#789780]" /><button type="submit" disabled={!(workspaceIngredientDrafts[preparation.id] ?? "").trim()} className="rounded-lg border border-[#AABBAA] px-3 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Add</button></form>
                       </div>;
                     })}
@@ -795,14 +810,14 @@ export default function AhuvaKitchenStudio() {
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Shopping list</p>
                   <h3 className="mt-2 font-serif text-2xl">Only what you still need.</h3>
-                  <p className="mt-2 text-xs leading-5 text-[#718477]">Mark ingredients as already available or needing to be bought. Ahuva keeps the list tied to each preparation and carries over only the amounts you entered.</p>
-                  <div className="mt-3 flex justify-end"><button type="button" onClick={copyShoppingList} disabled={!shoppingListText} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Copy shopping list</button></div>
-                  {ingredients.some((item) => item.availability === "buy") ? (
+                  <p className="mt-2 text-xs leading-5 text-[#718477]">All ingredients for this meal, grouped by preparation. Check what you already have before shopping; you do not need to label every ingredient in advance.</p>
+                  <div className="mt-3 flex justify-end"><button type="button" onClick={copyShoppingList} disabled={!shoppingListText} className="rounded-full border border-[#AABBAA] px-4 py-2 text-xs font-semibold text-[#315B49] disabled:opacity-40">Copy ingredient list</button></div>
+                  {ingredients.length ? (
                     <div className="mt-4 space-y-4">{preparationItems.map((preparation) => {
-                      const needed = ingredients.filter((item) => item.preparationId === preparation.id && item.availability === "buy");
-                      return needed.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-2">{needed.map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm text-[#526B5A]"><span>{item.name}</span><span className="shrink-0 text-xs text-[#718477]">{item.amount && item.unit ? item.amount + " " + item.unit : item.amount || item.unit || "Amount not set"}</span></li>)}</ul></div> : null;
+                      const items = ingredients.filter((item) => item.preparationId === preparation.id);
+                      return items.length ? <div key={preparation.id}><h4 className="text-sm font-semibold text-[#315B49]">{preparation.name}</h4><ul className="mt-2 space-y-2">{items.map((item) => <li key={item.id} className="flex justify-between gap-3 text-sm text-[#526B5A]"><span>{item.name}</span><span className="shrink-0 text-xs text-[#718477]">{item.amount && item.unit ? item.amount + " " + item.unit : item.amount || item.unit || "Amount not set"}</span></li>)}</ul></div> : null;
                     })}</div>
-                  ) : <p className="mt-3 text-sm text-[#718477]">Nothing has been marked as needing to be bought yet. You can update each ingredient above.</p>}
+                  ) : <p className="mt-3 text-sm text-[#718477]">Add ingredients to see your list here.</p>}
                 </section>
               )}
                 {workspacePage === "sequence" && (
