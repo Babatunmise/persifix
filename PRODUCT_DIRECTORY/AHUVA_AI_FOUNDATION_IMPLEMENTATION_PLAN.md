@@ -75,3 +75,38 @@ The response validator in `src/lib/ahuva/cooking-assistant-contract.mjs` still r
 - Tests demonstrate safe, useful advice without invented facts or unsupported health claims.
 - External provider gate remains off until separately approved.
 - No production deployment, merge or release occurs as part of this foundation work.
+
+
+## Progress update — 19 December 2026
+
+### Implemented
+- V2 Cooking request and response contract created in `src/lib/ahuva/cooking-assistant-v2-contract.mjs`.
+- Request schema accepts meal-wide ingredients and raw quantity context, plus meal-wide clarification context.
+- Legacy lifecycle/intended-use, portion, serving and pantry fields are rejected.
+- Response validator preserves preparation identities and quantity notes, checks ingredient membership and supplied amounts, limits clarification and rejects unsupported health/safety claims.
+- Cooking route and system prompt migrated to the V2 contract.
+- Frontend payload, AI controls and response display added behind the existing feature flag.
+- Ingredient and Shopping List views remain meal-wide and unassigned until a preparation association is explicitly supplied or validated.
+- Stale AI output invalidates on relevant meal edits; removing the first preparation preserves the ingredient list.
+- Detailed contract/safety specification and Notion Engineering Log created.
+
+### Validation evidence
+- GitHub Actions run #3 (commit `7e6e960`): 204 Ahuva tests passed; repository-wide lint failed on unrelated Gym/Home baseline errors and three Kitchen Studio warnings.
+- The three Ahuva warnings were removed; workflow lint was narrowed to changed Ahuva files.
+- GitHub Actions run #9 (commit `d51418f`): Ahuva tests, changed-file lint and TypeScript all passed.
+- Two additional clarification-consistency tests were added afterwards.
+- GitHub Actions run #15 (commit `43fbc54`): tests, changed-file lint and TypeScript had all passed their individual steps at last check; final job conclusion was still pending.
+- Vercel Preview for commit `7e6e960` reached READY with application compilation, TypeScript and static page generation passing.
+- Vercel Preview for commit `43fbc54` was still BUILDING at last check.
+
+### Outstanding
+- Confirm final GitHub Actions run #15 conclusion.
+- Confirm Vercel build for the latest code reaches READY.
+- Browser/device QA on the Preview.
+- Implement validated ingredient-to-preparation mapping into the preparation-grouped Shopping List; do not trust the legacy first-preparation anchor.
+- Build the separate Eating Outside service contract.
+- Obtain separate founder approval for provider choice, data handling/retention, credentials, cost limits and external processing.
+- Founder review and acceptance before merge or Production deployment.
+
+### Governance
+The provider gate remains closed. No provider key was added or changed. No real meal data was sent externally. Draft PR #19 remains unmerged. No Production deployment is authorised by this plan.
