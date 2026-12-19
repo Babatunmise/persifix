@@ -122,3 +122,10 @@ Guidance copy now frames salt/seasoning and cooking-fat suggestions around what 
 **Engineering checkpoint:** code changes are on `feature/ahuva-kitchen-studio-v2`. Latest known code commit: `42628b8e9cec5dbe0e6c29a8db177033cf63c574`. New tests cover conversational quantity parsing, saved-draft compatibility, broader generic-ingredient clarifications and complete ingredient-list output. An intermediate CI run (#204) failed on the quantity parser test's old expected value; the expectation was corrected in a later commit. No CI run has yet been confirmed for the latest code commit, so validation is **pending**, not passed.
 
 The existing external AI/provider gates remain closed. No AI provider request, environment change, PR merge, Production deployment or spend was authorised or performed by this refinement.
+
+
+### Preview build verification — 19 December 2026
+
+Vercel Preview deployment `dpl_AHWxAtRbaj3JLvyLLRha5sAw4thV` for code commit `42628b8e9cec5dbe0e6c29a8db177033cf63c574` is **READY**. The Next.js production build compiled successfully and TypeScript completed successfully. This does not establish that the Ahuva test suite or ESLint passed. The only confirmed GitHub Actions run for this refinement is intermediate run #204, which failed on the then-outdated expected value in the quantity parser test; that test was corrected in a later commit. No full CI pass has been confirmed for the latest commit. Authenticated browser/mobile testing and founder acceptance remain outstanding.
+
+Preview route: https://persifix-ct2uwdoid-babatunmises-projects.vercel.app/kitchen/cooking/short-term
