@@ -21,7 +21,7 @@ export function splitCookingQuantityContext(value) {
   const match = /\b(?:i(?:['’]ll| will| plan to| expect to)?\s+)?(?:eat|have)\s+(.+)$/i.exec(text);
   if (match && typeof match.index === "number") {
     return {
-      batchSize: text.slice(0, match.index).replace(/[,;\s]+$/, "").trim(),
+      batchSize: text.slice(0, match.index).replace(/[,;\s]+$/, "").replace(/\s+and$/i, "").trim(),
       eatingAmount: match[1].trim(),
     };
   }
