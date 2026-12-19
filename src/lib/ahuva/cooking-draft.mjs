@@ -5,23 +5,16 @@ const isRecord = (value) => Boolean(value) && typeof value === "object" && !Arra
 const isText = (value, max = 2_000) => typeof value === "string" && value.length <= max;
 const isTextMap = (value) => isRecord(value) && Object.entries(value).length <= 20 &&
   Object.entries(value).every(([key, item]) => isText(key, 100) && isText(item, 2_000));
-const isScalePlanMap = (value) => isRecord(value) && Object.entries(value).length <= 20 &&
-  Object.entries(value).every(([key, plan]) => isText(key, 100) && isRecord(plan) &&
-    isText(plan.originalBatch, 40) && isText(plan.targetBatch, 40) &&
-    ["cup", "pot", "kg", "g", "L", "ml", "piece", "other"].includes(plan.unit));
-
 /**
  * Build a versioned local cooking draft from the current workspace state.
  * The caller supplies the timestamp so this helper remains deterministic.
  */
 export function createCookingDraft(data, savedAt) {
   if (!isRecord(data) || !isText(data.meal, 1_200) || !isText(savedAt, 40)) return null;
-  const stages = ["meal", "review", "ingredients", "clarify", "lifecycle", "quantity", "workspace"];
+  const stages = ["meal", "review", "ingredients", "clarify", "quantity", "workspace"];
   if (!stages.includes(data.stage)) return null;
-  const intendedUses = new Set(["single_occasion", "extended_use", "undecided"]);
   if (!Array.isArray(data.preparationItems) || data.preparationItems.length > 20 ||
-      !data.preparationItems.every((item) => isRecord(item) && isText(item.id, 100) && isText(item.name, 160) &&
-        (item.intendedUse === undefined || item.intendedUse === null || intendedUses.has(item.intendedUse)))) return null;
+      !data.preparationItems.every((item) => isRecord(item) && isText(item.id, 100) && isText(item.name, 160))) return null;
   if (!Array.isArray(data.ingredients) || data.ingredients.length > 200 ||
       !data.ingredients.every((item) => isRecord(item) && Number.isSafeInteger(item.id) &&
         isText(item.preparationId, 100) && isText(item.name, 160) && isText(item.amount, 80) &&
@@ -32,8 +25,7 @@ export function createCookingDraft(data, savedAt) {
   if (!Array.isArray(data.cookingSteps) || data.cookingSteps.length > 200 ||
       !data.cookingSteps.every((item) => isRecord(item) && isText(item.id, 100) &&
         isText(item.preparationId, 100) && isText(item.text, 1_000) && typeof item.done === "boolean")) return null;
-  if (!isScalePlanMap(data.scalePlans)) return null;
-  for (const key of ["quantities", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
+  for (const key of ["quantities", "eatingAmounts", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
     if (!isTextMap(data[key])) return null;
   }
   if (!Number.isSafeInteger(data.clarificationIndex) || data.clarificationIndex < 0 || data.clarificationIndex > 60) return null;
@@ -42,7 +34,7 @@ export function createCookingDraft(data, savedAt) {
 
   const normalizedData = {
     ...data,
-    preparationItems: data.preparationItems.map((item) => ({ ...item, intendedUse: item.intendedUse ?? null })),
+    preparationItems: data.preparationItems.map((item) => ({ id: item.id, name: item.name })),
   };
   return { version: 1, savedAt, data: normalizedData };
 }
