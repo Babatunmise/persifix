@@ -6,6 +6,9 @@ on:
       - feature/ahuva-kitchen-studio-v2
     paths:
       - "src/components/AhuvaKitchenStudio.tsx"
+      - "src/components/AhuvaEatingOut.tsx"
+      - "src/components/AhuvaHome.tsx"
+      - "src/components/AhuvaDestination.tsx"
       - "src/lib/ahuva/**"
       - "src/app/kitchen/cooking/short-term/page.tsx"
       - "package.json"
@@ -40,7 +43,7 @@ jobs:
       - name: Run Ahuva tests
         run: npm run test:ahuva
       - name: Lint Kitchen Studio and Ahuva logic
-        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/lib/ahuva
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/components/AhuvaEatingOut.tsx src/components/AhuvaHome.tsx src/components/AhuvaDestination.tsx src/lib/ahuva
       - name: Type-check
         run: npx tsc --noEmit
       - name: Build
