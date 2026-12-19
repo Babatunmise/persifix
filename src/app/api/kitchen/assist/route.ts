@@ -63,13 +63,13 @@ Return exactly one JSON object and no surrounding prose:
     "plan":null or {
       "quantityContext":"Exact supplied quantityContext or empty string",
       "preparation":["Practical step"],
-      "ingredients":[{"name":"Exact ingredient from meal-wide list","amount":"Exact user-supplied amount or empty string","availability":"missing" or "optional"}]
+      "ingredients":[{"name":"Exact ingredient from meal-wide list","amount":"Exact user-supplied amount or empty string"}]
     }
   }],
   "plan": null
 }
 
-Return exactly one preparationGuidance item for every supplied preparation, in the same order, with exact IDs and names. Do not include intendedUse or any lifecycle field. The plan quantityContext must exactly match the supplied note. Ingredient names in plans must be drawn from the meal-wide list. Never infer pantry availability; use only "missing" or "optional". If any clarification is needed, put exactly one question in the relevant preparationGuidance item (and set that item's plan to null); set top-level status to needs_clarification and questions to contain that same single question. All other preparation items may remain ready. No more than one clarification question across the whole response. A ready item has no questions. Ahuva's Way requires a plan for each ready preparation. Your Way uses plan null unless guided steps were explicitly requested. Maximums: three recommendations at meal level and per preparation, eight preparation steps per plan, thirty ingredient entries per plan. Do not add extra keys.`;
+Return exactly one preparationGuidance item for every supplied preparation, in the same order, with exact IDs and names. Do not include intendedUse or any lifecycle field. The plan quantityContext must exactly match the supplied note. Ingredient names in plans must be drawn from the meal-wide list. Do not output pantry availability or purchase status. If any clarification is needed, put exactly one question in the relevant preparationGuidance item (and set that item's plan to null); set top-level status to needs_clarification and questions to contain that same single question. All other preparation items may remain ready. No more than one clarification question across the whole response. A ready item has no questions. Ahuva's Way requires a plan for each ready preparation. Your Way uses plan null unless guided steps were explicitly requested. Maximums: three recommendations at meal level and per preparation, eight preparation steps per plan, thirty ingredient entries per plan. Do not add extra keys.`;
 
 type CookingAction = "meal_review" | "improve" | "guided_cooking" | "follow_up";
 type CookingPreparation = {
@@ -246,7 +246,7 @@ export async function POST(req: NextRequest) {
       requirePlan,
       expectedPreparations: request.preparations.map(({ id, name, quantityContext }) => ({ id, name, quantityContext })),
       mealIngredients: request.mealIngredients,
-    })
+    });
     if (!normalized.ok) {
       console.error("[ahuva-cooking] response contract rejected", { reason: normalized.reason });
       return jsonError("Ahuva could not validate its cooking response. Please try again.", 502);
