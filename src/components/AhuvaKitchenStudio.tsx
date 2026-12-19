@@ -21,7 +21,7 @@ type AssistantAction = "meal_review" | "improve" | "guided_cooking" | "follow_up
 type AssistantMode = "your-way" | "ahuvas-way";
 type AssistantTurn = { role: "user" | "assistant"; content: string };
 type AssistantRecommendation = { title: string; detail: string };
-type AssistantPlanIngredient = { name: string; amount: string; availability: "missing" | "optional" };
+type AssistantPlanIngredient = { name: string; amount: string };
 type AssistantPlan = { quantityContext: string; preparation: string[]; ingredients: AssistantPlanIngredient[] };
 type PreparationGuidance = {
   preparationId: string;
