@@ -71,3 +71,19 @@ These are product requirements to implement and test, not evidence of existing c
 ## Instructions for incoming assistants and agents
 
 Read this addendum together with the Sanctos Master Product & Engineering Handover and Ahuva Kitchen Studio V2 Preview Acceptance Checklist before making changes. Treat this addendum as the latest founder direction for Ahuva's interaction. Do not interpret it as authorisation to activate AI, merge, deploy to Production, spend money or bypass safety/privacy controls. Distinguish product requirements from implemented behaviour and verified results.
+
+
+## Implementation checkpoint — Kitchen Studio flow revision
+
+**Status: implemented on feature branch; build and founder preview verification pending.**
+
+On 19 December 2026, the Cooking UI was revised to reduce forced intake:
+- The ingredient step now uses one meal-level text entry. For multiple preparations, users group each line under the preparation name (for example, `Rice: rice, onions`). Ingredient names remain associated with the preparation the user labels; the interface does not guess which dish an ingredient belongs to.
+- The main ingredient transition now proceeds through only the clarification queue that remains relevant, then directly to the meal workspace.
+- Routine salt/stock-cube quantity interrogation was removed. Salt guidance is intended for the practical output, not a mandatory quantity questionnaire.
+- The workspace no longer sends the user back to a forced batch-size screen to edit details. Optional batch scaling remains a workspace tool.
+- Oil/fat clarification remains when the entered ingredient is too generic to identify the cooking fat. The user may remain unsure; Ahuva must not guess.
+
+Code branch: `feature/ahuva-kitchen-studio-v2`. Latest commit at documentation time: `149f24f0d8f7ab6984fde783e54469f516ebc9e9`.
+
+**Not yet verified:** successful Vercel build for the latest commit, automated CI, authenticated mobile/browser flow, and founder acceptance. Earlier intermediate Preview build attempts included a failed build caused by a JSX interpolation typo; that typo was corrected in the subsequent commit. The latest deployment is queued/building and must be checked before presenting it as usable. PR #18 remains draft and unmerged. No Production deployment, merge, DeepSeek activation, or external provider request was made.
