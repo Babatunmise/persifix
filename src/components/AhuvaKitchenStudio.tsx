@@ -432,20 +432,25 @@ export default function AhuvaKitchenStudio() {
     if (!lines.length) return;
     const grouped: Array<{ preparationId: string; name: string }> = [];
     for (const line of lines) {
-      let preparation = preparationItems[0];
+      let preparationId = preparationItems[0]?.id;
       let ingredientText = line;
       if (preparationItems.length > 1) {
         const separator = line.indexOf(":");
         const label = separator >= 0 ? line.slice(0, separator).trim().toLocaleLowerCase() : "";
-        preparation = preparationItems.find((item) => item.name.trim().toLocaleLowerCase() === label);
-        if (!preparation) {
+        const matchedPreparation = preparationItems.find((item) => item.name.trim().toLocaleLowerCase() === label);
+        if (!matchedPreparation) {
           setSaveNotice("For several dishes, put the dish name before a colon on each line, then list its ingredients. Example: Rice: rice, onions, oil.");
           return;
         }
+        preparationId = matchedPreparation.id;
         ingredientText = line.slice(separator + 1);
       }
+      if (!preparationId) {
+        setSaveNotice("Add a preparation before entering its ingredients.");
+        return;
+      }
       for (const name of ingredientText.split(/[,;]/).map((value) => value.trim()).filter(Boolean)) {
-        grouped.push({ preparationId: preparation.id, name });
+        grouped.push({ preparationId, name });
       }
     }
     if (!grouped.length) return;
