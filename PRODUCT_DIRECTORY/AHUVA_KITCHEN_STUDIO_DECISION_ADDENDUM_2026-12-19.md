@@ -1,0 +1,73 @@
+# Ahuva Kitchen Studio — founder decision addendum (19 December 2026)
+
+**Decision status:** Founder-directed product requirements. This addendum records the latest interaction decisions. It does not claim these requirements are implemented, tested, accepted, or live.
+
+## Governing experience
+
+Ahuva is an intelligent, global kitchen companion. The user should be able to describe what they are cooking in ordinary language. Ahuva should understand the meal as a whole, recognise distinct dishes/preparations where appropriate, and keep the interaction conversational. The complexity belongs inside Ahuva, not in the user's experience.
+
+## Ingredient collection
+
+- Collect the ingredients for the meal in one simple, consolidated interaction, even when the meal contains multiple dishes.
+- Do not force the user through a separate ingredient form for each dish.
+- Preserve the distinction between dishes internally so guidance can account for each preparation and the meal as a whole.
+- Do not silently invent ingredients or treat likely ingredients as confirmed. Make uncertainty visible and ask only when the missing detail materially changes the guidance.
+
+## Minimal-question policy
+
+Ask a question only when the answer could materially change safety or the usefulness of the guidance.
+
+- Do not routinely ask users to quantify ordinary ingredients that can be addressed through practical household-measure education (for example, teaspoons or tablespoons). Instead, explain useful, proportionate practices in the guidance output, using familiar measures where helpful.
+- Ask about materially relevant variables such as cooking fat/oil when needed. Phrase questions in everyday language and give recognisable examples (for example: “What do you usually cook with — palm oil, vegetable oil, olive oil, or something else?”). This is an example of plain-language phrasing, not a fixed mandatory script or a recommendation that one oil is universally safe.
+- If the user does not know or cannot identify an ingredient, do not guess. Adapt the guidance to the uncertainty and provide safe, practical advice without pretending to know the composition.
+- Do not ask for details merely because the system could collect them. Avoid routine quantity, lifecycle, serving, or preparation questionnaires unless a specific answer is necessary.
+
+## Contextual meal and preparation review
+
+Ahuva should understand the meal's typical ingredients and preparation methods as context, without treating a typical recipe as proof of what this user used. Review the user's stated ingredients and methods, then identify realistic changes that could improve heart-health suitability.
+
+All guidance must remain within the user's actual circumstances and available resources:
+- Use ingredients, equipment, budget and methods the user has or says are accessible.
+- Preserve the meal the user wants to cook, its identity, preferences and practical constraints.
+- Offer achievable modifications; do not make healthier guidance depend on unavailable or unaffordable purchases.
+- Explain what the user can do differently in plain language. Keep suggestions optional and the user in control.
+- Never infer exact amounts, nutrient values, cooking times, temperatures or food-safety assurances without adequate evidence.
+
+## Output expectation
+
+The user describes the meal; Ahuva understands it; it asks only essential questions; it gives concise, practical, contextual guidance on how to prepare that meal more heart-consciously using what the user has. It educates rather than interrogates.
+
+## Engineering and validation implications
+
+These are product requirements to implement and test, not evidence of existing capability:
+1. Rework meal understanding so multiple dishes can be recognised while ingredients are collected together.
+2. Separate internal meal/preparation structure from the user-facing ingredient collection.
+3. Replace routine quantity questioning with education in the guidance output where precise quantities are not necessary.
+4. Implement a relevance threshold for clarifying questions, with plain-language prompts for genuinely material unknowns.
+5. Ensure unknown oil/fat or other material ingredients lead to cautious, useful guidance rather than fabricated identification.
+6. Evaluate preparation methods against the user's stated context and available resources.
+7. Add tests for multi-dish meals, low-friction ingredient capture, unnecessary-question suppression, oil/fat uncertainty, household-measure education, global cuisines and affordability/resource constraints.
+8. Keep all external AI/provider gates closed. No provider activation, request, secret/configuration change, merge, Production deployment, migration or spending is authorised by this addendum.
+
+## Current implementation status at this decision point
+
+- Existing code branch: `feature/ahuva-kitchen-studio-v2`.
+- Draft PR #18 remains unmerged.
+- Latest previously recorded source checkpoint: commit `7a6a265d98bca2038b3b592f93b0da2b4bf144c4`; verify the live branch head before engineering work.
+- The existing simplified manual path and optional clarification work are prior implementation, but the complete conversational, consolidated multi-dish flow described above has **not been verified as implemented**.
+- DeepSeek is not connected for live Ahuva use. Provider approval and data-processing safeguards remain unresolved; do not bypass them.
+- Browser/mobile founder review and acceptance remain outstanding. A deployment being READY is not proof that this interaction works end-to-end.
+
+## Required next sequence
+
+1. Recover the current branch head, PR state, source files, CI and Preview status.
+2. Map the existing implementation against this addendum; preserve useful work and identify the smallest necessary changes.
+3. Propose/implement the interaction refinements on the existing feature branch only.
+4. Add automated tests for the cases above and run full CI.
+5. Present a current, accessible Preview for founder review when deployment quota permits.
+6. Record actual QA results and founder acceptance separately.
+7. Keep the GitHub handover, this decision addendum, the Notion master handover and acceptance checklist aligned after material progress.
+
+## Instructions for incoming assistants and agents
+
+Read this addendum together with the Sanctos Master Product & Engineering Handover and Ahuva Kitchen Studio V2 Preview Acceptance Checklist before making changes. Treat this addendum as the latest founder direction for Ahuva's interaction. Do not interpret it as authorisation to activate AI, merge, deploy to Production, spend money or bypass safety/privacy controls. Distinguish product requirements from implemented behaviour and verified results.
