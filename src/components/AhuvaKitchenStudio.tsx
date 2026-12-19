@@ -113,7 +113,6 @@ export default function AhuvaKitchenStudio() {
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const [eatingAmounts, setEatingAmounts] = useState<Record<string, string>>({});
   const [workspacePage, setWorkspacePage] = useState<"guidance" | "ingredients" | "shopping" | "sequence" | "notes">("guidance");
-  const [scalePlans, setScalePlans] = useState<Record<string, { originalBatch: string; targetBatch: string; unit: string }>>({});
   const [cookingMethods, setCookingMethods] = useState<Record<string, string>>({});
   const [cookingSteps, setCookingSteps] = useState<CookingStep[]>([]);
   const [stepDraft, setStepDraft] = useState("");
@@ -201,7 +200,6 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => retainedIds.has(item.preparationId)));
     setCookingMethods(retainKeys);
     setQuantities(retainKeys);
-    setScalePlans(retainKeys);
     setSodiumUseByPreparation(retainKeys);
     setCookingFatByPreparation(retainKeys);
     setIngredientDetailsByPreparation(retainKeys);
@@ -267,6 +265,7 @@ export default function AhuvaKitchenStudio() {
           id: preparation.id,
           name: preparation.name,
           batchSize: quantities[preparation.id] ?? "",
+          eatingAmount: eatingAmounts[preparation.id] ?? "",
           cookingMethod: cookingMethods[preparation.id] ?? "",
           ingredientDetails: ingredientDetailsByPreparation[preparation.id] ?? "",
           cookingSteps: cookingSteps.filter((step) => step.preparationId === preparation.id).map((step) => step.text),
@@ -526,7 +525,7 @@ export default function AhuvaKitchenStudio() {
   function saveCurrentDraft() {
     const draft = createCookingDraft({
       meal, stage, preparationItems, ingredients, ingredientDraft, workspaceIngredientDrafts, selectedPreparationId,
-      quantities, scalePlans, cookingMethods, cookingSteps, stepDraft, stepPreparationId, clarificationIndex,
+      quantities, eatingAmounts, cookingMethods, cookingSteps, stepDraft, stepPreparationId, clarificationIndex,
       sodiumUseByPreparation, cookingFatByPreparation, ingredientDetailsByPreparation,
     }, new Date().toISOString());
     if (!draft) {
@@ -561,7 +560,8 @@ export default function AhuvaKitchenStudio() {
       setWorkspaceIngredientDrafts(data.workspaceIngredientDrafts);
       setSelectedPreparationId(data.selectedPreparationId);
       setQuantities(data.quantities);
-      setScalePlans(data.scalePlans);
+      setEatingAmounts(data.eatingAmounts ?? {});
+
       setCookingMethods(data.cookingMethods);
       setCookingSteps(data.cookingSteps);
       setStepDraft(data.stepDraft);
