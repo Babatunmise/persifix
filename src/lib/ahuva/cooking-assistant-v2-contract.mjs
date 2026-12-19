@@ -182,7 +182,14 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
     });
   }
 
-  if (new Set(clarificationQuestions.map((question) => question.trim().toLocaleLowerCase())).size > 1) return { ok: false, reason: "too_many_clarification_questions" };
+  const uniqueClarifications = new Set(clarificationQuestions.map((question) => question.trim().toLocaleLowerCase()));
+  if (uniqueClarifications.size > 1) return { ok: false, reason: "too_many_clarification_questions" };
+  if (value.status === "ready" && uniqueClarifications.size > 0) return { ok: false, reason: "ready_response_has_clarification" };
+  if (value.status === "needs_clarification" && questions.length !== 1) return { ok: false, reason: "clarification_question_required" };
+  if (guidance.some((item) => item.questions.length > 0) &&
+      guidance.some((item) => item.questions.some((question) => question.trim().toLocaleLowerCase() !== questions[0]?.trim().toLocaleLowerCase()))) {
+    return { ok: false, reason: "preparation_clarification_mismatch" };
+  }
   const narrative = [value.assistantMessage, interpretation, ...questions, ...recommendations.flatMap((item) => [item.title, item.detail]),
     ...guidance.flatMap((item) => [item.assistantMessage, ...item.questions, ...item.recommendations.flatMap((entry) => [entry.title, entry.detail]), ...(item.plan ? [...item.plan.preparation] : [])])].join(" ");
   if (RESPONSE_RESTRICTED.test(narrative)) return { ok: false, reason: "unreviewed_health_or_safety_claim" };
