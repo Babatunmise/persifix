@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildShoppingListText } from "./shopping-list.mjs";
 
-test("includes only items explicitly marked for purchase", () => {
+test("includes all listed ingredients without asking pantry status", () => {
   const text = buildShoppingListText(
     [{ id: "rice", name: "Jollof rice" }],
     [
@@ -11,7 +11,7 @@ test("includes only items explicitly marked for purchase", () => {
       { preparationId: "rice", name: "Salt", amount: "", unit: "", availability: "undecided" },
     ],
   );
-  assert.equal(text, "Shopping list\n\nJollof rice\n- Rice — 4 cups");
+  assert.equal(text, "Shopping list\n\nJollof rice\n- Rice — 4 cups\n- Onions — 2 pieces\n- Salt — Amount not set");
 });
 
 test("keeps shared ingredients grouped independently by preparation", () => {
@@ -34,9 +34,9 @@ test("shows when the user has not entered an amount", () => {
   assert.match(text, /Ugu — Amount not set/);
 });
 
-test("returns an empty string when nothing needs to be bought", () => {
+test("returns an empty string only when no ingredients were added", () => {
   assert.equal(buildShoppingListText([{ id: "dish", name: "Dish" }], []), "");
-  assert.equal(buildShoppingListText([{ id: "dish", name: "Dish" }], [
+  assert.match(buildShoppingListText([{ id: "dish", name: "Dish" }], [
     { preparationId: "dish", name: "Rice", amount: "2", unit: "cups", availability: "have" },
-  ]), "");
+  ]), /Rice — 2 cups/);
 });
