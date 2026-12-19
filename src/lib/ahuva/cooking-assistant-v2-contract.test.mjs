@@ -189,3 +189,17 @@ test("rejects unknown meal-wide context fields", () => {
   input.mealContext.pantryStatus = "already_shopped";
   assert.deepEqual(normalizeCookingAssistantRequest(input), { ok: false, reason: "invalid_meal_context" });
 });
+
+test("accepts one meal-wide clarification without falsely assigning it to a preparation", () => {
+  const output = responseReady({
+    status: "needs_clarification",
+    questions: ["Which fish do you mean?"],
+    preparationGuidance: [
+      { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Rice context understood.", questions: [], recommendations: [], plan: null },
+      { preparationId: "soup-1", preparationName: "Vegetable soup", status: "ready", assistantMessage: "Soup context understood.", questions: [], recommendations: [], plan: null },
+    ],
+  });
+  const result = normalizeCookingAssistantV2Response(output, responseOptions);
+  assert.equal(result.ok, true);
+  assert.equal(result.value.questions.length, 1);
+});
