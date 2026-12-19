@@ -99,7 +99,7 @@ function validateRequest(body: unknown): { ok: true; value: CookingRequest } | {
         quantityContext: redactDirectIdentifiers(item.quantityContext),
         cookingMethod: redactDirectIdentifiers(item.cookingMethod),
         ingredientDetails: redactDirectIdentifiers(item.ingredientDetails),
-        cookingSteps: item.cookingSteps.map(redactDirectIdentifiers),
+        cookingSteps: item.cookingSteps.map((step) => redactDirectIdentifiers(step)),
         sodiumUse: redactDirectIdentifiers(item.sodiumUse),
         cookingFat: redactDirectIdentifiers(item.cookingFat),
       })),
