@@ -112,8 +112,8 @@ const responseReady = (overrides = {}) => ({
   questions: [],
   recommendations: [{ title: "Keep your method", detail: "We can work with the ingredients you listed." }],
   preparationGuidance: [
-    { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Keep the rice preparation as you described.", questions: [], recommendations: [], plan: { quantityContext: "A medium pot for four; I'll eat one plate.", preparation: ["Follow your chosen stovetop method."], ingredients: [{ name: "Rice", amount: "3 cups", availability: "missing" }] } },
-    { preparationId: "soup-1", preparationName: "Vegetable soup", status: "ready", assistantMessage: "Keep the soup preparation separate.", questions: [], recommendations: [], plan: { quantityContext: "A small pot; I'll have one bowl.", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Spinach", amount: "", availability: "optional" }] } },
+    { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Keep the rice preparation as you described.", questions: [], recommendations: [], plan: { quantityContext: "A medium pot for four; I'll eat one plate.", preparation: ["Follow your chosen stovetop method."], ingredients: [{ name: "Rice", amount: "3 cups" }] } },
+    { preparationId: "soup-1", preparationName: "Vegetable soup", status: "ready", assistantMessage: "Keep the soup preparation separate.", questions: [], recommendations: [], plan: { quantityContext: "A small pot; I'll have one bowl.", preparation: ["Prepare the soup separately."], ingredients: [{ name: "Spinach", amount: "" }] } },
   ],
   plan: null,
   ...overrides,
