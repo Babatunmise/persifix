@@ -5,13 +5,13 @@ import { createCookingDraft, parseCookingDraft } from "./cooking-draft.mjs";
 const validData = {
   meal: "Jollof rice and vegetable soup",
   stage: "workspace",
-  preparationItems: [{ id: "prep-1", name: "Jollof rice", intendedUse: null }],
+  preparationItems: [{ id: "prep-1", name: "Jollof rice" }],
   ingredients: [{ id: 123, preparationId: "prep-1", name: "Rice", amount: "3", unit: "cups", availability: "have" }],
   clarificationIndex: 0,
   ingredientDraft: "",
   selectedPreparationId: "prep-1",
   quantities: { "prep-1": "3 cups" },
-  scalePlans: { "prep-1": { originalBatch: "4", targetBatch: "6", unit: "cup" } },
+  eatingAmounts: { "prep-1": "one plate" },
   workspaceIngredientDrafts: { "prep-1": "" },
   cookingMethods: { "prep-1": "Steam, then simmer" },
   cookingSteps: [{ id: "step-1", preparationId: "prep-1", text: "Wash the rice", done: false }],
@@ -49,39 +49,37 @@ test("rejects drafts that exceed bounded collection sizes", () => {
   assert.equal(createCookingDraft(invalid, "now"), null);
 });
 
-test("preserves explicit intended-use state and normalises older drafts to unknown", () => {
-  const explicit = structuredClone(validData);
-  explicit.preparationItems[0].intendedUse = "extended_use";
-  const saved = createCookingDraft(explicit, "2026-12-17T12:00:00.000Z");
-  assert.equal(parseCookingDraft(JSON.stringify(saved)).data.preparationItems[0].intendedUse, "extended_use");
-
-  const older = createCookingDraft(validData, "2026-12-17T12:00:00.000Z");
-  assert.equal(parseCookingDraft(JSON.stringify(older)).data.preparationItems[0].intendedUse, null);
+test("persists the amount the user expects to eat", () => {
+  const draft = createCookingDraft(validData, "2026-12-19T12:00:00.000Z");
+  assert.equal(parseCookingDraft(JSON.stringify(draft)).data.eatingAmounts["prep-1"], "one plate");
 });
 
-test("rejects unsupported intended-use values in saved drafts", () => {
+test("accepts older saved drafts without eating amounts", () => {
+  const older = structuredClone(validData);
+  delete older.eatingAmounts;
+  const draft = createCookingDraft(older, "2026-12-19T12:00:00.000Z");
+  assert.deepEqual(parseCookingDraft(JSON.stringify(draft)).data.eatingAmounts, {});
+});
+
+test("removes obsolete intended-use metadata from restored preparations", () => {
+  const legacy = structuredClone(validData);
+  legacy.preparationItems[0].intendedUse = "extended_use";
+  const draft = createCookingDraft(legacy, "2026-12-19T12:00:00.000Z");
+  assert.deepEqual(parseCookingDraft(JSON.stringify(draft)).data.preparationItems[0], {
+    id: "prep-1",
+    name: "Jollof rice",
+  });
+});
+
+test("does not accept the removed preparation-lifecycle stage", () => {
+  const legacy = { ...validData, stage: "lifecycle" };
+  assert.equal(createCookingDraft(legacy, "2026-12-19T12:00:00.000Z"), null);
+});
+
+test("rejects malformed eating-amount data", () => {
   const invalid = structuredClone(validData);
-  invalid.preparationItems[0].intendedUse = "large_batch";
+  invalid.eatingAmounts["prep-1"] = 42;
   assert.equal(createCookingDraft(invalid, "now"), null);
-});
-
-test("accepts a saved draft paused at the preparation lifecycle question", () => {
-  const paused = { ...validData, stage: "lifecycle" };
-  assert.equal(createCookingDraft(paused, "2026-12-17T12:00:00.000Z").data.stage, "lifecycle");
-});
-
-test("preserves explicit preparation lifecycle choices and lifecycle stage", () => {
-  const data = structuredClone(validData);
-  data.stage = "lifecycle";
-  data.preparationItems[0].intendedUse = "extended_use";
-  const draft = createCookingDraft(data, "now");
-  assert.equal(draft.data.preparationItems[0].intendedUse, "extended_use");
-});
-
-test("rejects unsupported preparation lifecycle values", () => {
-  const data = structuredClone(validData);
-  data.preparationItems[0].intendedUse = "safe_for_three_days";
-  assert.equal(createCookingDraft(data, "now"), null);
 });
 
 test("preserves provenance for scaled ingredient amounts in local drafts", () => {
