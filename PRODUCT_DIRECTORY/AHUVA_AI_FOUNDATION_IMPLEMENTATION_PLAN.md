@@ -110,3 +110,15 @@ The response validator in `src/lib/ahuva/cooking-assistant-contract.mjs` still r
 
 ### Governance
 The provider gate remains closed. No provider key was added or changed. No real meal data was sent externally. Draft PR #19 remains unmerged. No Production deployment is authorised by this plan.
+
+
+### Latest validation result
+
+GitHub Actions run #15 (`50545961511`) on commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98` completed successfully:
+- Ahuva Node tests: passed, including the new clarification-consistency tests.
+- ESLint on changed Ahuva files: passed.
+- TypeScript: passed.
+
+Vercel Preview deployment `dpl_A96mADbvscqEiJsAnxAKcaSbC2Xj` for the same commit reached READY. Application compilation, TypeScript and static page generation passed. Interactive browser behaviour remains unverified.
+
+The automated foundation validation is green for commit `43fbc54`. Do not mark the product accepted or release-ready: browser/device QA, ingredient-to-preparation assignment mapping, Eating Outside service implementation, provider approval and founder acceptance remain outstanding.
