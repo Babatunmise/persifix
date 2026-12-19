@@ -11,7 +11,7 @@ test("splits a conversational quantity note with a semicolon", () => {
 
 test("understands a natural sentence without a semicolon", () => {
   assert.deepEqual(splitCookingQuantityContext("I’m making six pieces and I’ll have two"), {
-    batchSize: "I’m making six pieces and",
+    batchSize: "I’m making six pieces",
     eatingAmount: "two",
   });
 });
