@@ -201,7 +201,7 @@ export default function AhuvaKitchenStudio() {
     const retainKeys = <T,>(current: Record<string, T>) => Object.fromEntries(Object.entries(current).filter(([id]) => retainedIds.has(id))) as Record<string, T>;
 
     setPreparationItems(next);
-    setIngredients((current) => current.filter((item) => retainedIds.has(item.preparationId)));
+    setIngredients((current) => current.map((item) => retainedIds.has(item.preparationId) ? item : { ...item, preparationId: next[0]?.id ?? item.preparationId }));
     setCookingMethods(retainKeys);
     setQuantities(retainKeys);
     setEatingAmounts(retainKeys);
@@ -382,12 +382,14 @@ export default function AhuvaKitchenStudio() {
 
   function addPreparation() {
     const preparation = { id: `preparation-${makeId()}`, name: "" };
+    setAssistantResponse(null);
     setPreparationItems((current) => [...current, preparation]);
     setSelectedPreparationId(preparation.id);
     if (!stepPreparationId) setStepPreparationId(preparation.id);
   }
 
   function updatePreparation(id: string, name: string) {
+    setAssistantResponse(null);
     setPreparationItems((current) => current.map((item) => item.id === id
       ? { ...item, name }
       : item));
@@ -396,15 +398,17 @@ export default function AhuvaKitchenStudio() {
   function removePreparation(id: string) {
     if (preparationItems.length <= 1) return;
     const remaining = preparationItems.filter((item) => item.id !== id);
+    const wasMealContextOwner = preparationItems[0]?.id === id;
+    setAssistantResponse(null);
     setPreparationItems(remaining);
-    setIngredients((current) => current.filter((item) => item.preparationId !== id));
+    setIngredients((current) => current.map((item) => item.preparationId === id ? { ...item, preparationId: remaining[0]?.id ?? item.preparationId } : item));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
     setEatingAmounts((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantityContextByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
-    setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
-    setIngredientDetailsByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
+    setCookingFatByPreparation((current) => { const next = { ...current }; const value = next[id]; delete next[id]; if (wasMealContextOwner && value && remaining[0]) next[remaining[0].id] = value; return next; });
+    setIngredientDetailsByPreparation((current) => { const next = { ...current }; const value = next[id]; delete next[id]; if (wasMealContextOwner && value && remaining[0]) next[remaining[0].id] = value; return next; });
     setWorkspaceIngredientDrafts((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingSteps((current) => current.filter((step) => step.preparationId !== id));
     if (stepPreparationId === id) setStepPreparationId(remaining[0]?.id ?? "");
@@ -423,6 +427,7 @@ export default function AhuvaKitchenStudio() {
     // to which preparation; users are never required to label lines by dish.
     const names = parseMealIngredientList(ingredientDraft);
     if (!names.length) return;
+    setAssistantResponse(null);
     setIngredients((current) => {
       const next = [...current];
       for (const name of names) {
@@ -439,6 +444,7 @@ export default function AhuvaKitchenStudio() {
   function addWorkspaceIngredient(preparationId: string) {
     const values = (workspaceIngredientDrafts[preparationId] ?? "").split(/[,;\n]/).map((value) => value.trim()).filter(Boolean);
     if (!values.length) return;
+    setAssistantResponse(null);
     setIngredients((current) => {
       const next = [...current];
       for (const value of values) {
@@ -452,6 +458,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function updateIngredient(id: number, patch: Partial<Ingredient>) {
+    setAssistantResponse(null);
     setIngredients((current) => current.map((item) => {
       if (item.id !== id) return item;
       if (Object.prototype.hasOwnProperty.call(patch, "amount")) {
@@ -462,6 +469,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function removeIngredient(id: number) {
+    setAssistantResponse(null);
     setIngredients((current) => current.filter((item) => item.id !== id));
   }
 
@@ -639,7 +647,7 @@ export default function AhuvaKitchenStudio() {
             {stage === "meal" && (
               <form onSubmit={start} className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 shadow-[0_12px_36px_rgba(24,61,48,0.05)] sm:p-7">
                 <label htmlFor="ahuva-meal" className="block text-sm font-semibold">What would you like to cook?</label>
-                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: pasta with tomato sauce, vegetable stir-fry, or chicken curry." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
+                <textarea id="ahuva-meal" autoFocus rows={4} value={meal} onChange={(event) => { setAssistantResponse(null); setMeal(event.target.value); setMealAiConsent(false); setMealAiError(""); setMealAiMessage(""); setMealAiAmbiguities([]); setMealAiAnswers({}); }} placeholder="For example: pasta with tomato sauce, vegetable stir-fry, or chicken curry." className="mt-3 w-full resize-y rounded-2xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA89D] focus:border-[#789780] focus:ring-4 focus:ring-[#789780]/10" />
                 {mealUnderstandingEnabled ? (
                   <>
                     <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#E5EAE2] bg-[#F7F9F5] p-3 text-xs leading-5 text-[#68796E]">
@@ -763,6 +771,7 @@ export default function AhuvaKitchenStudio() {
                   <textarea id={"ahuva-quantity-context-" + preparation.id} autoFocus={index === 0} rows={2} value={quantityContextByPreparation[preparation.id] ?? [quantities[preparation.id], eatingAmounts[preparation.id] ? "I’ll eat " + eatingAmounts[preparation.id] : ""].filter(Boolean).join("; ")} onChange={(event) => {
                     const value = event.target.value;
                     const parsed = splitCookingQuantityContext(value);
+                    setAssistantResponse(null);
                     setQuantityContextByPreparation((current) => ({ ...current, [preparation.id]: value }));
                     setQuantities((current) => ({ ...current, [preparation.id]: parsed.batchSize }));
                     setEatingAmounts((current) => ({ ...current, [preparation.id]: parsed.eatingAmount }));
@@ -850,7 +859,7 @@ export default function AhuvaKitchenStudio() {
                           {assistantResponse.preparationGuidance.map((item) => <div key={item.preparationId} className="border-t border-[#E8ECE5] pt-3">
                             <p className="text-xs font-semibold text-[#315B49]">{item.preparationName}</p>
                             <p className="mt-1 text-xs leading-5 text-[#68796E]">{item.assistantMessage}</p>
-                            {item.questions.map((question, index) => <p key={index} className="mt-2 rounded-lg bg-white p-3 text-xs leading-5 text-[#526B5A]">{question}</p>)}
+                            
                             {item.recommendations.map((entry, index) => <p key={index} className="mt-2 text-xs leading-5 text-[#68796E]"><span className="font-semibold text-[#315B49]">{entry.title}: </span>{entry.detail}</p>)}
                             {item.plan && <div className="mt-2"><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#87958A]">Suggested steps</p><ol className="mt-1 list-decimal space-y-1 pl-4 text-xs leading-5 text-[#526B5A]">{item.plan.preparation.map((step, index) => <li key={index}>{step}</li>)}</ol>{item.plan.ingredients.length > 0 && <ul className="mt-2 space-y-1 text-xs text-[#526B5A]">{item.plan.ingredients.map((ingredient, index) => <li key={index}>{ingredient.name}{ingredient.amount ? " — " + ingredient.amount : ""}</li>)}</ul>}</div>}
                           </div>)}
@@ -869,7 +878,7 @@ export default function AhuvaKitchenStudio() {
                 {workspacePage === "notes" && (
                 <section className="rounded-[1.6rem] border border-[#183D30]/10 bg-white p-5 sm:p-7">
                   <div className="flex items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#718477]">Your cooking notes</p><h3 className="mt-2 font-serif text-2xl">Keep your method.</h3></div><button type="button" onClick={() => setStage("ingredients")} className="text-xs font-semibold text-[#315B49] underline underline-offset-4">Edit ingredients</button></div>
-                  <div className="mt-4 space-y-4">{preparationItems.map((preparation) => <div key={preparation.id}><label htmlFor={"ahuva-notes-" + preparation.id} className="block text-xs font-semibold text-[#315B49]">{preparation.name}</label><textarea id={"ahuva-notes-" + preparation.id} rows={3} value={cookingMethods[preparation.id] ?? ""} onChange={(event) => setCookingMethods((current) => ({ ...current, [preparation.id]: event.target.value }))} placeholder="Add your usual method or a preference you want Ahuva to preserve." className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm leading-6 outline-none focus:border-[#789780]" /></div>)}</div>
+                  <div className="mt-4 space-y-4">{preparationItems.map((preparation) => <div key={preparation.id}><label htmlFor={"ahuva-notes-" + preparation.id} className="block text-xs font-semibold text-[#315B49]">{preparation.name}</label><textarea id={"ahuva-notes-" + preparation.id} rows={3} value={cookingMethods[preparation.id] ?? ""} onChange={(event) => { setAssistantResponse(null); setCookingMethods((current) => ({ ...current, [preparation.id]: event.target.value })); }} placeholder="Add your usual method or a preference you want Ahuva to preserve." className="mt-2 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-3 py-3 text-sm leading-6 outline-none focus:border-[#789780]" /></div>)}</div>
                   {preparationItems.some((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] || ingredientDetailsByPreparation[preparation.id]) && <div className="mt-4 space-y-3 border-t border-[#E8ECE5] pt-4 text-sm text-[#526B5A]">{preparationItems.map((preparation) => sodiumUseByPreparation[preparation.id] || cookingFatByPreparation[preparation.id] || ingredientDetailsByPreparation[preparation.id] ? <div key={preparation.id}><p className="font-semibold">{preparation.name}</p>{ingredientDetailsByPreparation[preparation.id] && <p className="mt-1">Ingredient details: {ingredientDetailsByPreparation[preparation.id]}</p>}{sodiumUseByPreparation[preparation.id] && <p className="mt-1">Seasoning notes: {sodiumUseByPreparation[preparation.id]}</p>}{cookingFatByPreparation[preparation.id] && <p className="mt-1">Cooking fat: {cookingFatByPreparation[preparation.id]}</p>}</div> : null)}</div>}
                   <p className="mt-4 text-xs leading-5 text-[#87958A]">Your notes stay with this meal. Ahuva keeps your method and preferences separate from the ingredients and optional suggestions.</p>
                 </section>
