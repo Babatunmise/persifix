@@ -166,7 +166,7 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
         planIngredients.push({ name: ingredient.name.trim(), amount: (ingredient.amount ?? "").trim() });
       }
       plan = { quantityContext: plan.quantityContext, preparation: plan.preparation.map((step) => step.trim()), ingredients: planIngredients };
-    } else if (item.status === "ready" && options.requirePlan === true) {
+    } else if (item.status === "ready" && value.status === "ready" && options.requirePlan === true) {
       return { ok: false, reason: "preparation_plan_required" };
     }
 
