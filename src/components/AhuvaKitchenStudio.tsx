@@ -144,7 +144,7 @@ export default function AhuvaKitchenStudio() {
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
   const mealSuggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
-  const shoppingListText = useMemo(() => buildShoppingListText(ingredients), [ingredients, preparationItems]);
+  const shoppingListText = useMemo(() => buildShoppingListText(ingredients), [ingredients]);
   const clarificationOwnerId = preparationItems[0]?.id ?? "";
   const clarificationQueue = useMemo(() => {
     if (!clarificationOwnerId) return [];
@@ -189,7 +189,7 @@ export default function AhuvaKitchenStudio() {
     setStage(clarificationQueue.length ? "clarify" : "quantity");
   }
 
-  function replacePreparations(names: string[], description: string) {
+  function replacePreparations(names: string[]) {
     setAssistantResponse(null);
     const existingByName = new Map(preparationItems.map((item) => [item.name.trim().toLocaleLowerCase(), item]));
     const next = names.map((name) => {
@@ -224,20 +224,6 @@ export default function AhuvaKitchenStudio() {
       return;
     }
     setClarificationIndex(nextIndex);
-  }
-
-  function addAssistantSuggestion(preparationId: string, suggestion: AssistantPlanIngredient) {
-    setIngredients((current) => {
-      if (current.some((item) => item.preparationId === preparationId && item.name.trim().toLocaleLowerCase() === suggestion.name.trim().toLocaleLowerCase())) return current;
-      return [...current, {
-        id: Number.parseInt(makeId(), 36),
-        preparationId,
-        name: suggestion.name,
-        amount: suggestion.amount === "to taste" ? "to taste" : "",
-        unit: "",
-        availability: "undecided",
-      }];
-    });
   }
 
   async function askCookingAssistant(action: AssistantAction) {
@@ -324,7 +310,7 @@ export default function AhuvaKitchenStudio() {
     setMealAiAmbiguities([]);
     setMealAiAnswers({});
     setMealAiError("");
-    replacePreparations(names, meal.trim());
+    replacePreparations(names);
     setStage("ingredients");
   }
 
@@ -368,7 +354,7 @@ export default function AhuvaKitchenStudio() {
         throw new Error("Ahuva could not validate its interpretation. Please try describing the meal another way.");
       }
       const nextNames = result.preparations.map((item) => item.name.trim());
-      replacePreparations(nextNames, description);
+      replacePreparations(nextNames);
       setMealAiMessage(result.message.trim());
       setMealAiAmbiguities(Array.isArray(result.ambiguities) ? result.ambiguities : []);
       setMealAiAnswers({});
