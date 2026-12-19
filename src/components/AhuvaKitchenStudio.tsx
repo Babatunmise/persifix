@@ -190,6 +190,7 @@ export default function AhuvaKitchenStudio() {
   }
 
   function replacePreparations(names: string[], description: string) {
+    setAssistantResponse(null);
     const existingByName = new Map(preparationItems.map((item) => [item.name.trim().toLocaleLowerCase(), item]));
     const next = names.map((name) => {
       const existing = existingByName.get(name.trim().toLocaleLowerCase());
@@ -496,15 +497,18 @@ export default function AhuvaKitchenStudio() {
   function addCookingStep(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (!stepDraft.trim() || !stepPreparationId) return;
+    setAssistantResponse(null);
     setCookingSteps((current) => [...current, { id: makeId(), preparationId: stepPreparationId, text: stepDraft.trim(), done: false }]);
     setStepDraft("");
   }
 
   function updateCookingStep(id: string, patch: Partial<CookingStep>) {
+    setAssistantResponse(null);
     setCookingSteps((current) => current.map((step) => step.id === id ? { ...step, ...patch } : step));
   }
 
   function removeCookingStep(id: string) {
+    setAssistantResponse(null);
     setCookingSteps((current) => current.filter((step) => step.id !== id));
   }
 
@@ -731,21 +735,21 @@ export default function AhuvaKitchenStudio() {
                   <div className="mt-5">
                     <label htmlFor="ahuva-ingredient-details" className="block text-sm font-semibold">A little more detail about these ingredients</label>
                     <div className="mt-2 space-y-2">{currentClarification.ingredientClarifications?.map((item) => <p key={item.name} className="text-xs leading-5 text-[#718477]"><span className="font-semibold">{item.name}:</span> {item.prompt}</p>)}</div>
-                    <textarea id="ahuva-ingredient-details" autoFocus rows={3} value={ingredientDetailsByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => setIngredientDetailsByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value }))} placeholder="Add the details you know, or say you are not sure." className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                    <textarea id="ahuva-ingredient-details" autoFocus rows={3} value={ingredientDetailsByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => { setAssistantResponse(null); setIngredientDetailsByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value })); }} placeholder="Add the details you know, or say you are not sure." className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
                   </div>
                 )}
                 {currentClarification.type === "sodium" && (
                   <div className="mt-5">
                     <label htmlFor="ahuva-sodium-use" className="block text-sm font-semibold">How do you use the salty seasonings in this preparation?</label>
                     <p className="mt-1 text-xs leading-5 text-[#718477]">For example, how much salt or how many stock cubes do you usually add? “I’m not sure” is a useful answer too.</p>
-                    <textarea id="ahuva-sodium-use" autoFocus rows={3} value={sodiumUseByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => setSodiumUseByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value }))} placeholder="e.g. One stock cube and a little salt, added to taste" className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                    <textarea id="ahuva-sodium-use" autoFocus rows={3} value={sodiumUseByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => { setAssistantResponse(null); setSodiumUseByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value })); }} placeholder="e.g. One stock cube and a little salt, added to taste" className="mt-3 w-full resize-y rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
                   </div>
                 )}
                 {currentClarification.type === "fat" && (
                   <div className="mt-5">
                     <label htmlFor="ahuva-cooking-fat" className="block text-sm font-semibold">Which cooking oil or fat do you use for this meal?</label>
                     <p className="mt-1 text-xs leading-5 text-[#718477]">Name the one you use, such as palm, groundnut, sunflower or olive oil.</p>
-                    <input id="ahuva-cooking-fat" autoFocus value={cookingFatByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => setCookingFatByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value }))} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
+                    <input id="ahuva-cooking-fat" autoFocus value={cookingFatByPreparation[currentClarification.preparationId] ?? ""} onChange={(event) => { setAssistantResponse(null); setCookingFatByPreparation((current) => ({ ...current, [currentClarification.preparationId]: event.target.value })); }} placeholder="e.g. Groundnut oil" className="mt-3 w-full rounded-xl border border-[#DCE4DA] bg-[#FBFCF9] px-4 py-3 text-sm outline-none focus:border-[#789780]" />
                   </div>
                 )}
                 <p className="mt-4 text-xs leading-5 text-[#87958A]">Answer if you can, or leave it blank and continue. Ahuva will not guess.</p>
