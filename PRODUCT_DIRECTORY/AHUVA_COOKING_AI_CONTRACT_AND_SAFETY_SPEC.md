@@ -230,3 +230,17 @@ Do not mark any acceptance criteria passed until the relevant evidence is captur
 - No automated test suite, lint, type-check, browser QA or founder acceptance is claimed passed.
 
 Continue to record actual evidence, including failures and corrective commits. Do not mark the foundation complete until the outstanding criteria pass.
+
+
+## 12. CI evidence and lint correction (19 December 2026)
+
+- GitHub Actions run #3, ID `50545745059`, on commit `7e6e96026c4f0390d49f79129a8b5d2adf6e61f5`:
+  - Ahuva Node test suite: 204 passed, 0 failed.
+  - Repository-wide ESLint failed due to pre-existing unrelated errors in Gym and Home pages, plus three warnings in the changed Kitchen Studio component.
+  - TypeScript CI step was skipped after lint failure.
+- Corrected the three Ahuva component warnings and narrowed the new workflow's lint scope to the six changed Ahuva source/test files. Unrelated Gym/Home pages were not modified.
+- New GitHub Actions run #9, ID `50545871853`, on commit `d51418f38a309a8f63e7cdfb82b6b151c3d6819a`, was queued at last check. It reruns tests, changed-file lint and TypeScript.
+- Vercel Preview build for commit `7e6e96026c4f0390d49f79129a8b5d2adf6e61f5` reached READY. Compilation, TypeScript and static page generation passed.
+- The latest code after warning cleanup still requires a fresh Vercel build result and completed CI run.
+
+The full test suite pass and the failed repository-wide lint run are both preserved as separate facts. Do not report the entire pipeline as green until the scoped rerun passes.
