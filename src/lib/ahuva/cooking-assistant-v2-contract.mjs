@@ -144,16 +144,15 @@ export function normalizeCookingAssistantV2Response(value, options = {}) {
           !Array.isArray(plan.ingredients) || plan.ingredients.length > 30) return { ok: false, reason: "invalid_preparation_plan" };
       const planIngredients = [];
       for (const ingredient of plan.ingredients) {
-        if (!isRecord(ingredient) || Object.keys(ingredient).some((key) => !["name", "amount", "availability"].includes(key)) ||
-            !isText(ingredient.name, 160) || !isOptionalText(ingredient.amount, 80) ||
-            !["missing", "optional"].includes(ingredient.availability)) return { ok: false, reason: "invalid_plan_ingredient" };
+        if (!isRecord(ingredient) || Object.keys(ingredient).some((key) => !["name", "amount"].includes(key)) ||
+            !isText(ingredient.name, 160) || !isOptionalText(ingredient.amount, 80)) return { ok: false, reason: "invalid_plan_ingredient" };
         const known = knownIngredients.find((entry) => normalizeName(entry.name) === normalizeName(ingredient.name));
         if (!known) return { ok: false, reason: "ingredient_not_in_meal_list" };
         const outputAmount = normalizeAmount(ingredient.amount ?? "");
         const suppliedAmount = normalizeAmount(known.amount ?? "");
         const qualitative = new Set(["to taste", "as needed", "as desired", "adjust to taste", "optional"]);
         if (outputAmount && !qualitative.has(outputAmount) && outputAmount !== suppliedAmount) return { ok: false, reason: "unverified_ingredient_amount" };
-        planIngredients.push({ name: ingredient.name.trim(), amount: (ingredient.amount ?? "").trim(), availability: ingredient.availability });
+        planIngredients.push({ name: ingredient.name.trim(), amount: (ingredient.amount ?? "").trim() });
       }
       plan = { quantityContext: plan.quantityContext, preparation: plan.preparation.map((step) => step.trim()), ingredients: planIngredients };
     } else if (item.status === "ready" && options.requirePlan === true) {
