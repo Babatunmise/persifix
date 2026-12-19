@@ -105,3 +105,20 @@ This checkpoint supersedes the earlier note above that optional batch scaling re
 **Validation:** latest feature-branch commit at this checkpoint: `37546ed6622b38dc48f6b4d48af05a04f5382650`. GitHub Actions run [#191](https://github.com/Babatunmise/persifix/actions/runs/50541151544) passed the Ahuva test suite, ESLint, TypeScript and Next.js production build. Vercel Preview deployment `dpl_BB62LQvHwSmQYgMrCtgizCBkpiYu` is READY for this commit: https://persifix-hq0gqihg3-babatunmises-projects.vercel.app/kitchen/cooking/short-term .
 
 **Still not verified:** authenticated browser/mobile interaction, visual usability of the five-page navigation, end-to-end relationship between total batch and personal eating amount, and founder acceptance. AI integration remains a later, separately approved step; the current backend assistant contract still needs to be aligned with the new quantity context before AI is enabled. PR #18 remains draft/unmerged. No Production deployment or provider activation occurred.
+
+
+## Founder refinement — ingredient clarification, conversational quantities and pantry-free substitutions (19 December 2026)
+
+**Status: implemented on the feature branch; final automated validation and browser acceptance pending.**
+
+The founder approved three refinements after reviewing the Preview:
+
+- **Ingredient clarification:** retain focused follow-up questions for generic or materially ambiguous ingredient labels (for example fish, stock, meat, seasoning, vegetables, greens, spices or sauce). Cooking-fat clarification remains when the user only says “oil” or gives another generic fat label. Do not turn this into a routine questionnaire or ask for details that do not materially affect the guidance.
+- **One conversational quantity note:** replace two separate amount inputs with one natural-language note per preparation. Example: “A medium pot for four; I’ll eat one plate.” The interface accepts familiar estimates, preserves the raw wording locally, and separates preparation/eating context for the existing internal fields where recognisable.
+- **No pantry-status interrogation:** remove the “already have / need to buy” selector from ingredient entry. The shopping page now lists all entered ingredients by preparation. Guidance should explain conditional substitutions: how to use an ingredient the user already has, and what alternative to consider if they are shopping. Do not make a new purchase a prerequisite for improving a meal.
+
+Guidance copy now frames salt/seasoning and cooking-fat suggestions around what the user already has versus what they might choose on a future shop.
+
+**Engineering checkpoint:** code changes are on `feature/ahuva-kitchen-studio-v2`. Latest known code commit: `42628b8e9cec5dbe0e6c29a8db177033cf63c574`. New tests cover conversational quantity parsing, saved-draft compatibility, broader generic-ingredient clarifications and complete ingredient-list output. An intermediate CI run (#204) failed on the quantity parser test's old expected value; the expectation was corrected in a later commit. No CI run has yet been confirmed for the latest code commit, so validation is **pending**, not passed.
+
+The existing external AI/provider gates remain closed. No AI provider request, environment change, PR merge, Production deployment or spend was authorised or performed by this refinement.
