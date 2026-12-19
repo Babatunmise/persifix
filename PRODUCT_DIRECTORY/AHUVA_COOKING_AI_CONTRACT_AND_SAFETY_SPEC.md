@@ -257,3 +257,19 @@ The full test suite pass and the failed repository-wide lint run are both preser
 - After this successful run, two more response-contract tests were added to ensure a preparation-specific clarification exactly matches the top-level question. A fresh run #15, ID `50545961511`, was queued for commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98`.
 
 Vercel Preview for commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98` was still building at the time of this entry. Browser/device QA and founder acceptance remain outstanding.
+
+
+## 14. Latest verification — 19 December 2026
+
+- GitHub Actions run #15, ID `50545961511`, commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98`: **success**.
+  - Full Ahuva test suite passed, including new clarification-consistency tests.
+  - Changed-file ESLint passed.
+  - TypeScript check passed.
+- Vercel Preview deployment `dpl_A96mADbvscqEiJsAnxAKcaSbC2Xj` for the same commit: **READY**.
+  - Application compilation passed.
+  - TypeScript passed.
+  - Static page generation passed.
+- Hosted route responded over HTTP, but the returned HTML included a client-side loading shell. Interactive browser behaviour is not yet verified.
+- No provider was activated, no API key was changed and no user meal data was sent externally.
+
+The automated foundation checks and Preview build are green for commit `43fbc54`. Browser/device QA, validated ingredient-to-preparation mapping, Eating Outside service implementation, provider approval and founder acceptance remain outstanding.
