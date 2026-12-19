@@ -54,6 +54,19 @@ test("persists the amount the user expects to eat", () => {
   assert.equal(parseCookingDraft(JSON.stringify(draft)).data.eatingAmounts["prep-1"], "one plate");
 });
 
+test("persists conversational quantity notes", () => {
+  const data = structuredClone(validData);
+  data.quantityContextByPreparation = { "prep-1": "A medium pot for four; I’ll eat one plate." };
+  const draft = createCookingDraft(data, "2026-12-19T12:00:00.000Z");
+  assert.equal(parseCookingDraft(JSON.stringify(draft)).data.quantityContextByPreparation["prep-1"], data.quantityContextByPreparation["prep-1"]);
+});
+
+test("accepts older saved drafts without conversational quantity notes", () => {
+  const older = structuredClone(validData);
+  const draft = createCookingDraft(older, "2026-12-19T12:00:00.000Z");
+  assert.deepEqual(parseCookingDraft(JSON.stringify(draft)).data.quantityContextByPreparation, {});
+});
+
 test("accepts older saved drafts without eating amounts", () => {
   const older = structuredClone(validData);
   delete older.eatingAmounts;
