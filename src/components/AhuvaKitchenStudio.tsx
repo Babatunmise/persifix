@@ -22,7 +22,7 @@ type AssistantMode = "your-way" | "ahuvas-way";
 type AssistantTurn = { role: "user" | "assistant"; content: string };
 type AssistantRecommendation = { title: string; detail: string };
 type AssistantPlanIngredient = { name: string; amount: string; availability: "missing" | "optional" };
-type AssistantPlan = { batchSize: string; preparation: string[]; ingredients: AssistantPlanIngredient[] };
+type AssistantPlan = { quantityContext: string; preparation: string[]; ingredients: AssistantPlanIngredient[] };
 type PreparationGuidance = {
   preparationId: string;
   preparationName: string;
@@ -268,17 +268,16 @@ export default function AhuvaKitchenStudio() {
         preparations: preparationItems.map((preparation) => ({
           id: preparation.id,
           name: preparation.name,
-          batchSize: quantities[preparation.id] ?? "",
-          eatingAmount: eatingAmounts[preparation.id] ?? "",
+          quantityContext: quantityContextByPreparation[preparation.id] ?? [quantities[preparation.id], eatingAmounts[preparation.id] ? "I'll eat " + eatingAmounts[preparation.id] : ""].filter(Boolean).join("; "),
           cookingMethod: cookingMethods[preparation.id] ?? "",
           ingredientDetails: ingredientDetailsByPreparation[preparation.id] ?? "",
           cookingSteps: cookingSteps.filter((step) => step.preparationId === preparation.id).map((step) => step.text),
           sodiumUse: sodiumUseByPreparation[preparation.id] ?? "",
           cookingFat: cookingFatByPreparation[preparation.id] ?? "",
-          ingredients: ingredients.filter((item) => item.preparationId === preparation.id).map((item) => ({
-            name: item.name,
-            amount: item.amount.trim() ? [item.amount.trim(), item.unit.trim()].filter(Boolean).join(" ") : "",
-          })),
+        })),
+        mealIngredients: ingredients.map((item) => ({
+          name: item.name,
+          amount: item.amount.trim() ? [item.amount.trim(), item.unit.trim()].filter(Boolean).join(" ") : "",
         })),
         conversation,
       };
