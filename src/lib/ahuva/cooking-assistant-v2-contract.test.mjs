@@ -36,6 +36,7 @@ const valid = (overrides = {}) => ({
     { name: "Chicken", amount: "some pieces" },
     { name: "Spinach", amount: "" },
   ],
+  mealContext: { ingredientDetails: "The greens are spinach.", cookingFat: "Groundnut oil" },
   conversation: [],
   ...overrides,
 });
@@ -175,4 +176,16 @@ test("rejects unsupported health claims and generated cooking times", () => {
   assert.deepEqual(normalizeCookingAssistantV2Response(health, responseOptions), { ok: false, reason: "unreviewed_health_or_safety_claim" });
   const time = responseReady({ assistantMessage: "Cook for 20 minutes." });
   assert.deepEqual(normalizeCookingAssistantV2Response(time, responseOptions), { ok: false, reason: "unverified_cooking_time_or_temperature" });
+});
+
+test("preserves ingredient and cooking-fat clarifications as meal-wide context", () => {
+  const result = normalizeCookingAssistantRequest(valid());
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.mealContext, { ingredientDetails: "The greens are spinach.", cookingFat: "Groundnut oil" });
+});
+
+test("rejects unknown meal-wide context fields", () => {
+  const input = valid();
+  input.mealContext.pantryStatus = "already_shopped";
+  assert.deepEqual(normalizeCookingAssistantRequest(input), { ok: false, reason: "invalid_meal_context" });
 });
