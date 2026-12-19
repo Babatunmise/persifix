@@ -203,3 +203,28 @@ test("accepts one meal-wide clarification without falsely assigning it to a prep
   assert.equal(result.ok, true);
   assert.equal(result.value.questions.length, 1);
 });
+
+test("accepts one preparation-specific clarification repeated at meal level", () => {
+  const question = "Which type of stock did you use in the soup?";
+  const output = responseReady({
+    status: "needs_clarification",
+    questions: [question],
+    preparationGuidance: [
+      { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Rice context understood.", questions: [], recommendations: [], plan: null },
+      { preparationId: "soup-1", preparationName: "Vegetable soup", status: "needs_clarification", assistantMessage: "One soup detail is needed.", questions: [question], recommendations: [], plan: null },
+    ],
+  });
+  assert.equal(normalizeCookingAssistantV2Response(output, responseOptions).ok, true);
+});
+
+test("rejects a preparation clarification that differs from the meal-level question", () => {
+  const output = responseReady({
+    status: "needs_clarification",
+    questions: ["Which fish do you mean?"],
+    preparationGuidance: [
+      { preparationId: "rice-1", preparationName: "Jollof rice", status: "ready", assistantMessage: "Rice context understood.", questions: [], recommendations: [], plan: null },
+      { preparationId: "soup-1", preparationName: "Vegetable soup", status: "needs_clarification", assistantMessage: "One detail is needed.", questions: ["Which stock did you use?"], recommendations: [], plan: null },
+    ],
+  });
+  assert.deepEqual(normalizeCookingAssistantV2Response(output, responseOptions), { ok: false, reason: "too_many_clarification_questions" });
+});
