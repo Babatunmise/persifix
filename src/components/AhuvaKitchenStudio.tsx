@@ -144,7 +144,7 @@ export default function AhuvaKitchenStudio() {
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
   const mealSuggestions = useMemo(() => improvementNotes(ingredients), [ingredients]);
-  const shoppingListText = useMemo(() => buildShoppingListText(preparationItems, ingredients), [ingredients, preparationItems]);
+  const shoppingListText = useMemo(() => buildShoppingListText(ingredients), [ingredients, preparationItems]);
   const clarificationOwnerId = preparationItems[0]?.id ?? "";
   const clarificationQueue = useMemo(() => {
     if (!clarificationOwnerId) return [];
