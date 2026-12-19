@@ -25,15 +25,18 @@ export function createCookingDraft(data, savedAt) {
   if (!Array.isArray(data.cookingSteps) || data.cookingSteps.length > 200 ||
       !data.cookingSteps.every((item) => isRecord(item) && isText(item.id, 100) &&
         isText(item.preparationId, 100) && isText(item.text, 1_000) && typeof item.done === "boolean")) return null;
-  for (const key of ["quantities", "eatingAmounts", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
+  for (const key of ["quantities", "cookingMethods", "workspaceIngredientDrafts", "sodiumUseByPreparation", "cookingFatByPreparation", "ingredientDetailsByPreparation"]) {
     if (!isTextMap(data[key])) return null;
   }
+  const eatingAmounts = data.eatingAmounts ?? {};
+  if (!isTextMap(eatingAmounts)) return null;
   if (!Number.isSafeInteger(data.clarificationIndex) || data.clarificationIndex < 0 || data.clarificationIndex > 60) return null;
   if (!isText(data.ingredientDraft, 2_000) || !isText(data.selectedPreparationId, 100) ||
       !isText(data.stepDraft, 1_000) || !isText(data.stepPreparationId, 100)) return null;
 
   const normalizedData = {
     ...data,
+    eatingAmounts,
     preparationItems: data.preparationItems.map((item) => ({ id: item.id, name: item.name })),
   };
   return { version: 1, savedAt, data: normalizedData };
