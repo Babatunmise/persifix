@@ -1,0 +1,163 @@
+# Ahuva Cooking AI — Contract and Safety Specification
+
+Status: Approved product rules; implementation in progress. This document is normative for the AI foundation branch and supersedes legacy lifecycle assumptions in the old provider prompt. It does not authorise external processing.
+
+## 1. Purpose and boundaries
+
+Ahuva Cooking AI is intended to help a person understand and improve the meal they already want to prepare. The AI is a language-understanding and explanation layer. It is not a clinical decision engine, nutrient calculator, food-safety authority, pantry inventory, recipe replacement engine or autonomous meal planner.
+
+The user experience is primary. The assistant should absorb complexity internally and return concise, actionable guidance in plain language.
+
+Cooking and Eating Outside remain separate product surfaces and must use separate service contracts.
+
+## 2. Founder-approved interaction rules
+
+### 2.1 Meal identity and preparations
+- User describes the meal in ordinary language.
+- The system may identify distinct preparations from that description.
+- Preserve distinct preparations; do not silently merge, split, rename or invent them.
+- The meal is assessed as a whole, while preparation-specific details remain correctly scoped.
+
+### 2.2 Ingredient capture
+- The user enters one unrestricted, free-form ingredient list for the whole meal.
+- Accept comma-separated, semicolon-separated, newline-separated, bullet-style or otherwise natural text.
+- Do not require dish labels, colons, structured ingredient forms or one ingredient per preparation.
+- Preserve original ingredient wording and order.
+- The UI's current internal association of entries to a preparation is a legacy implementation detail, not evidence of actual dish assignment. The API must transmit the list as meal-wide data.
+- The model may associate an ingredient with a preparation only when the relationship is clear from the meal description. If uncertain and the assignment changes useful guidance, ask one focused question. Never silently assign every ingredient to the first preparation.
+
+### 2.3 Quantity context
+- The user can provide one natural-language note per preparation explaining both the total amount being made and the amount they expect to eat.
+- Example: “A medium pot for four; I’ll eat one plate.”
+- Preserve the raw note. Do not require exact measurements, force separate forms, prescribe portions or infer exact quantities.
+- The quantity note is context, not an instruction to calculate nutrient values or portion prescriptions.
+- Do not ask how many days, whether the meal is for one occasion, or whether it is for meal prep. Lifecycle/intended-use questions and fields are retired.
+
+### 2.4 Clarifications
+- Ask only when a missing or ambiguous detail materially changes the safety, correctness or usefulness of the next response.
+- Ask at most one high-value question per assistant turn.
+- Generic ingredient identity may require clarification (for example, “fish”, “stock”, “greens”, “seasoning”, “sauce”).
+- Generic cooking fat may require clarification; if the user has named the oil/fat, do not ask again.
+- Do not routinely ask spoon-measured quantities when household-measure education in the response is enough.
+- Never guess when the user does not know a material ingredient.
+
+### 2.5 Guidance and user agency
+- Review the meal as a whole and the preparations that are actually known.
+- Offer practical, optional changes that preserve the meal's identity, flavour and user's method.
+- Fit guidance to the user's stated ingredients, culture, budget, equipment and realistic access to alternatives.
+- Explain how to proceed if an ingredient is already on hand and what alternative could be considered on a future shopping trip, without requiring pantry-status input.
+- No guilt, shaming, portion policing, unsolicited meal replacements or unnecessary shopping requirements.
+- Keep Your Way focused on the user's chosen method. Ahuva's Way may offer an optional approach, not override user choice.
+
+## 3. Data contract requirements
+
+### 3.1 Request
+The request must contain:
+- explicit consent for this external AI request;
+- meal description;
+- mode and action;
+- distinct preparation identity and only relevant preparation-specific context;
+- one raw quantity-context note per preparation;
+- one meal-wide ingredient collection, not dish-labelled input;
+- bounded conversation context.
+
+The request must not contain:
+- intendedUse, lifecycle, short-term/long-term or occasion classification;
+- serving-count or portion-prescription fields;
+- pantry ownership or purchase-status assertions;
+- fabricated preparation-to-ingredient mappings.
+
+The API must validate input size, shape and allowlisted keys. It must redact direct identifiers and reject sensitive medical, allergy, medication or personal context under the current Preview policy. Authentication, rate limiting and explicit consent remain mandatory.
+
+### 3.2 Response
+The response must:
+- preserve the exact supplied preparation IDs and names;
+- provide meal-level interpretation and recommendations;
+- provide preparation-level guidance only where the preparation is known;
+- return at most one focused clarification at a time;
+- distinguish optional suggestions from user-confirmed ingredients;
+- preserve the user's quantity note rather than generating a new quantity;
+- avoid assigning an ingredient to a preparation unless grounded in the request.
+
+The response must not invent:
+- ingredients or ingredient identity;
+- numeric ingredient amounts or unit conversions;
+- nutrient values, sodium/potassium amounts or calorie totals;
+- clinical effects, diagnoses, treatment advice or claims of suitability;
+- pantry availability;
+- cooking times or temperatures;
+- food safety, storage, cooling, refrigeration or reheating instructions.
+
+The validator is a presentation/safety boundary, not a clinical review. It must fail closed on unknown fields, malformed output, unsupported claims and unverified quantities. Do not weaken existing safeguards merely to make model output pass.
+
+### 3.3 Meal-wide ingredient attribution
+The service must model the meal-wide list as its own top-level collection. Do not encode the entire list as if it belonged to the first preparation. Do not use UI grouping metadata as a substitute for user-confirmed assignment.
+
+If the existing UI state stores a temporary preparationId for every ingredient, the API adapter must remove that false association when serialising the meal-wide request. A follow-up data-model migration may be required so the UI itself no longer displays a misleading per-preparation count or shopping-list grouping.
+
+## 4. Safety and privacy controls
+
+- External processing remains disabled unless both explicit environment gates and the separate founder approval are present.
+- No provider credentials are to be added or enabled in this phase.
+- No user meal content is to be sent to a provider during contract development.
+- Synthetic fixtures may be used for tests.
+- Do not log meal text, ingredients, quantity notes, conversation text, direct identifiers or provider prompts.
+- Keep request payloads bounded and use no-store responses.
+- Preserve authentication, rate limiting, consent, identifier redaction, sensitive-context rejection, timeout handling and safe provider error messages.
+- Provider choice, data retention, privacy terms, costs and Preview activation require a separate decision.
+
+## 5. Eating Outside boundary
+
+Eating Outside is a separate Ahuva destination outside Kitchen Studio. It requires a distinct service contract and prompts for:
+1. “I want to eat this” — meal understanding, typical ingredients/preparation, what to expect, questions to ask, informed choice.
+2. “Help me choose from a menu” — typed/pasted menu or image input, craving context, shortlist, trade-offs and ordering tips.
+
+Do not route Eating Outside content through the Cooking assistant contract. Do not claim knowledge of a restaurant's actual recipe based only on a dish name. Menu image extraction and external analysis remain unimplemented and disabled until separately approved.
+
+## 6. Test matrix
+
+| Area | Required test |
+| --- | --- |
+| Legacy retirement | Requests containing intendedUse, lifecycle, servings or portionContext are rejected or explicitly migrated; no lifecycle question is generated. |
+| Quantity | Preserve “A medium pot for four; I’ll eat one plate” exactly; accept vague/familiar estimates; do not invent exact values. |
+| Meal-wide list | A long unlabelled list is accepted as one collection; no automatic first-preparation assignment. |
+| Parsing | Commas, semicolons, newlines, bullets and mixed natural text are accepted where supported. |
+| Multiple preparations | Preparation IDs/names remain exact; separate preparations are not merged. |
+| Ambiguous attribution | Ambiguous fish/stock/greens/sauce assignment prompts one focused clarification only when material. |
+| Ingredient identity | Generic ingredient labels trigger only relevant clarification. |
+| Cooking fat | Unknown generic oil/fat asks a concise question; a named fat does not trigger repeat questioning. |
+| Amounts | No model-invented numeric ingredient amounts or unit conversions. |
+| Health claims | Reject unsupported nutrient figures, cardiovascular outcome claims, diagnoses, treatment advice and dietary suitability claims. |
+| Safety | Reject model-generated cooking times/temperatures and food storage/safety claims unless a separately reviewed deterministic source is introduced. |
+| Privacy | Sensitive-context rejection, redaction, auth, consent, rate limiting and bounded payload tests remain passing. |
+| UI contract | Loading, clarification, ready, error and follow-up states render without losing the user's meal or ingredients. |
+| Provider gate | Provider remains disabled when either approval gate is absent, regardless of key presence. |
+| Eating Outside | Separate contract and tests; no accidental Cooking endpoint reuse. |
+
+## 7. Current engineering findings (19 December 2026)
+
+Inspection of the existing implementation on the base branch identified:
+- `src/app/api/kitchen/assist/route.ts` still contains lifecycle/intendedUse instructions, validates intendedUse and serialises `batchSize` and `eatingAmount` separately.
+- The route currently maps meal-wide ingredients through preparation-level arrays. The prompt warns against first-preparation assignment, but the transport shape still creates ambiguity.
+- `src/lib/ahuva/cooking-assistant-contract.mjs` requires intendedUse on each preparation response and has strict numeric quantity, nutrient/clinical and food-safety rejection checks.
+- `src/components/AhuvaKitchenStudio.tsx` constructs preparation-level ingredient arrays and sends separate batch/eating values even though the UI stores the original conversational quantity note.
+- The route has authentication, rate limiting, consent validation, sensitive-context rejection, a fail-closed feature gate, missing-key handling, timeout handling and output normalisation. Preserve these controls.
+- The current provider is DeepSeek, but provider activation is not approved. No key configuration or external request has been made by this work.
+
+## 8. Implementation status
+
+- [x] Dedicated working branch created: `feature/ahuva-ai-foundation-v1`.
+- [x] Initial implementation plan committed.
+- [x] Existing route, client payload, response contract and gate inspected.
+- [x] Product and safety requirements consolidated in this specification.
+- [ ] New request/response schema implemented and tested.
+- [ ] Client payload adapted to the new contract.
+- [ ] Provider prompt rewritten and integrated.
+- [ ] Automated tests, lint, type-check and build pass on this branch.
+- [ ] Notion handover and acceptance checklist updated with commit and test evidence.
+- [ ] Separate founder decision on provider, privacy/data processing and Preview activation.
+- [ ] Separate Eating Outside service contract and implementation.
+
+## 9. Governance and release
+
+This branch is foundation work only. It does not authorise provider activation, API key changes, external data processing, production deployment, merge or release. Founder review is required after automated validation and before any provider is enabled.
