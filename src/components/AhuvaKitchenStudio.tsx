@@ -272,15 +272,19 @@ export default function AhuvaKitchenStudio() {
           name: preparation.name,
           quantityContext: quantityContextByPreparation[preparation.id] ?? [quantities[preparation.id], eatingAmounts[preparation.id] ? "I'll eat " + eatingAmounts[preparation.id] : ""].filter(Boolean).join("; "),
           cookingMethod: cookingMethods[preparation.id] ?? "",
-          ingredientDetails: ingredientDetailsByPreparation[preparation.id] ?? "",
+          ingredientDetails: "",
           cookingSteps: cookingSteps.filter((step) => step.preparationId === preparation.id).map((step) => step.text),
           sodiumUse: sodiumUseByPreparation[preparation.id] ?? "",
-          cookingFat: cookingFatByPreparation[preparation.id] ?? "",
+          cookingFat: "",
         })),
         mealIngredients: ingredients.map((item) => ({
           name: item.name,
           amount: item.amount.trim() ? [item.amount.trim(), item.unit.trim()].filter(Boolean).join(" ") : "",
         })),
+        mealContext: {
+          ingredientDetails: ingredientDetailsByPreparation[clarificationOwnerId] ?? "",
+          cookingFat: cookingFatByPreparation[clarificationOwnerId] ?? "",
+        },
         conversation,
       };
 
