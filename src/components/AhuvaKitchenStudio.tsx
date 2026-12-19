@@ -201,6 +201,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => retainedIds.has(item.preparationId)));
     setCookingMethods(retainKeys);
     setQuantities(retainKeys);
+    setEatingAmounts(retainKeys);
     setQuantityContextByPreparation(retainKeys);
     setSodiumUseByPreparation(retainKeys);
     setCookingFatByPreparation(retainKeys);
@@ -393,6 +394,7 @@ export default function AhuvaKitchenStudio() {
     setIngredients((current) => current.filter((item) => item.preparationId !== id));
     setCookingMethods((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantities((current) => { const next = { ...current }; delete next[id]; return next; });
+    setEatingAmounts((current) => { const next = { ...current }; delete next[id]; return next; });
     setQuantityContextByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setSodiumUseByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
     setCookingFatByPreparation((current) => { const next = { ...current }; delete next[id]; return next; });
