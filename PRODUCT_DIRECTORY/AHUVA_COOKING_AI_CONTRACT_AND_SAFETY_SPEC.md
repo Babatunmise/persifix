@@ -161,3 +161,51 @@ Inspection of the existing implementation on the base branch identified:
 ## 9. Governance and release
 
 This branch is foundation work only. It does not authorise provider activation, API key changes, external data processing, production deployment, merge or release. Founder review is required after automated validation and before any provider is enabled.
+
+
+## 10. Implementation update — request/response contract and UI adapter (19 December 2026)
+
+The following code has now been added or updated on `feature/ahuva-ai-foundation-v1`:
+
+- `src/lib/ahuva/cooking-assistant-v2-contract.mjs`
+  - Strict request normalisation with allowlisted keys.
+  - Explicit meal-wide `mealIngredients` collection with no preparationId.
+  - Per-preparation `quantityContext` raw conversational note.
+  - Meal-wide clarification context for generic ingredient details and cooking fat.
+  - Rejects lifecycle/intended-use, serving/portion, pantry-status and unknown fields.
+  - Response normalisation validates preparation identity, exact quantity-context preservation, meal-wide ingredient membership, user-supplied ingredient amounts, one clarification maximum, and existing health/safety boundaries.
+  - AI output does not include pantry availability or purchase status.
+- `src/lib/ahuva/cooking-assistant-v2-contract.test.mjs`
+  - Tests free-form meal-wide ingredient lists, conversational quantity context, retired fields, meal-wide clarification context, response identity, ingredient membership, amount integrity, health claims, cooking times and clarification count.
+- `src/app/api/kitchen/assist/route.ts`
+  - Uses the V2 request/response contract.
+  - Sends the free-form ingredient list as meal-wide data.
+  - Sends raw quantity notes without lifecycle fields.
+  - Sends generic ingredient/cooking-fat clarification at meal scope.
+  - Request body limit raised from 12 KiB to 64 KiB while remaining bounded to support long ingredient lists.
+  - Preserves auth, rate limiting, explicit consent, identifier redaction, sensitive-context rejection, provider gate, timeout and safe error handling.
+- `src/components/AhuvaKitchenStudio.tsx`
+  - Serialises the new request shape.
+  - Adds the Cooking AI controls and validated response display to Ahuva's guidance page. Controls remain hidden behind the existing public feature flag; the Preview notice says no data is sent externally while disabled.
+  - Clears stale AI output when relevant meal details are edited.
+  - Displays ingredients as one meal-wide list, not falsely grouped under the first preparation.
+  - Clarification for generic ingredient details/cooking fat is meal-wide.
+  - Preserves meal-wide ingredient entries if the user removes the first preparation.
+- `src/lib/ahuva/shopping-list.mjs` and its tests
+  - The current interim list is flat and meal-wide. It does not falsely claim dish ownership while the AI has not yet returned a validated ingredient-to-preparation association.
+  - This is an interim truthfulness safeguard. The earlier desired per-preparation shopping-list grouping remains a product acceptance requirement when and only when the assignment is explicit or reliably established. The AI response-to-workspace mapping for validated dish-level associations remains outstanding.
+
+### Important inspection correction
+
+The earlier UI already contained an assistant request handler and response state, but code inspection found no rendered caller for that handler. A user-facing control and response display have now been added to the guidance page, behind the existing feature flag. This is not evidence of live AI operation: the feature flag and server-side provider gate remain disabled.
+
+### Current verification state
+
+- Draft PR: [#19 — Align Ahuva Cooking AI foundation with approved UX](https://github.com/Babatunmise/persifix/pull/19)
+- Latest recorded code commit at this update: `e981b2a4e99b6a3960de6bf61804afc3baeda393` (additional later commits may supersede this SHA).
+- Vercel Preview deployment for the branch was queued at last inspection; no successful build result is yet recorded.
+- Automated Node test suite, lint, type-check and successful Vercel build are not yet verified.
+- Browser/device QA and founder acceptance remain pending.
+- Provider activation, credentials, external data processing, merge and Production deployment remain unauthorised.
+
+Do not mark any acceptance criteria passed until the relevant evidence is captured.
