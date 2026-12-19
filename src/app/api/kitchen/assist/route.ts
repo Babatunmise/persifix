@@ -85,7 +85,15 @@ type CookingRequest = {
 function validateRequest(body: unknown): { ok: true; value: CookingRequest } | { ok: false } {
   const result = normalizeCookingAssistantRequest(body);
   if (!result.ok) return { ok: false };
-  const value = result.value;
+  const value = result.value as {
+    description: string;
+    mode: "your-way" | "ahuvas-way";
+    action: CookingAction;
+    preparations: CookingPreparation[];
+    mealIngredients: CookingIngredient[];
+    mealContext: { ingredientDetails: string; cookingFat: string };
+    conversation: Turn[];
+  };
   return {
     ok: true,
     value: {
