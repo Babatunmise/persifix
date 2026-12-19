@@ -143,9 +143,6 @@ export default function AhuvaKitchenStudio() {
   const [saveNotice, setSaveNotice] = useState("");
 
   const preparations = useMemo(() => preparationItems.map((item) => item.name), [preparationItems]);
-  const activePreparationId = preparationItems.some((item) => item.id === selectedPreparationId)
-    ? selectedPreparationId
-    : preparationItems[0]?.id ?? "";
   const suggestionsByPreparation = useMemo(() => preparationItems.map((preparation) => ({ ...preparation, notes: improvementNotes(ingredients.filter((item) => item.preparationId === preparation.id)) })), [ingredients, preparationItems]);
   const shoppingListText = useMemo(() => buildShoppingListText(preparationItems, ingredients), [ingredients, preparationItems]);
   const scalingByPreparation = useMemo(() => preparationItems.map((preparation) => {
