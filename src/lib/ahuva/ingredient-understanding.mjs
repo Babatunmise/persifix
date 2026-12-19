@@ -80,6 +80,10 @@ const AMBIGUOUS_INGREDIENT_PROMPTS = new Map([
   ["milk", "Which milk or milk alternative are you using?"],
   ["beans", "What type of beans are you using?"],
   ["seasoning", "Which seasoning or seasoning blend do you mean?"],
+  ["vegetables", "Which vegetables are you planning to use?"],
+  ["greens", "Which leafy greens are you using?"],
+  ["spices", "Which spices or seasoning blend do you mean?"],
+  ["sauce", "What sauce are you using, and what is in it?"],
 ]);
 
 /**
