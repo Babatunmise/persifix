@@ -77,3 +77,30 @@ test("does not create a shared assignment for fewer than two preparations", () =
   assert.deepEqual(createSharedIngredientAssignments("salt", []), []);
   assert.deepEqual(createSharedIngredientAssignments("   ", ["rice", "soup"]), []);
 });
+
+test("separates clearly named dish preparations while preserving compound dishes", () => {
+  assert.deepEqual(
+    identifyPreparations("Jollof rice and tomato chicken soup"),
+    ["Jollof rice", "tomato chicken soup"],
+  );
+  assert.deepEqual(
+    identifyPreparations("Rice and beans"),
+    ["Rice and beans"],
+  );
+  assert.deepEqual(
+    identifyPreparations("Macaroni and cheese"),
+    ["Macaroni and cheese"],
+  );
+});
+
+test("accepts representative meal names from different cuisines without region-specific routing", () => {
+  for (const meal of [
+    "Pasta alla norma",
+    "Vegetable stir-fry",
+    "Chicken tikka masala",
+    "Fish tacos",
+    "Jollof rice",
+  ]) {
+    assert.deepEqual(identifyPreparations(meal), [meal]);
+  }
+});

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AhuvaEatingOut from "@/components/AhuvaEatingOut";
 
 const destinationContent: Record<string, { title: string; description: string; purpose: string }> = {
   snacking: {
@@ -29,6 +30,8 @@ const destinationContent: Record<string, { title: string; description: string; p
 };
 
 export default function AhuvaDestination({ slug }: { slug: string }) {
+  if (slug === "eating-out") return <AhuvaEatingOut />;
+
   const destination = destinationContent[slug];
 
   if (!destination) {

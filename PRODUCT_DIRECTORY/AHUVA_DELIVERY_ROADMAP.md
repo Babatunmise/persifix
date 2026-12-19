@@ -1,3 +1,7 @@
+> **Implementation update (17 December 2026):** Lean global Kitchen Studio journey is now implemented and CI-verified. Latest run [#169](https://github.com/Babatunmise/persifix/actions/runs/50089824728) passed Ahuva tests, lint, type-check and production build. Meal edits and revised AI preparation interpretations preserve matching preparation data; removed preparations do not leave orphaned ingredients. Old saved drafts restore to the workspace rather than retired forced stages. Remaining finish work: hosted Preview/device QA when deployment quota permits, representative global meal testing with approved AI, and founder acceptance. AI approval, merge and Production deployment remain separate decisions.
+
+> **Current founder direction (17 December 2026):** Finish Kitchen Studio as a simple global cooking companion before moving to the next Ahuva destination. The active user journey is meal → ingredients → contextual understanding and optional improvements → cooking guidance. The existing implementation has substantial functionality; current finish work is interface simplification, cross-cuisine verification, functional/mobile QA, and founder acceptance. Do not expand scope with a recipe catalogue, regional dataset, new architecture, or mandatory quantity/lifecycle questionnaires. Automated CI has passed on the previous implementation baseline; the simplified flow is being revalidated. Hosted Preview remains constrained by the Vercel free daily deployment limit. No paid upgrade, AI-provider activation, merge, or Production deployment is authorised.
+
 # Ahuva Delivery Roadmap
 
 **Status:** Execution plan established 1 December 2026  
@@ -293,3 +297,21 @@ A passing build or completed code task is not product acceptance.
 - GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed on the code commit containing this increment.
 - 72 tests passed; ESLint, TypeScript, and the full application build passed; npm audit reported 0 vulnerabilities.
 - The subsequent Product Directory and PR-description commits are documentation-only.
+
+
+## Kitchen Studio V2 — recipe intelligence rights gate (17 December 2026)
+
+The source-backed recipe engine was already present in the V2 branch. Review identified that the initial registry's “source_checked” status did not establish commercial or derivative-use permission. The engine has now been hardened to require both rights approvals and to carry explicit quantity provenance. Four recipe entries remain metadata-only and blocked; their copied ingredient/method content was removed pending rights review.
+
+**Status:** Engine foundation and rights gate implemented; no currently eligible recipe dataset. CI is pending for the latest code commit. This does not complete ingredient quantity guidance or cooking instructions. Next work is to identify a source with explicit commercial and derivative-use rights, document evidence and regional coverage, then add reviewed recipe records and test representative Nigerian and international preparations. No paid data source, provider, database migration or AI activation is authorised.
+
+
+## Founder clarification — global and simple Kitchen Studio (17 December 2026)
+
+The recipe-catalogue / source-selection work recorded above is superseded as a product direction. Ahuva is a global cooking companion, not a Nigerian recipe product and not a recipe database.
+
+**Approved core loop:** user describes the meal → user provides ingredients → Ahuva understands both in context → Ahuva offers practical, optional improvements → Ahuva guides preparation.
+
+Do not build a regional recipe catalogue, source-selection workflow, external recipe API or recipe dataset as a prerequisite. Do not force cuisine selection or a long sequence of forms. Preserve the user's dish identity and ingredient choices; clearly distinguish suggestions from confirmed ingredients. Quantity guidance supports cooking only and must never police how much a person eats. Exact quantities and safety/nutrition claims must not be invented.
+
+**Next implementation task:** simplify `AhuvaKitchenStudio.tsx` around this conversational loop, reusing the existing meal understanding, ingredient understanding, AI assistant contract and ingredient state where appropriate. Remove unnecessary intermediate stages rather than adding another subsystem. Validate across multiple global cuisines and cooking methods. AI provider gates remain closed; do not activate DeepSeek or change deployment/billing settings.
