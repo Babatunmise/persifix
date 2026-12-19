@@ -201,7 +201,8 @@ export default function AhuvaKitchenStudio() {
   }
 
   function continueFromIngredients() {
-    setStage("workspace");
+    setClarificationIndex(0);
+    setStage(clarificationQueue.length ? "clarify" : "workspace");
   }
 
   function replacePreparations(names: string[], description: string) {
