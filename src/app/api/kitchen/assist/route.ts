@@ -212,7 +212,8 @@ export async function POST(req: NextRequest) {
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: JSON.stringify(userPayload) },
         ],
-        response_format: { type: "json_object" },
+        // deepseek-flash currently rejects the JSON response_format parameter.
+        // The system prompt requires JSON and the response contract validates it before display.
         safety_check: { level: "high" },
         temperature: 0.2,
         max_tokens: 2_400,
