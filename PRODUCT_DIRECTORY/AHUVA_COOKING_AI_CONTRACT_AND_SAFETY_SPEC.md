@@ -273,3 +273,27 @@ Vercel Preview for commit `43fbc5465bd0d4715bbd76af35ce58aef69d3d98` was still b
 - No provider was activated, no API key was changed and no user meal data was sent externally.
 
 The automated foundation checks and Preview build are green for commit `43fbc54`. Browser/device QA, validated ingredient-to-preparation mapping, Eating Outside service implementation, provider approval and founder acceptance remain outstanding.
+
+
+## Founder milestone and workstream decision — 20 December 2026
+
+### Founder-run Preview result
+The founder tested the current Preview with “rice and chicken soup for just yourself” (rice and chicken soup as distinct preparations; ingredients included chicken, blended tomatoes and pepper with onions, salt, curry and thyme). Ahuva asked a clarification and then returned a complete structured response that understood the meal as two preparations and provided coordinated suggestions for both. The founder confirmed that it worked and accepted this as a successful foundational milestone.
+
+**Evidence boundary:** one successful founder-run Preview case only. This does not establish broad reliability, comprehensive browser/device QA, full product acceptance or Production readiness.
+
+### Known quality gap — explicitly deferred
+The founder observed that the returned guidance still reads more like generic recipe guidance than cardiovascular-health guidance. This remains a known product-quality gap. Do not describe cardiovascular-health-specific guidance as complete or verified.
+
+### Founder-approved sequence
+1. Pause Kitchen Studio refinement. Do not continue modifying or testing Kitchen Studio unless the founder resumes that work.
+2. Make Eating Outside the next active workstream. First inspect its current interface and architecture, understand the intended user problem and identify foundational gaps. The existing interface is not evidence that meal analysis, menu OCR or option comparison is connected.
+3. After all foundational Ahuva aspects are complete, revisit the current architecture and refine the experience, including cardiovascular-health-specific guidance.
+
+### Governance and release status
+- Cooking AI provider integration: one founder-confirmed Preview case passed; broader reliability is not established.
+- Kitchen Studio: paused by founder.
+- Cardiovascular-health guidance quality: known gap, deferred.
+- Eating Outside: next active workstream; foundational implementation and service connection not yet verified.
+- Provider gates and existing privacy/safety controls remain in force.
+- No merge, Production deployment, broader activation or additional external data-processing scope is authorised by this milestone.
