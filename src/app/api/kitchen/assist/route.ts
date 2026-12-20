@@ -11,7 +11,7 @@ import {
 } from "@/lib/api-security";
 import { normalizeCookingAssistantV2Response, normalizeCookingAssistantRequest } from "@/lib/ahuva/cooking-assistant-v2-contract.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
-import { classifyDeepSeekFailure, deepSeekFailureMessage, safeProviderDiagnosticField } from "@/lib/ahuva/deepseek-failure.mjs";
+import { classifyDeepSeekFailure, classifyDeepSeekProviderMessage, deepSeekFailureMessage, safeProviderDiagnosticField } from "@/lib/ahuva/deepseek-failure.mjs";
 import { isAhuvaCookingAssistEnabled } from "@/lib/ahuva/cooking-assist-gate.mjs";
 
 export const runtime = "nodejs";
@@ -231,6 +231,7 @@ export async function POST(req: NextRequest) {
         category,
         providerType: safeProviderDiagnosticField(providerError?.type),
         providerCode: safeProviderDiagnosticField(providerError?.code),
+        providerReason: classifyDeepSeekProviderMessage(providerError?.message),
       });
       return jsonError(deepSeekFailureMessage(category), 502);
     }
