@@ -1,6 +1,6 @@
 # Ahuva Kitchen Studio — Phase 2 security, deployment and data-source addendum
 
-**Date:** 27 December 2026, 18:54 WAT  
+**Date:** 27 December 2026, 19:20 WAT  
 **Status:** Read-only verification and research. No application, database, deployment, provider or import settings changed.
 
 ## 1. Current implementation and CI
@@ -14,8 +14,10 @@
   - ESLint;
   - TypeScript;
   - Next.js production build.
-- Vercel's latest listed deployment was built from intermediate commit `c98a9a75c7ba746bc0840efc12137d4a17f726e9`, not the current PR head. It failed TypeScript at `src/app/api/kitchen/meal-intelligence/route.ts:496` because a callback parameter had implicit `any`. The current PR-head file has the explicit parameter type and run #282 passes. Treat the intermediate deployment error as corrected in source/CI, not as a current-head CI failure.
-- No Vercel deployment exists for current PR head `77c55b3`. The previous exact-head Preview attempt was blocked by the Vercel daily deployment quota. Do not substitute an older READY deployment or retry before the quota reset.
+- Vercel deployment `dpl_FJ9H1r6rX9yKr3vaRdQGePhAKGeq` is READY, but its Git metadata identifies commit `d3731095e571fda9110bcda6133cc8ec7ba950e7` (message: `test(ahuva): cover ambiguous household measure sizes`), not the current PR head. Its alias is `persifix-git-feature-ahuva-intelli-707fd6-babatunmises-projects.vercel.app`. It must not be used for current-head acceptance.
+- A Vercel deployment lookup filtered by exact current head `77c55b347c16920e6cc162a8a0d9641408455daf` returned zero deployments.
+- The earlier current-head deployment attempt was blocked by Vercel's daily deployment quota (>100 deployments/day; retry after 24 hours). A later READY deployment exists, but it is for the older `d373109` commit. This resolves the apparent status discrepancy: a Preview is READY, but no Preview for the exact PR head is verified.
+- Do not substitute the older READY deployment or retry deployment before the quota reset.
 
 ## 2. Gate B database — current read-only checks
 
