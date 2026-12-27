@@ -19,7 +19,10 @@ function issue(code, ingredientId = null) {
  *     foodRecord: object,
  *     preparationState: string,
  *     edibleMassGrams: number | null,
- *     quantitySource: "user_entered" | "food_portion_conversion" | "unknown"
+ *     quantitySource: "user_entered" | "food_portion_conversion" | "unknown",
+ *     portionLabel?: string,
+ *     quantityConfidenceClass?: string,
+ *     userConfirmedPortion?: boolean
  *   }>,
  *   nutrientCalculation: {
  *     status: "complete" | "incomplete" | "blocked",
@@ -123,6 +126,9 @@ export function buildMealEvidence({
             status: "known",
             edibleMassGrams: use.edibleMassGrams,
             source: quantitySource,
+            ...(typeof use.portionLabel === "string" ? { portionLabel: use.portionLabel } : {}),
+            ...(typeof use.quantityConfidenceClass === "string" ? { confidenceClass: use.quantityConfidenceClass } : {}),
+            ...(use.userConfirmedPortion === true ? { userConfirmedPortion: true } : {}),
           }
         : { status: "unknown", edibleMassGrams: null, source: "unknown" },
       source: {
