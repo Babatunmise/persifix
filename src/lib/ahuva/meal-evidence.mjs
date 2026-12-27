@@ -165,6 +165,24 @@ export function buildMealEvidence({
     : [];
 
   const hasUnknownQuantity = ingredients.some((item) => item.quantity.status === "unknown");
+  if (hasUnknownQuantity) {
+    for (let index = 0; index < nutrientTotals.length; index += 1) {
+      if (nutrientTotals[index].status === "complete") {
+        nutrientTotals[index] = {
+          ...nutrientTotals[index],
+          status: "incomplete",
+          total: null,
+          issue: "ingredient_quantity_unknown",
+          contributionsStatus: "partial",
+        };
+        limitations.push({
+          code: "ingredient_quantity_unknown",
+          nutrientId: nutrientTotals[index].nutrientId,
+          message: "A complete meal total cannot be calculated while an ingredient quantity is unknown.",
+        });
+      }
+    }
+  }
   const totalsComplete = nutrientCalculation.status === "complete" &&
     nutrientTotals.every((item) => item.status === "complete") &&
     !hasUnknownQuantity;
