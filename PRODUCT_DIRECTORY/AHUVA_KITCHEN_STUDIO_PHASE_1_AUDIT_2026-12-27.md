@@ -721,3 +721,12 @@ At the latest check, run #186 for current PR #20 head `88d1c829e2d554c9f7a0e7a57
 - Latest fully validated commit `3de4278027f66d901f0648a0140cb61a5c967b21`, GitHub Actions run #263 (`52131761549`): 266 Ahuva tests passed, six Python importer tests passed, Deno type-check passed, ESLint passed, TypeScript passed, and Next.js production build passed.
 - PR #20 remains open/draft/unmerged, based on PR #19. No database migration, data import, Edge Function deployment, environment/secret change, provider call, Vercel deployment or browser walkthrough was performed.
 - Founder-facing Preview remains deferred: Gate B portion rows are still zero, new branch has no Vercel environment variables, AI remains disabled, and authenticated browser/mobile acceptance is outstanding.
+
+
+## Isolated Preview environment prepared — 27 December 2026
+
+- Created four Vercel environment variables scoped only to Preview deployments for branch `feature/ahuva-intelligence-experience-v1`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (copied from the founder-approved isolated disposable Gate B configuration), `SANCTOS_EXTERNAL_AI_APPROVED=true`, and `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`.
+- Verified all four variables are attached to the exact branch and target only `preview`. No Production variables were created or modified.
+- The existing shared `DEEPSEEK_API_KEY` is already configured for Preview; its value was not decrypted, copied or changed. This reuses the previously founder-approved Preview AI configuration.
+- No Vercel deployment/redeployment was triggered. No DeepSeek request was made. The new settings will be picked up by a future branch Preview deployment.
+- This enables future internal integration testing against isolated Gate B and DeepSeek once a new deployment is explicitly triggered; it is not the founder-facing product preview. Household portion data remains absent and the import is still awaiting explicit approval.
