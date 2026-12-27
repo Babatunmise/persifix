@@ -100,3 +100,11 @@ No dataset was downloaded, selected, imported or approved by this addendum.
 4. Keep CNF migration/import approval-gated; first validate the archive hash, unit reconciliation and dry-run output.
 5. Resolve the cooking-session direct-write/revision bypass and leaked-password protection before enabling that persistence/auth surface for production.
 6. Keep PR #20 open/draft. No merge, migration, import, Edge Function deployment, provider activation or Production release is authorised by this checkpoint.
+
+
+## Preview AI visibility gate correction — 27 December 2026, 19:25 WAT
+
+- Read the current PR-head client component: `AhuvaMealIntelligenceStudio` sets its visible AI control from `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED === "true"`.
+- The branch-scoped Preview environment previously had the server-side approvals (`SANCTOS_EXTERNAL_AI_APPROVED=true` and `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`) but did not have the public client visibility flag. This meant the UI could remain disabled even while server approvals were configured.
+- Added `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED=true` to Vercel Preview only, scoped specifically to `feature/ahuva-intelligence-experience-v1`. Variable ID: `bVyEYIRYcZoAtjXV`. Read-back confirmed all five expected branch-scoped variables. No Production environment was changed.
+- This does not deploy the branch or send a provider request. The server-side approval gates and explicit user consent remain required. The next exact-head Preview deployment must verify that the client flag is embedded and that the first-screen AI flow works end to end.
