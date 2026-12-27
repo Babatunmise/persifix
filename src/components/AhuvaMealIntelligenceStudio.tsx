@@ -72,7 +72,7 @@ type Insight = {
   total: number;
   unit: string;
   contributors: Array<{ ingredientName: string | null; amount: number; unit: string }>;
-  sources: Array<{ organisation: string; title: string; url: string }>;
+  sources: Array<{ id: string; organisation: string; title: string; url: string }>;
   limitations: string[];
 };
 type Assessment = {
