@@ -55,7 +55,7 @@ type NutrientObservationRow = {
   food_id: string;
   nutrient_id: string;
   source_id: string;
-  value: number | string;
+  value: number | string | null;
   value_unit: string;
   basis_quantity: number;
   basis_unit: string;
@@ -247,6 +247,7 @@ export async function POST(req: NextRequest) {
     .in("food_id", approvedFoodIds)
     .in("source_id", approvedSourceIds)
     .eq("availability", "known")
+    .not("value", "is", null)
     .eq("basis_quantity", 100)
     .eq("basis_unit", "g");
   if (observationsError) return jsonError("Food composition observations are temporarily unavailable.", 503);
@@ -297,10 +298,14 @@ export async function POST(req: NextRequest) {
       ...(typeof row.source_description === "string" && row.source_description.trim()
         ? { sourceDescription: row.source_description }
         : {}),
-      observations: row.observations,
-      standardError: row.standard_error === null ? null : Number(row.standard_error),
-      lastUpdatedAt: row.last_updated_at,
-    })).filter((nutrient) => Number.isFinite(nutrient.value));
+      ...(Number.isInteger(row.observations) ? { observations: row.observations } : {}),
+      ...(row.standard_error !== null && Number.isFinite(Number(row.standard_error))
+        ? { standardError: Number(row.standard_error) }
+        : {}),
+      ...(typeof row.last_updated_at === "string" && row.last_updated_at.trim()
+        ? { lastUpdatedAt: row.last_updated_at }
+        : {}),
+    })).filter((nutrient) => row.value !== null && Number.isFinite(nutrient.value));
 
     if (!nutrients.length) {
       unmatchedIngredients.push({ id: item.id, name: item.name, reason: "no_usable_nutrient_observations" });
