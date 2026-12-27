@@ -86,6 +86,8 @@ test("does not invent meal totals when an ingredient quantity is unknown", () =>
   });
   assert.equal(result.status, "incomplete");
   assert.equal(result.ingredients[0].quantity.status, "unknown");
+  assert.equal(result.nutrientTotals[0].total, null);
+  assert.equal(result.nutrientTotals[0].status, "incomplete");
   assert.equal(result.limitations[0].code, "ingredient_quantity_unknown");
 });
 
