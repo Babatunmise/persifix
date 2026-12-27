@@ -488,6 +488,13 @@ export async function POST(req: NextRequest) {
             unitName: parsedPortion.unitName,
           });
         }
+      } else if (parsedPortion.status === "ambiguous_unit") {
+        quantityNotes.push({
+          ingredientId: item.id,
+          note: `Which ${parsedPortion.unitName} did you use? Ahuva needs the measure size before it can apply a food-specific conversion.`,
+          unitName: parsedPortion.unitName,
+          candidateLabels: (parsedPortion.candidates ?? []).map((candidate) => candidate.unitName),
+        });
       } else {
         quantityNotes.push({
           ingredientId: item.id,
