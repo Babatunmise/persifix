@@ -19,11 +19,11 @@ const destinations = [
   },
   {
     title: "Eating Out",
-    description: "Make informed choices when someone else prepares the food.",
+    description: "Understand the meal you want or choose from a menu with more confidence.",
     href: "/ahuva/eating-out",
     symbol: "↗",
     tone: "bg-[#E9EAF2]",
-    available: false,
+    available: true,
   },
   {
     title: "Food Given to Me",

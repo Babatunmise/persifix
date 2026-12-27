@@ -991,3 +991,41 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 
 - **Verification:** GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed with 72 tests, ESLint, TypeScript, full application build, and 0 npm audit vulnerabilities. This run covers the ingredient-level preparation-state code.
+
+
+## Founder product clarification — Kitchen Studio as informed meal consultation (27 December 2026)
+
+**Decision status: Founder-agreed product direction.** This clarification supersedes any earlier wording in this document that frames Kitchen Studio primarily as a cooking instructor, meal-improvement director, portion guide, or system that tells users what they should change. It does not authorise interface or code changes. The founder will review the current experience further before a revised experience is designed and approved.
+
+### Product purpose
+
+Kitchen Studio exists to help users understand what goes into the meal they are preparing by interpreting the ingredients they provide, explaining their relevant nutritional contribution and cardiovascular-health implications, and presenting useful, evidence-grounded facts. The user should feel as though they are consulting a knowledgeable meal and heart-health consultant while preparing food.
+
+Ahuva's role is to inform, explain and illuminate—not command, police, shame, prescribe, or take control of the user's meal. The user remains the decision-maker. Ahuva must not assume that every observation requires a correction or that the user wants the meal changed.
+
+### Simplified product logic
+
+1. The user describes the meal they are preparing and provides the ingredients they intend to use or have available.
+2. Ahuva interprets the meal and ingredients in context, checking its understanding only when a material ambiguity prevents a reliable explanation.
+3. Ahuva explains what the ingredients contribute to the meal and surfaces the cardiovascular relevance of those contributions.
+4. Ahuva shares useful facts, distinctions, and context that help the user understand their meal and preparation choices.
+5. The user decides what, if anything, they want to do with that information.
+
+This is the product logic, not an approved screen-by-screen interaction design. The exact conversational structure, presentation, visual hierarchy, and interaction mechanics remain open for founder review.
+
+### Intelligence and information standards
+
+- Be context-aware: explain ingredients as part of the actual meal and preparation, not as disconnected dictionary entries.
+- Make useful discoveries: surface relevant facts the user may not know, rather than merely repeating the ingredient list or returning generic heart-health advice.
+- Explain the connection: make clear why a fact matters to the meal and what its cardiovascular relevance is, in plain language.
+- Be proportionate: prioritise the few facts that materially help understanding; avoid overwhelming the user with every possible nutrient or risk.
+- Be evidence-led: distinguish established evidence, general nutrition context, estimates, and uncertainty. Do not invent nutrient values, effects, or individual outcomes.
+- Be neutral and respectful: do not label foods or meals as inherently good/bad, and do not imply that one meal determines cardiovascular health.
+- Do not turn information into unsolicited instructions. Optional alternatives or implications may be explained when relevant, but they must not displace the user's agency or become commands.
+- Ask only for clarification that materially changes the interpretation or reliability of the facts. If the detail is unknown, state the limitation and continue with what can be supported.
+- Preserve global cuisine, cultural identity, taste, budget, and the user's chosen meal. Do not require a recipe catalogue or region-specific workflow.
+- Do not imply personalised medical advice. Individual clinical context, where relevant and appropriately available, requires separate safeguards and validation.
+
+### Scope boundary for the next review
+
+The immediate task is documentation alignment only. Do not modify the current Kitchen Studio UI, interaction flow, AI prompts, backend, data model, provider configuration, or deployment as part of this clarification. Do not treat this document update as authorisation to activate DeepSeek or any other AI provider. The founder will review the experience and return with further direction on how to realise the consultant-like, intelligent experience.

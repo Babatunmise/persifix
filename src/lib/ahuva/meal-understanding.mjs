@@ -1,6 +1,9 @@
 const CLEAR_PREPARATION_METHODS =
   /^(.*?)(?:\s+and\s+)((?:(?:grilled|roasted|baked|fried|steamed|boiled|stewed|braised|poached)\s+).+)$/i;
 
+const CLEAR_DISH_PAIR =
+  /^(.*?\b(?:rice|soup|stew|salad|pasta|noodles|porridge|curry|sauce|casserole|pie|pudding))\s+and\s+(.+\b(?:rice|soup|stew|salad|pasta|noodles|porridge|curry|sauce|casserole|pie|pudding))$/i;
+
 /**
  * Separates clear dish boundaries while preserving ambiguous conjunctions.
  * The user can explicitly split an ambiguous preparation during review.
@@ -14,9 +17,12 @@ export function identifyPreparations(description) {
     .filter(Boolean);
 
   return sections.flatMap((section) => {
-    const match = section.match(CLEAR_PREPARATION_METHODS);
-    return match
-      ? [match[1].trim(), match[2].trim()].filter(Boolean)
+    const methodMatch = section.match(CLEAR_PREPARATION_METHODS);
+    if (methodMatch) return [methodMatch[1].trim(), methodMatch[2].trim()].filter(Boolean);
+
+    const dishMatch = section.match(CLEAR_DISH_PAIR);
+    return dishMatch
+      ? [dishMatch[1].trim(), dishMatch[2].trim()].filter(Boolean)
       : [section];
   });
 }

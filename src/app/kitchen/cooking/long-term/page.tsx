@@ -1,11 +1,11 @@
 import BottomNav from "@/components/BottomNav";
+import AhuvaKitchenStudio from "@/components/AhuvaKitchenStudio";
 import KitchenRouteGuard from "@/components/KitchenRouteGuard";
-import LongTermCooking from "@/components/LongTermCooking";
 
-export default function LongTermCookingPage() {
+export default function LegacyCookingRoutePage() {
   return (
     <KitchenRouteGuard>
-      <LongTermCooking />
+      <AhuvaKitchenStudio />
       <BottomNav />
     </KitchenRouteGuard>
   );
