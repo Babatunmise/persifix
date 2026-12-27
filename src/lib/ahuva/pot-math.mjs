@@ -114,6 +114,7 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
         dimension: nutrient.dimension,
         unit: normalized.unit,
         valueType: nutrient.valueType,
+        confidenceClass: nutrient.confidenceClass ?? null,
         sourceCode: nutrient.sourceCode ?? null,
         sourceDescription: nutrient.sourceDescription ?? null,
         observations: nutrient.observations ?? null,
