@@ -9,6 +9,7 @@ function foodRecord(foodId, {
   preparationState = "cooked",
   commercialUseApproved = true,
   valueType = "analytical",
+  confidenceClass = "high",
   nutrients = null,
   nutrientId = "sodium",
   dimension = "mass",
@@ -32,6 +33,7 @@ function foodRecord(foodId, {
       dimension,
       basis: "per_100g_edible",
       valueType,
+      confidenceClass,
     }],
   };
 }
