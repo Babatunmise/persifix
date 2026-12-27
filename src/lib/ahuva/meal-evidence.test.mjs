@@ -160,3 +160,24 @@ test("blocks malformed, duplicate or impossible quantity records", () => {
   });
   assert.equal(impossible.status, "blocked");
 });
+
+
+test("does not publish complete totals when any ingredient lacks a verified food match", () => {
+  const result = buildMealEvidence({
+    mealDescription: "Rice and local seasoning",
+    ingredientUses: [{
+      id: "rice",
+      foodRecord: foodRecord("rice"),
+      preparationState: "cooked",
+      edibleMassGrams: 150,
+      quantitySource: "user_entered",
+    }],
+    unmatchedIngredients: [{ id: "seasoning", name: "Local seasoning" }],
+    nutrientCalculation: calculation(),
+  });
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrientTotals[0].total, null);
+  assert.equal(result.nutrientTotals[0].status, "incomplete");
+  assert.equal(result.unmatchedIngredients[0].name, "Local seasoning");
+  assert.ok(result.limitations.some((item) => item.code === "ingredient_food_match_unavailable"));
+});
