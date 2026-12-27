@@ -422,3 +422,42 @@ This is an evidence-based engineering recommendation, not an implementation appr
 ## Exhaustive Ahuva branch migration-file scan — 27 December 2026
 
 Enumerated 17 current Ahuva-related branches and inspected each complete Git tree. Sixteen branches contain only the shared HEP-002 rate-limit migration. The sole exception, `feat/ahuva-kitchen-studio-completion`, contains that HEP-002 file plus the eight Ahuva SQL migrations previously catalogued. None of the five missing Gate B definitions appears in any of the 17 branch trees. The four timestamp-variant definitions are available only on the divergent recovery branch; the four exact-match definitions are also available there. This makes further branch-name searching unlikely to recover the missing five; original CI artefacts, backups, dashboard exports or migration authoring records would be needed for exact recovery.
+
+
+## Implementation authorisation and first recovery milestone — 27 December 2026
+
+Founder approved PR #19 (`feature/ahuva-ai-foundation-v1`) as the starting foundation for a new implementation branch, with selective recovery of proven nutrition/data modules and no wholesale merge of the divergent recovery branch.
+
+### Branch and review structure
+- Created `feature/ahuva-intelligence-experience-v1` from exact PR #19 head `276886489377df65beef11601b054b33e1aee8b4`.
+- Opened draft PR #20: `feature/ahuva-intelligence-experience-v1` → `feature/ahuva-ai-foundation-v1`.
+- PR #20 remains open/draft and unmerged. PR #19 remains open/draft and unmerged.
+- No canonical release branch/main merge, no database migrations, no food data imports, no provider activation and no production deployment.
+
+### Selectively recovered modules
+- `pot-math.mjs`: deterministic aggregation with per-ingredient provenance, missing-value incompleteness and explicit source-quality review gates.
+- `food-composition.mjs`: expanded source nutrient value types and validation of source metadata, preparation state, edible basis and quality metadata.
+- `food-composition-adapter.mjs`: CNF 2026 nutrient-source mapping and provenance-aware adaptation.
+- `nutrition-input.mjs`: explicit mass-only parser (g/kg/mg/oz/lb) and safe search-term normalisation; volume/count measures are not inferred.
+- `food-alias-resolution.mjs`: verified exact locale-scoped aliases only; ambiguous matches blocked; explicit user confirmation required.
+- `food-reference-matching.mjs`: alias eligibility tied to approved source and retained source record.
+- Recovered/extended tests for nutrient arithmetic, CNF adaptation, mass parsing and conservative food identity.
+- Found and corrected a whitespace-normalisation regex defect in the recovered alias resolver before inclusion.
+
+### Validation
+- At commit `97e790c1e4e5eb1a5a79037f6e6450ea95a3fcff`, GitHub Actions Ahuva test suite, changed-file ESLint and TypeScript check all passed.
+- Follow-up alias matching files and CI lint scope were added after that passing run. Validation for latest head `b7ec0106a8d7f89099371130eb6369448aa88243` is still running at time of this update; do not claim it has passed yet.
+- Vercel automatically generated engineering Preview deployments for commits. These are not founder-facing product previews and have not been opened for product review. The approved experience remains unimplemented.
+- The current calculation foundation remains mass-only. Household measure conversion, global food coverage, evidence-backed cardiovascular interpretation, new single-panel UI, privacy review and the Supabase defects remain outstanding.
+
+### Next implementation sequence
+1. Validate PR #20 latest head; fix any test/lint/type failures.
+2. Recover and verify further food identity/alias data only where source provenance and exact semantics are available.
+3. Design food-specific household measure conversion with preparation-state and uncertainty controls; do not assume CNF portions exist.
+4. Define the evidence object and reviewed, non-clinical cardiovascular interpretation rules.
+5. Reconcile missing migration definitions and resolve session revision CAS bypass and consent-withdrawal cleanup before any persistence/schema rollout.
+6. Implement the founder-approved four-step meal → ingredients → material clarification → single intelligence panel experience.
+7. Integrate AI only as a meal-understanding and evidence-explanation layer, with privacy/consent approval; do not send provider requests until approved.
+8. Complete end-to-end automated, browser and mobile validation before founder-facing Preview.
+
+This is active implementation work on PR #20, not a merge or release. Preview acceptance policy remains unchanged.
