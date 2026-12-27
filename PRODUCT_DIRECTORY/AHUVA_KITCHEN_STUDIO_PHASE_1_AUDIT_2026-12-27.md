@@ -605,3 +605,43 @@ Current limits:
 - DeepSeek is feature-gated. The new branch has no branch-scoped Vercel environment variables, so the UI intentionally reports AI unavailable until Preview environment configuration is separately approved.
 - Candidate matching and the meal-intelligence route are implemented, but authenticated browser QA and live database integration have not been performed.
 - Latest commit at note time `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb`; CI was in progress. Do not mark this flow validated until the latest tests, lint and TypeScript checks pass.
+
+
+## Phase 2 implementation status — 27 December 2026
+
+### Approved working line
+- Working branch: `feature/ahuva-intelligence-experience-v1`.
+- Draft PR #20: `Ahuva: recover verified nutrition foundation for intelligence experience`, based on PR #19 / `feature/ahuva-ai-foundation-v1`.
+- At this checkpoint PR #20 contains 85 commits, 27 changed files, approximately 3,080 additions and 11 deletions. It remains OPEN and DRAFT; no merge.
+- Current branch head: `a7d6acd8fdb95897a202cd0891cd99b82bc55c03` (`ci(ahuva): ensure current workflow runs production build`).
+- PR #20 is the active implementation record; do not create parallel branches or duplicate work.
+
+### Implemented in the branch (code present; not yet product-accepted)
+- Approved four-stage client experience: meal understanding → ingredient list → material clarifications → rich meal-intelligence panel.
+- Two-stage DeepSeek understanding route with explicit consent, sensitive-context blocking, request-scoped random ID and structured response validation.
+- Authenticated food search over verified, preparation-specific, source-approved records; candidate ranking requires user confirmation.
+- Authenticated meal-intelligence endpoint, source/provenance checks, explicit mass parsing, deterministic nutrient aggregation, completeness and quality gating.
+- Source-backed meal evidence and deterministic educational notes for sodium, saturated fat, fibre, potassium and trans fat when complete evidence exists.
+- Pure food alias and food-specific portion modules with unit tests.
+- The current UI exposes source records, nutrient availability, confidence, measured contributors and data limitations.
+
+### Latest verification
+- On preceding branch head `dd1539be38cc84fc8b94c9a18909f87e4ddd07d9`, GitHub Actions run #164 passed all 254 Ahuva tests, changed-file ESLint and TypeScript.
+- Latest head `a7d6acd8fdb95897a202cd0891cd99b82bc55c03` adds Next.js production build to CI. Run #172 (`52128358248`) was IN PROGRESS at this checkpoint; do not claim the build passed until its result is checked.
+- Latest available Vercel deployment is for an older commit `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb` and failed TypeScript build. It is not a valid preview for current head. No Vercel deployment for `a7d6acd` was present in the deployment list.
+- The branch has no branch-scoped Vercel environment variables; AI remains disabled until Preview environment configuration is separately approved.
+- No authenticated browser/mobile walkthrough, live DB integration test or live DeepSeek request has been performed. No database writes, migrations, provider calls, credential changes or merges occurred.
+
+### Integration gaps confirmed against Gate B
+- `ahuva_food_aliases`: 0 rows. The alias proposal module exists, but the food-search route currently searches canonical food names only; aliases are not wired into the endpoint.
+- `ahuva_food_portions`: 0 rows. The portion-conversion module and tests exist, but the meal-intelligence route currently calls mass-only `parseEdibleMassGrams`; portion rows are not queried or converted in the live endpoint.
+- CNF searchable-name examples (verified rows with non-null preparation state before source/nutrient endpoint filters): rice 51, chicken 273, onion 26, tomato 66, pepper 30, cowpea 19, fish 246, okra 4, palm oil 0, stock cube 0, vegetable oil 2. These counts do not establish complete nutrient coverage. The available Canadian dataset is not sufficient as global/Nigerian ingredient coverage.
+- Food search remains conservative: no auto-match, no generic cup/spoon conversion, and unmatched ingredients prevent complete meal totals. This is correct fail-closed behaviour but limits useful coverage until rights-cleared regional data, aliases and portions are added.
+
+### Preview gate
+Founder-facing Preview remains DEFERRED. The substantial implementation exists, but it is not yet internally accepted. Before showing the founder:
+1. Current-head CI must pass, including Next.js production build.
+2. A current-head Vercel Preview must be created and confirmed READY; older failed deployment URLs must not be reused.
+3. Preview environment and DeepSeek configuration must be reviewed and separately approved; no provider request until that approval.
+4. Complete authenticated browser/mobile walkthrough and verify the four-step flow, data gaps, food matching, calculations and error states.
+5. Validate the current DB integration without applying unapproved migrations or production changes.
