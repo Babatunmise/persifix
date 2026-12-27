@@ -254,7 +254,7 @@ def get_oidc_token() -> str:
     return token
 
 
-def execute_import(rows: list[dict[str, Any]]) -> int:
+def execute_import(rows: list[dict[str, Any]]) -> dict[str, int]:
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise RuntimeError("Imports are only allowed from GitHub Actions")
     if os.environ.get("GITHUB_REF") != EXPECTED_REF or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch":
@@ -267,6 +267,8 @@ def execute_import(rows: list[dict[str, Any]]) -> int:
     token = get_oidc_token()
     endpoint = supabase_url.rstrip("/") + "/functions/v1/cnf-portion-import"
     imported = 0
+    skipped = 0
+    total_source_portions = 0
     for offset in range(0, len(rows), 500):
         batch = rows[offset:offset + 500]
         payload = json.dumps({"stage": "portions", "confirmImport": "yes", "archiveSha256": EXPECTED_ARCHIVE_SHA256, "rows": batch}).encode("utf-8")
@@ -281,7 +283,13 @@ def execute_import(rows: list[dict[str, Any]]) -> int:
         if not result.get("ok"):
             raise RuntimeError("CNF portion import batch failed")
         imported += int(result.get("count", 0))
-    return imported
+        skipped += int(result.get("skippedExisting", 0))
+        total_source_portions = int(result.get("totalSourcePortions", total_source_portions))
+    return {
+        "inserted": imported,
+        "skippedExisting": skipped,
+        "totalSourcePortions": total_source_portions,
+    }
 
 
 def main() -> int:
@@ -298,8 +306,8 @@ def main() -> int:
         rows, summary = build_portion_rows(zf)
     print(json.dumps({"archiveSha256": archive_hash, **summary}, indent=2))
     if args.execute:
-        imported = execute_import(rows)
-        print(json.dumps({"importedPortions": imported}))
+        import_result = execute_import(rows)
+        print(json.dumps({"importResult": import_result}))
     else:
         print("Dry run only. No database write performed.")
     return 0
