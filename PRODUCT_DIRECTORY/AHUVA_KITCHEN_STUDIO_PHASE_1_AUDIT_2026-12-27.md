@@ -379,3 +379,33 @@ Disposition:
 - It does not satisfy authenticated browser/mobile acceptance.
 - It may be used as a reference for isolated synthetic-user lifecycle controls after a separate approval and redesign; do not copy it unchanged into the new flow.
 - Current PR #19's changed-file list does not include this E2E workflow or script.
+
+
+## Evidence-based reuse / gap / replace matrix — 27 December 2026
+
+| Product layer | Reuse | Gap / repair | Replace / defer |
+|---|---|---|---|
+| Meal understanding | Existing free-text meal decomposition and structured preparation-identification patterns; PR #19 auth, rate-limit, redaction and JSON validation controls | Rework for the approved first-screen AI interaction; preserve the user's wording and separate dish/preparation identities; only ask material clarifications | Replace the current separate opt-in preparation-review stage with AI active from the meal prompt, subject to explicit provider/privacy approval |
+| Ingredient capture and identity | Food identity, food-record matching and alias-resolution modules from the recovery branch | Validate matching confidence; add aliases and regional synonyms; ensure user-stated ingredients remain distinct from inferred suggestions | Replace static regex/category suggestions as the source of truth; defer unsupported matches rather than fabricate |
+| Food composition data | CNF source registry, provenance structure, composition adapter and seven nutrient observations | Improve preparation-state coverage; add food-specific alias/portion coverage; validate source rights/package hash; evaluate globally representative datasets | Do not treat CNF as a complete global food catalogue or every row as equally verified |
+| Household measures | Generic unit catalogue, aliases and unit normalisation | Add food-, variety- and preparation-state-specific mass conversions; disclose unknown conversions; import/verify portion weights | Replace any generic cup/spoon-to-gram assumption; do not force exact gram entry |
+| Deterministic nutrition | `pot-math`, nutrient unit normalisation, source-backed input validation, missing-data states and existing tests | Extend beyond mass-only inputs through validated conversions; aggregate meal and dish totals; add per-serving only when yield is known; validate cumulative sodium without double counting | Do not use DeepSeek for arithmetic, conversions, nutrient values or target setting |
+| Evidence and cardiovascular interpretation | Provenance/completeness contracts and existing safety boundaries | Create a structured evidence object for each matched ingredient and nutrient; define reviewed, non-clinical interpretation rules; show uncertainty and source | Replace the old cooking-plan response contract as the final meal-intelligence contract; no ungrounded “heart healthy” verdicts |
+| Personalisation | Existing profile/preferences/constraints schema | No verified engine; would require consent, context and validated rules | Defer from first MVP; no BMI-alone triggers or per-meal clinical limits |
+| User interface | Useful visual components and selected ingredient/meal input patterns | New mobile-first single-panel design, clear evidence hierarchy, meal-wide synthesis | Replace the multi-stage meal/review/ingredients/clarify/quantity/workspace journey with approved four-step experience |
+| Persistence and security | Authenticated routes, RLS, owner-scoped access, rate limits, local draft handling | Resolve direct session revision-write CAS bypass; design consent-withdrawal cleanup; decide if MVP needs server persistence | Do not rely on current persistence paths as fully safe until defects are resolved; keep MVP persistence lean |
+| Validation | Ahuva unit/contract tests, CI, Vercel build pipeline | Add deterministic nutrition tests, food matching/conversion tests, failure/uncertainty tests and non-provider end-to-end tests; browser/mobile acceptance | Do not use legacy E2E workflow unchanged: it calls DeepSeek once against old API and is not browser/UI testing |
+
+### Smallest defensible implementation sequence (proposal)
+
+1. Resolve branch/migration lineage enough to create a clean, approved implementation base. Keep Gate B isolated; do not apply schema changes during this audit.
+2. Establish the food reference layer: exact food identity, preparation state, provenance, coverage and source rights. Add aliases/region support only where evidence exists.
+3. Implement food-specific household measures and explicit uncertainty handling.
+4. Reuse and extend deterministic nutrient calculations; test ingredient, dish and whole-meal aggregation, missing values, cumulative sodium and servings/yield.
+5. Define the evidence object and reviewed cardiovascular interpretation rules that the results panel is allowed to display.
+6. Redesign the AI contract: understand the meal and ingredient list, ask only material clarifications, and explain only the validated evidence it receives. No model-authored nutrient numbers or clinical targets.
+7. Build the approved four-step mobile-first UI and single intelligence panel, then integrate the deterministic engine and AI.
+8. Run automated, security, privacy, browser and mobile tests. Present the integrated product only after the internal acceptance gate is met.
+
+### Decision status
+This is an evidence-based engineering recommendation, not an implementation approval. PR #19 remains a candidate foundation, not a selected canonical branch. No code, database, provider, deployment or merge changes were made.
