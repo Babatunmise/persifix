@@ -43,6 +43,11 @@ export async function POST(req: NextRequest) {
     return jsonError("Meal intelligence request is invalid.", 400);
   }
 
+  const rawUnmatchedIngredients = Array.isArray(body.unmatchedIngredients) ? body.unmatchedIngredients : [];
+  if (body.ingredientUses.length + rawUnmatchedIngredients.length < 1 || rawUnmatchedIngredients.length > 20) {
+    return jsonError("Provide at least one matched or unmatched ingredient.", 400);
+  }
+
   const preparations = body.preparations.filter(
     (item: unknown): item is string => typeof item === "string" && item.trim().length > 0 && item.length <= 160,
   );
@@ -82,7 +87,7 @@ export async function POST(req: NextRequest) {
   }
 
   const unmatchedIngredients: Array<{ id: string; name: string; reason?: string }> = [];
-  for (const raw of body.unmatchedIngredients ?? []) {
+  for (const raw of rawUnmatchedIngredients) {
     if (!isRecord(raw) || !safeString(raw.id, 80) || !safeString(raw.name, 120)) {
       return jsonError("One or more unmatched ingredient descriptions are invalid.", 400);
     }
@@ -180,8 +185,19 @@ export async function POST(req: NextRequest) {
     observationsByFood.set(row.food_id, rows);
   }
 
-  const ingredientUses = [];
-  const calculationUses = [];
+  const ingredientUses: Array<{
+    id: string;
+    foodRecord: Record<string, unknown>;
+    preparationState: "raw" | "cooked" | "processed" | "prepared";
+    edibleMassGrams: number | null;
+    quantitySource: "user_entered" | "unknown";
+  }> = [];
+  const calculationUses: Array<{
+    id: string;
+    foodRecord: Record<string, unknown>;
+    preparationState: "raw" | "cooked" | "processed" | "prepared";
+    edibleMassGrams: number;
+  }> = [];
   const quantityNotes: Array<{ ingredientId: string; note: string }> = [];
   for (const item of approvedUses) {
     const food: any = foodById.get(item.foodId);
