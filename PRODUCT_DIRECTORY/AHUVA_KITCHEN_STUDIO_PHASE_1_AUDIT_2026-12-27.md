@@ -368,3 +368,14 @@ Read-only comparison of the four timestamp-variant SQL files recovered from `fea
 This is an effect-level reconciliation, not proof that the recovered files are byte-for-byte the exact SQL applied under Gate B's different migration timestamps. The live ledger records versions/names but not SQL bodies. The second `ahuva_grocery_privilege_hardening` ledger entry remains without a distinct recovered definition; its apparent repeated grant/revoke effect is idempotent, but the original applied body is not established.
 
 Five applied migration definitions remain unlocated: `ahuva_cooking_preview_rate_limit_bootstrap`, `preview_profiles_table_parity`, `ahuva_cnf_nutrient_canonical_units`, the second grocery privilege-hardening entry, and `ahuva_cnf_2026_user_defined_food_portions`. No migration was applied and no database state was changed.
+
+
+## Preview test-harness review — 27 December 2026
+
+The older recovery branch contains `.github/workflows/ahuva-preview-e2e.yml` and `scripts/ahuva_preview_e2e.py`. This is not a browser/UI test. It creates a synthetic Gate B user through an OIDC-protected Edge Function, calls the old meal-understanding API once with a fixed Jollof-rice-and-soup sample, then attempts to delete the synthetic user and verify cleanup. The workflow is manually dispatched and explicitly requires `run_external_provider_tests=true`, a temporary Vercel bypass secret, and a live DeepSeek request. It targets an older Preview URL and older API contract.
+
+Disposition:
+- Do not dispatch this workflow under current approval. It would make an external provider request and tests the old preparation-identification endpoint, not the approved meal-intelligence panel.
+- It does not satisfy authenticated browser/mobile acceptance.
+- It may be used as a reference for isolated synthetic-user lifecycle controls after a separate approval and redesign; do not copy it unchanged into the new flow.
+- Current PR #19's changed-file list does not include this E2E workflow or script.
