@@ -30,9 +30,6 @@ Return one valid json object only, with this exact shape:
   "preparations": [
     { "name": "A distinct preparation name", "confidence": "high" }
   ],
-  "ingredients": [
-    { "name": "Ingredient name", "quantity": null, "preparationState": null }
-  ],
   "ambiguities": [
     {
       "description": "What boundary or relationship is unclear.",
@@ -64,6 +61,9 @@ Return one valid json object only, with this exact shape:
   "message": "A short reflection of the meal and ingredient list you understood.",
   "preparations": [
     { "name": "A distinct preparation name", "confidence": "high" }
+  ],
+  "ingredients": [
+    { "name": "Ingredient name", "quantity": null, "preparationState": null }
   ],
   "ambiguities": [
     {
