@@ -31,10 +31,19 @@ const GUIDELINE_SOURCES = {
   },
 };
 
-function completeNutrient(evidence, nutrientId, unit) {
+function completeNutrient(evidence, nutrientId, displayUnit, sourceUnit = displayUnit, divisor = 1) {
   const item = evidence.nutrientTotals?.find((nutrient) => nutrient.nutrientId === nutrientId);
-  if (!item || item.status !== "complete" || !Number.isFinite(item.total) || item.unit !== unit) return null;
-  return item;
+  if (!item || item.status !== "complete" || !Number.isFinite(item.total) || item.unit !== sourceUnit) return null;
+  return {
+    ...item,
+    total: item.total / divisor,
+    unit: displayUnit,
+    contributions: (item.contributions ?? []).map((contribution) => ({
+      ...contribution,
+      amount: Number.isFinite(contribution.amount) ? contribution.amount / divisor : contribution.amount,
+      unit: displayUnit,
+    })),
+  };
 }
 
 function contributorsFor(evidence, nutrient) {
@@ -82,7 +91,7 @@ export function interpretMealEvidence(evidence) {
     dataGaps.push({ nutrientId: "sodium", reason: "complete_sodium_total_unavailable", missingIsNotZero: true });
   }
 
-  const saturatedFat = completeNutrient(evidence, "saturated_fat", "g");
+  const saturatedFat = completeNutrient(evidence, "saturated_fat", "g", "mg", 1000);
   if (saturatedFat) {
     insights.push({
       id: "saturated-fat-and-ldl",
@@ -99,7 +108,7 @@ export function interpretMealEvidence(evidence) {
     dataGaps.push({ nutrientId: "saturated_fat", reason: "complete_saturated_fat_total_unavailable", missingIsNotZero: true });
   }
 
-  const fibre = completeNutrient(evidence, "dietary_fibre", "g");
+  const fibre = completeNutrient(evidence, "dietary_fibre", "g", "mg", 1000);
   if (fibre) {
     insights.push({
       id: "fibre-and-food-pattern",
@@ -133,7 +142,7 @@ export function interpretMealEvidence(evidence) {
     dataGaps.push({ nutrientId: "potassium", reason: "complete_potassium_total_unavailable", missingIsNotZero: true });
   }
 
-  const transFat = completeNutrient(evidence, "trans_fat", "g");
+  const transFat = completeNutrient(evidence, "trans_fat", "g", "mg", 1000);
   if (transFat) {
     insights.push({
       id: "trans-fat-context",
