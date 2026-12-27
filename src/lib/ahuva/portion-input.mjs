@@ -33,7 +33,6 @@ const UNIT_WORDS = new Set(
 );
 UNIT_WORDS.add("metric");
 UNIT_WORDS.add("us");
-);
 
 function parseAmount(raw) {
   const value = raw.trim().toLocaleLowerCase();
