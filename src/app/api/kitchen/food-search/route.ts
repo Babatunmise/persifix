@@ -24,6 +24,11 @@ type FoodRow = {
   record_status: string;
   region_code: string | null;
 };
+type ApprovedFoodRow = FoodRow & {
+  preparation_state: string;
+  source_id: string;
+  source_record_id: string;
+};
 type SourceRow = {
   id: string;
   dataset_name: string;
@@ -132,9 +137,14 @@ export async function POST(req: NextRequest) {
 
   const sourceRows = (sources ?? []) as SourceRow[];
   const sourceById = new Map<string, SourceRow>(sourceRows.map((source) => [source.id, source]));
-  const approvedFoods = foodRows.filter((food) =>
-    food.source_id && food.source_record_id && sourceById.has(food.source_id) &&
-    food.preparation_state && PREPARATION_STATES.has(food.preparation_state),
+  const approvedFoods = foodRows.filter((food): food is ApprovedFoodRow =>
+    Boolean(
+      food.source_id &&
+      food.source_record_id &&
+      sourceById.has(food.source_id) &&
+      food.preparation_state &&
+      PREPARATION_STATES.has(food.preparation_state)
+    ),
   );
   if (!approvedFoods.length) {
     return Response.json({
