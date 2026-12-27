@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     !Array.isArray(body.preparations) ||
     body.preparations.length > 8 ||
     !Array.isArray(body.ingredientUses) ||
-    body.ingredientUses.length < 1 ||
+    body.ingredientUses.length > 20 ||
     body.ingredientUses.length > 20 ||
     !Array.isArray(body.unmatchedIngredients ?? []) ||
     (body.unmatchedIngredients ?? []).length > 20
@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
   const seenIds = new Set<string>();
   const requestedUses: Array<{
     id: string;
+    name: string;
     foodId: string;
     preparationState: string;
     quantity: string | null;
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
       !isRecord(raw) ||
       !safeString(raw.id, 80) ||
       seenIds.has(raw.id) ||
+      !safeString(raw.name, 120) ||
       !safeString(raw.foodId, 80) ||
       !validPreparation(raw.preparationState) ||
       (raw.quantity !== undefined && raw.quantity !== null &&
@@ -72,6 +74,7 @@ export async function POST(req: NextRequest) {
     seenIds.add(raw.id);
     requestedUses.push({
       id: raw.id.trim(),
+      name: raw.name.trim(),
       foodId: raw.foodId.trim(),
       preparationState: raw.preparationState,
       quantity: typeof raw.quantity === "string" && raw.quantity.trim() ? raw.quantity.trim() : null,
@@ -104,7 +107,7 @@ export async function POST(req: NextRequest) {
   for (const item of invalidUses) {
     unmatchedIngredients.push({
       id: item.id,
-      name: item.foodId,
+      name: item.name,
       reason: "food_record_or_preparation_state_not_verified",
     });
   }
@@ -135,7 +138,7 @@ export async function POST(req: NextRequest) {
     return sourceById.has(food.source_id);
   });
   for (const item of validUses.filter((use) => !approvedUses.some((valid) => valid.id === use.id))) {
-    unmatchedIngredients.push({ id: item.id, name: item.foodId, reason: "food_source_not_approved_for_use" });
+    unmatchedIngredients.push({ id: item.id, name: item.name, reason: "food_source_not_approved_for_use" });
   }
   if (!approvedUses.length) {
     return Response.json({
@@ -200,7 +203,7 @@ export async function POST(req: NextRequest) {
     })).filter((nutrient) => Number.isFinite(nutrient.value));
 
     if (!nutrients.length) {
-      unmatchedIngredients.push({ id: item.id, name: food.canonical_name, reason: "no_usable_nutrient_observations" });
+      unmatchedIngredients.push({ id: item.id, name: item.name, reason: "no_usable_nutrient_observations" });
       continue;
     }
 
