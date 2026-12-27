@@ -221,3 +221,43 @@ Rights assessment is therefore more favourable than the earlier audit could esta
 
 ### Updated data-readiness conclusion
 The CNF data can remain a useful, source-attributed Canadian reference layer, but it is not ready to power unqualified global meal assessments. The verified status on every food row is too broad given the missing preparation metadata, 64 foods without nutrient observations, no regional identifiers, no aliases and no household portions. Treat matching confidence and completeness explicitly; do not infer preparation state or claim Nigerian/West African coverage from this dataset alone.
+
+
+## 13. Recovered CNF importer and partial migration lineage — correction (27 December 2026)
+
+### Previously uninspected source branch
+The expanded branch inventory located `feat/ahuva-kitchen-studio-completion` (head `7f4287cc5aa612d5510d48a8fc9c4efe9ae9a139`). This branch is substantially diverged from PR #19 / `feature/ahuva-ai-foundation-v1`: 214 commits ahead and 343 behind, with a different merge base. It is a source-artifact reference, not a safe merge or canonical-branch candidate.
+
+It contains:
+- `scripts/profile_cnf_2026.py`: downloads and profiles the official CNF 2026 archive, including nutrient source quality, coverage and candidate user-defined household measures.
+- `scripts/import_cnf_2026.py`: imports a fixed, hash-pinned CNF snapshot through a GitHub OIDC-gated Supabase Edge Function.
+- `supabase/functions/cnf-2026-import/index.ts`: validates the GitHub workflow identity, expected archive hash, source approval, food/nutrient fields and batch limits before privileged writes.
+- Seven Ahuva migration files in addition to the unrelated HEP-002 migration. Four Ahuva migrations match Gate B ledger names and timestamps exactly; four further files have the same migration names as Gate B entries but different timestamps. These near-matches require SQL-level reconciliation, not assumption of equivalence.
+
+### CNF import chain now located
+- The profile script contains the official CNF 2026 download URL and the importer pins the expected SHA-256 to `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`, matching the checksum stored in Gate B's source row.
+- The Edge Function accepts only the specified GitHub repository, branch and workflow identity, and checks the same expected archive hash before import. The import workflow is therefore materially more reproducible than the previous inspection suggested.
+- The importer maps seven nutrients (protein, total fat, energy, dietary fibre, potassium, sodium and saturated fat), preserves source value units and stores values on a 100 g edible-food basis. It excludes specified blocked source-quality classes and selects the highest-ranked non-blocked source class per food/nutrient.
+- It does not import CNF household measure/portion rows, despite the profile script analysing eligible user-defined measure weights. It also does not import aliases. It sets region code to null and marks food rows `verified`, while preparation-state inference may remain null when the food description is ambiguous.
+- The live database confirms the final canonical units: protein/fat/fibre/saturated fat in g, energy in kcal, sodium/potassium in mg. Imported observation units match those canonical units in the rows inspected; every observation uses 100 g basis.
+- The archive itself is not committed in GitHub and the checksum has not been independently re-computed in this audit. The public download URL, importer, expected hash and database source record now provide a traceable recovery path.
+
+### Applied migration reconciliation — updated result
+Gate B's 14 applied Ahuva migration records are not entirely absent from GitHub:
+- The baseline schema SQL is recoverable as `docs/ahuva/AHUVA-002-schema-v1.1.0.sql` on `feature/ahuva-definitive-realignment`; the Gate B validation report records that exact blob as the source used for the first disposable schema execution.
+- Four subsequent migration files on `feat/ahuva-kitchen-studio-completion` match Gate B's recorded names and timestamps exactly: cooking persistence/CNF provenance, unit catalog, saved-recipe session source, and owner-scoped writes/RLS.
+- Four further files are plausible counterparts by migration name but have timestamps different from Gate B's ledger: CNF import tracking, removal of unused pg_net, grocery/pantry completion and grocery privilege hardening. Their SQL must be compared against the applied state before they can be considered recovered.
+- Five applied migration definitions remain unlocated in the inspected repository: preview rate-limit bootstrap, preview profile parity, CNF canonical nutrient units, the second grocery privilege-hardening entry, and CNF user-defined food portions.
+- The old Gate B validation report is dated 25 November and predates the 5 December migrations. Its statements that only three Ahuva functions existed and no session/pantry operations were supplied are not current-state descriptions.
+
+### Current Gate B function, grant and policy snapshot
+Read-only inspection of the live database found seven Ahuva functions:
+- Consent revision assignment, consent recording and consent validation are SECURITY DEFINER, but their execute grants are restricted to `service_role`; neither `anon` nor `authenticated` can execute them directly.
+- Cooking-session save, pantry upsert, pantry delete and grocery completion are SECURITY INVOKER.
+- `ahuva_save_cooking_session` checks the expected current revision when updating a session. However, authenticated users also have direct INSERT and UPDATE grants on `ahuva_cooking_sessions`, including UPDATE on `revision` and `plan_snapshot`; the owner UPDATE policy does not enforce compare-and-swap. Direct table writes can therefore bypass the function's revision check. This is an unresolved consistency risk.
+- `ahuva_session_mutations` grants authenticated users SELECT only; service_role can insert. No trigger was found on the session mutation table to validate a mutation's base revision against the parent session.
+- Pantry rows have owner-scoped authenticated INSERT/UPDATE/DELETE grants. The only pantry delete function deletes one selected item; no consent-withdrawal cleanup function or trigger was found. The original pantry-retention-on-withdrawal failure remains unresolved.
+- Current Supabase security issues report leaked-password protection disabled; no other warning-level security issue was returned in the latest advisor query.
+
+### Revised executive conclusion
+The CNF import pipeline and part of the migration lineage have been recovered from an older, divergent branch. The prior statement that the import pipeline was not located is superseded. Do not merge that branch wholesale. Preserve its source scripts and migrations as recovery references, reconcile every applied migration against the live Gate B schema, and recover the five missing migration definitions. The current database is more advanced than the November 25 Gate B report, but direct session writes can bypass revision CAS and consent withdrawal does not automatically clean pantry data. These are open backend correctness/privacy issues, not proof that the new four-step Kitchen Studio UI is implemented.
