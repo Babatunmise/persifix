@@ -268,7 +268,7 @@ def execute_import(rows: list[dict[str, Any]]) -> int:
     imported = 0
     for offset in range(0, len(rows), 500):
         batch = rows[offset:offset + 500]
-        payload = json.dumps({"stage": "portions", "rows": batch}).encode("utf-8")
+        payload = json.dumps({"stage": "portions", "confirmImport": "yes", "archiveSha256": EXPECTED_ARCHIVE_SHA256, "rows": batch}).encode("utf-8")
         request = urllib.request.Request(
             endpoint,
             data=payload,
