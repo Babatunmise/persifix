@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - feature/ahuva-ai-foundation-v1
+      - feature/ahuva-intelligence-experience-v1
 
 permissions:
   contents: read
@@ -32,7 +33,7 @@ jobs:
         run: npm run test:ahuva
 
       - name: Lint changed Ahuva files
-        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/nutrition-input.mjs
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
