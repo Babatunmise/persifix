@@ -645,3 +645,14 @@ Founder-facing Preview remains DEFERRED. The substantial implementation exists, 
 3. Preview environment and DeepSeek configuration must be reviewed and separately approved; no provider request until that approval.
 4. Complete authenticated browser/mobile walkthrough and verify the four-step flow, data gaps, food matching, calculations and error states.
 5. Validate the current DB integration without applying unapproved migrations or production changes.
+
+
+## Latest PR #20 verification checkpoint — 27 December 2026
+
+- PR #20 remains OPEN/DRAFT against `feature/ahuva-ai-foundation-v1`. Current head at this checkpoint: `88d1c829e2d554c9f7a0e7a579691ae569322f31`; 92 commits, 27 changed files, 3,106 additions and 11 deletions.
+- CI run #172 on `a7d6acd8fdb95897a202cd0891cd99b82bc55c03` passed 255/255 Ahuva tests, ESLint, TypeScript and Next.js production build.
+- An intervening one-line null-observation filter change on `a6a0669e789f594dfe63f7626ce594dfa4c20ae2` exposed a TypeScript scoping error in the meal-intelligence route. The error was corrected in `b03b5c4e2db03c1e8883ceb9f34da31ea2637ee7` by normalising null nutrient values to NaN before filtering. CI run #180 on `47d0e919f5197e3417f37524ce65acd76fb2ff75` then passed 255/255 tests, ESLint, TypeScript and production build.
+- Latest head `88d1c829e2d554c9f7a0e7a579691ae569322f31` adds display of clarification outcomes in the meal panel. Its CI run #186 (`52128665182`) was QUEUED at this checkpoint; do not claim latest-head validation until it completes.
+- No Vercel deployment exists for current head. Latest listed Vercel deployment is still the old failed `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb` build. No branch-scoped Vercel environment variables are configured. Do not share or reuse the old failed preview URL.
+- PR #20 remains draft and unmerged. No provider calls, database writes/migrations, credentials or deployment settings were changed.
+- Preview remains deferred until latest-head CI passes, a current-head Vercel deployment is READY, Preview environment/provider configuration receives separate approval, and authenticated browser/mobile acceptance is completed.
