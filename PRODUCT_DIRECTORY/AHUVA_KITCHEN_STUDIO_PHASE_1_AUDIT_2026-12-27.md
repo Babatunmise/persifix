@@ -309,3 +309,26 @@ Current constraints:
 - **Not yet implemented:** one integrated flow that takes a natural-language meal, understands ingredients, resolves material ambiguity, calculates only when evidence and quantities permit, and presents a single visually rich meal-intelligence panel with transparent uncertainty.
 
 No code, provider settings, database data or schema changed. No DeepSeek request was made. The tests were inspected, not run.
+
+
+## 15. User profile, personalisation and current database security snapshot — 27 December 2026
+
+### Profile and personalisation
+- Gate B schema has `public.profiles` fields for name, gender, date of birth, height/unit, weight/unit and goals.
+- Ahuva schema also has `ahuva_user_preferences` (locale, region, measurement system, household size), preference items, user constraints, and session constraints.
+- The inspected PR #19 profile page reads only name and goals for display; it does not expose or use height, weight, date of birth or gender in the Kitchen Studio.
+- The Kitchen Studio UI and meal-understanding/cooking-assistant routes do not load profile data or calculate personal nutrient requirements. No validated BMI, energy requirement, sodium target or personal nutrient-target engine was found in the inspected Ahuva code.
+- Preference and constraint tables are structural foundations, not proof of working personalisation. No end-to-end evidence was found that they are loaded into the meal experience or safely influence outputs.
+- No BMI-alone weight-loss trigger or personal per-meal limit should be introduced. Any future personalisation must be based on adequate, consented context and validated rules; user-stated goals should control optional weight-management guidance.
+
+### Current Gate B security snapshot (read-only SQL + Supabase security advisor)
+- All 33 public tables inspected have RLS enabled and at least one policy. Owner-owned profile, preference, constraint, session and pantry policies use `auth.uid()` checks; reference-data reads are gated by source approval where applicable.
+- No table-level grants to `anon` or `PUBLIC` were returned for the public schema.
+- No public-schema views were found.
+- Three public SECURITY DEFINER functions exist: consent revision assignment, consent recording and consent validation. All three have EXECUTE restricted to `service_role`; neither `anon` nor `authenticated` can execute them.
+- The four other Ahuva functions inspected (session save, pantry upsert/delete and grocery completion) are SECURITY INVOKER.
+- This is a positive structural security snapshot, not a complete penetration test or proof of every RLS predicate under authenticated requests. The earlier direct-session-update CAS bypass and missing pantry-withdrawal cleanup remain open correctness/privacy issues.
+- The latest Supabase security advisor returned one warning: leaked-password protection is disabled. No other security warning was returned in that check.
+
+### Personalisation/security disposition
+Profile and personalisation are not required to make the initial meal-intelligence panel useful. Keep Phase 1 focused on ingredient identity, source-backed composition, quantity handling and transparent explanations. Do not add profile-derived targets to the initial release. Preserve RLS and service-role boundaries; separately resolve session revision write paths and consent-withdrawal deletion behaviour before any feature depends on those backend guarantees.
