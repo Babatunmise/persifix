@@ -367,7 +367,8 @@ export default function AhuvaMealIntelligenceStudio() {
       const matchingAnswers = clarifications.flatMap((item, index) => {
         const description = item.description.toLocaleLowerCase();
         const currentName = ingredient.name.toLocaleLowerCase();
-        return currentName.includes(description) || description.includes(currentName)
+        return answers[index] !== "I'm not sure" &&
+          (currentName.includes(description) || description.includes(currentName))
           ? [answers[index]]
           : [];
       });
@@ -539,7 +540,7 @@ export default function AhuvaMealIntelligenceStudio() {
                 <legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">{item.description}</legend>
                 <p className="mt-2 text-base font-semibold leading-6 text-[#284333]">{item.question}</p>
                 <div className="mt-4 grid gap-2">
-                  {item.options.map((option) => (
+                  {[...item.options, "I'm not sure"].map((option) => (
                     <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm ${answers[index] === option ? "border-[#789A7C] bg-[#F2F7EF] text-[#315B49]" : "border-[#E6EBE4] text-[#52665A] hover:bg-[#FAFCF9]"}`}>
                       <input type="radio" name={`clarification-${index}`} value={option} checked={answers[index] === option} onChange={() => setAnswers((current) => ({ ...current, [index]: option }))} className="accent-[#315B49]" />
                       {option}
