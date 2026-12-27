@@ -804,7 +804,7 @@ export default function AhuvaMealIntelligenceStudio() {
                               })}
                               className="mt-1 accent-[#315B49]"
                             />
-                            <span>Use the source estimate of {formatNumber(item.estimatedMassGrams)} g from {item.portionLabel} ({item.confidenceClass} confidence). Confirm that this matches the {item.unitName} measure you used.</span>
+                            <span>Use the source estimate of {formatNumber(item.estimatedMassGrams)} g from {item.portionLabel} ({item.confidenceClass} confidence). Confirm that this exact portion matches the measure you used.</span>
                           </label>
                         ) : null}
                       </li>
