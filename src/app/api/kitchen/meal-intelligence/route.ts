@@ -16,6 +16,16 @@ export const runtime = "nodejs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const NUTRIENT_CODES = ["203", "204", "208", "291", "306", "307", "606"];
+const NUTRIENT_ID_BY_CODE: Record<string, string> = {
+  "203": "protein",
+  "204": "total_fat",
+  "208": "energy",
+  "291": "dietary_fibre",
+  "306": "potassium",
+  "307": "sodium",
+  "606": "saturated_fat",
+};
+const NUTRIENT_IDS = Object.values(NUTRIENT_ID_BY_CODE);
 
 type PreparationState = "raw" | "cooked" | "processed" | "prepared";
 
@@ -220,7 +230,7 @@ export async function POST(req: NextRequest) {
     const source: any = sourceById.get(food.source_id);
     const nutrientRows = observationsByFood.get(food.id) ?? [];
     const nutrients = nutrientRows.map((row) => ({
-      nutrientId: row.nutrientCode,
+      nutrientId: NUTRIENT_ID_BY_CODE[row.nutrientCode],
       value: Number(row.value),
       unit: row.value_unit,
       dimension: ["kcal", "kj"].includes(String(row.value_unit).toLowerCase()) ? "energy" : "mass",
@@ -296,7 +306,7 @@ export async function POST(req: NextRequest) {
   }
 
   const nutrientCalculation = calculationUses.length
-    ? calculateMealNutrients({ ingredientUses: calculationUses, nutrientIds: NUTRIENT_CODES })
+    ? calculateMealNutrients({ ingredientUses: calculationUses, nutrientIds: NUTRIENT_IDS })
     : { status: "blocked", nutrients: [], issue: "no_confirmed_ingredient_quantities" };
 
   const evidence = buildMealEvidence({
