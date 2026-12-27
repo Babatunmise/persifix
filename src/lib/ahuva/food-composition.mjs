@@ -1,6 +1,7 @@
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const VALUE_TYPES = new Set(["analytical", "imputed", "calculated", "assumed_zero", "calculated_from_recipe", "provisional", "estimated", "external_reference", "label_declared", "industry_unverified", "survey_legacy", "regulatory_adjusted", "literature_derived"]);
 const NUTRIENT_DIMENSIONS = new Set(["mass", "energy"]);
+const CONFIDENCE_CLASSES = new Set(["high", "moderate", "limited", "unrated"]);
 
 export function isValidIsoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -62,6 +63,9 @@ export function validateFoodCompositionRecord(record) {
       if (!NUTRIENT_DIMENSIONS.has(nutrient.dimension)) issues.push("nutrient_dimension_invalid");
       if (nutrient.basis !== "per_100g_edible") issues.push("nutrient_basis_must_be_per_100g_edible");
       if (!VALUE_TYPES.has(nutrient.valueType)) issues.push("nutrient_value_type_invalid");
+      if (nutrient.confidenceClass !== undefined && !CONFIDENCE_CLASSES.has(nutrient.confidenceClass)) {
+        issues.push("nutrient_confidence_class_invalid");
+      }
       if (nutrient.valueType === "assumed_zero" && nutrient.value !== 0) {
         issues.push("assumed_zero_source_must_have_zero_value");
       }
