@@ -77,3 +77,13 @@ test("blocks absent or blocked evidence", () => {
   assert.equal(interpretMealEvidence(null).status, "blocked");
   assert.equal(interpretMealEvidence({ schemaVersion: 1, status: "blocked" }).status, "blocked");
 });
+
+
+test("preserves confidence labels in ingredient-level insight contributors", () => {
+  const result = interpretMealEvidence(evidence({
+    nutrients: [nutrient("sodium", 840, "mg", "complete", [
+      { ingredientUseId: "cube", ingredientName: "Stock cube", amount: 840, unit: "mg", confidenceClass: "moderate" },
+    ])],
+  }));
+  assert.equal(result.insights[0].contributors[0].confidenceClass, "moderate");
+});
