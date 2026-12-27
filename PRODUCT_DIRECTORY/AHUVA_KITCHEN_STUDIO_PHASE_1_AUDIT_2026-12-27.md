@@ -184,3 +184,40 @@ The database ledger supplies migration versions and names, not the original SQL 
 
 ### Updated audit conclusion
 The migration gap is now confirmed across the expanded branch sample, not merely the two PR branches. The CNF import lineage is also unresolved: the database contains imported CNF data, but the current source registry/import code and committed source review do not document that ingestion. Preserve the isolated database as an audit/reference environment; do not modify it. The next technical step is to locate the original migration SQL and CNF import package from their source of creation, then reconcile them against the live Gate B schema and provenance records. If originals cannot be recovered, prepare a reviewed schema-reconstruction and provenance-recovery plan; do not silently generate replacement migrations or infer licensing.
+
+
+## 12. CNF record-quality and rights evidence — 27 December 2026
+
+### Direct Gate B coverage checks
+Read-only SQL checks against the isolated Gate B database returned:
+- 5,993 food records, all marked `verified`.
+- 2,681 / 5,993 food records (44.7%) have no preparation state.
+- All 5,993 food records have no populated region code and no scientific name.
+- 5,929 foods have at least one nutrient observation; 64 food records have none.
+- 38,887 nutrient observations across seven nutrient types.
+- 17,696 / 38,887 nutrient observations (45.5%) have no preparation state.
+- Every nutrient observation has an availability value and source-record identifier populated.
+- Food aliases: 0 rows. Food-specific portions: 0 rows.
+- The source record says 0 portion rows were imported.
+
+### CNF source record metadata
+The single `ahuva_nutrition_sources` row records:
+- Provider: Health Canada; dataset: Canadian Nutrient File; version: 2026; jurisdiction: Canada.
+- Licence name: Open Government Licence – Canada; CNF copyright guidance applies.
+- Licence URL: https://open.canada.ca/en/open-government-licence-canada/
+- Storage and redistribution flags: true; review status: approved; import status: completed.
+- Import counts: 5,993 foods; 38,887 nutrient observations; 0 portions.
+- Source-file SHA-256 recorded in the database: `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`.
+- Retrieved timestamp: 5 December 2026; import timestamp: 5 December 2026.
+
+The source checksum is a useful provenance anchor, but the downloaded source file is not yet located, so the checksum has not been independently verified. The import script, exact source archive, transformation log and reproducible run are still missing from the inspected repository.
+
+### Official rights and use guidance
+- Health Canada's CNF user guide says the CNF may be used for commercial and non-commercial purposes without further permission. It requires due diligence on accuracy, attribution to Health Canada, an as-is/no-warranty notice, no suggestion of Health Canada endorsement, and recognition that the CNF is a reference tool rather than medical advice. It also says nutrient values must not be modified, while allowing expression in serving sizes other than the 100 g basis. Source: https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-compilation-canadian-food-composition-data-users-guide.html
+- The Open Government Licence – Canada grants worldwide, royalty-free, perpetual, non-exclusive rights including commercial use, while requiring attribution and excluding third-party rights the provider is not authorised to license. Source: https://open.canada.ca/en/open-government-licence-canada/
+- Health Canada's CNF overview describes CNF as a Canadian food-composition database, with 5,993 foods and up to 173 nutrients in the dataset. Source: https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html
+
+Rights assessment is therefore more favourable than the earlier audit could establish: official guidance supports commercial use of CNF with conditions. Still retain the exact 2026 source package and confirm whether any individual source records or embedded third-party components carry separate rights. The imported seven-nutrient subset is materially narrower than the full CNF dataset.
+
+### Updated data-readiness conclusion
+The CNF data can remain a useful, source-attributed Canadian reference layer, but it is not ready to power unqualified global meal assessments. The verified status on every food row is too broad given the missing preparation metadata, 64 foods without nutrient observations, no regional identifiers, no aliases and no household portions. Treat matching confidence and completeness explicitly; do not infer preparation state or claim Nigerian/West African coverage from this dataset alone.
