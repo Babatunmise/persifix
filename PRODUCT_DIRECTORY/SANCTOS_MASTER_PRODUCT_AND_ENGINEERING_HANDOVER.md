@@ -1732,3 +1732,81 @@ No provider request, environment change, paid service, migration, merge or Produ
 - Latest V2 branch head is `f692717dcd25a22b7582dc741f8144fe3b4a667f`; commits after code commit `4975f187310ca94b19747ac280b444c5a8d0d5a8` are documentation-only.
 - [CI run #140](https://github.com/Babatunmise/persifix/actions/runs/50056797972) passed all 166 Ahuva tests, ESLint, TypeScript and Next.js production build on the latest branch head.
 - Vercel Preview remains on `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; the attempted latest deployment was rejected with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). No deployment or billing change occurred.
+
+
+---
+
+# Founder-approved product decision — Ahuva Kitchen Studio becomes cardiovascular nutrition intelligence (27 December 2026)
+
+**Decision status:** Founder-approved product direction. This supersedes the earlier cooking-process assistant direction. It does not claim implementation, testing, founder acceptance of the build, or release.
+
+## Product identity
+
+Ahuva Kitchen Studio is a digital self-care experience: a personalised cardiovascular nutrition intelligence workspace. It helps users understand what goes into the food they intend to prepare, what each ingredient contributes nutritionally, how those contributions relate to cardiovascular health and personal goals, and what the complete meal means for them.
+
+Ahuva is not a recipe director, cooking workflow manager, portion police or autonomous meal planner. The user remains in control of the kitchen. Ahuva informs, explains, evaluates and advises; the user decides.
+
+## Governing experience
+
+1. Meal and ingredient input: user describes the meal and supplies intended ingredients in a low-friction interaction. Preserve multiple dishes/preparations where relevant.
+2. Ingredient education: explain relevant nutritional properties and cardiovascular relevance for each ingredient.
+3. Standard quantity reference: provide familiar household references where supported (for example, one cup cooked beans or one tablespoon oil), the food-specific gram/ml equivalent and estimated nutrient values.
+4. Ingredient interactions: identify meaningful combinations and cumulative contributions, such as sodium from added salt plus sodium-containing seasoning.
+5. Personal comparison: compare supplied or estimated quantities with relevant personal targets and goals only where sufficient profile information and validated rules exist.
+6. Whole-meal assessment: aggregate ingredients into estimated full-recipe totals and, where yield/servings are known, per-serving values.
+7. Verdict and advice: explain strengths, limitations and potential excesses, then offer practical optional adjustments without commanding the user.
+
+## Quantity and personalisation rules
+
+- A standard household measure is a nutritional reference, not a universal recommendation or safe portion.
+- Distinguish dry versus cooked foods, variety, edible portion, preparation state, brand/product variation and added ingredients. One cup of dry beans is not equivalent to one cup cooked beans.
+- Household conversions must be food-specific and state-specific; never apply a generic cup-to-gram conversion across foods.
+- Use the user's actual amount when supplied. If absent, show a clearly labelled reference quantity and disclose that the meal estimate is incomplete. Never silently assume the reference amount was used.
+- Nutrient calculations must use matched food-composition records and deterministic code. DeepSeek must not invent values or perform authoritative nutrient arithmetic.
+- Personal targets must use documented standards and relevant user context. Weight-management personalisation requires a user-stated/consented goal; BMI alone must never trigger weight loss.
+- Do not turn daily nutrient limits into per-meal limits. Explain meal contributions in the context of appropriate daily targets.
+- Disclose uncertainty when food identity, quantity, cooking state, yield, serving count or profile data is missing. Ask only material clarifying questions.
+
+## Initial nutritional scope
+
+Prioritise energy, protein, carbohydrates, dietary fibre, total fat, saturated fat, trans fat where available, sodium and potassium. Expand the catalogue as reliable coverage allows. Explain cardiovascular relevance without implying that one ingredient or meal independently determines health outcomes.
+
+## Required architecture
+
+1. Ingredient identity and food-record matching, including preparation state and confidence.
+2. Verified food-composition database with source, version, units, provenance and coverage metadata.
+3. Household-measure conversion dataset linked to food identity and state.
+4. Deterministic nutrient calculation engine for ingredient, recipe-total and per-serving values.
+5. Personal requirement engine using validated equations/guidelines, consented goals and safety exclusions.
+6. Ingredient interaction and cumulative nutrient assessment (including combined sodium sources).
+7. Meal aggregation and verdict engine.
+8. DeepSeek language layer for free-text understanding, material clarifications and explanation of validated results.
+9. Traceability, uncertainty handling, tests and clinical/safety review.
+
+DeepSeek is not the food database, conversion authority, deterministic calculator or clinical rules engine. It may explain validated outputs but must not fabricate missing values or present estimates as exact.
+
+## Safety, evidence and trust
+
+- Show source/matching confidence and label estimates.
+- Never fabricate nutrient values, household conversions, portion limits, clinical effects or food suitability.
+- Account for food varieties, brands, seasoning formulations and preparation differences.
+- Apply safeguards for contexts that materially change dietary advice (including kidney disease/potassium, pregnancy, frailty, underweight and eating-disorder risk).
+- Do not diagnose, replace a clinician/dietitian or advise stopping/changing medication.
+- Avoid shame, moralising and guilt-based language.
+- Minimise personal data and use only profile fields needed for the requested comparison.
+
+## Product boundary and reuse
+
+This decision governs Kitchen Studio. Eating Out remains a separate user experience, but may later reuse verified ingredient/nutrition and personal-requirement foundations where appropriate. This decision does not approve an Eating Out redesign.
+
+## Status and next step
+
+- Product direction: **FOUNDER-APPROVED — 27 December 2026.**
+- Technical architecture: target design for discovery and implementation planning; detailed sources, formulas, clinical rules, schemas and acceptance criteria still require validation.
+- Implementation: **NOT YET VERIFIED.** Audit current code, database records, household conversions and DeepSeek integration before deciding what to reuse.
+- No code change, migration, provider configuration, external data processing, spending, merge, deployment or release is authorised merely by this product decision.
+- Next engineering step: audit the current feature branch and nutrition foundation, produce a reuse/gap matrix, then present a sequenced implementation plan before changing code.
+
+## Supersession
+
+This decision supersedes the 17–19 December 2026 Kitchen Studio direction that positioned Ahuva primarily as a cooking-process companion with cooking sequence, cooking notes and recipe-management workflows. Preserve existing foundations only where they serve the new nutrition-intelligence experience. Reassess legacy workflow acceptance criteria rather than assuming they remain current.
