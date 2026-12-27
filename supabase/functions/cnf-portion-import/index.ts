@@ -67,7 +67,7 @@ Deno.serve(async (req: Request) => {
     });
 
     const { data: source, error: sourceError } = await admin.from("ahuva_nutrition_sources")
-      .select("id,review_status,import_status,import_sha256,permitted_storage,permitted_redistribution,licence_name,attribution_text")
+      .select("id,review_status,import_status,import_sha256,permitted_storage,permitted_redistribution,licence_name,licence_url,attribution_text,imported_portion_count")
       .eq("provider", "Health Canada")
       .eq("dataset_name", "Canadian Nutrient File")
       .eq("dataset_version", "2026")
@@ -80,6 +80,7 @@ Deno.serve(async (req: Request) => {
       source.permitted_storage !== true ||
       source.permitted_redistribution !== true ||
       !clean(source.licence_name).includes("Open Government Licence") ||
+      !clean(source.licence_url).startsWith("https://open.canada.ca/en/open-government-licence-canada") ||
       !clean(source.attribution_text)
     ) {
       throw new Error("cnf_source_not_approved_for_portion_import");
@@ -179,11 +180,22 @@ Deno.serve(async (req: Request) => {
       if (writeError) throw new Error("cnf_portion_batch_write_failed");
     }
 
+    const { count: totalSourcePortions, error: countError } = await admin.from("ahuva_food_portions")
+      .select("id", { count: "exact", head: true })
+      .eq("source_id", source.id);
+    if (countError || totalSourcePortions === null) throw new Error("cnf_portion_count_lookup_failed");
+
+    const { error: trackingError } = await admin.from("ahuva_nutrition_sources")
+      .update({ imported_portion_count: totalSourcePortions })
+      .eq("id", source.id);
+    if (trackingError) throw new Error("cnf_portion_count_tracking_failed");
+
     return Response.json({
       ok: true,
       stage: "portions",
       count: rowsToInsert.length,
       skippedExisting: rows.length - rowsToInsert.length,
+      totalSourcePortions,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "cnf_portion_import_failed";
