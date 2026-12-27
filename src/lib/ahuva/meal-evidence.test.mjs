@@ -181,3 +181,26 @@ test("does not publish complete totals when any ingredient lacks a verified food
   assert.equal(result.unmatchedIngredients[0].name, "Local seasoning");
   assert.ok(result.limitations.some((item) => item.code === "ingredient_food_match_unavailable"));
 });
+
+
+test("preserves confirmed food-specific portion provenance", () => {
+  const result = buildMealEvidence({
+    mealDescription: "Cooked rice",
+    ingredientUses: [{
+      id: "rice",
+      foodRecord: foodRecord("rice"),
+      preparationState: "cooked",
+      edibleMassGrams: 150,
+      quantitySource: "food_portion_conversion",
+      portionLabel: "1 metric cup (250 mL), cooked",
+      quantityConfidenceClass: "moderate",
+      userConfirmedPortion: true,
+    }],
+    nutrientCalculation: calculation(),
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.ingredients[0].quantity.source, "food_portion_conversion");
+  assert.equal(result.ingredients[0].quantity.portionLabel, "1 metric cup (250 mL), cooked");
+  assert.equal(result.ingredients[0].quantity.confidenceClass, "moderate");
+  assert.equal(result.ingredients[0].quantity.userConfirmedPortion, true);
+});
