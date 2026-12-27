@@ -908,3 +908,38 @@ The core intelligence loop is: **meal + user ingredients → contextual understa
 ### Immediate implementation priority
 
 Audit the current Kitchen Studio screen and simplify its interaction to this loop. Then test representative meals from multiple cuisines, including unfamiliar and mixed preparations, user corrections, incomplete ingredient lists and different cooking styles. Do not build a dataset or regional catalogue to achieve global coverage.
+
+
+## Founder product clarification — Kitchen Studio as informed meal consultation (27 December 2026)
+
+**Status: Founder-agreed product direction; experience redesign not yet specified or authorised.** This clarification supersedes older V2 wording that positions Kitchen Studio as a meal-improvement workflow, portion coach, recipe assistant, or source of unsolicited cooking directives. The current implementation remains a review candidate; this document update does not authorise code or UI changes.
+
+### Experience intent
+
+Kitchen Studio should feel like consulting a knowledgeable meal and cardiovascular-health consultant during meal preparation. Its business is to help the user understand what goes into their meal through the ingredients they provide, explain the ingredients' meaningful contributions and cardiovascular-health relevance, and reveal useful facts that help the user understand what they are preparing.
+
+### Simplified product logic
+
+- User describes the meal and provides the ingredients.
+- Ahuva interprets the ingredients in the context of the meal and preparation.
+- Ahuva explains what those ingredients contribute and the relevant cardiovascular implications.
+- Ahuva presents useful, concise, evidence-grounded facts and explains why they matter.
+- The user remains free to decide what to do. The consultation does not require a change to the meal.
+
+### Intelligence requirements
+
+- Move beyond ingredient recognition: provide contextual interpretation and useful discoveries, not just a restatement of inputs.
+- Connect each important fact to the user's actual meal and explain the cardiovascular relevance plainly.
+- Prioritise high-value facts; avoid generic advice, exhaustive nutrient dumps, and unnecessary questioning.
+- Distinguish verified information, general evidence, estimates, and unknowns. Never fabricate values or effects.
+- Inform rather than instruct. No unsolicited commands, portion policing, food shaming, or assumption that the user wants to modify the meal.
+- Preserve the user's meal identity, culture, taste, budget, preparation choices, and agency.
+- Ask a clarification only when it materially changes the reliability or meaning of the explanation.
+
+### Not yet decided
+
+The exact interaction pattern, how the consultant-like feeling is achieved, how facts are organised and revealed, what sources are displayed, and how the experience handles follow-up questions remain open for the founder's next review. This note is not a wireframe, UI specification, AI prompt, or implementation ticket.
+
+### Scope hold
+
+For now, update documentation only. Do not modify the current preview, UI, code, AI prompts, backend, data model, provider gates, or deployment. Do not activate DeepSeek or any other provider. Wait for the founder's further review and explicit approval of the revised experience scope.
