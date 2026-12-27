@@ -973,3 +973,45 @@ The following items are now implemented on `feature/ahuva-kitchen-studio-v2`. Th
 - [x] Latest branch head `f692717dcd25a22b7582dc741f8144fe3b4a667f` passed CI run #140: 166 tests, ESLint, TypeScript and Next.js production build.
 - The latest code commit is `4975f187310ca94b19747ac280b444c5a8d0d5a8`; commits after it are documentation-only.
 - [ ] Latest Preview still outstanding: current usable Preview is `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; Vercel rejected a new deployment with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). No deployment or billing change occurred.
+
+
+---
+
+# New governing acceptance direction — nutrition intelligence workspace (27 December 2026)
+
+These criteria supersede earlier acceptance expectations centred on Ahuva directing the cooking process, generating cooking sequences or managing recipe workflows. These are requirements to test; none are marked passed by this decision.
+
+## Product experience
+- [ ] User can describe a complete meal in ordinary language and enter ingredients with minimal friction.
+- [ ] Multiple dishes/preparations remain distinguishable while the final assessment covers the complete meal.
+- [ ] Ahuva explains each ingredient's relevant nutritional composition and cardiovascular relevance in plain language.
+- [ ] Ahuva identifies meaningful ingredient interactions and cumulative nutrient sources (for example, sodium from salt plus seasoning cubes).
+- [ ] Ahuva provides a standard household reference quantity only when a reliable food-specific conversion exists.
+- [ ] Reference quantities distinguish food state (dry/cooked), variety, edible portion and preparation.
+- [ ] Nutrient values are tied to the selected food record and measurement conversion, with units, provenance and estimate/confidence labels.
+- [ ] User-supplied quantities are used when available; absent quantities are not silently invented.
+- [ ] Whole-meal totals and per-serving estimates are calculated only when recipe yield/servings support them.
+- [ ] Final verdict identifies strengths, limitations and possible excesses without moralising or issuing commands.
+- [ ] Recommendations are practical, optional and consistent with user agency.
+
+## Personal requirement comparison
+- [ ] Relevant profile and goal data are obtained with consent and only when needed.
+- [ ] Weight-management targets use validated methods and a user-stated goal; BMI alone never triggers weight loss.
+- [ ] Meal contributions are compared with appropriate daily targets without misrepresenting daily limits as per-meal limits.
+- [ ] Missing profile/quantity/serving information is disclosed; only material clarifications are requested.
+- [ ] Special clinical contexts (including kidney disease/potassium restrictions, pregnancy, frailty, underweight and eating-disorder risk) trigger appropriate safeguards or professional referral rather than generic advice.
+
+## Calculation and data integrity
+- [ ] Food identity matching is traceable and ambiguity is surfaced.
+- [ ] Nutrient calculations are deterministic and tested independently of DeepSeek.
+- [ ] Household conversions are food-specific and preparation-state-specific.
+- [ ] Recipe totals and per-serving calculations reconcile mathematically.
+- [ ] Combined sodium and other cumulative nutrients are not double-counted.
+- [ ] Missing nutrients are not represented as zero.
+- [ ] Estimates communicate source, assumptions and uncertainty.
+
+## Governance
+- [ ] Current code, food data, household conversions, personalisation and provider integration are audited before implementation.
+- [ ] Existing assets are reused only when fit for the new experience.
+- [ ] Product acceptance, clinical/safety review, privacy review and founder approval remain separate gates.
+- [ ] No feature is marked passed without observed test evidence.
