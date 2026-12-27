@@ -292,9 +292,11 @@ export async function POST(req: NextRequest) {
       dimension: ["kcal", "kj"].includes(String(row.value_unit).toLowerCase()) ? "energy" : "mass",
       basis: "per_100g_edible",
       valueType: row.source_quality_class,
-      confidenceClass: row.confidence_class,
-      sourceCode: row.source_code,
-      sourceDescription: row.source_description,
+      ...(typeof row.confidence_class === "string" ? { confidenceClass: row.confidence_class } : {}),
+      ...(row.source_code !== null ? { sourceCode: row.source_code } : {}),
+      ...(typeof row.source_description === "string" && row.source_description.trim()
+        ? { sourceDescription: row.source_description }
+        : {}),
       observations: row.observations,
       standardError: row.standard_error === null ? null : Number(row.standard_error),
       lastUpdatedAt: row.last_updated_at,
