@@ -730,3 +730,14 @@ At the latest check, run #186 for current PR #20 head `88d1c829e2d554c9f7a0e7a57
 - The existing shared `DEEPSEEK_API_KEY` is already configured for Preview; its value was not decrypted, copied or changed. This reuses the previously founder-approved Preview AI configuration.
 - No Vercel deployment/redeployment was triggered. No DeepSeek request was made. The new settings will be picked up by a future branch Preview deployment.
 - This enables future internal integration testing against isolated Gate B and DeepSeek once a new deployment is explicitly triggered; it is not the founder-facing product preview. Household portion data remains absent and the import is still awaiting explicit approval.
+
+
+## Import tracking and latest validation correction — 27 December 2026
+
+- Read-only source-row inspection confirmed `ahuva_nutrition_sources.imported_portion_count` already exists and is currently zero for CNF 2026.
+- The gated Edge Function now updates that counter to the exact count of source-linked `ahuva_food_portions` after each batch. It writes only the portion rows plus this source tracking count; it does not alter source approval, import status, hash, food rows or nutrient observations.
+- The function also verifies the official Open Government Licence URL and attribution text. It remains disabled unless `CNF_PORTION_IMPORT_ENABLED=true`, and still requires the approved OIDC workflow, manual confirmation, pinned archive hash, source approval, and pre-existing unit definitions.
+- Latest code commit `64e5408c6277594d022edf2e5fd99891428be7ec`, GitHub Actions run #267 (`52132633061`): all checks passed — 266 Ahuva tests, six Python import tests, Deno Edge Function type-check, ESLint, TypeScript and Next.js production build.
+- Vercel branch environment variables are now configured for Preview only: Gate B Supabase URL/anon key and the two founder-approved AI gates. The existing shared Preview DeepSeek key was not decrypted or changed. No Production environment was changed; no provider request or manual deployment was triggered.
+- Vercel deployment history still shows the older `e031d5d` commit READY and the later pre-final-fix `89be54f` deployment ERROR (build-step lint/type error). No deployment exists yet for the current validated `64e5408` head using the newly configured environment.
+- No migration, data import, Edge Function deployment, secret/kill-switch setup or browser walkthrough has been performed. Gate B still has zero portion rows. Founder-facing Preview remains deferred.
