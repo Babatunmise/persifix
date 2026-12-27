@@ -192,9 +192,11 @@ export function buildMealEvidence({
           contributionsStatus: "partial",
         };
         limitations.push({
-          code: "ingredient_quantity_unknown",
+          code: hasUnknownQuantity ? "ingredient_quantity_unknown" : "ingredient_food_match_unavailable",
           nutrientId: nutrientTotals[index].nutrientId,
-          message: "A complete meal total cannot be calculated while an ingredient quantity is unknown.",
+          message: hasUnknownQuantity
+            ? "A complete meal total cannot be calculated while an ingredient quantity is unknown."
+            : "A complete meal total cannot be calculated while an ingredient has no verified food match.",
         });
       }
     }
