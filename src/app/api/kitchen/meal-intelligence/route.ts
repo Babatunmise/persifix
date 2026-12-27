@@ -69,8 +69,8 @@ type NutrientObservationRow = {
   observations: number | null;
   standard_error: number | string | null;
   last_updated_at: string | null;
-  nutrientCode?: string;
 };
+type NutrientObservationWithCode = NutrientObservationRow & { nutrientCode: string };
 
 function validPreparation(value: unknown): value is PreparationState {
   return typeof value === "string" && PREPARATION_STATES.has(value);
@@ -252,7 +252,7 @@ export async function POST(req: NextRequest) {
   if (observationsError) return jsonError("Food composition observations are temporarily unavailable.", 503);
 
   const observationRows = (observations ?? []) as NutrientObservationRow[];
-  const observationsByFood = new Map<string, NutrientObservationRow[]>();
+  const observationsByFood = new Map<string, NutrientObservationWithCode[]>();
   for (const row of observationRows) {
     const food = foodById.get(row.food_id);
     if (!food || row.source_id !== food.source_id || row.preparation_state !== food.preparation_state) continue;
@@ -362,8 +362,18 @@ export async function POST(req: NextRequest) {
   }
 
   const nutrientCalculation = calculationUses.length
-    ? calculateMealNutrients({ ingredientUses: calculationUses, nutrientIds: NUTRIENT_IDS })
-    : { status: "blocked", nutrients: [], issue: "no_confirmed_ingredient_quantities" };
+    ? calculateMealNutrients({ ingredientUses: calculationUses, nutrientIds: NUTRIENT_IDS }) as {
+        status: "complete" | "incomplete" | "blocked";
+        nutrients?: Array<{
+          nutrientId: string;
+          status: string;
+          total?: number | null;
+          unit?: string | null;
+          issue?: string;
+          contributions?: Array<Record<string, unknown>>;
+        }>;
+      }
+    : { status: "blocked" as const, nutrients: [], issue: "no_confirmed_ingredient_quantities" };
 
   const evidence = buildMealEvidence({
     mealDescription: body.mealDescription.trim(),
