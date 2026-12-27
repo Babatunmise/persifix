@@ -74,6 +74,9 @@ export function adaptCnfNutrientAmount(row) {
     return { status: "blocked", issue: "cnf_nutrient_quality_metadata_invalid" };
   }
   if (!valueType) return { status: "blocked", issue: "cnf_nutrient_source_type_unknown" };
+  if (confidenceClass && !["high", "moderate", "limited", "unrated"].includes(confidenceClass)) {
+    return { status: "blocked", issue: "cnf_nutrient_confidence_class_invalid" };
+  }
   if (!isValidIsoDate(lastUpdatedAt)) {
     return { status: "blocked", issue: "cnf_nutrient_update_date_invalid" };
   }
@@ -95,6 +98,7 @@ export function adaptCnfNutrientAmount(row) {
       dimension,
       basis: "per_100g_edible",
       valueType,
+      ...(confidenceClass ? { confidenceClass } : {}),
       sourceCode,
       sourceDescription,
       observations,
