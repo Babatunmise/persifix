@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   validate:
-    name: Tests, lint and type-check
+    name: Tests, lint, type-check and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -38,3 +38,10 @@ jobs:
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
+
+      - name: Next.js production build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+          NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED: "false"
+        run: npm run build
