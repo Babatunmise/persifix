@@ -61,7 +61,8 @@ export function adaptCnfNutrientAmount(row) {
   const sourceDescription = typeof row.Nutrient_Source_Description_EN === "string"
     ? row.Nutrient_Source_Description_EN.trim()
     : "";
-  const valueType = mapCnfNutrientSource(sourceDescription);\n  const confidenceClass = typeof row.Confidence_Class === "string" ? row.Confidence_Class.trim().toLocaleLowerCase() : null;
+  const valueType = mapCnfNutrientSource(sourceDescription);
+  const confidenceClass = typeof row.Confidence_Class === "string" ? row.Confidence_Class.trim().toLocaleLowerCase() : null;
   const lastUpdatedAt = typeof row.Nutrient_Last_Updated_Date === "string"
     ? row.Nutrient_Last_Updated_Date.trim()
     : "";
