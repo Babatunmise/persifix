@@ -469,3 +469,22 @@ This is active implementation work on PR #20, not a merge or release. Preview ac
 - Vercel deployment `dpl_DYNBRDdiiSpsGcEGqzbDGBJkpSfC` for the same head reports READY. This is an automatically generated engineering deployment only; no authenticated product walkthrough was performed and it is not a founder-facing preview.
 - PR #20 remains open, draft and unmerged; PR #19 remains open, draft and unmerged.
 - The CI workflow now validates this implementation through the draft PR rather than firing separate push and pull-request jobs for every commit.
+
+
+## Food-specific portion conversion foundation — 27 December 2026
+
+Read-only Gate B inspection confirms:
+- `ahuva_food_portions` exists but currently has 0 rows.
+- `ahuva_food_aliases` exists but currently has 0 rows.
+- `ahuva_foods` has 5,993 rows.
+- Portion table requires exact food identity, source identity, portion label, quantity, unit code, optional mass_g, method and confidence class. Allowed confidence classes are high, moderate, limited and unrated.
+- Authenticated read policy exposes portions only when the source is approved, storage and redistribution are permitted, and import status is completed.
+- Unit catalogue contains mass units, US cup/tablespoon/teaspoon, litre/ml and count units. The volume units explicitly note that they are not universal; piece size varies by food.
+
+Implementation on `feature/ahuva-intelligence-experience-v1`:
+- Added pure `food-portions.mjs` conversion logic and tests.
+- Conversion requires exact food ID and unit code, a positive source-defined mass, and an approved redistributable source.
+- High-confidence conversions can proceed; moderate-confidence conversions require explicit user confirmation; limited/unrated or absent masses are blocked.
+- No generic volume-to-mass or count-to-mass conversion is performed.
+- No portion records were imported and no database changes were made.
+- Latest CI for this follow-up commit is still running; validation must be confirmed before marking the portion module complete.
