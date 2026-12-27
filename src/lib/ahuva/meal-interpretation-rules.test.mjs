@@ -49,14 +49,18 @@ test("does not turn incomplete nutrient subtotals into health claims", () => {
 test("generates distinct fat, fibre and potassium context without meal scoring", () => {
   const result = interpretMealEvidence(evidence({
     nutrients: [
-      nutrient("saturated_fat", 3.2, "g"),
-      nutrient("dietary_fibre", 7, "g"),
+      nutrient("saturated_fat", 3200, "mg"),
+      nutrient("dietary_fibre", 7000, "mg"),
       nutrient("potassium", 420, "mg"),
     ],
   }));
   assert.deepEqual(result.insights.map((item) => item.nutrientId), [
     "saturated_fat", "dietary_fibre", "potassium",
   ]);
+  assert.equal(result.insights.find((item) => item.nutrientId === "saturated_fat").total, 3.2);
+  assert.equal(result.insights.find((item) => item.nutrientId === "saturated_fat").unit, "g");
+  assert.equal(result.insights.find((item) => item.nutrientId === "dietary_fibre").total, 7);
+  assert.equal(result.insights.find((item) => item.nutrientId === "dietary_fibre").unit, "g");
   assert.equal(result.policy.noMealHealthScore, true);
   assert.equal(result.policy.noPersonalisedTargets, true);
 });
