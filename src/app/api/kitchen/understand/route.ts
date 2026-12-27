@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
 
   const body = await readJsonBody(req, 8_192);
   if (body instanceof Response) return body;
-  if (!isRecord(body) || !safeString(body.description, 2_400) || body.consent !== true) {
+  if (!isRecord(body) || !safeString(body.description, 5_000) || body.consent !== true) {
     return jsonError("A meal description and explicit AI-processing consent are required.", 400);
   }
 
