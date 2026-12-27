@@ -207,3 +207,64 @@ This decision governs Kitchen Studio. Eating Out remains a separate user experie
 ## Supersession
 
 This decision supersedes the 17–19 December 2026 Kitchen Studio direction that positioned Ahuva primarily as a cooking-process companion with cooking sequence, cooking notes and recipe-management workflows. Preserve existing foundations only where they serve the new nutrition-intelligence experience. Reassess legacy workflow acceptance criteria rather than assuming they remain current.
+
+
+---
+
+# Final founder-approved Kitchen Studio interaction — lean build (27 December 2026)
+
+**Status: FOUNDER-APPROVED FINAL BUILD DIRECTION.** This is the governing user journey for the next Kitchen Studio build. It supersedes the earlier multi-page cooking-workspace and cooking-process interaction proposals. It does not claim implementation, testing, founder acceptance or release.
+
+## Final user journey
+
+1. **“What do you want to cook today?”**
+   - User describes the intended meal in ordinary language.
+   - AI is active from this first step and understands the meal immediately.
+   - It recognises the meal and relevant component dishes/preparations without a prescribed input format.
+
+2. **Available ingredients**
+   - User enters the ingredients they have available.
+   - Accept natural language, lists and familiar household descriptions.
+   - Preserve the user's stated ingredients. Do not silently add inferred ingredients as confirmed.
+
+3. **Necessary clarification only**
+   - AI asks only when an unknown could materially change food identity, preparation understanding, safety or the nutrition assessment.
+   - If an uncertainty is not material, proceed and disclose it where appropriate.
+   - No repetitive questionnaire, unnecessary exact weights or cosmetic questions.
+
+4. **Meal intelligence panel**
+   - After clarification, open one polished, visually rich results panel with the reveal/recap quality of Spotify Wrapped.
+   - Present ingredient insights, nutritional composition, cardiovascular relevance, meaningful cumulative interactions, whole-meal assessment, strengths/limitations and useful optional recommendations.
+   - Make the panel concise, scannable and mobile-first. It is a finished assessment, not another chat screen or a cooking instruction sequence.
+   - Spotify Wrapped is a visual/interaction reference only; do not copy its branding or assets.
+
+## Product principle
+
+**AI understands the meal. The user supplies available ingredients. AI clarifies only what matters. Ahuva reveals useful meal intelligence. The user decides.**
+
+Ahuva is a cardiovascular self-care and nutrition intelligence companion in the kitchen — not a recipe director, portion police, cooking-sequence manager or generic chatbot.
+
+## Lean build boundary
+
+- Build only the four-step journey above: meal prompt, ingredient capture, material clarifications, one meal intelligence panel.
+- Do not build separate shopping, pantry, recipe-scaling, cooking-notes, cooking-sequence or multi-page workspace features for this final build unless the founder explicitly re-approves them.
+- Preserve verified food data, deterministic calculations, provenance, uncertainty and safety requirements from the 27 December product decision.
+- AI may interpret free text and explain validated results; it must not invent nutrient values, conversions, calculations or clinical rules.
+- Audit current code and data first. Reuse only components that support this final flow and meet accuracy requirements.
+
+## Acceptance criteria
+
+- [ ] Meal can be entered in ordinary language at the first screen.
+- [ ] AI meal understanding begins from that first step and produces a useful interpretation.
+- [ ] User can enter available ingredients in one low-friction step.
+- [ ] AI asks only material clarifying questions and proceeds when remaining uncertainty is non-critical.
+- [ ] One complete meal intelligence panel opens after clarification.
+- [ ] Numerical nutrition claims are grounded in traceable food data and deterministic calculations.
+- [ ] Panel is understandable, visually coherent and useful on mobile.
+- [ ] User agency is preserved; no cooking commands or portion policing.
+- [ ] End-to-end testing covers normal, uncertain and failure cases.
+- [ ] Founder explicitly accepts the tested Preview before release.
+
+## Immediate next action
+
+Complete Phase 1 engineering and product-foundation audit. Produce an evidence-based reuse/gap/replace matrix and present the smallest build sequence. No rebuilding, migrations, provider activation, external data processing, spending, merge or production deployment is authorised by this decision alone.
