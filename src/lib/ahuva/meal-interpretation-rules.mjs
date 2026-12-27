@@ -54,6 +54,7 @@ function contributorsFor(nutrient) {
       ingredientName: item.ingredientName,
       amount: item.amount,
       unit: item.unit,
+      confidenceClass: item.confidenceClass ?? null,
       sourceId: item.sourceId,
       sourceVersion: item.sourceVersion,
       sourceLicense: item.sourceLicense,
