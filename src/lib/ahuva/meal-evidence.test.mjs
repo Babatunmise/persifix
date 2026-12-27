@@ -35,6 +35,17 @@ function calculation(status = "complete", total = 20) {
       total: status === "complete" ? total : null,
       unit: "mg",
       issue: status === "complete" ? undefined : "nutrient_missing_for_one_or_more_ingredients",
+      contributions: [{
+        ingredientUseId: "rice",
+        amount: total,
+        unit: "mg",
+        valueType: "analytical",
+        sourceId: "source-a",
+        sourceVersion: "1.0",
+        sourceLicense: "CC0",
+        sourceCode: "NA",
+        sourceDescription: "Analytical",
+      }],
     }],
   };
 }
@@ -56,6 +67,8 @@ test("builds source-backed ingredient evidence and deterministic meal totals", (
   assert.equal(result.ingredients[0].quantity.edibleMassGrams, 150);
   assert.equal(result.ingredients[0].source.license, "CC0");
   assert.equal(result.nutrientTotals[0].total, 20);
+  assert.equal(result.nutrientTotals[0].contributions[0].ingredientName, "rice");
+  assert.equal(result.nutrientTotals[0].contributions[0].sourceLicense, "CC0");
   assert.equal(result.interpretation, null);
 });
 
