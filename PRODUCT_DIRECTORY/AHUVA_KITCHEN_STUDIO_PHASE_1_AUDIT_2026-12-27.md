@@ -567,3 +567,17 @@ Added `src/lib/ahuva/meal-interpretation-rules.mjs` and tests:
 - GitHub Actions run #52 (`52125357973`) completed successfully: full Ahuva test suite, changed-file ESLint (including evidence and interpretation modules), and TypeScript check all passed.
 - Vercel deployment for this exact head (`dpl_2TNDAkMtJx59A87CrJTYgWbr7551`) was still BUILDING at the time of this update; do not claim it is READY until rechecked.
 - PR #20 remains open/draft/unmerged. No authenticated browser walkthrough, provider call or founder-facing preview.
+
+
+## Nutrient confidence gating correction — 27 December 2026
+
+A deeper pass over the live CNF observation rows found 5,366 high-confidence, 30,896 moderate-confidence and 2,625 limited-confidence observations. The previous calculation contract preserved source quality class but did not explicitly gate the separate `confidence_class` field.
+
+Correction on the implementation branch:
+- `food-composition.mjs` validates optional confidence classes.
+- `food-composition-adapter.mjs` preserves a supplied confidence class and rejects unknown values.
+- `pot-math.mjs` blocks limited/unrated nutrient values from complete totals and preserves confidence class in contribution provenance. High and moderate values remain usable with provenance; moderate confidence is not silently represented as high.
+- `meal-evidence.mjs` now carries confidence class through ingredient composition and nutrient contributions.
+- Added tests for limited-confidence blocking and moderate-confidence preservation.
+- Latest implementation head `b96785eadf2be9f4c13931aee9bbdf29cc5e7e10`; GitHub Actions run #54 (`52126213881`) passed the complete Ahuva suite, changed-file ESLint and TypeScript check.
+- This is important for the eventual UI: moderate values must remain visibly identified as moderate; limited values must not contribute to a complete total.
