@@ -545,3 +545,18 @@ Added `src/lib/ahuva/meal-evidence.mjs` and tests on the implementation branch:
 - GitHub Actions run #47 (`52125037912`) passed dependency installation, the complete Ahuva test suite, changed-file ESLint (including the new evidence module) and TypeScript check.
 - Vercel deployment `dpl_ByjFjULZJpPATZQZXkVYoahqvvdj` for the exact same head reports READY.
 - PR #20 remains draft/open/unmerged. The Vercel deployment is engineering-only; no authenticated product walkthrough or founder-facing preview has occurred.
+
+
+## Evidence-gated cardiovascular insight rules — 27 December 2026
+
+Added `src/lib/ahuva/meal-interpretation-rules.mjs` and tests:
+- Sodium insight only when a complete meal sodium total is available; preserves measured ingredient contributors and explains that salt, stock/seasoning cubes, sauces and processed foods can contribute. No high/low meal threshold is used.
+- Saturated-fat insight only when a complete total is available; distinguishes saturated fat from total fat and explains the LDL effect and replacement with unsaturated fats.
+- Fibre insight only when complete; describes whole grains, pulses, vegetables and fruits as sources within an overall dietary pattern. It does not turn daily guidance into a per-meal target.
+- Potassium insight includes caution that kidney function and some medicines affect individual potassium needs; no “more is always better” message.
+- Trans-fat insight appears only if a complete source-backed value exists; unavailable trans fat is reported as missing, never zero.
+- Mass nutrient values are converted from the calculation engine's canonical mg into display g only for saturated fat, fibre and trans fat.
+- No meal health score, diagnosis, treatment recommendation, personalised target, per-meal daily-limit conversion or prediction of individual outcomes.
+- Sources encoded in the rules: WHO sodium reduction/healthy diet, American Heart Association saturated-fat/fats guidance, National Kidney Foundation potassium guidance.
+- The evidence envelope was extended to preserve measured per-ingredient nutrient contributions. A safety correction ensures any unknown ingredient quantity makes meal totals incomplete, even if a calculation over known ingredients alone exists.
+- The latest commit at time of this note is `0ca170cd24a018b722d3aa5e500202d256fac0a0`; CI is queued and must pass before these rules are treated as validated. No UI or DeepSeek integration yet.
