@@ -31,6 +31,9 @@ const UNIT_WORDS = new Set(
   UNIT_ALIASES.flatMap((item) => item.aliases.map((alias) => normalizeFoodLabel(alias)))
     .filter((alias) => !["small", "medium", "large"].includes(alias)),
 );
+UNIT_WORDS.add("metric");
+UNIT_WORDS.add("us");
+);
 
 function parseAmount(raw) {
   const value = raw.trim().toLocaleLowerCase();
