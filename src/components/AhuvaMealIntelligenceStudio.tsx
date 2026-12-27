@@ -71,7 +71,7 @@ type Insight = {
   body: string;
   total: number;
   unit: string;
-  contributors: Array<{ ingredientName: string | null; amount: number; unit: string }>;
+  contributors: Array<{ ingredientName: string | null; amount: number; unit: string; confidenceClass: string | null }>;
   sources: Array<{ id: string; organisation: string; title: string; url: string }>;
   limitations: string[];
 };
@@ -170,6 +170,14 @@ function DataDisclosure() {
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
+}
+
+function displayNutrientTotal(item: NutrientTotal | undefined) {
+  if (!item || item.status !== "complete" || item.total === null) return { value: "—", unit: "Not fully calculated" };
+  if ((item.nutrientId === "saturated_fat" || item.nutrientId === "dietary_fibre") && item.unit === "mg") {
+    return { value: formatNumber(item.total / 1000), unit: "g" };
+  }
+  return { value: formatNumber(item.total), unit: item.unit ?? "" };
 }
 
 export default function AhuvaMealIntelligenceStudio() {
@@ -624,9 +632,9 @@ export default function AhuvaMealIntelligenceStudio() {
                           <div key={id} className="rounded-2xl bg-[#F6F9F4] p-4">
                             <p className="text-xs text-[#718176]">{NUTRIENT_LABELS[id]}</p>
                             <p className="mt-2 text-2xl font-semibold tracking-tight text-[#284333]">
-                              {item?.status === "complete" && item.total !== null ? formatNumber(item.total) : "—"}
+                              {displayNutrientTotal(item).value}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#89978C]">{item?.status === "complete" ? item.unit : "Not fully calculated"}</p>
+                            <p className="mt-1 text-[11px] text-[#89978C]">{displayNutrientTotal(item).unit}</p>
                           </div>
                         );
                       })}
@@ -653,11 +661,17 @@ export default function AhuvaMealIntelligenceStudio() {
                             <span className="text-xs text-[#7B887F]">{item.quantity.status === "known" ? `${formatNumber(item.quantity.edibleMassGrams ?? 0)} g used` : "Quantity not confirmed"}</span>
                           </div>
                           <p className="mt-1 text-xs text-[#7B887F]">Source: {item.source.name} · {item.source.version} · values per 100 g edible portion</p>
+                          <details className="mt-2 text-[11px] text-[#87968B]">
+                            <summary className="cursor-pointer font-semibold text-[#52745A]">Source and attribution</summary>
+                            <p className="mt-1">Licence: {item.source.license}</p>
+                            <p className="mt-1">{item.source.attribution}</p>
+                          </details>
                           <div className="mt-3 flex flex-wrap gap-2">
                             {item.nutrientComposition.map((nutrient) => (
                               <span key={nutrient.nutrientId} className="rounded-full bg-[#F1F5EF] px-3 py-1.5 text-xs text-[#496250]">
                                 {NUTRIENT_LABELS[nutrient.nutrientId] ?? nutrient.nutrientId}: {formatNumber(nutrient.valuePer100gEdible)} {nutrient.unit}
                                 {nutrient.confidenceClass && nutrient.confidenceClass !== "high" ? ` · ${nutrient.confidenceClass} confidence` : ""}
+                                {nutrient.valueType && nutrient.valueType !== "analytical" ? ` · ${nutrient.valueType.replaceAll("_", " ")}` : ""}
                               </span>
                             ))}
                           </div>
@@ -684,6 +698,9 @@ export default function AhuvaMealIntelligenceStudio() {
                           <p className="mt-1 text-xs leading-5 text-[#74867A]">
                             Measured contributors: {insight.contributors.map((item) => item.ingredientName ? `${item.ingredientName} (${formatNumber(item.amount)} ${item.unit})` : null).filter(Boolean).join(", ")}
                           </p>
+                        ) : null}
+                        {insight.contributors.some((item) => item.confidenceClass === "moderate") ? (
+                          <p className="mt-2 text-[11px] leading-5 text-[#8B755D]">This insight includes moderate-confidence source values. Their source method and confidence are shown in the ingredient facts above.</p>
                         ) : null}
                         <div className="mt-3 flex flex-wrap gap-2">
                           {insight.sources.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#52745A] underline underline-offset-2">{source.organisation}: {source.title}</a>)}
