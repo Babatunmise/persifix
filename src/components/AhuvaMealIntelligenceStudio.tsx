@@ -400,7 +400,6 @@ export default function AhuvaMealIntelligenceStudio() {
     setError("");
   }
 
-  const completeTotals = assessment?.evidence?.nutrientTotals.filter((item) => item.status === "complete") ?? [];
   const incompleteTotals = assessment?.evidence?.nutrientTotals.filter((item) => item.status !== "complete") ?? [];
 
   return (
@@ -640,6 +639,12 @@ export default function AhuvaMealIntelligenceStudio() {
                   <div className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Ingredient facts</p>
                     <h3 className="mt-1 text-xl font-semibold text-[#20372C]">What the records tell us</h3>
+                    {assessment.evidence.unmatchedIngredients.length ? (
+                      <div className="mb-4 rounded-2xl bg-[#FBF7F0] p-4">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-[#92734E]">No verified record yet</p>
+                        <p className="mt-2 text-sm text-[#746B5D]">{assessment.evidence.unmatchedIngredients.map((item) => item.name).join(", ")}</p>
+                      </div>
+                    ) : null}
                     <div className="mt-5 space-y-4">
                       {assessment.evidence.ingredients.map((item) => (
                         <div key={item.id} className="border-b border-[#EDF1EB] pb-4 last:border-0 last:pb-0">
