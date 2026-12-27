@@ -135,7 +135,14 @@ export async function POST(req: NextRequest) {
     .eq("import_status", "completed");
   if (sourceError) return jsonError("Food-source permissions could not be verified.", 503);
 
-  const sourceRows = (sources ?? []) as SourceRow[];
+  const sourceRows = ((sources ?? []) as SourceRow[]).filter((source) =>
+    Boolean(
+      source.dataset_name?.trim() &&
+      source.dataset_version?.trim() &&
+      source.licence_name?.trim() &&
+      source.attribution_text?.trim()
+    ),
+  );
   const sourceById = new Map<string, SourceRow>(sourceRows.map((source) => [source.id, source]));
   const approvedFoods = foodRows.filter((food): food is ApprovedFoodRow =>
     Boolean(
