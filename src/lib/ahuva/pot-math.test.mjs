@@ -318,3 +318,24 @@ test("labels declared and literature-derived values as estimates", () => {
     assert.equal(result.nutrients[0].quality, "derived_or_estimated", valueType);
   }
 });
+
+
+test("blocks limited-confidence nutrient values and preserves moderate confidence", () => {
+  const limited = foodRecord("limited-food", { sodium: 40, confidenceClass: "limited" });
+  const limitedResult = calculateMealNutrients({
+    ingredientUses: [use("limited", limited, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(limitedResult.status, "incomplete");
+  assert.equal(limitedResult.nutrients[0].total, null);
+  assert.deepEqual(limitedResult.nutrients[0].confidenceReviewIngredientUseIds, ["limited"]);
+
+  const moderate = foodRecord("moderate-food", { sodium: 40, confidenceClass: "moderate" });
+  const moderateResult = calculateMealNutrients({
+    ingredientUses: [use("moderate", moderate, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(moderateResult.status, "complete");
+  assert.equal(moderateResult.nutrients[0].total, 40);
+  assert.equal(moderateResult.nutrients[0].contributions[0].confidenceClass, "moderate");
+});
