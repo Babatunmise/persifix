@@ -121,3 +121,25 @@ This is a meaningful existing foundation and should be preserved pending validat
 ## Governance
 
 This report is an initial audit checkpoint, not Phase 1 completion or implementation approval. No code, schema, data, provider configuration, external processing, spending, merge, deployment or release was changed or authorised by this audit.
+
+
+## 10. Additional audit findings — schema lineage and personalisation
+
+### Migration lineage discrepancy
+- The isolated Gate B database reports 14 applied migrations, including Ahuva schema, CNF import tracking, unit catalog, nutrition canonical units and food-portion support.
+- The relevant GitHub branches inspected (V2, AI foundation, Stage 1 and the nutrition-data audit branch) contain only one tracked SQL migration file: the HEP-002 rate-limit hardening migration.
+- Therefore the current database schema history is not fully represented by migration files in the inspected application branches. The schema cannot safely be recreated or promoted from the current repository snapshot alone. Recover and version the exact migration history before any schema work or release.
+
+### Profile and personalisation
+- Gate B has a profile table with date of birth, gender, height, weight and user-stated goals, plus Ahuva preference and constraint tables.
+- The current Ahuva source tree has no verified personal-requirement/target calculation engine, and the Kitchen Studio component does not use profile records to generate meal targets.
+- Personalised nutrient comparisons should therefore be treated as not implemented, not as a feature to expose in the first build until validated rules and consent are designed.
+
+### RLS and Supabase warning
+- Reviewed key policy expressions: profiles, cooking sessions, session ingredients, user preferences, constraints and nutrition calculations use authenticated owner checks; nutrition-source and nutrient reads are gated by source approval; food catalogue reads are authenticated.
+- This is a positive starting point, not a complete security sign-off. Review every policy and any server-side privileged path before release.
+- Supabase's security advisor reports leaked-password protection disabled on the isolated Gate B project.
+
+### Branch recommendation (not an approval)
+- PR #19 / `feature/ahuva-ai-foundation-v1` is the stronger candidate starting point for further review because it contains the V2 UI lineage plus the newer structured AI contract and tests.
+- It has diverged from the latest PR #18 head by 49 commits ahead and 3 behind; the three commits unique to PR #18 are documentation-only. Do not merge or retarget automatically. Reconcile the product-directory documentation and obtain founder approval before selecting the canonical branch.
