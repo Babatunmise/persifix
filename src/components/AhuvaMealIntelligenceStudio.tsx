@@ -637,7 +637,7 @@ export default function AhuvaMealIntelligenceStudio() {
                       placeholder="e.g. 200 g, 1 cup, 2 pieces"
                       className="w-full rounded-xl border border-[#DCE5DA] bg-white px-3 py-3 text-sm text-[#2C4536] outline-none focus:border-[#6F957B]"
                     />
-                    <p className="mt-1 text-[11px] leading-5 text-[#89978C]">Only explicit mass or a verified food-specific portion can be converted. Unverified cups, spoons and pieces remain unknown.</p>
+                    <p className="mt-1 text-[11px] leading-5 text-[#89978C]">Only explicit mass is converted at present. Household measures remain unknown until verified food-specific portion records are available.</p>
                   </div>
                 </div>
               ))}
