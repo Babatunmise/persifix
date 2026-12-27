@@ -28,6 +28,49 @@ const NUTRIENT_ID_BY_CODE: Record<string, string> = {
 const NUTRIENT_IDS = Object.values(NUTRIENT_ID_BY_CODE);
 
 type PreparationState = "raw" | "cooked" | "processed" | "prepared";
+type FoodRow = {
+  id: string;
+  canonical_name: string;
+  preparation_state: PreparationState | null;
+  source_id: string | null;
+  source_record_id: string | null;
+  record_status: string;
+  region_code: string | null;
+};
+type SourceRow = {
+  id: string;
+  provider: string | null;
+  dataset_name: string;
+  dataset_version: string;
+  jurisdiction: string | null;
+  licence_name: string;
+  attribution_text: string;
+  permitted_storage: boolean;
+  permitted_redistribution: boolean;
+  review_status: string;
+  import_status: string;
+};
+type NutrientDefinitionRow = { id: string; nutrient_code: string; nutrient_name: string };
+type NutrientObservationRow = {
+  food_id: string;
+  nutrient_id: string;
+  source_id: string;
+  value: number | string;
+  value_unit: string;
+  basis_quantity: number;
+  basis_unit: string;
+  preparation_state: string | null;
+  availability: string;
+  method: string | null;
+  confidence_class: string | null;
+  source_code: string | null;
+  source_description: string | null;
+  source_quality_class: string;
+  observations: number | null;
+  standard_error: number | string | null;
+  last_updated_at: string | null;
+  nutrientCode?: string;
+};
 
 function validPreparation(value: unknown): value is PreparationState {
   return typeof value === "string" && PREPARATION_STATES.has(value);
@@ -48,9 +91,7 @@ export async function POST(req: NextRequest) {
     body.preparations.length > 8 ||
     !Array.isArray(body.ingredientUses) ||
     body.ingredientUses.length > 20 ||
-    body.ingredientUses.length > 20 ||
-    !Array.isArray(body.unmatchedIngredients ?? []) ||
-    (body.unmatchedIngredients ?? []).length > 20
+    (body.unmatchedIngredients !== undefined && !Array.isArray(body.unmatchedIngredients))
   ) {
     return jsonError("Meal intelligence request is invalid.", 400);
   }
@@ -129,9 +170,10 @@ export async function POST(req: NextRequest) {
     .not("preparation_state", "is", null);
   if (foodError) return jsonError("Verified food records are temporarily unavailable.", 503);
 
-  const foodById = new Map((foods ?? []).map((food: any) => [food.id, food]));
+  const foodRows = (foods ?? []) as FoodRow[];
+  const foodById = new Map<string, FoodRow>(foodRows.map((food) => [food.id, food]));
   const validUses = requestedUses.filter((item) => {
-    const food: any = foodById.get(item.foodId);
+    const food = foodById.get(item.foodId);
     return food && food.preparation_state === item.preparationState && food.source_id && food.source_record_id;
   });
   const invalidUses = requestedUses.filter((item) => !validUses.some((valid) => valid.id === item.id));
@@ -152,7 +194,7 @@ export async function POST(req: NextRequest) {
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const sourceIds = [...new Set(validUses.map((item) => (foodById.get(item.foodId) as any).source_id))];
+  const sourceIds = [...new Set(validUses.map((item) => foodById.get(item.foodId)?.source_id).filter((id): id is string => Boolean(id)))];
   const { data: sources, error: sourceError } = await auth.supabase
     .from("ahuva_nutrition_sources")
     .select("id,provider,dataset_name,dataset_version,jurisdiction,licence_name,attribution_text,permitted_storage,permitted_redistribution,review_status,import_status")
@@ -162,11 +204,19 @@ export async function POST(req: NextRequest) {
     .eq("permitted_redistribution", true)
     .eq("import_status", "completed");
   if (sourceError) return jsonError("Food-source permissions could not be verified.", 503);
-  const sourceById = new Map((sources ?? []).map((source: any) => [source.id, source]));
+  const sourceRows = (sources ?? []) as SourceRow[];
+  const sourceById = new Map<string, SourceRow>(sourceRows.map((source) => [source.id, source]));
 
   const approvedUses = validUses.filter((item) => {
-    const food: any = foodById.get(item.foodId);
-    return sourceById.has(food.source_id);
+    const food = foodById.get(item.foodId);
+    const source = food?.source_id ? sourceById.get(food.source_id) : undefined;
+    return Boolean(
+      source &&
+      source.dataset_name &&
+      source.dataset_version &&
+      source.licence_name &&
+      source.attribution_text
+    );
   });
   for (const item of validUses.filter((use) => !approvedUses.some((valid) => valid.id === use.id))) {
     unmatchedIngredients.push({ id: item.id, name: item.name, reason: "food_source_not_approved_for_use" });
@@ -186,10 +236,11 @@ export async function POST(req: NextRequest) {
     .select("id,nutrient_code,nutrient_name")
     .in("nutrient_code", NUTRIENT_CODES);
   if (definitionsError) return jsonError("Nutrition reference definitions are temporarily unavailable.", 503);
-  const definitionById = new Map((definitions ?? []).map((item: any) => [item.id, item]));
+  const definitionRows = (definitions ?? []) as NutrientDefinitionRow[];
+  const definitionById = new Map<string, NutrientDefinitionRow>(definitionRows.map((item) => [item.id, item]));
 
   const approvedFoodIds = [...new Set(approvedUses.map((item) => item.foodId))];
-  const approvedSourceIds = [...new Set(approvedUses.map((item) => (foodById.get(item.foodId) as any).source_id))];
+  const approvedSourceIds = [...new Set(approvedUses.map((item) => foodById.get(item.foodId)?.source_id).filter((id): id is string => Boolean(id)))];
   const { data: observations, error: observationsError } = await auth.supabase
     .from("ahuva_food_nutrition")
     .select("food_id,nutrient_id,source_id,value,value_unit,basis_quantity,basis_unit,preparation_state,availability,method,confidence_class,source_code,source_description,source_quality_class,observations,standard_error,last_updated_at")
@@ -200,11 +251,12 @@ export async function POST(req: NextRequest) {
     .eq("basis_unit", "g");
   if (observationsError) return jsonError("Food composition observations are temporarily unavailable.", 503);
 
-  const observationsByFood = new Map<string, any[]>();
-  for (const row of observations ?? []) {
-    const food: any = foodById.get(row.food_id);
+  const observationRows = (observations ?? []) as NutrientObservationRow[];
+  const observationsByFood = new Map<string, NutrientObservationRow[]>();
+  for (const row of observationRows) {
+    const food = foodById.get(row.food_id);
     if (!food || row.source_id !== food.source_id || row.preparation_state !== food.preparation_state) continue;
-    const definition: any = definitionById.get(row.nutrient_id);
+    const definition = definitionById.get(row.nutrient_id);
     if (!definition || !NUTRIENT_CODES.includes(definition.nutrient_code)) continue;
     const rows = observationsByFood.get(row.food_id) ?? [];
     rows.push({ ...row, nutrientCode: definition.nutrient_code });
@@ -226,8 +278,12 @@ export async function POST(req: NextRequest) {
   }> = [];
   const quantityNotes: Array<{ ingredientId: string; note: string }> = [];
   for (const item of approvedUses) {
-    const food: any = foodById.get(item.foodId);
-    const source: any = sourceById.get(food.source_id);
+    const food = foodById.get(item.foodId);
+    const source = food?.source_id ? sourceById.get(food.source_id) : undefined;
+    if (!food || !source) {
+      unmatchedIngredients.push({ id: item.id, name: item.name, reason: "food_source_unavailable" });
+      continue;
+    }
     const nutrientRows = observationsByFood.get(food.id) ?? [];
     const nutrients = nutrientRows.map((row) => ({
       nutrientId: NUTRIENT_ID_BY_CODE[row.nutrientCode],
