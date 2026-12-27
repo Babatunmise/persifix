@@ -17,7 +17,9 @@ export const runtime = "nodejs";
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const NUTRIENT_CODES = ["203", "204", "208", "291", "306", "307", "606"];
 
-function validPreparation(value: unknown): value is string {
+type PreparationState = "raw" | "cooked" | "processed" | "prepared";
+
+function validPreparation(value: unknown): value is PreparationState {
   return typeof value === "string" && PREPARATION_STATES.has(value);
 }
 
@@ -60,7 +62,7 @@ export async function POST(req: NextRequest) {
     id: string;
     name: string;
     foodId: string;
-    preparationState: string;
+    preparationState: PreparationState;
     quantity: string | null;
   }> = [];
   for (const raw of body.ingredientUses) {
