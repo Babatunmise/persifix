@@ -746,3 +746,61 @@ At the latest check, run #186 for current PR #20 head `88d1c829e2d554c9f7a0e7a57
 ## CNF commercial-use and portion-weight guidance — 27 December 2026
 
 Official Health Canada CNF user guidance states that CNF may be used for commercial and non-commercial purposes without further permission, requires Health Canada attribution, prohibits presenting the reproduction as an official/endorsed version, and describes portion conversion factors as food-specific generic weights that may differ from local market items. The Open Government Licence – Canada grants commercial reuse but excludes third-party rights the Information Provider is not authorised to license. The CNF source row is approved and records the OGL licence, attribution, storage and redistribution permissions. The importer checks these source fields and preserves source IDs/labels; every converted portion requires user confirmation because generic weights may not match the user's actual food/measure. This is a source-backed operational basis, not a legal opinion; separately identified third-party content remains excluded by the OGL.
+
+
+## Phase 2 implementation checkpoint — 27 December 2026, 17:50 WAT
+
+### Current approved implementation line
+- Branch: `feature/ahuva-intelligence-experience-v1`.
+- Draft PR #20 remains OPEN/DRAFT against `feature/ahuva-ai-foundation-v1`; no merge.
+- Current head: `77c55b347c16920e6cc162a8a0d9641408455daf`.
+- PR #20 currently has 37 changed files, 4,371 additions and 12 deletions.
+- No parallel branch created; PR #20 remains the single implementation record.
+
+### Current-head CI — verified PASS
+GitHub Actions run #281 / run ID `52140433650` on the current PR head passed:
+- 267/267 Ahuva tests.
+- CNF portion adapter tests.
+- Deno type-check of the gated CNF portion-import Edge Function.
+- ESLint on changed Ahuva files.
+- TypeScript `tsc --noEmit`.
+- Next.js production build.
+This is the first current-line checkpoint to pass the complete extended validation sequence.
+
+### Latest correctness change: household measure disambiguation
+- User-entered unqualified `cup(s)`, `tablespoon(s)` and `teaspoon(s)` no longer silently default to metric. The response asks the user to identify metric or US measure before food-specific conversion.
+- Explicit metric/US measure names remain supported.
+- The CNF-specific adapter resolves unqualified CNF household measures as metric because Health Canada's CNF guide specifies metric measurements and documents Canadian metric household equivalents. This source convention is scoped to CNF ingestion only; it is not applied to user-entered measures.
+- Regression tests cover ambiguous user measures and CNF metric interpretation.
+- Health Canada source: `https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-compilation-canadian-food-composition-data-users-guide.html`.
+
+### CNF 2026 user-defined portions — implementation present, import NOT run
+- Added a source adapter, import script, test suite, manual GitHub Actions workflow, OIDC-protected Edge Function and metric household-unit migration.
+- The import workflow requires manual dispatch on the approved implementation branch, explicit `confirm_import=yes`, archive SHA verification, GitHub OIDC identity checks, source approval/licence/hash validation and a separately enabled Edge Function.
+- Edge Function uses service role only after those checks; writes are idempotent and conflicting existing records fail closed.
+- Migration `20261227190000_ahuva_metric_household_units.sql` adds metric cup (250 mL), tablespoon (15 mL) and teaspoon (5 mL) unit definitions.
+- Current Gate B still has zero portion rows and lacks those three metric unit definitions. Migration is not applied; import is not dispatched. No DB writes occurred.
+- Import remains a separate approval-gated data operation; the user's approval to implement the branch did not authorize applying migrations or importing data.
+
+### Preview gate and Vercel limit
+- Current-head CI passed, but no current-head Vercel Preview exists.
+- An attempt to create an exact-head Preview was blocked by Vercel's `api-deployments-free-per-day` quota (over 100 deployments; retry after 24 hours). No deployment was created by that attempt.
+- Do not use an older READY deployment as a substitute; those deployments predate current integration.
+- Preview environment variables are present for the exact branch for the isolated Gate B Supabase connection and Ahuva/DeepSeek approval gates. A project-level Preview DeepSeek key exists; its value was not read or exposed.
+- No authenticated browser/mobile walkthrough, live DB integration test, live DeepSeek request, migration or portion import has been performed.
+- Founder-facing Preview remains deferred until a current-head deployment can be created, then authenticated walkthrough and live integration acceptance are completed.
+
+### Food-composition licensing research — initial results, not import approval
+- USDA FoodData Central explicitly publishes its data under CC0 1.0/public domain and permits reuse without permission; attribution is requested. Strong first candidate for broad commercial coverage, but matching, preparation-state and nutrient completeness still need audit. Source: `https://fdc.nal.usda.gov/api-guide/`.
+- UK CoFID 2021 is a candidate under the Open Government Licence; validate the exact downloadable file and third-party rights before importing. Sources: `https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid` and `https://fnnbri.quadram.ac.uk/help/`.
+- AUSNUT 2011–13 is published under CC BY 3.0 Australia and FSANZ states commercial and non-commercial reuse is allowed with attribution. It includes third-party contributions; retain per-record provenance and check the acknowledged exceptions. Source: `https://www.foodstandards.gov.au/science-data/monitoringnutrients/ausnut/disclaimer`.
+- FAO/INFOODS Western Africa 2019 is CC BY-NC-SA 3.0 IGO; not suitable for commercial product use without separate written permission. Source: `https://www.fao.org/food-composition/tables-and-databases/detail/food-composition-tables/en` and the table's licence statement.
+- A Nigeria-specific food composition database is referenced in Nigerian government material, but a commercial reuse licence has not been verified. Treat it as a lead for rights-holder contact, not as an importable source.
+- No additional datasets have been downloaded, imported or added to the database.
+
+### Next work
+1. Wait for Vercel deployment quota reset; deploy exact current head only.
+2. Perform authenticated end-to-end browser/mobile acceptance; test first-step AI understanding, ingredient recognition, clarifications, food selection, household quantities, evidence panel, partial-data states and errors.
+3. Validate CNF portion import dry-run and exact source/unit reconciliation. Obtain explicit approval before migration or import execution.
+4. Evaluate USDA FDC and CoFID/AUSNUT for actual coverage and provenance, beginning with high-use foods. Do not import FAO WAFCT into the commercial product without separate permission.
+5. Continue alias integration only after curated, rights-cleared alias data and locale rules are defined.
