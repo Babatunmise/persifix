@@ -108,3 +108,18 @@ No dataset was downloaded, selected, imported or approved by this addendum.
 - The branch-scoped Preview environment previously had the server-side approvals (`SANCTOS_EXTERNAL_AI_APPROVED=true` and `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED=true`) but did not have the public client visibility flag. This meant the UI could remain disabled even while server approvals were configured.
 - Added `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED=true` to Vercel Preview only, scoped specifically to `feature/ahuva-intelligence-experience-v1`. Variable ID: `bVyEYIRYcZoAtjXV`. Read-back confirmed all five expected branch-scoped variables. No Production environment was changed.
 - This does not deploy the branch or send a provider request. The server-side approval gates and explicit user consent remain required. The next exact-head Preview deployment must verify that the client flag is embedded and that the first-screen AI flow works end to end.
+
+
+## Cooking-session security boundary — deeper read-only verification, 27 December 2026, 19:41 WAT
+
+The Gate B catalog was queried again; no writes were performed.
+
+- Supabase migration history currently lists 14 applied migrations from `20261125014438` through `20261205115535`. This is the database's recorded migration history; the active PR #20 branch contains only the new metric-household-units migration in `supabase/migrations`, so repository migration lineage still needs reconciliation before creating a production-safe corrective migration.
+- `public.ahuva_cooking_sessions` has authenticated grants for INSERT, SELECT and UPDATE. RLS policies are owner-scoped: INSERT checks `auth.uid() = user_id`; SELECT checks owner and `deleted_at IS NULL`; UPDATE checks owner and not-deleted in USING, and owner in WITH CHECK. There is no policy-level revision check.
+- No user-defined triggers exist on `ahuva_cooking_sessions`.
+- The table has a positive-revision constraint, but no constraint that enforces exactly +1 per update or compare-and-swap. It includes `last_mutation_id`, and a composite FK to `ahuva_session_mutations`, which must be understood before altering revision or mutation semantics.
+- `ahuva_save_cooking_session(...) ` is SECURITY INVOKER, explicitly checks `auth.uid()`, validates payload sizes and inputs, and updates only where owner, active/deleted state and expected revision match. Its ACL allows authenticated and service_role execution. Because authenticated users also have direct UPDATE, this function's revision check is bypassable via direct table updates.
+- A possible remediation design to review (NOT implemented): revoke direct UPDATE from authenticated, then provide a narrowly scoped authenticated RPC that retains the expected-revision predicate, owner check, payload validation, fixed search_path and tightly scoped EXECUTE grants. Because the current RPC is SECURITY INVOKER, simply revoking UPDATE would break it; converting it to SECURITY DEFINER requires a security review of every referenced table/function, explicit owner checks and least-privilege grants. Do not change function mode or grants until all dependent tables, mutation ledger behavior, RLS policies and historical migration lineage are reconciled.
+- Current lean Ahuva meal-intelligence UI does not use this persisted cooking-session table, so this is a known hardening item rather than a blocker to testing the non-persistent meal-intelligence flow. Do not expose this persistence path in production until fixed and independently tested.
+
+Exact-head Vercel lookup was repeated at 19:41 WAT for SHA `77c55b347c16920e6cc162a8a0d9641408455daf`; it still returned zero deployments. This remains blocked by the earlier daily deployment quota window; do not retry until the 24-hour reset.
