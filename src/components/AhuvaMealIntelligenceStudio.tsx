@@ -317,11 +317,28 @@ export default function AhuvaMealIntelligenceStudio() {
       if (result.status !== "ready" || !Array.isArray(result.preparations) || !Array.isArray(result.ingredients) || result.ingredients.length < 1 || result.ingredients.length > 20) {
         throw new Error("Ahuva could not reliably extract the ingredients. Please describe them again.");
       }
-      const parsedIngredients = result.ingredients.map((item) => ({
-        name: item.name,
-        quantity: item.quantity ?? null,
-        ...(item.preparationState ? { preparationState: item.preparationState } : {}),
-      }));
+      const userText = `${meal} ${ingredientDraft}`.toLocaleLowerCase();
+      const preparationTerms: Record<string, string[]> = {
+        raw: ["raw", "uncooked"],
+        cooked: ["cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked"],
+        processed: ["processed", "canned", "dried", "fermented", "smoked"],
+        prepared: ["prepared", "seasoned", "marinated"],
+      };
+      const parsedIngredients = result.ingredients.map((item) => {
+        const quantity = item.quantity &&
+          ingredientDraft.toLocaleLowerCase().includes(item.quantity.toLocaleLowerCase())
+          ? item.quantity
+          : null;
+        const preparationState = item.preparationState &&
+          (preparationTerms[item.preparationState] ?? []).some((term) => userText.includes(term))
+          ? item.preparationState
+          : undefined;
+        return {
+          name: item.name,
+          quantity,
+          ...(preparationState ? { preparationState } : {}),
+        };
+      });
       setIngredientNames(parsedIngredients);
       setPreparations(result.preparations);
       setMealMessage(result.message);
