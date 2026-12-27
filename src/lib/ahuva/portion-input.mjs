@@ -34,7 +34,7 @@ const UNIT_ALIASES = [
 ];
 
 const normalizePortionText = (value) =>
-  normalizeFoodLabel(value).replace(/[(),.;:]/g, " ").replace(/\\s+/g, " ").trim();
+  normalizeFoodLabel(value).replace(/[(),.;:]/g, " ").replace(/\s+/g, " ").trim();
 
 const UNIT_WORDS = new Set([
   "cup", "cups", "us", "metric", "tbsp", "tablespoon", "tablespoons",
