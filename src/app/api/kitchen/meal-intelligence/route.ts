@@ -258,6 +258,9 @@ export async function POST(req: NextRequest) {
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
+  const approvedFoodIds = [...new Set(approvedUses.map((item) => item.foodId))];
+  const approvedSourceIds = [...new Set(approvedUses.map((item) => foodById.get(item.foodId)?.source_id).filter((id): id is string => Boolean(id)))];
+
   const { data: portionData, error: portionError } = await auth.supabase
     .from("ahuva_food_portions")
     .select("id,food_id,source_id,portion_label,quantity,unit_code,mass_g,confidence_class,method,source_record_id,source_updated_at")
@@ -283,8 +286,6 @@ export async function POST(req: NextRequest) {
   const definitionRows = (definitions ?? []) as NutrientDefinitionRow[];
   const definitionById = new Map<string, NutrientDefinitionRow>(definitionRows.map((item) => [item.id, item]));
 
-  const approvedFoodIds = [...new Set(approvedUses.map((item) => item.foodId))];
-  const approvedSourceIds = [...new Set(approvedUses.map((item) => foodById.get(item.foodId)?.source_id).filter((id): id is string => Boolean(id)))];
   const { data: observations, error: observationsError } = await auth.supabase
     .from("ahuva_food_nutrition")
     .select("food_id,nutrient_id,source_id,value,value_unit,basis_quantity,basis_unit,preparation_state,availability,method,confidence_class,source_code,source_description,source_quality_class,observations,standard_error,last_updated_at")
@@ -435,30 +436,32 @@ export async function POST(req: NextRequest) {
             confirmModerateEstimate: confirmed,
           });
 
-          if (conversion.status === "converted" && confirmed) {
-            edibleMassGrams = conversion.conversion.massGrams;
+          const convertedMass = conversion.conversion?.massGrams;
+          const estimatedMass = conversion.estimate?.massGrams;
+          if (conversion.status === "converted" && typeof convertedMass === "number" && confirmed) {
+            edibleMassGrams = convertedMass;
             quantitySource = "food_portion_conversion";
             portionLabel = portion.portionLabel;
             quantityConfidenceClass = portion.confidenceClass;
             userConfirmedPortion = true;
-          } else if (conversion.status === "converted" && !confirmed) {
+          } else if (conversion.status === "converted" && typeof convertedMass === "number" && !confirmed) {
             quantityNotes.push({
               ingredientId: item.id,
               note: `A source-defined ${parsedPortion.unitName} estimate is available. Confirm that this exact portion matches the measure you used.`,
               requiresConfirmation: true,
               portionId: portion.id,
-              estimatedMassGrams: conversion.conversion.massGrams,
+              estimatedMassGrams: convertedMass,
               confidenceClass: portion.confidenceClass,
               portionLabel: portion.portionLabel,
               unitName: parsedPortion.unitName,
             });
-          } else if (conversion.status === "confirmation_required") {
+          } else if (conversion.status === "confirmation_required" && typeof estimatedMass === "number") {
             quantityNotes.push({
               ingredientId: item.id,
               note: `This ${parsedPortion.unitName} portion has moderate confidence and needs your confirmation before it can be used.`,
               requiresConfirmation: true,
               portionId: portion.id,
-              estimatedMassGrams: conversion.estimate.massGrams,
+              estimatedMassGrams: estimatedMass,
               confidenceClass: portion.confidenceClass,
               portionLabel: portion.portionLabel,
               unitName: parsedPortion.unitName,
@@ -476,7 +479,7 @@ export async function POST(req: NextRequest) {
             ingredientId: item.id,
             note: "More than one food-specific portion matches. Add the preparation or size to the amount so Ahuva can distinguish them.",
             unitName: parsedPortion.unitName,
-            candidateLabels: match.candidates.map((portion) => portion.portionLabel),
+            candidateLabels: (match.candidates ?? []).map((portion) => portion.portionLabel),
           });
         } else {
           quantityNotes.push({
