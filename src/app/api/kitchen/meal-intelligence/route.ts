@@ -400,7 +400,7 @@ export async function POST(req: NextRequest) {
         const availablePortions = portionsByFood.get(food.id) ?? [];
         const match = matchFoodPortionLabel({
           quantityText: item.quantity,
-          ingredientName: item.name,
+          ingredientName: `${item.name} ${food.canonical_name}`,
           portions: availablePortions.map((portion) => ({
             id: portion.id,
             foodId: portion.food_id,
