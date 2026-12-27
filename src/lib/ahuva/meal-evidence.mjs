@@ -10,6 +10,30 @@ function issue(code, ingredientId = null) {
 /**
  * Build a presentation-safe, source-backed evidence envelope.
  * This module does not create health interpretations or fill missing values.
+ *
+ * @param {{
+ *   mealDescription: string,
+ *   preparations?: string[],
+ *   ingredientUses: Array<{
+ *     id: string,
+ *     foodRecord: object,
+ *     preparationState: string,
+ *     edibleMassGrams: number | null,
+ *     quantitySource: "user_entered" | "food_portion_conversion" | "unknown"
+ *   }>,
+ *   nutrientCalculation: {
+ *     status: "complete" | "incomplete" | "blocked",
+ *     nutrients?: Array<{
+ *       nutrientId: string,
+ *       status: string,
+ *       total?: number | null,
+ *       unit?: string | null,
+ *       issue?: string,
+ *       contributions?: Array<Record<string, unknown>>
+ *     }>
+ *   },
+ *   unmatchedIngredients?: Array<{ id: string, name: string, reason?: string }>
+ * }} input
  */
 export function buildMealEvidence({
   mealDescription,
