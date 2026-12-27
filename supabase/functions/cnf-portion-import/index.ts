@@ -151,11 +151,40 @@ Deno.serve(async (req: Request) => {
       };
     });
 
-    const { error: writeError } = await admin.from("ahuva_food_portions")
-      .upsert(rows, { onConflict: "source_id,source_record_id" });
-    if (writeError) throw new Error("cnf_portion_batch_write_failed");
+    const sourceRecordIds = rows.map((row) => row.source_record_id);
+    const { data: existingRows, error: existingError } = await admin.from("ahuva_food_portions")
+      .select("source_record_id,portion_label,quantity,unit_code,mass_g,method,confidence_class,source_updated_at")
+      .eq("source_id", source.id)
+      .in("source_record_id", sourceRecordIds);
+    if (existingError || !existingRows) throw new Error("cnf_portion_existing_lookup_failed");
 
-    return Response.json({ ok: true, stage: "portions", count: rows.length });
+    const existingByRecord = new Map(existingRows.map((row) => [row.source_record_id, row]));
+    const rowsToInsert = rows.filter((row) => {
+      const existing = existingByRecord.get(row.source_record_id);
+      if (!existing) return true;
+      const identical =
+        existing.portion_label === row.portion_label &&
+        Number(existing.quantity) === row.quantity &&
+        existing.unit_code === row.unit_code &&
+        Number(existing.mass_g) === row.mass_g &&
+        existing.method === row.method &&
+        existing.confidence_class === row.confidence_class &&
+        (existing.source_updated_at ?? null) === (row.source_updated_at ?? null);
+      if (!identical) throw new Error("cnf_portion_existing_record_conflict");
+      return false;
+    });
+
+    if (rowsToInsert.length) {
+      const { error: writeError } = await admin.from("ahuva_food_portions").insert(rowsToInsert);
+      if (writeError) throw new Error("cnf_portion_batch_write_failed");
+    }
+
+    return Response.json({
+      ok: true,
+      stage: "portions",
+      count: rowsToInsert.length,
+      skippedExisting: rows.length - rowsToInsert.length,
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "cnf_portion_import_failed";
     const status = message.startsWith("github_") ? 401 : message === "portion_import_disabled" ? 403 : 400;
