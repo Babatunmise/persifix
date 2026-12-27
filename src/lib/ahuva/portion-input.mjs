@@ -33,6 +33,9 @@ const UNIT_ALIASES = [
   { aliases: ["small", "medium", "large"], unitCode: "each", unitName: "each" },
 ];
 
+const normalizePortionText = (value) =>
+  normalizeFoodLabel(value).replace(/[(),.;:]/g, " ").replace(/\\s+/g, " ").trim();
+
 const UNIT_WORDS = new Set([
   "cup", "cups", "us", "metric", "tbsp", "tablespoon", "tablespoons",
   "tsp", "teaspoon", "teaspoons", "ml", "millilitre", "millilitres",
@@ -61,9 +64,9 @@ export function parseHouseholdPortionInput(value) {
   const amount = parseAmount(match[1]);
   if (!amount) return { status: "blocked", issues: ["portion_amount_invalid"] };
 
-  const remainder = normalizeFoodLabel(match[2]);
+  const remainder = normalizePortionText(match[2]);
   const unit = UNIT_ALIASES
-    .flatMap((item) => item.aliases.map((alias) => ({ ...item, alias: normalizeFoodLabel(alias) })))
+    .flatMap((item) => item.aliases.map((alias) => ({ ...item, alias: normalizePortionText(alias) })))
     .sort((a, b) => b.alias.length - a.alias.length)
     .find((item) => remainder === item.alias || remainder.startsWith(item.alias + " "));
 
@@ -91,12 +94,12 @@ export function matchFoodPortionLabel({ quantityText, ingredientName, portions }
   if (parsed.status !== "parsed") return { status: parsed.status, issues: parsed.issues ?? [] };
   if (!Array.isArray(portions)) return { status: "blocked", issues: ["portion_records_required"] };
 
-  const contextWords = normalizeFoodLabel(`${quantityText} ${ingredientName ?? ""}`).split(/\s+/).filter(Boolean);
+  const contextWords = normalizePortionText(`${quantityText} ${ingredientName ?? ""}`).split(/\s+/).filter(Boolean);
   const contextTokens = new Set(contextWords.flatMap((token) => [token, singularize(token)]));
   const ranked = portions
     .filter((portion) => portion && portion.unitCode === parsed.unitCode)
     .map((portion) => {
-      const labelTokens = normalizeFoodLabel(portion.portionLabel ?? "").split(/\s+/).filter(Boolean);
+      const labelTokens = normalizePortionText(portion.portionLabel ?? "").split(/\s+/).filter(Boolean);
       const descriptorTokens = labelTokens.filter((token) =>
         !/^\d+(?:\.\d+)?$/.test(token) &&
         !/^\d+\/\d+$/.test(token) &&
