@@ -96,6 +96,20 @@ export async function POST(req: NextRequest) {
     unmatchedIngredients.push({ id: raw.id.trim(), name: raw.name.trim(), reason: "no_verified_food_match" });
   }
 
+  const usedIds = new Set(requestedUses.map((item) => item.id));
+  if (unmatchedIngredients.some((item) => usedIds.has(item.id))) {
+    return jsonError("An ingredient cannot be both matched and unmatched.", 400);
+  }
+  if (!requestedUses.length) {
+    return Response.json({
+      status: "incomplete",
+      evidence: null,
+      insights: null,
+      unmatchedIngredients,
+      message: "No ingredient has a verified food match yet. No nutrient values have been estimated.",
+    }, { headers: { "Cache-Control": "no-store" } });
+  }
+
   const foodIds = [...new Set(requestedUses.map((item) => item.foodId))];
   const { data: foods, error: foodError } = await auth.supabase
     .from("ahuva_foods")
