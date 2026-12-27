@@ -590,6 +590,7 @@ export default function AhuvaMealIntelligenceStudio() {
               </div>
               <p className="text-xs text-[#87968B]">Ahuva suggests records; you confirm the exact food.</p>
             </div>
+            <p className="mt-3 rounded-xl bg-[#F8F8F3] px-3 py-2 text-xs leading-5 text-[#7A8478]">The current reference catalogue is limited and primarily based on the Canadian Nutrient File. Some regional foods and preparation methods may not yet have a verified record.</p>
             <div className="mt-5 space-y-4">
               {ingredientRows.map((row) => (
                 <div key={row.id} className="rounded-2xl border border-[#E7ECE5] bg-[#FBFCFA] p-4">
