@@ -1,0 +1,123 @@
+# Ahuva Kitchen Studio — Phase 1 initial audit checkpoint
+
+**Date:** 27 December 2026  
+**Status:** Initial evidence gathered; Phase 1 remains IN PROGRESS.  
+**Scope:** Read-only audit. No application code, database schema, data, provider configuration, flags, deployments or production settings were changed.
+
+## 1. Repository and branch lineage
+
+- Repository: `Babatunmise/persifix`; default branch: `main`.
+- Current Kitchen Studio V2 branch: `feature/ahuva-kitchen-studio-v2`, head `b35b366387506d52fac1d6878816cbae0a2b00d9`; PR #18 remains open and draft.
+- AI foundation branch: `feature/ahuva-ai-foundation-v1`, head `276886489377df65beef11601b054b33e1aee8b4`; PR #19 remains open and draft.
+- PR #19 descends from the earlier PR #18 code lineage and adds a stricter AI response contract, tests and documentation. PR #18 has three subsequent documentation-only commits after the common base.
+- Both branches have Vercel Preview deployments in READY state:
+  - V2: https://persifix-o9khiv0tm-babatunmises-projects.vercel.app
+  - AI foundation: https://persifix-8p5fy6ngk-babatunmises-projects.vercel.app
+- Canonical implementation branch is NOT YET SELECTED. Do not merge or create another implementation branch until lineage and Preview behaviour are reconciled.
+
+## 2. Current UI journey versus final approved journey
+
+### Current source-code journey (AI foundation branch)
+
+Meal → optional AI understanding/review → ingredients → clarification → quantity context → multi-page workspace.
+
+The current UI still includes preparation review, a separate quantity step, and workspace destinations such as guidance, ingredients, shopping list, cooking sequence and notes. Meal understanding is a separate consent-gated button, not automatically invoked from the initial prompt. Drafts are saved in browser localStorage; the component does not currently persist the Kitchen Studio meal flow to Supabase.
+
+### Final founder-approved journey
+
+1. “What do you want to cook today?” — AI understands the meal from this first step.
+2. User enters available ingredients.
+3. AI asks only material clarifying questions.
+4. One visually rich meal-intelligence panel opens.
+
+The current UI does not yet implement this final flow. The AI route and response contract are reusable foundations, not a finished experience.
+
+## 3. AI and DeepSeek
+
+- PR #19 contains a structured DeepSeek cooking-assistant route and response contract.
+- Its Preview environment has the global external-AI approval and cooking-assistance Preview gate enabled. The user still has to provide per-request consent.
+- Meal understanding uses separate gates: `SANCTOS_AHUVA_COOKING_AI_PREVIEW_APPROVED` and `NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED`. These were not present in the branch-scoped Preview environment inspected for `feature/ahuva-ai-foundation-v1`; therefore first-screen AI meal understanding is not enabled by that branch's current configuration.
+- No DeepSeek request was made during this audit. Do not change gates or make provider requests as part of the audit.
+
+## 4. Nutrition code foundations
+
+Reusable code exists:
+- A source-attributed food-composition record validation contract.
+- A source adapter contract.
+- Deterministic nutrient arithmetic (`calculateMealNutrients`) that requires an explicitly matched source-backed food record and known edible mass in grams.
+- Food identity and exact food-record matching contracts.
+- Unit definitions and unit-conversion foundations.
+
+Important limitations:
+- The V2 Kitchen Studio UI and cooking-assistant route do not currently connect these nutrition components into a user-facing meal assessment.
+- The deterministic calculator does not identify foods, resolve quantities or perform household-measure conversion.
+- The current food-reference source registry in the V2 branch documents FoodOn and the FAO/INFOODS directory; it does not contain the Canadian Nutrient File source registration or a visible CNF ingestion pipeline.
+- Recipe template entries have commercial-use rights marked not cleared. Do not use them as production recipe content.
+
+## 5. Isolated Gate B nutrition database
+
+The active Preview database is `ahuva-gate-b-disposable` (ACTIVE_HEALTHY). The separate `sanctoss` project is INACTIVE and was not restored or modified.
+
+Read-only inspection of the Gate B database found:
+- One source record: Health Canada, Canadian Nutrient File 2026; source row records review approved, import completed, storage and redistribution permitted.
+- 5,993 food records and 38,887 nutrient observations.
+- Seven nutrients: energy, protein, total fat, saturated fat, dietary fibre, potassium and sodium.
+- All 5,993 imported food rows are marked verified; 2,681 have no preparation state.
+- No food aliases and no food-specific portion rows are loaded.
+- Ten unit definitions, sixteen unit aliases and eight generic unit conversions. These conversions cover SI mass/volume and US customary volume definitions; they do not convert a specific food's cup/spoon measure into edible grams.
+- No region codes or scientific names are populated in the imported food rows.
+- The food catalogue is Canadian in origin and does not establish global coverage. A preliminary term scan finds some entries for cassava, yam, plantain, okra, millet, sorghum and palm oil, but this does not establish that Nigerian/West African food variants or preparation states are adequately represented.
+- Nutrition tables, foods, sources and calculations are represented in the schema. Nutrition calculation history is currently empty in the isolated database.
+
+This is a meaningful existing foundation and should be preserved pending validation. It is not yet a production-ready global food and measurement system. The recorded source approval is specific to this isolated database/source record; it is not a blanket approval of all future data sources or production release.
+
+## 6. Supabase schema and security snapshot
+
+- The isolated Gate B project has 14 recorded migrations and 33 listed public/private tables.
+- RLS is enabled on all listed tables; public tables have policies. Policy expressions and ownership boundaries still require review.
+- The project has a Supabase security warning: leaked-password protection is disabled.
+- The main `sanctoss` project is INACTIVE. No attempt was made to restore it.
+- The active Kitchen Studio V2 component uses localStorage for drafts; its source does not currently use Supabase table queries for meal-session persistence.
+
+## 7. CI and Preview evidence
+
+- PR #18 latest branch checks passed the Ahuva tests, ESLint, TypeScript and Next.js production build.
+- PR #19 latest validation checks passed tests, lint and type-check; its Vercel Preview deployment is READY.
+- Both Preview deployments being READY proves deployment build status only. It does not prove authenticated browser/mobile usability, correctness of the final four-step experience, nutrition calculation integration or founder acceptance.
+- No authenticated end-to-end browser/mobile walkthrough was performed during this initial checkpoint.
+
+## 8. Preliminary reuse / gap / replace assessment
+
+| Component | Preliminary status | Evidence / next action |
+|---|---|---|
+| Repository and feature lineage | Needs decision | PR #18 and #19 are open drafts; select canonical base only after reconciliation. |
+| Meal/ingredient parsing | Reuse and adapt | Existing free-text parsing and AI contract; change sequence to final flow. |
+| First-screen AI understanding | Repair / reconfigure | Separate gate and client flag absent on AI foundation Preview. |
+| Clarification logic | Reuse and simplify | Keep only materially relevant questions, after ingredient capture. |
+| Multi-page cooking workspace | Replace in final experience | Remove obsolete workflow destinations from the final user journey; do not delete legacy code until dependency review. |
+| DeepSeek response contract | Reuse and adapt | Structured contract exists; replace cooking-instruction output with explanation of validated meal intelligence. |
+| CNF 2026 food records | Preserve and validate | 5,993 records and 38,887 observations in isolated DB. Verify source snapshot, import reproducibility and regional coverage. |
+| Food aliases and regional mapping | Missing | No aliases loaded; design reviewed regional aliases and ambiguity handling. |
+| Food-specific household portions | Missing | Portion table empty; generic unit conversions are insufficient. |
+| Deterministic nutrient arithmetic | Reuse and integrate | Pure calculator exists but requires known edible grams and validated food records. |
+| Meal aggregation / nutrition panel | Missing from current UI | No end-to-end integration or Spotify-Wrapped-style result panel. |
+| Personal requirement engine | Not yet verified | Profile schema exists; no verified end-to-end target calculation or comparison in current Kitchen Studio journey. |
+| Supabase persistence | Existing schema, integration unverified | Broad tables exist in Gate B; current UI drafts use localStorage. |
+| Safety / RLS | Partially present | RLS enabled and policies exist; review policy expressions, data flows and clinical safety before release. |
+| Automated tests | Reuse, extend | CI is green on relevant branches; add final-flow and real-data integration tests. |
+| Preview | Available, not accepted | Both branches READY; authenticated end-to-end founder review remains outstanding. |
+
+## 9. Remaining Phase 1 work
+
+- Reconcile branch ancestry and select the clean canonical starting point.
+- Inspect the full UI and Preview behaviour on an authenticated session, without changing provider settings or sending user meal data.
+- Review profile/personalisation code and establish what is implemented versus only represented in schema.
+- Review RLS policy expressions and the disposable database migration lineage.
+- Trace CNF import reproducibility, source attribution/licence documentation and source-to-row provenance.
+- Verify whether the nutrition calculator, food identity matching and source records can be called together safely; identify all missing adapters and integration points.
+- Review tests, error states, rate limits and known defects against the final four-step experience.
+- Produce the final reuse / gap / replace matrix and smallest implementation sequence.
+
+## Governance
+
+This report is an initial audit checkpoint, not Phase 1 completion or implementation approval. No code, schema, data, provider configuration, external processing, spending, merge, deployment or release was changed or authorised by this audit.
