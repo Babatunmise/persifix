@@ -261,3 +261,51 @@ Read-only inspection of the live database found seven Ahuva functions:
 
 ### Revised executive conclusion
 The CNF import pipeline and part of the migration lineage have been recovered from an older, divergent branch. The prior statement that the import pipeline was not located is superseded. Do not merge that branch wholesale. Preserve its source scripts and migrations as recovery references, reconcile every applied migration against the live Gate B schema, and recover the five missing migration definitions. The current database is more advanced than the November 25 Gate B report, but direct session writes can bypass revision CAS and consent withdrawal does not automatically clean pantry data. These are open backend correctness/privacy issues, not proof that the new four-step Kitchen Studio UI is implemented.
+
+
+## 14. AI understanding and nutrition-engine integration audit — 27 December 2026
+
+### PR #19 meal-understanding path
+Inspected:
+- `src/app/api/kitchen/understand/route.ts` (blob `f1a7c15ddb3fc48d74ac976661bb29f98411b625`)
+- `src/components/AhuvaKitchenStudio.tsx` (PR #19)
+- `src/app/api/kitchen/assist/route.ts`
+- `src/lib/ahuva/cooking-assistant-contract.mjs` (blob `3f7366c705c91d63b7f2bd9183c764e62595f96e`)
+
+Findings:
+- The first-screen meal form does not automatically call AI. Its `start()` handler uses local `identifyPreparations()` and moves the user to the ingredient stage. The DeepSeek understanding action is separate, consent-gated and dependent on the client Preview flag.
+- The understanding endpoint asks DeepSeek to identify 1–8 distinct preparations and return a short reflection plus selective boundary ambiguities. It explicitly forbids ingredient invention, quantities, nutrition values, health claims and cooking methods. It does not produce ingredient-level nutrition or cardiovascular analysis.
+- The endpoint requires authentication and explicit consent, rate-limits requests, redacts direct identifiers, blocks detected sensitive cooking/medical context, uses a request-scoped random UUID rather than the Sanctos account ID, disables model thinking, and validates structured JSON. It is separately gated by environment flags and a DeepSeek API key.
+- The existing cooking-assistant response contract is a presentation contract, not a factual evidence engine. Its restricted-output rules reject cardiovascular/health claims, nutrient quantities and food-safety claims; it also rejects unverified quantities, times and temperatures. This protects users from unsupported claims but means the approved product experience cannot be delivered by the current contract unchanged.
+- Some existing ingredient suggestions are local regex/category heuristics in the UI, not source-backed nutritional facts. They should not be presented as verified meal intelligence.
+- The UI remains a multi-stage meal/review/ingredients/clarification/quantity/workspace flow with several cooking-workspace pages. This is not the approved meal → ingredients → material clarification → single meal-intelligence panel.
+
+### Recovered deterministic nutrition engine
+Inspected on `feat/ahuva-kitchen-studio-completion`:
+- `src/app/api/kitchen/nutrition/calculate/route.ts` (blob `d1d7a40d23bf0bdfa464967e5008a63fbd65fa50`)
+- `src/lib/ahuva/pot-math.mjs` (blob `c543e19f5eca0a37486bc34112c86e8eeb261478`)
+- `src/lib/ahuva/nutrition-input.mjs` (blob `42a77d485e9636150f98396c15be3252b4f3b9ae`)
+- `src/lib/ahuva/food-composition.mjs` and `food-composition-adapter.mjs`
+- `src/lib/ahuva/pot-math.test.mjs` (test file present; not executed in this audit)
+
+Reusable capabilities:
+- Authenticated, rate-limited calculation endpoint with bounded JSON input and no-store responses.
+- Exact source-backed food record selection; approved/completed source checks; preparation-state matching; 100 g edible-basis checks.
+- Deterministic nutrient aggregation, unit normalisation and optional per-serving division when a serving count is supplied.
+- Explicit incomplete/blocked states when values are missing, source quality is restricted, units conflict or a food identity/preparation match fails. Missing nutrient values are not treated as zero.
+- Calculator tests cover source validation, arithmetic, missing nutrient handling, unit normalisation, unsupported volume units, preparation mismatch and source-quality restrictions.
+
+Current constraints:
+- The API requires every ingredient to already have an exact verified food-record UUID, an explicit preparation state and an explicit edible mass. It accepts only mass units (g/kg/mg/oz/lb); it does not convert cups, spoons, pieces or servings.
+- The UI in the recovery branch exposes nutrition as a manual action inside the older multi-stage cooking workflow, not as the final meal-intelligence panel.
+- The engine calculates totals; it does not independently explain ingredient cardiovascular relevance, evaluate dietary patterns, provide clinical targets or generate source-grounded advice.
+- The CNF importer provides only seven nutrients; trans fat is not in this imported subset. Per-nutrient coverage differs substantially (e.g. fibre has 4,209 observations, while energy has 5,923).
+- The source dataset has no imported household portions or aliases, so exact matching and mass entry remain a substantial UX dependency.
+
+### Reuse / replace decision
+- **Reuse after verification:** deterministic nutrient arithmetic, source-attributed food-composition contracts, nutrient unit normalisation, strict completeness states, input validation and their tests.
+- **Repair/extend:** food matching and alias/portion resolution; expose calculation results as evidence objects for the panel; add provenance and completeness presentation; validate cumulative sodium/fat/energy calculations; add explicit non-clinical interpretation rules grounded in source-backed values.
+- **Replace for the approved experience:** the multi-stage cooking UI and the current AI response contract as the user-facing meal-intelligence system. Do not remove safety restrictions casually; replace them with a structured evidence contract that allows only validated facts and approved explanatory language.
+- **Not yet implemented:** one integrated flow that takes a natural-language meal, understands ingredients, resolves material ambiguity, calculates only when evidence and quantities permit, and presents a single visually rich meal-intelligence panel with transparent uncertainty.
+
+No code, provider settings, database data or schema changed. No DeepSeek request was made. The tests were inspected, not run.
