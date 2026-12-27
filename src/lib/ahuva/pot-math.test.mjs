@@ -330,7 +330,7 @@ test("blocks limited-confidence nutrient values and preserves moderate confidenc
   });
   assert.equal(limitedResult.status, "incomplete");
   assert.equal(limitedResult.nutrients[0].total, null);
-  assert.deepEqual(limitedResult.nutrients[0].confidenceReviewIngredientUseIds, ["limited"]);
+  assert.deepEqual(limitedResult.nutrients[0].qualityReviewIngredientUseIds, ["limited"]);
 
   const moderate = foodRecord("moderate-food", { sodium: 40, confidenceClass: "moderate" });
   const moderateResult = calculateMealNutrients({
