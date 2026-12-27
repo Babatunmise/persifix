@@ -913,3 +913,18 @@ No provider request, environment change, paid service, migration, merge or Produ
 - Continue from latest branch head `f692717dcd25a22b7582dc741f8144fe3b4a667f`. The latest code commit is `4975f187310ca94b19747ac280b444c5a8d0d5a8`; later commits are documentation-only.
 - [CI run #140](https://github.com/Babatunmise/persifix/actions/runs/50056797972) passed 166 Ahuva tests, ESLint, TypeScript and Next.js production build.
 - Current usable Preview remains `fc12ceaf03033cfc82b51e0d2bffa57c7fb14749`; the latest deployment request was rejected with HTTP 402 `api-deployments-free-per-day` (24-hour retry window). No deployment or billing change occurred.
+
+
+---
+
+## Current founder-approved Ahuva Kitchen Studio direction — 27 December 2026
+
+**Governing decision:** Kitchen Studio is now a personalised cardiovascular nutrition intelligence workspace, not a cooking-process assistant. Ahuva explains each ingredient's nutritional composition and cardiovascular relevance, provides verified standard household reference quantities and estimated nutrient values, identifies cumulative interactions (such as sodium from salt plus seasoning), compares the meal with relevant user-stated personal goals/requirements, aggregates the complete meal and gives a balanced verdict with optional advice. The user remains in control; Ahuva informs, explains, evaluates and advises.
+
+**Critical architecture boundary:** DeepSeek handles free-text understanding, ingredient candidate identification, material clarifications and explanation. Verified food-composition records, food-specific household conversions, nutrient calculations, personal requirement rules, ingredient aggregation and safety logic must be deterministic, traceable and evidence-based. Standard measures are references, not universal safe portions. Distinguish dry/cooked state and disclose uncertainty. Never infer weight loss from BMI alone or turn daily limits into per-meal limits.
+
+**Status:** Product direction founder-approved. Implementation and reuse of existing nutrition data, household conversions, calculations, personalisation and DeepSeek contracts are not yet verified against this direction. Next step is an audit and reuse/gap matrix before code changes. No provider activation, migration, external data processing, spending, merge, deployment or release is authorised by this decision.
+
+**Canonical records:** [Sanctos Master Product & Engineering Handover](https://github.com/Babatunmise/persifix/blob/product-directory/PRODUCT_DIRECTORY/SANCTOS_MASTER_PRODUCT_AND_ENGINEERING_HANDOVER.md); [Kitchen Studio Decision Addendum](https://github.com/Babatunmise/persifix/blob/product-directory/PRODUCT_DIRECTORY/AHUVA_KITCHEN_STUDIO_DECISION_ADDENDUM_2026-12-19.md); [Cooking Experience Spec](https://github.com/Babatunmise/persifix/blob/product-directory/PRODUCT_DIRECTORY/COOKING_EXPERIENCE_SPEC.md); [Kitchen Studio Acceptance Checklist](https://github.com/Babatunmise/persifix/blob/product-directory/PRODUCT_DIRECTORY/KITCHEN_STUDIO_ACCEPTANCE_AND_EXECUTION_CHECKLIST.md); [AI Foundation Implementation Plan](https://github.com/Babatunmise/persifix/blob/feature/ahuva-ai-foundation-v1/PRODUCT_DIRECTORY/AHUVA_AI_FOUNDATION_IMPLEMENTATION_PLAN.md); [AI Contract and Safety Spec](https://github.com/Babatunmise/persifix/blob/feature/ahuva-ai-foundation-v1/PRODUCT_DIRECTORY/AHUVA_COOKING_AI_CONTRACT_AND_SAFETY_SPEC.md).
+
+Incoming engineering work must read these current records and treat the 27 December decision as superseding earlier cooking-workflow direction. Do not assume prior implementation or acceptance criteria still apply without mapping them to the new experience.
