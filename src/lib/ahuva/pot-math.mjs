@@ -92,7 +92,8 @@ export function calculateMealNutrients({ ingredientUses, nutrientIds }) {
       dimensions.add(nutrient.dimension);
       units.add(normalized.unit);
       valueTypes.add(nutrient.valueType);
-      if (["assumed_zero", "provisional", "industry_unverified", "survey_legacy"].includes(nutrient.valueType)) {
+      if (["assumed_zero", "provisional", "industry_unverified", "survey_legacy"].includes(nutrient.valueType) ||
+          ["limited", "unrated"].includes(nutrient.confidenceClass)) {
         qualityReviewIngredientUseIds.push(use.id);
       }
       contributions.push({
