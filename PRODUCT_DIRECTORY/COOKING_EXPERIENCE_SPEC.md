@@ -301,3 +301,42 @@ Before product acceptance or release:
 - Resolve any material gap found in testing and obtain founder acceptance of the functional specification.
 
 **Implementation authorisation:** The founder explicitly authorised Phase 1 Short-term Cooking implementation on 1 December 2026. Engineering may proceed on the isolated feature branch against this specification. This does not authorise database changes, external AI activation, merge, production changes, or deployment. Testing must evaluate the actual user experience, not merely code completion or passing unit tests.
+
+
+## Founder product clarification — Kitchen Studio as informed meal consultation (27 December 2026)
+
+**Decision status: Founder-agreed product direction; detailed experience design pending.** This clarification supersedes conflicting requirements in this specification that make proactive improvement recommendations, cooking-stage directives, portion guidance, or meal correction the primary value of Kitchen Studio. It does not authorise implementation. The founder will complete a further experience review before interaction design or engineering changes are approved.
+
+### Core promise
+
+Kitchen Studio is an informed meal-preparation consultation. The user brings a meal and its ingredients; Ahuva helps the user understand what goes into that meal, what the ingredients contribute, and the relevant implications for cardiovascular health. Ahuva should feel like a knowledgeable consultant who helps the user discover useful facts while they prepare food.
+
+### User-led flow (product logic, not final UI)
+
+1. User describes the meal and provides the ingredients.
+2. Ahuva understands the meal, ingredient roles and preparation context.
+3. Ahuva explains meaningful ingredient contributions and cardiovascular relevance.
+4. Ahuva surfaces concise, useful, evidence-grounded facts and explains why they matter.
+5. User decides whether to act on the information. No action or meal change is required to complete the consultation.
+
+### Behavioural requirements
+
+- Inform rather than command. Ahuva does not direct, police, shame, or take control of the user's meal.
+- Do not presume the user wants to improve, replace, reduce, remove, or optimise an ingredient. Do not make recommendations the default endpoint.
+- The primary output is understanding: what is present, what it contributes, what is relevant to cardiovascular health, and what is known or uncertain.
+- Explain facts in the context of the whole meal and its preparation. Avoid disconnected ingredient definitions and generic health lectures.
+- Prioritise meaningful discoveries over exhaustive nutrient dumps. Keep the information digestible and useful at the moment of meal preparation.
+- Explain the reasoning and cardiovascular connection in plain language. Distinguish evidence, estimates, general associations, and unknowns.
+- Never invent nutrient amounts, ingredient quantities, health effects, clinical conclusions, or source-backed facts. Preserve uncertainty explicitly.
+- Ask only a necessary clarification when ambiguity materially changes the explanation. Do not create a staged questionnaire for its own sake.
+- Optional alternatives may be discussed when the user asks or when they are clearly useful to understanding a choice; present them as information, never as instructions or requirements.
+- The user retains control over the ingredients, preparation, amount, taste, culture, budget, and final meal.
+- Do not imply that a single meal determines a person's cardiovascular health or present general information as an individual medical prescription.
+
+### Superseded emphasis
+
+The earlier sections titled “How can I make it better?” and “Cooking-stage heart-health directives” should no longer be interpreted as mandatory primary outputs. They are not approved as default behaviours. Any future optional comparison or alternative must remain subordinate to the informational consultation and requires experience design review. The previous functional acceptance criteria must be read in light of this clarification; criteria that require Ahuva to recommend changes or issue directives are pending revision, not implementation instructions.
+
+### Design and implementation boundary
+
+This is a product-principle update only. The consultant-like tone, conversational pattern, screen structure, information hierarchy, fact presentation, source/citation treatment, and detailed acceptance criteria remain to be designed with the founder. Do not change UI, code, AI prompts, backend, data model, provider activation, or deployment until the founder returns with further direction and approves the revised scope.
