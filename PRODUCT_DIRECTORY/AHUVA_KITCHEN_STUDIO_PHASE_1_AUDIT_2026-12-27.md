@@ -581,3 +581,27 @@ Correction on the implementation branch:
 - Added tests for limited-confidence blocking and moderate-confidence preservation.
 - Latest implementation head `b96785eadf2be9f4c13931aee9bbdf29cc5e7e10`; GitHub Actions run #54 (`52126213881`) passed the complete Ahuva suite, changed-file ESLint and TypeScript check.
 - This is important for the eventual UI: moderate values must remain visibly identified as moderate; limited values must not contribute to a complete total.
+
+
+## Approved four-step Kitchen Studio implementation — 27 December 2026
+
+A new client component `src/components/AhuvaMealIntelligenceStudio.tsx` has been added, and `src/app/kitchen/cooking/page.tsx` now routes to it instead of the old multi-stage component.
+
+Implemented flow:
+1. Meal description with explicit DeepSeek consent covering the meal and ingredient list.
+2. First AI understanding pass; then user enters available ingredients naturally.
+3. Second AI pass asks at most three material ingredient clarifications; quantity questions are explicitly prohibited.
+4. One meal-intelligence panel contains candidate food-record confirmation, optional amounts, nutrient composition, complete/incomplete totals, evidence-based insights, source provenance and data gaps.
+
+Supporting backend:
+- `/api/kitchen/understand` now supports meal and ingredient stages. Ingredient-stage prompt asks only material food identity/preparation/fat/stock/sauce clarifications and does not ask for weights or servings.
+- `/api/kitchen/food-search` searches only verified foods with explicit preparation states and sources approved for storage/redistribution/completed import. Candidate ranking never auto-confirms food identity; user must choose.
+- `/api/kitchen/meal-intelligence` verifies selected food/source/preparation records, loads matching 100g edible-basis observations, gates confidence, calculates only explicit mass quantities, and returns the evidence/insight envelope. Unknown quantities and unmatched ingredients make meal totals incomplete; no generic conversion.
+- No database writes, migrations, external provider requests or credential changes were made.
+
+Current limits:
+- Gate B has zero food alias rows and zero food portion rows; candidate matching is currently canonical-name search only.
+- CNF coverage is Canadian and incomplete for preparation states; only exact source-backed records are used.
+- DeepSeek is feature-gated. The new branch has no branch-scoped Vercel environment variables, so the UI intentionally reports AI unavailable until Preview environment configuration is separately approved.
+- Candidate matching and the meal-intelligence route are implemented, but authenticated browser QA and live database integration have not been performed.
+- Latest commit at note time `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb`; CI was in progress. Do not mark this flow validated until the latest tests, lint and TypeScript checks pass.
