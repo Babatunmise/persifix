@@ -6,13 +6,15 @@ const NUMBER_WORDS = new Map([
 ]);
 
 const UNIT_ALIASES = [
-  { aliases: ["us cup", "us cups"], unitCode: "cup_us", unitName: "US cup" },
+  { aliases: ["us cup", "us cups"], unitCode: "cup_us", unitName: "US cup (236.6 mL)" },
   { aliases: ["metric cup", "metric cups"], unitCode: "cup_metric", unitName: "metric cup (250 mL)" },
-  { aliases: ["cup", "cups"], unitCode: "cup_metric", unitName: "metric cup (250 mL)" },
-  { aliases: ["us tablespoon", "us tablespoons", "tbsp us"], unitCode: "tbsp_us", unitName: "US tablespoon" },
-  { aliases: ["tablespoon", "tablespoons", "tbsp"], unitCode: "tbsp_metric", unitName: "metric tablespoon (15 mL)" },
-  { aliases: ["us teaspoon", "us teaspoons", "tsp us"], unitCode: "tsp_us", unitName: "US teaspoon" },
-  { aliases: ["teaspoon", "teaspoons", "tsp"], unitCode: "tsp_metric", unitName: "metric teaspoon (5 mL)" },
+  { aliases: ["us tablespoon", "us tablespoons", "tbsp us"], unitCode: "tbsp_us", unitName: "US tablespoon (14.8 mL)" },
+  { aliases: ["metric tablespoon", "metric tablespoons", "tbsp metric"], unitCode: "tbsp_metric", unitName: "metric tablespoon (15 mL)" },
+  { aliases: ["us teaspoon", "us teaspoons", "tsp us"], unitCode: "tsp_us", unitName: "US teaspoon (4.93 mL)" },
+  { aliases: ["metric teaspoon", "metric teaspoons", "tsp metric"], unitCode: "tsp_metric", unitName: "metric teaspoon (5 mL)" },
+  { aliases: ["tablespoon", "tablespoons", "tbsp"], unitCode: null, unitName: "tablespoon" },
+  { aliases: ["teaspoon", "teaspoons", "tsp"], unitCode: null, unitName: "teaspoon" },
+  { aliases: ["cup", "cups"], unitCode: null, unitName: "cup" },
   { aliases: ["millilitres", "millilitre", "milliliters", "milliliter", "ml"], unitCode: "ml", unitName: "millilitre" },
   { aliases: ["litres", "litre", "liters", "liter", "l"], unitCode: "l", unitName: "litre" },
   { aliases: ["pieces", "piece"], unitCode: "piece", unitName: "piece" },
@@ -32,6 +34,21 @@ const UNIT_ALIASES = [
   { aliases: ["each", "units", "unit"], unitCode: "each", unitName: "each" },
   { aliases: ["small", "medium", "large"], unitCode: "each", unitName: "each" },
 ];
+
+const AMBIGUOUS_MEASURES = {
+  cup: [
+    { unitCode: "cup_metric", unitName: "Metric cup (250 mL)" },
+    { unitCode: "cup_us", unitName: "US cup (236.6 mL)" },
+  ],
+  tablespoon: [
+    { unitCode: "tbsp_metric", unitName: "Metric tablespoon (15 mL)" },
+    { unitCode: "tbsp_us", unitName: "US tablespoon (14.8 mL)" },
+  ],
+  teaspoon: [
+    { unitCode: "tsp_metric", unitName: "Metric teaspoon (5 mL)" },
+    { unitCode: "tsp_us", unitName: "US teaspoon (4.93 mL)" },
+  ],
+};
 
 const normalizePortionText = (value) =>
   normalizeFoodLabel(value).replace(/[(),.;:]/g, " ").replace(/\s+/g, " ").trim();
@@ -71,13 +88,26 @@ export function parseHouseholdPortionInput(value) {
     .find((item) => remainder === item.alias || remainder.startsWith(item.alias + " "));
 
   if (!unit) return { status: "unsupported", issues: ["portion_unit_not_supported"] };
+  const descriptor = remainder.slice(unit.alias.length).trim().replace(/^of\s+/, "");
+
+  if (!unit.unitCode) {
+    return {
+      status: "ambiguous_unit",
+      amount,
+      unitName: unit.unitName,
+      candidates: AMBIGUOUS_MEASURES[unit.unitName],
+      descriptor,
+      originalText: value.trim(),
+      issues: ["household_measure_size_not_specified"],
+    };
+  }
 
   return {
     status: "parsed",
     amount,
     unitCode: unit.unitCode,
     unitName: unit.unitName,
-    descriptor: remainder.slice(unit.alias.length).trim().replace(/^of\s+/, ""),
+    descriptor,
     originalText: value.trim(),
   };
 }
@@ -91,7 +121,7 @@ function singularize(token) {
 
 export function matchFoodPortionLabel({ quantityText, ingredientName, portions }) {
   const parsed = parseHouseholdPortionInput(quantityText);
-  if (parsed.status !== "parsed") return { status: parsed.status, issues: parsed.issues ?? [] };
+  if (parsed.status !== "parsed") return { status: parsed.status, issues: parsed.issues ?? [], parsed };
   if (!Array.isArray(portions)) return { status: "blocked", issues: ["portion_records_required"] };
 
   const contextWords = normalizePortionText(`${quantityText} ${ingredientName ?? ""}`).split(/\s+/).filter(Boolean);
