@@ -288,7 +288,7 @@ export async function POST(req: NextRequest) {
     const nutrientRows = observationsByFood.get(food.id) ?? [];
     const nutrients = nutrientRows.map((row) => ({
       nutrientId: NUTRIENT_ID_BY_CODE[row.nutrientCode],
-      value: Number(row.value),
+      value: row.value === null ? Number.NaN : Number(row.value),
       unit: row.value_unit,
       dimension: ["kcal", "kj"].includes(String(row.value_unit).toLowerCase()) ? "energy" : "mass",
       basis: "per_100g_edible",
@@ -305,7 +305,7 @@ export async function POST(req: NextRequest) {
       ...(typeof row.last_updated_at === "string" && row.last_updated_at.trim()
         ? { lastUpdatedAt: row.last_updated_at }
         : {}),
-    })).filter((nutrient) => row.value !== null && Number.isFinite(nutrient.value));
+    })).filter((nutrient) => Number.isFinite(nutrient.value));
 
     if (!nutrients.length) {
       unmatchedIngredients.push({ id: item.id, name: item.name, reason: "no_usable_nutrient_observations" });
