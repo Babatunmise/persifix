@@ -123,6 +123,7 @@ Deno.serve(async (req: Request) => {
 
       if (
         !/^\d+$/.test(measureCode) ||
+        clean(row.measureTypeDescription).toLocaleLowerCase() !== "user-defined" ||
         sourceRecordId !== expectedSourceRecordId ||
         !portionLabel || portionLabel.length > 160 ||
         quantity === null || massGrams === null ||
