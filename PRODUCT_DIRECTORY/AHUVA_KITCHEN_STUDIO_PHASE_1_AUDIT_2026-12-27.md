@@ -143,3 +143,44 @@ This report is an initial audit checkpoint, not Phase 1 completion or implementa
 ### Branch recommendation (not an approval)
 - PR #19 / `feature/ahuva-ai-foundation-v1` is the stronger candidate starting point for further review because it contains the V2 UI lineage plus the newer structured AI contract and tests.
 - It has diverged from the latest PR #18 head by 49 commits ahead and 3 behind; the three commits unique to PR #18 are documentation-only. Do not merge or retarget automatically. Reconcile the product-directory documentation and obtain founder approval before selecting the canonical branch.
+
+
+## 11. Expanded branch and migration-history investigation — 27 December 2026
+
+### Repository-wide migration scan
+- Expanded the read-only scan beyond PR #18 and PR #19 to eight additional Ahuva branches: `docs/ahuva-nutrition-data-audit`, `ahuva/global-food-alias-foundation`, `feature/ahuva-definitive-realignment`, `spike/ahuva-nutrition-integrity`, `feature/ahuva-stage-1`, `ahuva/phase-1-short-term-cooking`, `feat/ahuva-cooking-intelligence` and `feat/ahuva-definitive-cooking`.
+- Each inspected branch tree contains exactly one tracked SQL migration under `supabase/migrations/`: `20261119174222_hep_002_server_controlled_rate_limits.sql`. The file has the same blob SHA across the branches.
+- GitHub's commit history for `supabase/migrations` returns only one commit affecting that path (the HEP-002 hardening commit on 24 November 2026). Commit searches for the Gate B migration names `ahuva_schema_v1_1_0_gate_b_validation` and `ahuva_cnf_2026_user_defined_food_portions` return no matching commits.
+- This establishes that the applied Gate B schema history is absent from the inspected repository migration history. It does not establish whether the migrations were applied manually, generated elsewhere, or lost from another source.
+
+### Exact Gate B migration ledger
+The active isolated Gate B database reports these 14 applied migrations:
+
+| Version | Name |
+|---|---|
+| 20261125014438 | ahuva_schema_v1_1_0_gate_b_validation |
+| 20261125095653 | ahuva_cooking_preview_rate_limit_bootstrap |
+| 20261125100939 | preview_profiles_table_parity |
+| 20261205110232 | ahuva_cooking_persistence_and_cnf_provenance |
+| 20261205110346 | ahuva_kitchen_unit_catalog |
+| 20261205110435 | ahuva_saved_recipe_cooking_session_source |
+| 20261205110511 | ahuva_owner_scoped_writes_rls |
+| 20261205111018 | ahuva_cnf_import_tracking |
+| 20261205111632 | ahuva_remove_unused_pg_net |
+| 20261205112015 | ahuva_cnf_nutrient_canonical_units |
+| 20261205113502 | ahuva_grocery_list_and_pantry_completion |
+| 20261205113901 | ahuva_grocery_privilege_hardening |
+| 20261205114010 | ahuva_grocery_privilege_hardening |
+| 20261205115535 | ahuva_cnf_2026_user_defined_food_portions |
+
+The database ledger supplies migration versions and names, not the original SQL definitions. Do not treat this ledger alone as enough to recreate or safely promote the schema.
+
+### CNF ingestion and provenance trace
+- The current application source registry in the AI-foundation branch lists FoodOn and the FAO/INFOODS directory only. Its comments explicitly state that these entries document source status and do not load or publish data; the FAO/INFOODS directory is discovery metadata, not an ingestible composition dataset.
+- The food import module inspected is a FoodOn ontology-to-review-candidate mapper and validator. It does not implement the Canadian Nutrient File ingestion pipeline.
+- The committed food-composition source review dated 1 December 2026 says no source was selected or approved for ingestion; it treats USDA FoodData Central as a limited pilot candidate and identifies FAO/INFOODS commercial rights as unresolved.
+- This conflicts with the Gate B database's Canadian Nutrient File 2026 source row, which is marked approved/import completed with storage and redistribution permitted. The row is evidence of a database status record, but the source package, exact licence evidence, import script, source file checksum, transformation steps and reproducible import run have not been located in the inspected repository.
+- Consequently, the 5,993 CNF records and 38,887 nutrient observations are an existing database asset, but their reproducibility and release-level rights evidence remain unverified. Do not ingest more data, redistribute it, or treat it as a production-approved source until those artefacts are recovered and reviewed.
+
+### Updated audit conclusion
+The migration gap is now confirmed across the expanded branch sample, not merely the two PR branches. The CNF import lineage is also unresolved: the database contains imported CNF data, but the current source registry/import code and committed source review do not document that ingestion. Preserve the isolated database as an audit/reference environment; do not modify it. The next technical step is to locate the original migration SQL and CNF import package from their source of creation, then reconcile them against the live Gate B schema and provenance records. If originals cannot be recovered, prepare a reviewed schema-reconstruction and provenance-recovery plan; do not silently generate replacement migrations or infer licensing.
