@@ -175,6 +175,7 @@ def adapt_measure(row: dict[str, str], measure_type: str, measure_label: str, fo
     return {
         "foodCode": food_code,
         "measureCode": measure_code,
+        "measureTypeDescription": "User-defined",
         "sourceRecordId": f"{food_code}:{measure_code}",
         "portionLabel": measure_label.strip(),
         "quantity": parsed["quantity"],
