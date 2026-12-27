@@ -210,10 +210,11 @@ export async function POST(req: NextRequest) {
     }];
   });
 
+  const candidatesWithData = candidates.filter((candidate) => candidate.nutrientCount > 0);
   const results = queries.map((query) => {
     const scoped = query.preparationState
-      ? candidates.filter((candidate) => candidate.preparationState === query.preparationState)
-      : candidates;
+      ? candidatesWithData.filter((candidate) => candidate.preparationState === query.preparationState)
+      : candidatesWithData;
     const ranked = rankFoodCandidates(query.name, scoped, 6);
     return {
       ingredientId: query.id,
