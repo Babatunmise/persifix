@@ -290,6 +290,7 @@ export default function AhuvaMealIntelligenceStudio() {
         quantity: quantityById.get(item.ingredientId) ?? "",
       })));
       setAssessment(null);
+      setPortionConfirmations({});
       setStage("panel");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Ahuva could not search the verified food records.");
