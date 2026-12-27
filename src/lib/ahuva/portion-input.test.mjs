@@ -58,3 +58,16 @@ test("requires exact food-specific unit code", () => {
   });
   assert.equal(result.status, "not_found");
 });
+
+
+test("matches plural count measures to singular source labels", () => {
+  const result = matchFoodPortionLabel({
+    quantityText: "2 slices",
+    ingredientName: "wholegrain bread slices",
+    portions: [
+      { id: "slice", unitCode: "piece", portionLabel: "1 slice", quantity: 1, massGrams: 32 },
+    ],
+  });
+  assert.equal(result.status, "matched");
+  assert.equal(result.portion.id, "slice");
+});
