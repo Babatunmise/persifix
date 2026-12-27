@@ -24,7 +24,17 @@ export function adaptCnfUserDefinedMeasure(row) {
   }
 
   const parsed = parseHouseholdPortionInput(row.measureLabel);
-  if (parsed.status !== "parsed") {
+  // CNF specifies metric measurements. Resolve an unqualified CNF "cup",
+  // tablespoon or teaspoon as the Canadian metric measure in this source
+  // adapter only; user-entered measures remain ambiguous until clarified.
+  const sourceParsed = parsed.status === "ambiguous_unit"
+    ? {
+        ...parsed,
+        status: "parsed",
+        ...parsed.candidates.find((candidate) => candidate.unitCode.endsWith("_metric")),
+      }
+    : parsed;
+  if (sourceParsed.status !== "parsed" || !sourceParsed.unitCode) {
     return { status: "blocked", reason: "measure_unit_not_supported" };
   }
 
@@ -33,8 +43,8 @@ export function adaptCnfUserDefinedMeasure(row) {
     portion: {
       sourceRecordId: `${row.foodCode.trim()}:${row.measureCode.trim()}`,
       portionLabel: row.measureLabel.trim(),
-      quantity: parsed.amount,
-      unitCode: parsed.unitCode,
+      quantity: sourceParsed.amount,
+      unitCode: sourceParsed.unitCode,
       massGrams: weightGrams,
       confidenceClass: "moderate",
       method: "cnf_user_defined_measure_weight",
