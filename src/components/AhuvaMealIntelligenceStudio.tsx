@@ -54,7 +54,14 @@ type NutrientTotal = {
 type EvidenceIngredient = {
   id: string;
   name: string;
-  quantity: { status: "known" | "unknown"; edibleMassGrams: number | null; source: string };
+  quantity: {
+    status: "known" | "unknown";
+    edibleMassGrams: number | null;
+    source: string;
+    portionLabel?: string;
+    confidenceClass?: string;
+    userConfirmedPortion?: boolean;
+  };
   source: { id: string; name: string; version: string; license: string; attribution: string };
   nutrientComposition: Array<{
     nutrientId: string;
@@ -96,7 +103,17 @@ type Assessment = {
       missingNutrientsAreNotZero: boolean;
     };
   };
-  quantityNotes?: Array<{ ingredientId: string; note: string }>;
+  quantityNotes?: Array<{
+    ingredientId: string;
+    note: string;
+    requiresConfirmation?: boolean;
+    portionId?: string;
+    estimatedMassGrams?: number;
+    confidenceClass?: string;
+    portionLabel?: string;
+    unitName?: string;
+    candidateLabels?: string[];
+  }>;
   unmatchedIngredients?: Array<{ id: string; name: string }>;
   message?: string;
 };
@@ -198,6 +215,7 @@ export default function AhuvaMealIntelligenceStudio() {
   const [error, setError] = useState("");
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
+  const [portionConfirmations, setPortionConfirmations] = useState<Record<string, string>>({});
 
   const allClarificationsAnswered = useMemo(
     () => clarifications.every((item, index) => Boolean(answers[index]?.trim())),
@@ -381,6 +399,11 @@ export default function AhuvaMealIntelligenceStudio() {
 
   function updateIngredientRow(id: string, patch: Partial<IngredientRow>) {
     setIngredientRows((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
+    setPortionConfirmations((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
     setAssessment(null);
   }
 
@@ -408,6 +431,7 @@ export default function AhuvaMealIntelligenceStudio() {
         preparations: preparations.map((item) => item.name),
         ingredientUses,
         unmatchedIngredients,
+        portionConfirmations: Object.entries(portionConfirmations).map(([ingredientId, portionId]) => ({ ingredientId, portionId })),
       });
       setAssessment(result);
     } catch (cause) {
@@ -431,6 +455,7 @@ export default function AhuvaMealIntelligenceStudio() {
     setAiConsentGranted(false);
     setIngredientRows([]);
     setAssessment(null);
+    setPortionConfirmations({});
     setError("");
   }
 
@@ -697,7 +722,13 @@ export default function AhuvaMealIntelligenceStudio() {
                         <div key={item.id} className="border-b border-[#EDF1EB] pb-4 last:border-0 last:pb-0">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-semibold text-[#2B4536]">{item.name}</p>
-                            <span className="text-xs text-[#7B887F]">{item.quantity.status === "known" ? `${formatNumber(item.quantity.edibleMassGrams ?? 0)} g used` : "Quantity not confirmed"}</span>
+                            <span className="text-xs text-[#7B887F]">
+                              {item.quantity.status === "known" ? `${formatNumber(item.quantity.edibleMassGrams ?? 0)} g used` : "Quantity not confirmed"}
+                              {item.quantity.source === "food_portion_conversion" && item.quantity.portionLabel
+                                ? ` · ${item.quantity.portionLabel} · ${item.quantity.confidenceClass ?? "source"} confidence`
+                                : ""}
+                              {item.quantity.userConfirmedPortion ? " · confirmed" : ""}
+                            </span>
                           </div>
                           <p className="mt-1 text-xs text-[#7B887F]">Source: {item.source.name} · {item.source.version} · values per 100 g edible portion</p>
                           <details className="mt-2 text-[11px] text-[#87968B]">
@@ -755,7 +786,28 @@ export default function AhuvaMealIntelligenceStudio() {
                   <h3 className="font-semibold text-[#4F5F50]">What we could not confirm</h3>
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-[#6F7A6F]">
                     {assessment.evidence?.limitations.map((item, index) => <li key={`limit-${index}`}>{item.message}</li>)}
-                    {assessment.quantityNotes?.map((item) => <li key={item.ingredientId}>{item.note}</li>)}
+                    {assessment.quantityNotes?.map((item) => (
+                      <li key={item.ingredientId} className="space-y-2">
+                        <p>{item.note}</p>
+                        {item.candidateLabels?.length ? <p className="text-xs">Possible definitions: {item.candidateLabels.join("; ")}</p> : null}
+                        {item.requiresConfirmation && item.portionId && item.estimatedMassGrams !== undefined ? (
+                          <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-[#F3F6EF] p-3 text-xs leading-5 text-[#52665A]">
+                            <input
+                              type="checkbox"
+                              checked={portionConfirmations[item.ingredientId] === item.portionId}
+                              onChange={(event) => setPortionConfirmations((current) => {
+                                const next = { ...current };
+                                if (event.target.checked) next[item.ingredientId] = item.portionId!;
+                                else delete next[item.ingredientId];
+                                return next;
+                              })}
+                              className="mt-1 accent-[#315B49]"
+                            />
+                            <span>Use the source estimate of {formatNumber(item.estimatedMassGrams)} g from {item.portionLabel} ({item.confidenceClass} confidence). Confirm that this matches the {item.unitName} measure you used.</span>
+                          </label>
+                        ) : null}
+                      </li>
+                    ))}
                     {assessment.insights?.dataGaps.map((item, index) => <li key={`gap-${index}`}>{item.nutrientId ? `${NUTRIENT_LABELS[item.nutrientId] ?? item.nutrientId}: ` : ""}{item.reason.replaceAll("_", " ")}. Missing data is not zero.</li>)}
                   </ul>
                 </div>
