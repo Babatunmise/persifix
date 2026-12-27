@@ -518,3 +518,10 @@ Sources reviewed:
 - CNF overview: https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html
 
 No source dataset was downloaded, imported, copied or modified in this review. No database changes were made.
+
+
+### Portion-engine validation result — 27 December 2026
+- Latest implementation head `1e2d072ea46505a3c16008554aeb77d518b8753c`.
+- GitHub Actions run #43 (`52124796730`) passed the complete Ahuva test suite, changed-file ESLint and TypeScript check.
+- Vercel deployment `dpl_AEZnDPra4tMqxNR7Nfc3dD2jJqst` for the exact same head is READY.
+- PR #20 remains draft/open/unmerged. This deployment remains engineering-only; no founder-facing product preview or authenticated UI walkthrough has taken place.
