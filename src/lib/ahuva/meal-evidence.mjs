@@ -16,6 +16,7 @@ export function buildMealEvidence({
   preparations = [],
   ingredientUses,
   nutrientCalculation,
+  unmatchedIngredients = [],
 }) {
   if (typeof mealDescription !== "string" || !mealDescription.trim() || mealDescription.length > 1200) {
     return { status: "blocked", issues: [issue("meal_description_required_or_invalid")] };
@@ -30,6 +31,11 @@ export function buildMealEvidence({
   }
   if (!nutrientCalculation || !["complete", "incomplete", "blocked"].includes(nutrientCalculation.status)) {
     return { status: "blocked", issues: [issue("nutrient_calculation_required")] };
+  }
+  if (!Array.isArray(unmatchedIngredients) || unmatchedIngredients.length > 40 || unmatchedIngredients.some(
+    (item) => !item || typeof item.id !== "string" || !item.id.trim() || typeof item.name !== "string" || !item.name.trim(),
+  )) {
+    return { status: "blocked", issues: [issue("unmatched_ingredient_list_invalid")] };
   }
 
   const ids = new Set();
@@ -119,6 +125,13 @@ export function buildMealEvidence({
   if (nutrientCalculation.status === "blocked") {
     limitations.push({ code: "meal_nutrient_calculation_blocked", message: "Meal totals are unavailable." });
   }
+  for (const item of unmatchedIngredients) {
+    limitations.push({
+      code: "ingredient_food_match_unavailable",
+      ingredientId: item.id,
+      message: "No verified food-composition match is available for this ingredient; it is excluded from calculated totals.",
+    });
+  }
 
   const nutrientTotals = Array.isArray(nutrientCalculation.nutrients)
     ? nutrientCalculation.nutrients.map((nutrient) => {
@@ -167,14 +180,15 @@ export function buildMealEvidence({
     : [];
 
   const hasUnknownQuantity = ingredients.some((item) => item.quantity.status === "unknown");
-  if (hasUnknownQuantity) {
+  const hasUnmatchedIngredients = unmatchedIngredients.length > 0;
+  if (hasUnknownQuantity || hasUnmatchedIngredients) {
     for (let index = 0; index < nutrientTotals.length; index += 1) {
       if (nutrientTotals[index].status === "complete") {
         nutrientTotals[index] = {
           ...nutrientTotals[index],
           status: "incomplete",
           total: null,
-          issue: "ingredient_quantity_unknown",
+          issue: hasUnknownQuantity ? "ingredient_quantity_unknown" : "ingredient_food_match_unavailable",
           contributionsStatus: "partial",
         };
         limitations.push({
@@ -187,7 +201,8 @@ export function buildMealEvidence({
   }
   const totalsComplete = nutrientCalculation.status === "complete" &&
     nutrientTotals.every((item) => item.status === "complete") &&
-    !hasUnknownQuantity;
+    !hasUnknownQuantity &&
+    !hasUnmatchedIngredients;
 
   return {
     status: totalsComplete ? "complete" : "incomplete",
@@ -195,6 +210,7 @@ export function buildMealEvidence({
     mealDescription: mealDescription.trim(),
     preparations: [...preparations],
     ingredients,
+    unmatchedIngredients: unmatchedIngredients.map((item) => ({ id: item.id, name: item.name, reason: item.reason ?? "no_verified_food_match" })),
     nutrientTotals,
     limitations,
     interpretation: null,
