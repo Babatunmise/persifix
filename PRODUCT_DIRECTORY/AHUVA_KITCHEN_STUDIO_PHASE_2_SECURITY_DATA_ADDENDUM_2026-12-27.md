@@ -123,3 +123,14 @@ The Gate B catalog was queried again; no writes were performed.
 - Current lean Ahuva meal-intelligence UI does not use this persisted cooking-session table, so this is a known hardening item rather than a blocker to testing the non-persistent meal-intelligence flow. Do not expose this persistence path in production until fixed and independently tested.
 
 Exact-head Vercel lookup was repeated at 19:41 WAT for SHA `77c55b347c16920e6cc162a8a0d9641408455daf`; it still returned zero deployments. This remains blocked by the earlier daily deployment quota window; do not retry until the 24-hour reset.
+
+
+### Related persistence-table access review — 19:43 WAT
+
+Additional read-only review of `ahuva_session_mutations`, `ahuva_session_context` and `ahuva_saved_recipes`:
+
+- `ahuva_session_mutations`: authenticated SELECT only, owner-scoped RLS read policy; service_role has INSERT and SELECT. No authenticated INSERT/UPDATE/DELETE grants were found. This appears intended as a server-written mutation ledger; confirm the server write path before any change.
+- `ahuva_session_context`: authenticated SELECT/INSERT/UPDATE/DELETE grants. RLS is owner-scoped, and INSERT policy checks that the referenced session belongs to the user and is not deleted. UPDATE policy checks owner but does not bind changes to a session revision. The save RPC deletes/reinserts context transactionally, but authenticated direct writes can also bypass that coordinated path.
+- `ahuva_saved_recipes`: authenticated SELECT/INSERT/UPDATE grants. RLS is owner-scoped; INSERT also checks an optional source session belongs to the user. Direct UPDATE is owner-scoped but not revision-coordinated with the source session.
+- No user-defined triggers were found on these related tables either.
+- This broadens the persistence hardening scope: do not solve only the session row's UPDATE grant. Review the complete session/context/recipe/mutation write model together, decide which tables are intended for direct client access, and then expose a coherent least-privilege RPC boundary. Current lean UI does not use this legacy persistence path. No changes made.
