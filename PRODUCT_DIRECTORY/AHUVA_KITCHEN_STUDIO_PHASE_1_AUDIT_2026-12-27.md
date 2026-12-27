@@ -525,3 +525,16 @@ No source dataset was downloaded, imported, copied or modified in this review. N
 - GitHub Actions run #43 (`52124796730`) passed the complete Ahuva test suite, changed-file ESLint and TypeScript check.
 - Vercel deployment `dpl_AEZnDPra4tMqxNR7Nfc3dD2jJqst` for the exact same head is READY.
 - PR #20 remains draft/open/unmerged. This deployment remains engineering-only; no founder-facing product preview or authenticated UI walkthrough has taken place.
+
+
+## Meal-evidence contract foundation — 27 December 2026
+
+Added `src/lib/ahuva/meal-evidence.mjs` and tests on the implementation branch:
+- Builds a bounded evidence envelope from source-validated food records, explicit preparation states, quantity provenance and deterministic nutrient-calculation results.
+- Preserves source identity/version/licence/attribution and per-100g composition facts.
+- Keeps unknown quantities explicit and excludes them from complete meal totals.
+- Keeps missing/incomplete nutrient values null; partial subtotals are not promoted to complete totals.
+- Blocks unapproved commercial sources, duplicate ingredient-use IDs and preparation-state mismatches.
+- Does not create clinical interpretation, diagnosis, treatment advice or personal targets; `interpretation` is null by design.
+- The module is a data contract only; it is not yet connected to DeepSeek or the user interface.
+- Latest branch head after adding this module and lint coverage is `720366267ca3f2a5de4ebfe4fecb1c030756b2f1`. CI is currently queued/running; do not mark this contract validated until that run passes.
