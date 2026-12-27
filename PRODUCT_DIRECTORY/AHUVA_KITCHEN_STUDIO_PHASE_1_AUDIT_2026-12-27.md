@@ -417,3 +417,8 @@ This is an evidence-based engineering recommendation, not an implementation appr
 - Recovery branch `feat/ahuva-kitchen-studio-completion` head `7f4287cc5aa612d5510d48a8fc9c4efe9ae9a139` compared with PR #19: recovery branch is 214 commits behind PR #19 and 343 commits ahead of its own merge base; the merge base is `c2341cef9e8abbcd6078ba62cbf2e60991d384db`. The two lines are deeply diverged.
 - Recommendation remains: do not merge the recovery branch wholesale. PR #19 is the more plausible current UI/AI candidate, while selected deterministic nutrition, food-composition and CNF import artefacts from the recovery branch should be independently reviewed and selectively ported only after founder approval.
 - No canonical branch has been selected. No branch was created, merged, rebased or modified by this audit.
+
+
+## Exhaustive Ahuva branch migration-file scan — 27 December 2026
+
+Enumerated 17 current Ahuva-related branches and inspected each complete Git tree. Sixteen branches contain only the shared HEP-002 rate-limit migration. The sole exception, `feat/ahuva-kitchen-studio-completion`, contains that HEP-002 file plus the eight Ahuva SQL migrations previously catalogued. None of the five missing Gate B definitions appears in any of the 17 branch trees. The four timestamp-variant definitions are available only on the divergent recovery branch; the four exact-match definitions are also available there. This makes further branch-name searching unlikely to recover the missing five; original CI artefacts, backups, dashboard exports or migration authoring records would be needed for exact recovery.
