@@ -42,7 +42,7 @@ jobs:
           deno-version: v2.x
 
       - name: Type-check gated CNF portion import function
-        run: deno check supabase/functions/cnf-portion-import/index.ts
+        run: deno check --node-modules-dir=auto supabase/functions/cnf-portion-import/index.ts
 
       - name: Lint changed Ahuva files
         run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/nutrition-input.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/food-reference-matching.mjs src/lib/ahuva/food-portions.mjs src/lib/ahuva/meal-evidence.mjs src/lib/ahuva/meal-interpretation-rules.mjs src/lib/ahuva/food-candidate-ranking.mjs src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/portion-input.mjs src/lib/ahuva/cnf-portion-adapter.mjs src/app/api/kitchen/food-search/route.ts src/app/api/kitchen/meal-intelligence/route.ts src/app/api/kitchen/understand/route.ts src/components/AhuvaMealIntelligenceStudio.tsx
