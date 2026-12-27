@@ -121,6 +121,22 @@ export function buildMealEvidence({
 
   const nutrientTotals = Array.isArray(nutrientCalculation.nutrients)
     ? nutrientCalculation.nutrients.map((nutrient) => {
+        const contributions = Array.isArray(nutrient.contributions)
+          ? nutrient.contributions
+              .filter((item) => Number.isFinite(item.amount) && item.amount >= 0)
+              .map((item) => ({
+                ingredientUseId: item.ingredientUseId,
+                ingredientName: ingredients.find((ingredient) => ingredient.id === item.ingredientUseId)?.name ?? null,
+                amount: item.amount,
+                unit: item.unit ?? nutrient.unit ?? null,
+                valueType: item.valueType ?? null,
+                sourceId: item.sourceId ?? null,
+                sourceVersion: item.sourceVersion ?? null,
+                sourceLicense: item.sourceLicense ?? null,
+                sourceCode: item.sourceCode ?? null,
+                sourceDescription: item.sourceDescription ?? null,
+              }))
+          : [];
         if (nutrient.status !== "complete" || !Number.isFinite(nutrient.total)) {
           limitations.push({
             code: nutrient.issue ?? "nutrient_total_incomplete",
@@ -133,6 +149,8 @@ export function buildMealEvidence({
             total: null,
             unit: nutrient.unit ?? null,
             issue: nutrient.issue ?? "nutrient_total_incomplete",
+            contributionsStatus: "partial",
+            contributions,
           };
         }
         return {
@@ -140,6 +158,8 @@ export function buildMealEvidence({
           status: "complete",
           total: nutrient.total,
           unit: nutrient.unit,
+          contributionsStatus: "complete",
+          contributions,
         };
       })
     : [];
