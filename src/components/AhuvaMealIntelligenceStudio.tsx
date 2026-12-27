@@ -297,7 +297,7 @@ export default function AhuvaMealIntelligenceStudio() {
       const description = [
         `Meal: ${meal.trim()}`,
         `Preparations Ahuva identified: ${preparations.map((item) => item.name).join("; ")}`,
-        `Ingredients available: ${names.join("; ")}`,
+        `Ingredients available: ${ingredientDraft.trim()}`,
         initialAmbiguities.length
           ? `Initial uncertainties to resolve only if still material: ${initialAmbiguities.map((item) => item.question).join("; ")}`
           : "",
