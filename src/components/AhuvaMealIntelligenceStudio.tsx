@@ -568,6 +568,18 @@ export default function AhuvaMealIntelligenceStudio() {
             <div className="mt-6 flex flex-wrap gap-2">
               {preparations.map((item) => <span key={item.name} className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white">{item.name}</span>)}
             </div>
+            {clarifications.length ? (
+              <div className="mt-5 rounded-2xl border border-white/15 bg-white/10 p-4">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C9D9CB]">Clarifications</p>
+                <div className="mt-2 space-y-2">
+                  {clarifications.map((item, index) => (
+                    <p key={index} className="text-xs leading-5 text-[#EEF4EE]">
+                      <span className="font-semibold">{item.description}:</span> {answers[index] || "Not answered"}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
