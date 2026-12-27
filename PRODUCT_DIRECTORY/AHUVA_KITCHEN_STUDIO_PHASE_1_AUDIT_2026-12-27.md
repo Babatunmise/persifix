@@ -354,3 +354,17 @@ Profile and personalisation are not required to make the initial meal-intelligen
 - Authenticated browser/mobile walkthrough: Not tested.
 - Approved final Ahuva interaction: Not implemented.
 - Founder-facing Preview: Deferred.
+
+
+## Migration effect reconciliation — 27 December 2026
+
+Read-only comparison of the four timestamp-variant SQL files recovered from `feat/ahuva-kitchen-studio-completion` against the live Gate B catalog confirms that their principal effects are present:
+
+1. CNF import tracking: live `ahuva_nutrition_sources` has import status/count/hash/time/error columns and the expected status check; `ahuva_food_nutrition.source_nutrient_code` exists. The Health Canada CNF 2026 row has `publication_date = NULL`, matching the recovered SQL update.
+2. Remove unused pg_net: `pg_net` is absent from `pg_extension`.
+3. Grocery list/pantry completion: `ahuva_grocery_items` exists with the recovered table's columns, key constraints and owner-scoped SELECT/INSERT/UPDATE/DELETE policies. The live `ahuva_complete_grocery_item(uuid)` function definition matches the recovered SECURITY INVOKER implementation.
+4. Grocery privilege hardening: live privilege checks show anon cannot SELECT/INSERT or execute the completion function; authenticated can SELECT/INSERT/UPDATE/DELETE and execute it, matching the recovered grant intent.
+
+This is an effect-level reconciliation, not proof that the recovered files are byte-for-byte the exact SQL applied under Gate B's different migration timestamps. The live ledger records versions/names but not SQL bodies. The second `ahuva_grocery_privilege_hardening` ledger entry remains without a distinct recovered definition; its apparent repeated grant/revoke effect is idempotent, but the original applied body is not established.
+
+Five applied migration definitions remain unlocated: `ahuva_cooking_preview_rate_limit_bootstrap`, `preview_profiles_table_parity`, `ahuva_cnf_nutrient_canonical_units`, the second grocery privilege-hardening entry, and `ahuva_cnf_2026_user_defined_food_portions`. No migration was applied and no database state was changed.
