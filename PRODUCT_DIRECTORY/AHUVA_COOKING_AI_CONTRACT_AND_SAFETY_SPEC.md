@@ -297,3 +297,40 @@ The founder observed that the returned guidance still reads more like generic re
 - Eating Outside: next active workstream; foundational implementation and service connection not yet verified.
 - Provider gates and existing privacy/safety controls remain in force.
 - No merge, Production deployment, broader activation or additional external data-processing scope is authorised by this milestone.
+
+
+---
+
+## Founder-approved product direction change — 27 December 2026
+
+Kitchen Studio's governing product direction is now a personalised cardiovascular nutrition intelligence workspace, not a cooking-process assistant. The user remains in control of what they cook. Ahuva explains ingredients, quantifies their nutritional contribution using verified data, identifies ingredient interactions, compares the meal with relevant personal requirements, aggregates the complete meal and gives a balanced verdict with optional advice.
+
+### DeepSeek boundary
+
+DeepSeek is the language-understanding and explanation layer only. It may parse free-form meal descriptions and ingredient lists; identify candidate food identities and preparation states with confidence; ask concise clarifying questions when ambiguity materially affects calculations; and explain deterministic nutritional results in plain language.
+
+DeepSeek must not invent food-composition values or household conversions, perform authoritative nutrient arithmetic, invent personal targets or clinical rules, claim exact values where data are incomplete, or independently determine medical suitability.
+
+### Required deterministic services
+
+1. Food identity matching against a versioned, provenance-tracked composition database.
+2. Food-specific household-measure conversion (cup/tablespoon/teaspoon/other measure to gram/ml) with preparation-state distinction.
+3. Ingredient nutrient calculation.
+4. Recipe aggregation and per-serving calculation, with explicit yield/serving assumptions.
+5. Personal requirement calculation using validated standards and consented profile data.
+6. Cumulative ingredient interaction assessment, including combined sodium from salt, seasoning products and other sources.
+7. Safety/uncertainty rules and traceable output validation.
+
+### Target response contract
+
+The eventual structured response should separate meal identity and preparations; confirmed ingredients, quantities, food state and matched food records; ingredient education and standard reference quantities; nutrient estimates with units, sources and confidence; interaction/cumulative nutrient findings; personal target comparison and assumptions; whole-meal totals and per-serving estimates; verdict, strengths, concerns and optional recommendations; and missing data/uncertainty.
+
+This is a target contract, not a claim that the existing API schema supports it. Audit and redesign the current cooking-assistant contract where necessary.
+
+### Safety and privacy
+
+Personal requirements must be consent-based and minimal. A user-stated weight goal is required before weight-loss personalisation; do not infer it from BMI. Do not convert daily nutrient limits into per-meal limits. Apply safeguards for clinical contexts that change dietary advice, including kidney disease and potassium. Never diagnose or advise changing medication. Clinical rules and calculations must be deterministic, evidence-based and reviewed.
+
+### Engineering status
+
+Product direction is founder-approved. Architecture is the target for discovery and implementation planning. Current implementation, nutrition database integration, household conversion coverage, calculations, personalisation and DeepSeek request/response alignment are **NOT YET VERIFIED** against this direction. Next step is a code/data audit and reuse-gap matrix. No provider activation, new data processing, migration, spending, merge or Production deployment is authorised by this decision.
