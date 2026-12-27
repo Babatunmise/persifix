@@ -488,3 +488,33 @@ Implementation on `feature/ahuva-intelligence-experience-v1`:
 - No generic volume-to-mass or count-to-mass conversion is performed.
 - No portion records were imported and no database changes were made.
 - Latest CI for this follow-up commit is still running; validation must be confirmed before marking the portion module complete.
+
+
+## Regional food-data source and licensing assessment — 27 December 2026
+
+Public-source review:
+- FAO/INFOODS Western Africa Food Composition Table 2019 covers Benin, Burkina Faso, Gambia, Ghana, Guinea, Mali, Niger, Nigeria and Senegal. The official FAO page provides a downloadable Excel file. The myfood24 West Africa 2024 paper describes WAFCT as 1,028 foods and 56 components.
+- The WAFCT 2019 workbook's own licensing statement is CC BY-NC-SA 3.0 IGO. FAO's corporate database terms also restrict commercial promotion/use unless otherwise authorised. Therefore WAFCT values must NOT be imported into a commercial Sanctos catalogue without written commercial permission from FAO and clearance of third-party records.
+- The 2017 Nigerian Food Composition Table is described in the myfood24 West Africa paper as 282 foods, up to 30 nutrients, with data from chemical analysis and other composition tables. Commercial reuse rights have not been established. Do not import until rights-holder and licence are confirmed.
+- myfood24 West Africa (2024) reports a 924-food database, up to 54 nutrients, assembled from WAFCT (60%), packaged-food labels (17%), NFCT (14%), generated recipes (5%) and literature (4%). It is a useful methodological/coverage reference, not a data source to copy; its database reuse licence was not established. Its portion images and estimated local measures are not automatically reusable.
+- USDA FoodData Central states its data are public domain/CC0 1.0 and available for commercial use. It is a candidate commercial base layer, but not a substitute for adequate West African coverage.
+- CNF remains a Canadian reference layer under OGL Canada, subject to the licence's third-party rights exception and Health Canada's attribution/disclaimer guidance.
+
+Recommended data policy:
+1. Separate code licence from each dataset licence.
+2. Record rights at source and source-record level; block commercial ingestion unless rights are confirmed.
+3. Use USDA CC0 as a commercially reusable base where food identity/preparation match is valid; retain CNF only where rights and source quality are established.
+4. Pursue written commercial licensing for WAFCT and NFCT, or commission/obtain rights-cleared analytical data and food-specific portion measurements.
+5. Never infer a West African nutrient profile from a superficially similar foreign food. Match only supported food identity, preparation state and source provenance.
+6. Treat myfood24 West Africa as a research reference for database design and portion UX, not as a dataset to scrape or copy.
+
+Sources reviewed:
+- FAO WAFCT 2019: https://www.fao.org/food-composition/tables-and-databases/detail/food-composition-tables/en
+- WAFCT workbook: https://www.fao.org/fileadmin/user_upload/faoweb/2020/WAFCT_2019.xlsx
+- WAFCT licence statement: https://pnin.ins.ne/web/toolkits/formation-info-nutrition/1.3_Documents%20Formes%20et%20mesures/2019%20FAO%20tables%20composition.PDF
+- FAO database terms: https://www.fao.org/contact-us/terms/db-terms-of-use/
+- myfood24 West Africa paper: https://www.mdpi.com/2072-6643/16/20/3497
+- USDA FDC API/licensing: https://fdc.nal.usda.gov/api-guide/
+- CNF overview: https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/nutrient-data/canadian-nutrient-file-about-us.html
+
+No source dataset was downloaded, imported, copied or modified in this review. No database changes were made.
