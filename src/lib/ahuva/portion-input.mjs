@@ -28,7 +28,8 @@ const UNIT_ALIASES = [
 ];
 
 const UNIT_WORDS = new Set(
-  UNIT_ALIASES.flatMap((item) => item.aliases.map((alias) => normalizeFoodLabel(alias))),
+  UNIT_ALIASES.flatMap((item) => item.aliases.map((alias) => normalizeFoodLabel(alias)))
+    .filter((alias) => !["small", "medium", "large"].includes(alias)),
 );
 
 function parseAmount(raw) {
