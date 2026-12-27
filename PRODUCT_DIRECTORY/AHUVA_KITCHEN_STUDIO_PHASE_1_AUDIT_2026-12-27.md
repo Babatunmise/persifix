@@ -409,3 +409,11 @@ Disposition:
 
 ### Decision status
 This is an evidence-based engineering recommendation, not an implementation approval. PR #19 remains a candidate foundation, not a selected canonical branch. No code, database, provider, deployment or merge changes were made.
+
+
+## Branch-lineage comparison refreshed — 27 December 2026
+
+- PR #19 head `276886489377df65beef11601b054b33e1aee8b4` compared with PR #18 head `b35b366387506d52fac1d6878816cbae0a2b00d9`: PR #19 is 49 commits ahead and 3 behind; the merge base is `085a938713c7ac4d8a04294f50118357d122d7e4`. PR #19 adds the newer AI contract/tests, route changes, shopping-list changes and its validation workflow. PR #19 remains draft/open.
+- Recovery branch `feat/ahuva-kitchen-studio-completion` head `7f4287cc5aa612d5510d48a8fc9c4efe9ae9a139` compared with PR #19: recovery branch is 214 commits behind PR #19 and 343 commits ahead of its own merge base; the merge base is `c2341cef9e8abbcd6078ba62cbf2e60991d384db`. The two lines are deeply diverged.
+- Recommendation remains: do not merge the recovery branch wholesale. PR #19 is the more plausible current UI/AI candidate, while selected deterministic nutrition, food-composition and CNF import artefacts from the recovery branch should be independently reviewed and selectively ported only after founder approval.
+- No canonical branch has been selected. No branch was created, merged, rebased or modified by this audit.
