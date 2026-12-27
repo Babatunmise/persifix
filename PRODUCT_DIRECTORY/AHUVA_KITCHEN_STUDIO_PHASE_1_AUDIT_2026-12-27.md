@@ -332,3 +332,25 @@ No code, provider settings, database data or schema changed. No DeepSeek request
 
 ### Personalisation/security disposition
 Profile and personalisation are not required to make the initial meal-intelligence panel useful. Keep Phase 1 focused on ingredient identity, source-backed composition, quantity handling and transparent explanations. Do not add profile-derived targets to the initial release. Preserve RLS and service-role boundaries; separately resolve session revision write paths and consent-withdrawal deletion behaviour before any feature depends on those backend guarantees.
+
+
+## CI, deployment and preview audit — 27 December 2026
+
+- Rechecked PR #19 current head: `276886489377df65beef11601b054b33e1aee8b4`; PR remains open and draft, base `feature/ahuva-kitchen-studio-v2`, mergeable state clean. No merge or branch selection occurred.
+- Latest GitHub Actions run #34 (`52114854620`) on this exact head completed successfully. Its job ran the Ahuva test suite, ESLint on the changed Ahuva files, and TypeScript check. All steps passed.
+- This workflow does not run a Next.js production build. The Vercel deployment for the same exact head (`dpl_6TjPSEcGpiWHtvuGcuigMSBqVh9L`) reports READY, confirming a deployment was built, but does not establish browser-level behaviour.
+- PR #19's latest deployment URL is `https://persifix-8p5fy6ngk-babatunmises-projects.vercel.app`. It is an engineering Preview, not a founder-facing product preview.
+- The current component source still implements the earlier multi-stage flow (meal/review/ingredients/clarify/quantity/workspace), not the founder-approved four-step meal → ingredients → material clarification → single intelligence panel. Therefore it is not eligible for the founder-facing preview milestone.
+- No authenticated browser/device walkthrough was performed. A Vercel sandbox desktop would create a billable environment; it was not opened. Browser/mobile acceptance remains Not tested.
+- Current PR description also records unresolved browser QA and provider approval requirements. No provider request was made, no flags or credentials changed, and no external meal data was sent.
+- Preview decision: keep founder-facing preview deferred until the approved integrated experience is implemented and internally tested. Existing READY deployments do not satisfy that acceptance gate.
+
+### CI/Preview disposition
+- Automated Ahuva tests: Pass (latest PR #19 run #34).
+- Changed-file ESLint: Pass.
+- TypeScript check: Pass.
+- Vercel deployment for exact PR #19 head: READY.
+- Next.js build in GitHub Actions: Not run in run #34; Vercel deployment build completed.
+- Authenticated browser/mobile walkthrough: Not tested.
+- Approved final Ahuva interaction: Not implemented.
+- Founder-facing Preview: Deferred.
