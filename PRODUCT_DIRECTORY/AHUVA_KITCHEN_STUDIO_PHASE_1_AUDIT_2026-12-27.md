@@ -660,3 +660,35 @@ Founder-facing Preview remains DEFERRED. The substantial implementation exists, 
 
 ### Run #186 live status refresh
 At the latest check, run #186 for current PR #20 head `88d1c829e2d554c9f7a0e7a579691ae569322f31` had completed the Ahuva test suite and ESLint successfully; TypeScript was in progress and Next.js production build was pending. This supersedes the earlier QUEUED status. Current-head result is not yet known.
+
+
+## Current implementation checkpoint — 27 December 2026
+
+### Natural-language ingredient extraction
+- The ingredient-stage AI response now returns a validated ingredient array: exact ingredient name, optional quantity text and optional preparation state.
+- Quantity is retained in the client only if the exact text appears in the user's ingredient entry. Preparation state is retained only if a corresponding term appears explicitly in the user's meal or ingredient text. The AI cannot silently invent quantities or preparation states.
+- The user may answer "I'm not sure" to any material clarification and continue; the original ingredient wording remains unresolved rather than forcing a guess.
+- Added validator tests for ingredient extraction and invalid quantities/preparation states.
+
+### Data confidence and evidence
+- Live CNF observation cross-tab confirms: analytical = high confidence (5,366); calculated/external-reference/regulatory-adjusted = moderate (30,896); calculated-from-recipe/imputed/label-declared/literature-derived = limited (2,625).
+- The calculation engine blocks limited/unrated values from complete totals. Moderate values are allowed with provenance and are surfaced in the UI as moderate-confidence source values.
+- Null nutrient values and absent optional provenance fields are omitted, never converted to zero. Only observations with known availability, non-null value, 100g basis and exact food preparation state are loaded.
+- Unmatched ingredients and unknown quantities force meal totals incomplete.
+
+### Founder-approved UI and backend
+- `AhuvaMealIntelligenceStudio.tsx` is the new client experience and `/kitchen/cooking` routes to it. Four stages: meal → ingredients → material clarifications → one rich meal-intelligence panel.
+- Ingredient entry is natural language; AI extracts the ingredient list and asks at most three material questions. It does not ask for weights/servings.
+- Panel includes user-confirmed food-record matching, optional quantities, nutrient facts per 100g, complete/incomplete meal totals, evidence-gated cardiovascular notes, source licence/attribution and data gaps.
+- Food-search uses only verified preparation-specific records with approved source storage/redistribution, completed import, full source metadata and non-null nutrient observations. Candidate ranking is advisory; user confirmation is mandatory.
+- Meal-intelligence verifies food/source/preparation, loads matching source-backed observations, applies confidence gates and calculates only explicit mass quantities. No generic volume-to-mass conversion is performed.
+- Current catalogue disclosure is shown in the UI: the reference layer is limited and primarily based on the Canadian Nutrient File; regional foods/preparation methods may not yet be represented.
+- Gate B has zero food aliases and zero food portions. Canonical-name candidate search is current matching; household measure conversion remains unavailable until verified food-specific portions are populated and integrated.
+
+### Validation
+- Latest fully validated code checkpoint `c00eea4172c023ec849041853feac02e9814c395`: GitHub Actions run #60 (`52128692225`) passed full Ahuva tests, changed-file ESLint, TypeScript and Next.js production build using non-secret placeholder Supabase environment values.
+- Current head after a copy-only UI correction is `1188c224ddff82581e8971debe0b57c707369e43`; its CI run is in progress.
+- PR #20 remains open, draft and unmerged, based on PR #19. No branch merge or main release.
+- New branch has no branch-scoped Vercel environment variables. AI remains feature-gated; no DeepSeek request or live database integration was performed. No authenticated browser/mobile walkthrough.
+- The only observed Vercel deployment on the new branch is an older failed build for commit `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb`; later GitHub CI production build passes, but no new Vercel deployment has been prepared. Do not present a founder-facing preview yet.
+- No database migrations, imports, provider settings, credentials or deployment environment were changed.
