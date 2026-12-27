@@ -151,12 +151,12 @@ def read_table(zf: zipfile.ZipFile, name: str) -> list[dict[str, str]]:
 def adapt_measure(row: dict[str, str], measure_type: str, measure_label: str, food_ids: set[str]) -> tuple[dict[str, Any] | None, str | None]:
     food_code = clean(row.get("Food_Code"))
     measure_code = clean(row.get("Measure_Code"))
-    if not food_code or food_code not in food_ids:
+    if not food_code or not food_code.isdigit() or food_code not in food_ids:
         return None, "food_code_missing_or_unknown"
     if measure_type.strip().lower().replace(" ", "-") != "user-defined":
         return None, "non_user_defined_measure"
-    if not measure_code or not measure_label:
-        return None, "measure_identity_missing"
+    if not measure_code or not measure_code.isdigit() or not measure_label or len(measure_label) > 160:
+        return None, "measure_identity_missing_or_too_long"
     try:
         weight = float(clean(row.get("Measure_Weight_Conversion")))
     except ValueError:
