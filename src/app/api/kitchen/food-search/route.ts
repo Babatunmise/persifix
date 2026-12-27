@@ -172,6 +172,7 @@ export async function POST(req: NextRequest) {
     .in("food_id", foodIds)
     .in("source_id", sourceIds)
     .eq("availability", "known")
+    .not("value", "is", null)
     .eq("basis_quantity", 100)
     .eq("basis_unit", "g");
   if (observationsError) return jsonError("Food composition availability is temporarily unavailable.", 503);
