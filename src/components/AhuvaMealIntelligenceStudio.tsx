@@ -2,10 +2,10 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
-import { parseMealIngredientList } from "@/lib/ahuva/meal-ingredient-list.mjs";
 
 type Stage = "meal" | "ingredients" | "clarify" | "panel";
 type Preparation = { name: string; confidence: "high" | "medium" | "low" };
+type ParsedIngredient = { name: string; quantity: string | null; preparationState?: string };
 type Ambiguity = { description: string; question: string; options: string[] };
 type FoodCandidate = {
   id: string;
@@ -184,7 +184,7 @@ export default function AhuvaMealIntelligenceStudio() {
   const [stage, setStage] = useState<Stage>("meal");
   const [meal, setMeal] = useState("");
   const [ingredientDraft, setIngredientDraft] = useState("");
-  const [ingredientNames, setIngredientNames] = useState<string[]>([]);
+  const [ingredientNames, setIngredientNames] = useState<ParsedIngredient[]>([]);
   const [preparations, setPreparations] = useState<Preparation[]>([]);
   const [mealMessage, setMealMessage] = useState("");
   const [initialAmbiguities, setInitialAmbiguities] = useState<Ambiguity[]>([]);
@@ -248,12 +248,12 @@ export default function AhuvaMealIntelligenceStudio() {
     }
   }
 
-  async function searchIngredients(names: string[]) {
+  async function searchIngredients(ingredients: ParsedIngredient[]) {
     setSearchLoading(true);
     setError("");
     try {
       const token = await getAccessToken();
-      const queries = names.map((name, index) => ({ id: `ingredient-${index + 1}-${makeId()}`, name }));
+      const queries = ingredients.map((item, index) => ({ id: `ingredient-${index + 1}-${makeId()}`, name: item.name, ...(item.preparationState ? { preparationState: item.preparationState } : {}) }));
       const result = await postJson<{
         results: Array<{
           ingredientId: string;
@@ -268,7 +268,7 @@ export default function AhuvaMealIntelligenceStudio() {
         status: item.status,
         candidates: item.candidates ?? [],
         selectedFoodId: "",
-        quantity: "",
+        quantity: ingredients.find((ingredient) => ingredient.name === item.query)?.quantity ?? "",
       })));
       setAssessment(null);
       setStage("panel");
@@ -281,9 +281,8 @@ export default function AhuvaMealIntelligenceStudio() {
 
   async function understandIngredients(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const names = parseMealIngredientList(ingredientDraft);
-    if (names.length < 1 || names.length > 20 || names.some((name) => name.length > 120)) {
-      setError("Enter between 1 and 20 ingredients. Keep each ingredient description under 120 characters.");
+    if (!ingredientDraft.trim() || ingredientDraft.length > 2400) {
+      setError("Enter the ingredients you have available.");
       return;
     }
     if (!aiConsentGranted) {
@@ -307,16 +306,22 @@ export default function AhuvaMealIntelligenceStudio() {
         status: string;
         message: string;
         preparations: Preparation[];
+        ingredients: ParsedIngredient[];
         ambiguities?: Ambiguity[];
       }>("/api/kitchen/understand", token, {
         stage: "ingredients",
         description,
         consent: true,
       });
-      if (result.status !== "ready" || !Array.isArray(result.preparations)) {
-        throw new Error("Ahuva could not validate the ingredient understanding. Please try again.");
+      if (result.status !== "ready" || !Array.isArray(result.preparations) || !Array.isArray(result.ingredients) || result.ingredients.length < 1 || result.ingredients.length > 20) {
+        throw new Error("Ahuva could not reliably extract the ingredients. Please describe them again.");
       }
-      setIngredientNames(names);
+      const parsedIngredients = result.ingredients.map((item) => ({
+        name: item.name,
+        quantity: item.quantity ?? null,
+        ...(item.preparationState ? { preparationState: item.preparationState } : {}),
+      }));
+      setIngredientNames(parsedIngredients);
       setPreparations(result.preparations);
       setMealMessage(result.message);
       const nextClarifications = Array.isArray(result.ambiguities) ? result.ambiguities : [];
@@ -325,7 +330,7 @@ export default function AhuvaMealIntelligenceStudio() {
       if (nextClarifications.length) {
         setStage("clarify");
       } else {
-        await searchIngredients(names);
+        await searchIngredients(parsedIngredients);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Ahuva could not understand the ingredient list.");
@@ -340,17 +345,19 @@ export default function AhuvaMealIntelligenceStudio() {
       setError("Answer the clarification questions so Ahuva can continue.");
       return;
     }
-    const resolvedNames = ingredientNames.map((name) => {
+    const resolvedIngredients = ingredientNames.map((ingredient) => {
       const matchingAnswers = clarifications.flatMap((item, index) => {
         const description = item.description.toLocaleLowerCase();
-        const currentName = name.toLocaleLowerCase();
+        const currentName = ingredient.name.toLocaleLowerCase();
         return currentName.includes(description) || description.includes(currentName)
           ? [answers[index]]
           : [];
       });
-      return matchingAnswers.length ? `${name} ${matchingAnswers.join(" ")}` : name;
+      return matchingAnswers.length
+        ? { ...ingredient, name: `${ingredient.name} ${matchingAnswers.join(" ")}` }
+        : ingredient;
     });
-    await searchIngredients(resolvedNames);
+    await searchIngredients(resolvedIngredients);
   }
 
   function updateIngredientRow(id: string, patch: Partial<IngredientRow>) {
