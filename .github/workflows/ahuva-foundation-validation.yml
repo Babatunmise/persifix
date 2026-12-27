@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - feature/ahuva-kitchen-studio-v2
+      - feature/ahuva-ai-foundation-v1
   push:
     branches:
       - feature/ahuva-ai-foundation-v1
