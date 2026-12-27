@@ -692,3 +692,18 @@ At the latest check, run #186 for current PR #20 head `88d1c829e2d554c9f7a0e7a57
 - New branch has no branch-scoped Vercel environment variables. AI remains feature-gated; no DeepSeek request or live database integration was performed. No authenticated browser/mobile walkthrough.
 - The only observed Vercel deployment on the new branch is an older failed build for commit `2d19aa1c4f1c8369ced6c9bd5ef49b015ae605eb`; later GitHub CI production build passes, but no new Vercel deployment has been prepared. Do not present a founder-facing preview yet.
 - No database migrations, imports, provider settings, credentials or deployment environment were changed.
+
+
+## Household portion conversion checkpoint — 27 December 2026
+
+- Integrated the existing deterministic `convertFoodPortionToEdibleMass` engine into `/api/kitchen/meal-intelligence`.
+- The endpoint now queries only approved, source-backed portion records for the selected food/source and matches exact unit codes plus portion-label descriptors. It never applies a generic volume-to-mass or density conversion.
+- All source-defined portion estimates require explicit user confirmation before they contribute to meal totals. Moderate-confidence records additionally pass the converter's confidence confirmation. Limited/unrated or ambiguous/missing portions remain unknown.
+- UI now offers per-ingredient confirmation, shows the estimated grams and source portion label, and records the portion label/confidence/user-confirmed status in meal evidence. Users can distinguish a confirmed portion conversion from a directly entered mass.
+- Added `portion-input.mjs` parser and tests for metric/US cups, tablespoons/teaspoons, millilitres/litres, count measures (slice, clove, egg, etc.), fractions, descriptors, plural forms and ambiguity. Exact unit+food label matching required.
+- Added `cnf-portion-adapter.mjs` and tests. It accepts only CNF `User-defined` measures with positive gram weights and supported units; preserves source measure labels, codes and update dates; assigns moderate confidence. Unsupported measure types/units are excluded.
+- Added pending migration `supabase/migrations/20261227190000_ahuva_metric_household_units.sql` for metric cup (250 mL), tablespoon (15 mL) and teaspoon (5 mL) unit definitions. This is additive/idempotent and has NOT been applied.
+- Read-only Gate B inspection confirms `ahuva_food_portions` has an authenticated SELECT policy restricted to approved sources with storage/redistribution permission and completed import; unique source-record index, positive quantity/mass constraints, confidence-class check and unit-definition FK are present. Current row count remains zero.
+- The existing deployed `cnf-2026-import` Edge Function's OIDC claims are pinned to the older recovery branch/workflow. Do not invoke it from the new branch. A new approved OIDC import workflow/Edge Function is required before portion data can be populated. No such deployment or import was performed.
+- Current CI checkpoint `aaedeebe2f92716c64dcb3369b812d5a147f2a5b`, GitHub Actions run #66 (`52130806238`): full Ahuva test suite passed (including new portion adapter/parser/evidence tests), ESLint, TypeScript and Next.js production build.
+- Despite code support, household conversions remain unavailable in Gate B until the pending metric-unit migration and a separately approved CNF portion import are applied. No DB write, migration, provider request, Vercel environment change or browser walkthrough occurred. Founder-facing Preview remains deferred.
