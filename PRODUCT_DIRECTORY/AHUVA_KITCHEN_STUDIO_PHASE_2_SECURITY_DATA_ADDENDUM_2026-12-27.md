@@ -1,0 +1,100 @@
+# Ahuva Kitchen Studio — Phase 2 security, deployment and data-source addendum
+
+**Date:** 27 December 2026, 18:54 WAT  
+**Status:** Read-only verification and research. No application, database, deployment, provider or import settings changed.
+
+## 1. Current implementation and CI
+
+- PR #20 remains OPEN/DRAFT and unmerged against `feature/ahuva-ai-foundation-v1`.
+- PR head remains `77c55b347c16920e6cc162a8a0d9641408455daf`.
+- GitHub Actions run #282 (`52140438640`) on that exact head passed:
+  - 267/267 Ahuva tests;
+  - CNF portion adapter tests;
+  - Deno type-check of the gated import Edge Function;
+  - ESLint;
+  - TypeScript;
+  - Next.js production build.
+- Vercel's latest listed deployment was built from intermediate commit `c98a9a75c7ba746bc0840efc12137d4a17f726e9`, not the current PR head. It failed TypeScript at `src/app/api/kitchen/meal-intelligence/route.ts:496` because a callback parameter had implicit `any`. The current PR-head file has the explicit parameter type and run #282 passes. Treat the intermediate deployment error as corrected in source/CI, not as a current-head CI failure.
+- No Vercel deployment exists for current PR head `77c55b3`. The previous exact-head Preview attempt was blocked by the Vercel daily deployment quota. Do not substitute an older READY deployment or retry before the quota reset.
+
+## 2. Gate B database — current read-only checks
+
+Project: `ahuva-gate-b-disposable` (`ebozlidprmsvbcsepzpz`), ACTIVE_HEALTHY. The main `sanctoss` project remains INACTIVE and was not touched.
+
+Current exact counts:
+- `ahuva_food_portions`: 0 rows.
+- Metric household unit definitions (`cup_metric`, `tbsp_metric`, `tsp_metric`): 0 rows.
+- `ahuva_food_aliases`: 0 rows.
+
+The pending migration `20261227190000_ahuva_metric_household_units.sql` remains unapplied. CNF portion import remains unrun. No database writes occurred.
+
+### Security and performance advisor snapshot
+
+- Security warning: leaked-password protection is disabled.
+- Informational security finding: RLS is enabled without a policy on `private.api_rate_limits`. This is a private-schema table; inspect its intended service-only access model before changing it.
+- Performance findings: 33 unindexed foreign keys and 14 RLS auth-function init-plan warnings. These are performance findings, not evidence of cross-user access by themselves.
+- No advisor remediation was applied.
+
+### Cooking-session compare-and-swap gap
+
+Read-only inspection confirms:
+- Authenticated users have direct `INSERT`, `SELECT` and `UPDATE` table privileges on `public.ahuva_cooking_sessions`.
+- Owner-scoped RLS policies restrict the rows to the authenticated owner, but the UPDATE policy does not enforce revision monotonicity or compare-and-swap.
+- `public.ahuva_save_cooking_session(...)` is SECURITY INVOKER, requires `auth.uid()`, and checks `revision = p_expected_revision` before updating. Authenticated users can also bypass that function's revision check through their direct table UPDATE grant.
+- This is a concurrency/integrity boundary gap for the older persisted cooking-session model. The current lean meal-intelligence UI does not persist sessions through this table. Do not expose the older persistence path as production-ready until it is resolved.
+- A secure remediation must preserve owner isolation and RPC functionality while preventing direct table writes from bypassing the revision check. The function's security mode and grants need a carefully reviewed migration. The existing Gate B migration history is not fully represented in repository migration files, so recover/version the exact schema lineage before applying any migration. No fix was applied.
+
+## 3. Food-composition source research — updated candidates, not approval
+
+### USDA FoodData Central
+
+- USDA states FDC data are public domain/CC0 1.0; attribution is requested.
+- Latest downloads include October 2026 Foundation Foods, SR Legacy (final 2018 release), FNDDS 2021–2023, and Branded Foods.
+- Current FDC search index reports 424 Foundation Foods, 7,793 SR Legacy foods, 5,428 FNDDS foods, and 434,125 branded foods. Branded records are label/product data, not a substitute for generic ingredient composition.
+- The Foundation Foods update log includes fonio, several plantain maturity states and sorghum products, which is relevant to some West African ingredients. This still does not establish comprehensive Nigerian/West African coverage.
+- Candidate for the commercial baseline, but audit exact food coverage, nutrient completeness, edible-basis semantics, preparation states, portions and data-type provenance before import.
+
+Sources:
+- https://fdc.nal.usda.gov/api-guide/
+- https://fdc.nal.usda.gov/download-datasets/
+- https://fdc.nal.usda.gov/data-documentation/
+- https://fdc.nal.usda.gov/log/
+
+### AUSNUT 2023
+
+- Current FSANZ dataset: 3,741 foods, 58 nutrient values and 9,816 food measures.
+- FSANZ documents that nutrient values derive from laboratory analysis, product labels, recipe calculations and international datasets. Food details include derivation and sampling details; measures also have derivation/source metadata.
+- This is a strong candidate for a regional supplement and potentially valuable for food-specific measures. It is an Australian food-supply survey, not a global database. Any imported records must retain derivation, source country, sampling, preparation and recipe/label status; do not treat every value as a direct analytical measurement.
+- FSANZ's general copyright page states CC BY 4.0 applies to website material except third-party material. The exact workbook's licence and all third-party exceptions still require file-level verification before import.
+
+Sources:
+- https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut/data-files
+- https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut/food-nutrients
+- https://www.foodstandards.gov.au/science-data/food-nutrient-databases/ausnut/food-measures
+- https://www.foodstandards.gov.au/legal-policies/copyright
+
+### CoFID 2021
+
+- The UK government publication provides a 2021 food-composition dataset and user guide. The 2021 user guide states Crown copyright and re-use under Open Government Licence v3.0, excluding third-party material.
+- The separate CoFID API currently states CC BY-NC-SA 4.0 and explicitly excludes commercial use. Do not assume the API licence is the same as the downloadable 2021 dataset licence; use only the downloadable source after file-level rights review.
+- CoFID is a UK food-supply reference layer, not a global dataset. It may complement FDC and AUSNUT for appropriate foods.
+
+Sources:
+- https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid
+- https://assets.publishing.service.gov.uk/media/60538e66d3bf7f03249bac58/McCance_and_Widdowsons_Composition_of_Foods_integrated_dataset_2021.pdf
+- https://fnnbri.quadram.ac.uk/developer-tools/
+
+### Source strategy proposal (not approved)
+
+Use USDA FDC as the first broad commercial baseline; evaluate AUSNUT 2023 and CoFID 2021 as separately attributed regional supplements after rights and data-quality review. Preserve CNF as an existing Canadian reference layer only after import reproducibility and third-party rights evidence are recovered. Do not use FAO/INFOODS Western Africa 2019 in the commercial product without separate written permission; its published licence is non-commercial. Nigerian food-composition sources remain leads until commercial rights are verified.
+
+No dataset was downloaded, selected, imported or approved by this addendum.
+
+## 4. Next actions
+
+1. Wait for the Vercel daily deployment quota reset, then deploy exact PR head `77c55b3` to Preview only.
+2. Complete authenticated end-to-end acceptance of first-screen AI understanding, natural-language ingredient extraction, necessary clarifications, food identity confirmation, quantities, incomplete-data states and evidence panel.
+3. Prepare a read-only/dry-run coverage and provenance audit for FDC, AUSNUT 2023 and CoFID 2021, prioritising common ingredients and Nigerian/West African foods. No import without separate approval.
+4. Keep CNF migration/import approval-gated; first validate the archive hash, unit reconciliation and dry-run output.
+5. Resolve the cooking-session direct-write/revision bypass and leaked-password protection before enabling that persistence/auth surface for production.
+6. Keep PR #20 open/draft. No merge, migration, import, Edge Function deployment, provider activation or Production release is authorised by this checkpoint.
