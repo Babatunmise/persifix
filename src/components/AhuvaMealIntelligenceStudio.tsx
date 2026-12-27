@@ -254,6 +254,7 @@ export default function AhuvaMealIntelligenceStudio() {
     try {
       const token = await getAccessToken();
       const queries = ingredients.map((item, index) => ({ id: `ingredient-${index + 1}-${makeId()}`, name: item.name, ...(item.preparationState ? { preparationState: item.preparationState } : {}) }));
+      const quantityById = new Map(queries.map((query, index) => [query.id, ingredients[index].quantity]));
       const result = await postJson<{
         results: Array<{
           ingredientId: string;
@@ -268,7 +269,7 @@ export default function AhuvaMealIntelligenceStudio() {
         status: item.status,
         candidates: item.candidates ?? [],
         selectedFoodId: "",
-        quantity: ingredients.find((ingredient) => ingredient.name === item.query)?.quantity ?? "",
+        quantity: quantityById.get(item.ingredientId) ?? "",
       })));
       setAssessment(null);
       setStage("panel");
