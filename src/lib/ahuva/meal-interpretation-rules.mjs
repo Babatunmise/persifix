@@ -46,7 +46,7 @@ function completeNutrient(evidence, nutrientId, displayUnit, sourceUnit = displa
   };
 }
 
-function contributorsFor(evidence, nutrient) {
+function contributorsFor(nutrient) {
   return (nutrient.contributions ?? [])
     .filter((item) => Number.isFinite(item.amount) && item.amount > 0)
     .map((item) => ({
@@ -83,7 +83,7 @@ export function interpretMealEvidence(evidence) {
       body: "Higher sodium intake can raise blood pressure. Salt, stock or seasoning cubes, sauces and processed ingredients can all contribute. The figures below show the measured contributors in this meal; they do not classify the meal as high or low.",
       total: sodium.total,
       unit: sodium.unit,
-      contributors: contributorsFor(evidence, sodium),
+      contributors: contributorsFor(sodium),
       sources: [GUIDELINE_SOURCES.whoSodium],
       limitations: ["This is a meal-level composition observation, not a personal sodium target or blood-pressure assessment."],
     });
@@ -100,7 +100,7 @@ export function interpretMealEvidence(evidence) {
       body: "Saturated fat can raise LDL cholesterol. Replacing sources of saturated fat with unsaturated fats, such as suitable non-tropical plant oils, can lower LDL. Total fat is not treated as interchangeable with saturated fat.",
       total: saturatedFat.total,
       unit: saturatedFat.unit,
-      contributors: contributorsFor(evidence, saturatedFat),
+      contributors: contributorsFor(saturatedFat),
       sources: [GUIDELINE_SOURCES.ahaSaturatedFat, GUIDELINE_SOURCES.ahaFats],
       limitations: ["This describes the meal's measured composition; it does not assess a person's overall dietary pattern or cholesterol."],
     });
@@ -117,7 +117,7 @@ export function interpretMealEvidence(evidence) {
       body: "Dietary fibre is part of a healthy eating pattern. Whole grains, pulses, vegetables and fruits are useful food sources. This is the amount calculated for this meal, not a per-meal target.",
       total: fibre.total,
       unit: fibre.unit,
-      contributors: contributorsFor(evidence, fibre),
+      contributors: contributorsFor(fibre),
       sources: [GUIDELINE_SOURCES.whoHealthyDiet],
       limitations: ["A single meal does not determine the quality of someone's overall diet."],
     });
@@ -134,7 +134,7 @@ export function interpretMealEvidence(evidence) {
       body: "Potassium is an essential mineral, but more is not automatically better for everyone. Kidney function and some medicines can affect how much potassium a person should consume.",
       total: potassium.total,
       unit: potassium.unit,
-      contributors: contributorsFor(evidence, potassium),
+      contributors: contributorsFor(potassium),
       sources: [GUIDELINE_SOURCES.kidneyPotassium],
       limitations: ["No individual potassium target or medication-specific advice is generated."],
     });
@@ -151,7 +151,7 @@ export function interpretMealEvidence(evidence) {
       body: "The available food records report trans fat for this meal. The American Heart Association recommends avoiding trans fats; the source records determine what can be said about their origin.",
       total: transFat.total,
       unit: transFat.unit,
-      contributors: contributorsFor(evidence, transFat),
+      contributors: contributorsFor(transFat),
       sources: [GUIDELINE_SOURCES.ahaFats],
       limitations: ["Do not infer industrial origin unless the underlying source identifies it."],
     });
