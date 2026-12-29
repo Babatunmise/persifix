@@ -520,7 +520,7 @@ export default function AhuvaMealIntelligenceStudio() {
         <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">One or two details</p>
           <h2 className="mt-2 text-2xl font-semibold text-[#20372C]">Ahuva needs to clarify a few things.</h2>
-          <p className="mt-2 text-sm leading-6 text-[#718176]">Ahuva only asks when a detail could change the food's identity, preparation or heart-health assessment.</p>
+          <p className="mt-2 text-sm leading-6 text-[#718176]">Ahuva only asks when a detail could change the food identity, preparation or heart-health assessment.</p>
           <form onSubmit={resolveClarifications} className="mt-7 space-y-6">
             {clarifications.map((item, index) => (
               <fieldset key={index} className="rounded-2xl border border-[#E5EBE2] p-4">
