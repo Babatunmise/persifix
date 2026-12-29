@@ -596,66 +596,25 @@ export default function AhuvaMealIntelligenceStudio() {
             <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">What goes into it</p>
-                <h3 className="mt-1 text-xl font-semibold text-[#20372C]">Confirm the food records</h3>
+                <h3 className="mt-1 text-xl font-semibold text-[#20372C]">Ingredients Ahuva identified</h3>
               </div>
-              <p className="text-xs text-[#87968B]">Ahuva suggests records; you confirm the exact food.</p>
+              <p className="text-xs text-[#87968B]">Food matching happens automatically in the background.</p>
             </div>
-            <p className="mt-3 rounded-xl bg-[#F8F8F3] px-3 py-2 text-xs leading-5 text-[#7A8478]">The current reference catalogue is limited and primarily based on the Canadian Nutrient File. Some regional foods and preparation methods may not yet have a verified record.</p>
-            <div className="mt-5 space-y-4">
+            <p className="mt-3 rounded-xl bg-[#F8F8F3] px-3 py-2 text-xs leading-5 text-[#7A8478]">Ahuva uses verified food-composition references where a reliable match is available. When it cannot identify an ingredient confidently, it will disclose that limitation rather than guess.</p>
+            <div className="mt-5 space-y-3">
               {ingredientRows.map((row) => (
-                <div key={row.id} className="rounded-2xl border border-[#E7ECE5] bg-[#FBFCFA] p-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-semibold text-[#2B4536]">{row.name}</p>
-                    {row.status === "suggestions" ? <span className="rounded-full bg-[#EAF2E8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#52745A]">{row.candidates.length} possible records</span> : <span className="rounded-full bg-[#F6F0E8] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#9A7047]">No verified match</span>}
-                  </div>
-                  {row.candidates.length ? (
-                    <div className="mt-3">
-                      <label className="mb-1.5 block text-xs font-medium text-[#68796E]">Choose the exact food and preparation</label>
-                      <select
-                        value={row.selectedFoodId}
-                        onChange={(event) => updateIngredientRow(row.id, { selectedFoodId: event.target.value })}
-                        className="w-full rounded-xl border border-[#DCE5DA] bg-white px-3 py-3 text-sm text-[#2C4536] outline-none focus:border-[#6F957B]"
-                      >
-                        <option value="">Select a food record…</option>
-                        {row.candidates.map((candidate) => (
-                          <option key={candidate.id} value={candidate.id}>
-                            {candidate.canonicalName} · {candidate.preparationState}
-                          </option>
-                        ))}
-                      </select>
-                      {row.selectedFoodId ? (() => {
-                        const candidate = row.candidates.find((item) => item.id === row.selectedFoodId);
-                        if (!candidate) return null;
-                        return (
-                          <div className="mt-3 rounded-xl bg-[#F1F6EF] p-3 text-xs leading-5 text-[#617569]">
-                            <p className="font-semibold text-[#315B49]">{candidate.sourceName} · {candidate.sourceVersion}</p>
-                            <p>{candidate.sourceJurisdiction} · {candidate.sourceLicense}</p>
-                            <p>{candidate.nutrientCount} available nutrient records · confidence: {candidate.confidenceClasses.join(", ") || "not stated"}</p>
-                            <p className="mt-1">This is a source match, not a judgement about whether the food is good or bad.</p>
-                          </div>
-                        );
-                      })() : null}
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-sm leading-6 text-[#7B887F]">We do not have a suitable verified record for this ingredient in the current catalogue. It will not be guessed or included in meal totals.</p>
-                  )}
-                  <div className="mt-3">
-                    <label className="mb-1.5 block text-xs font-medium text-[#68796E]">Amount (optional)</label>
-                    <input
-                      value={row.quantity}
-                      onChange={(event) => updateIngredientRow(row.id, { quantity: event.target.value })}
-                      placeholder="e.g. 200 g, 1 cup, 2 pieces"
-                      className="w-full rounded-xl border border-[#DCE5DA] bg-white px-3 py-3 text-sm text-[#2C4536] outline-none focus:border-[#6F957B]"
-                    />
-                    <p className="mt-1 text-[11px] leading-5 text-[#89978C]">Household measures are converted only when an exact verified food-specific portion record exists and you confirm it. Otherwise, they remain unknown.</p>
-                  </div>
+                <div key={row.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7ECE5] bg-[#FBFCFA] p-4">
+                  <p className="font-semibold text-[#2B4536]">{row.name}</p>
+                  <span className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${row.selectedFoodId ? "bg-[#EAF2E8] text-[#52745A]" : "bg-[#F6F0E8] text-[#9A7047]"}`}>
+                    {row.selectedFoodId ? "Identified" : "Not confirmed"}
+                  </span>
                 </div>
               ))}
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={() => setStage("ingredients")} className="rounded-full border border-[#DDE6DC] px-6 py-3 text-sm font-semibold text-[#315B49]">Edit ingredients</button>
               <button type="button" onClick={buildMealIntelligence} disabled={assessmentLoading || ingredientRows.length === 0} className="flex flex-1 items-center justify-center rounded-full bg-[#315B49] px-6 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-45">
-                {assessmentLoading ? "Ahuva is preparing the evidence..." : assessment ? "Refresh meal intelligence" : "Build meal intelligence"}
+                {assessmentLoading ? "Ahuva is preparing the evidence..." : assessment ? "Refresh meal intelligence" : "View nutritional intelligence"}
               </button>
             </div>
           </div>
