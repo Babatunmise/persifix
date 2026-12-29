@@ -5,7 +5,7 @@ import { supabase } from "@/supabase";
 
 type Stage = "meal" | "ingredients" | "clarify" | "panel";
 type Preparation = { name: string; confidence: "high" | "medium" | "low" };
-type ParsedIngredient = { name: string; quantity: string | null; preparationState?: string };
+type ParsedIngredient = { name: string; preparationState?: string };
 type Ambiguity = { description: string; question: string; options: string[] };
 type FoodCandidate = {
   id: string;
@@ -320,17 +320,12 @@ export default function AhuvaMealIntelligenceStudio() {
         prepared: ["prepared", "seasoned", "marinated"],
       };
       const parsedIngredients = result.ingredients.map((item) => {
-        const quantity = item.quantity &&
-          ingredientDraft.toLocaleLowerCase().includes(item.quantity.toLocaleLowerCase())
-          ? item.quantity
-          : null;
-        const preparationState = item.preparationState &&
+          const preparationState = item.preparationState &&
           (preparationTerms[item.preparationState] ?? []).some((term) => userText.includes(term))
           ? item.preparationState
           : undefined;
         return {
           name: item.name,
-          quantity,
           ...(preparationState ? { preparationState } : {}),
         };
       });
