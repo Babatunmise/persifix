@@ -459,17 +459,17 @@ export default function AhuvaMealIntelligenceStudio() {
       </div>
 
       <div className="mb-7 flex items-center gap-2 text-xs text-[#74867A]">
-        {(["meal", "ingredients", "clarify", "panel"] as Stage[]).map((item, index) => {
-          const labels = ["Meal", "Ingredients", "Clarifications", "Meal intelligence"];
+        {((clarifications.length ? ["meal", "ingredients", "clarify", "panel"] : ["meal", "ingredients", "panel"]) as Stage[]).map((item, index, visibleStages) => {
+          const labels: Record<Stage, string> = { meal: "Meal", ingredients: "Ingredients", clarify: "Clarifications", panel: "Meal intelligence" };
           const active = stage === item;
-          const complete = (["meal", "ingredients", "clarify", "panel"] as Stage[]).indexOf(stage) > index;
+          const complete = visibleStages.indexOf(stage) > index;
           return (
             <div key={item} className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${active ? "bg-[#315B49] text-white" : complete ? "bg-[#DDE9DD] text-[#315B49]" : "bg-[#F0F3EF] text-[#87978B]"}`}>
                 {complete ? "✓" : index + 1}
               </span>
-              <span className={`hidden truncate sm:block ${active ? "font-semibold text-[#315B49]" : ""}`}>{labels[index]}</span>
-              {index < 3 ? <span className="h-px flex-1 bg-[#E4EAE3]" /> : null}
+              <span className={`hidden truncate sm:block ${active ? "font-semibold text-[#315B49]" : ""}`}>{labels[item]}</span>
+              {index < visibleStages.length - 1 ? <span className="h-px flex-1 bg-[#E4EAE3]" /> : null}
             </div>
           );
         })}
