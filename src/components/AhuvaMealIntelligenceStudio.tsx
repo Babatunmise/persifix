@@ -75,9 +75,8 @@ type Insight = {
   nutrientId: string;
   title: string;
   body: string;
-  total: number;
-  unit: string;
-  contributors: Array<{ ingredientName: string | null; amount: number; unit: string; confidenceClass: string | null }>;
+  referenceBasis: string;
+  referenceValues: Array<{ ingredientName: string; amount: number; unit: string; confidenceClass: string | null }>;
   sources: Array<{ id: string; organisation: string; title: string; url: string }>;
   limitations: string[];
 };
@@ -651,14 +650,16 @@ export default function AhuvaMealIntelligenceStudio() {
                       <article key={insight.id} className="rounded-2xl bg-[#F7F9F5] p-4">
                         <h4 className="font-semibold text-[#315B49]">{insight.title}</h4>
                         <p className="mt-2 text-sm leading-6 text-[#52665A]">{insight.body}</p>
-                        <p className="mt-3 text-sm font-semibold text-[#284333]">{formatNumber(insight.total)} {insight.unit}</p>
-                        {insight.contributors.length ? (
-                          <p className="mt-1 text-xs leading-5 text-[#74867A]">
-                            Measured contributors: {insight.contributors.map((item) => item.ingredientName ? `${item.ingredientName} (${formatNumber(item.amount)} ${item.unit})` : null).filter(Boolean).join(", ")}
-                          </p>
-                        ) : null}
-                        {insight.contributors.some((item) => item.confidenceClass === "moderate") ? (
-                          <p className="mt-2 text-[11px] leading-5 text-[#8B755D]">This insight includes moderate-confidence source values. Their source method and confidence are shown in the ingredient facts above.</p>
+                        {insight.referenceValues.length ? (
+                          <div className="mt-3 space-y-1">
+                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#74867A]">Reference values · {insight.referenceBasis}</p>
+                            {insight.referenceValues.map((item) => (
+                              <p key={item.ingredientName} className="text-xs leading-5 text-[#52665A]">
+                                {item.ingredientName}: {formatNumber(item.amount)} {item.unit}
+                                {item.confidenceClass && item.confidenceClass !== "high" ? ` · ${item.confidenceClass} confidence` : ""}
+                              </p>
+                            ))}
+                          </div>
                         ) : null}
                         <div className="mt-3 flex flex-wrap gap-2">
                           {insight.sources.map((source) => <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#52745A] underline underline-offset-2">{source.organisation}: {source.title}</a>)}
