@@ -228,6 +228,7 @@ export async function POST(req: NextRequest) {
       ingredientId: query.id,
       query: query.name,
       status: ranked.status,
+      autoMatched: ranked.autoMatched ?? false,
       candidates: ranked.candidates,
       requiresUserConfirmation: ranked.requiresUserConfirmation ?? false,
     };
