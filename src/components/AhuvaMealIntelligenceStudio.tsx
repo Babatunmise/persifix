@@ -102,17 +102,6 @@ type Assessment = {
       missingNutrientsAreNotZero: boolean;
     };
   };
-  quantityNotes?: Array<{
-    ingredientId: string;
-    note: string;
-    requiresConfirmation?: boolean;
-    portionId?: string;
-    estimatedMassGrams?: number;
-    confidenceClass?: string;
-    portionLabel?: string;
-    unitName?: string;
-    candidateLabels?: string[];
-  }>;
   unmatchedIngredients?: Array<{ id: string; name: string }>;
   message?: string;
 };
@@ -186,14 +175,6 @@ function DataDisclosure() {
 
 function formatNumber(value: number) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
-}
-
-function displayNutrientTotal(item: NutrientTotal | undefined) {
-  if (!item || item.status !== "complete" || item.total === null) return { value: "—", unit: "Not fully calculated" };
-  if ((item.nutrientId === "saturated_fat" || item.nutrientId === "dietary_fibre") && item.unit === "mg") {
-    return { value: formatNumber(item.total / 1000), unit: "g" };
-  }
-  return { value: formatNumber(item.total), unit: item.unit ?? "" };
 }
 
 export default function AhuvaMealIntelligenceStudio() {
@@ -270,7 +251,6 @@ export default function AhuvaMealIntelligenceStudio() {
     try {
       const token = await getAccessToken();
       const queries = ingredients.map((item, index) => ({ id: `ingredient-${index + 1}-${makeId()}`, name: item.name, ...(item.preparationState ? { preparationState: item.preparationState } : {}) }));
-      const quantityById = new Map(queries.map((query, index) => [query.id, ingredients[index].quantity]));
       const result = await postJson<{
         results: Array<{
           ingredientId: string;
@@ -442,7 +422,6 @@ export default function AhuvaMealIntelligenceStudio() {
     setAiConsentGranted(false);
     setIngredientRows([]);
     setAssessment(null);
-    setPortionConfirmations({});
     setError("");
   }
 
