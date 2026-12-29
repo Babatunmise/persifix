@@ -34,3 +34,18 @@ test("rejects invalid query, candidate list and limit", () => {
   assert.equal(rankFoodCandidates("rice", null).status, "blocked");
   assert.equal(rankFoodCandidates("rice", candidates, 20).status, "blocked");
 });
+
+
+test("auto-resolves a distinctive multi-token match without exposing record selection", () => {
+  const result = rankFoodCandidates("brown rice", candidates);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates.length, 1);
+  assert.equal(result.candidates[0].id, "1");
+  assert.equal(result.candidates[0].requiresUserConfirmation, false);
+});
+
+test("keeps broad or tied matches unresolved for safe handling", () => {
+  const result = rankFoodCandidates("rice", candidates);
+  assert.equal(result.autoMatched, false);
+  assert.equal(result.requiresUserConfirmation, true);
+});
