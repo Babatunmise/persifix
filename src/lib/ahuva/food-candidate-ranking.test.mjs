@@ -13,8 +13,9 @@ test("ranks candidate food records for confidence-gated automatic matching", () 
   const result = rankFoodCandidates("brown rice cooked", candidates);
   assert.equal(result.status, "suggestions");
   assert.equal(result.candidates[0].id, "1");
-  assert.equal(result.candidates[0].requiresUserConfirmation, true);
-  assert.equal(result.requiresUserConfirmation, true);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].requiresUserConfirmation, false);
+  assert.equal(result.requiresUserConfirmation, false);
 });
 
 test("supports reordered descriptors and conservative token-prefix matches", () => {
