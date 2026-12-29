@@ -9,7 +9,7 @@ const candidates = [
   { id: "4", canonicalName: "Peppers, sweet, red, raw", preparationState: "raw" },
 ];
 
-test("ranks by lexical overlap but never auto-confirms food identity", () => {
+test("ranks candidate food records for confidence-gated automatic matching", () => {
   const result = rankFoodCandidates("brown rice cooked", candidates);
   assert.equal(result.status, "suggestions");
   assert.equal(result.candidates[0].id, "1");
