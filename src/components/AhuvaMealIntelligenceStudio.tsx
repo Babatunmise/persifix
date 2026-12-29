@@ -402,6 +402,10 @@ export default function AhuvaMealIntelligenceStudio() {
     }
   }
 
+  const visibleLimitations = assessment?.evidence?.limitations.filter((item) =>
+    !["ingredient_quantity_unknown", "meal_nutrient_calculation_blocked", "nutrient_total_incomplete"].includes(item.code),
+  ) ?? [];
+
   function resetSession() {
     setStage("meal");
     setMeal("");
@@ -665,11 +669,11 @@ export default function AhuvaMealIntelligenceStudio() {
                 </div>
               ) : null}
 
-              {assessment.evidence?.limitations.length || assessment.insights?.dataGaps.length ? (
+              {visibleLimitations.length || assessment.insights?.dataGaps.length ? (
                 <div className="rounded-[28px] border border-[#E8E5DB] bg-[#FBFAF6] p-5 sm:p-7">
                   <h3 className="font-semibold text-[#4F5F50]">What we could not confirm</h3>
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-[#6F7A6F]">
-                    {assessment.evidence?.limitations.map((item, index) => <li key={`limit-${index}`}>{item.message}</li>)}
+                    {visibleLimitations.map((item, index) => <li key={`limit-${index}`}>{item.message}</li>)}
                     {assessment.insights?.dataGaps.map((item, index) => <li key={`gap-${index}`}>{item.nutrientId ? `${NUTRIENT_LABELS[item.nutrientId] ?? item.nutrientId}: ` : ""}{item.reason.replaceAll("_", " ")}. Missing data is not zero.</li>)}
                   </ul>
                 </div>
