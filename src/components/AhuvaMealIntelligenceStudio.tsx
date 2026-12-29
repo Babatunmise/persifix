@@ -624,35 +624,6 @@ export default function AhuvaMealIntelligenceStudio() {
               {assessment.evidence ? (
                 <>
                   <div className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">The meal, measured</p>
-                        <h3 className="mt-1 text-xl font-semibold text-[#20372C]">Nutrient breakdown</h3>
-                      </div>
-                      <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${assessment.status === "complete" ? "bg-[#EAF2E8] text-[#52745A]" : "bg-[#F7F1E9] text-[#98704B]"}`}>
-                        {assessment.status === "complete" ? "Complete for matched ingredients" : "Assessment incomplete"}
-                      </span>
-                    </div>
-                    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      {["sodium", "saturated_fat", "dietary_fibre", "potassium"].map((id) => {
-                        const item = assessment.evidence?.nutrientTotals.find((nutrient) => nutrient.nutrientId === id);
-                        return (
-                          <div key={id} className="rounded-2xl bg-[#F6F9F4] p-4">
-                            <p className="text-xs text-[#718176]">{NUTRIENT_LABELS[id]}</p>
-                            <p className="mt-2 text-2xl font-semibold tracking-tight text-[#284333]">
-                              {displayNutrientTotal(item).value}
-                            </p>
-                            <p className="mt-1 text-[11px] text-[#89978C]">{displayNutrientTotal(item).unit}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {incompleteTotals.length ? (
-                      <p className="mt-4 text-xs leading-5 text-[#8B755D]">Some nutrient totals are incomplete because ingredient quantities, matches or source observations are missing. Missing values are not treated as zero.</p>
-                    ) : null}
-                  </div>
-
-                  <div className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
                     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Ingredient facts</p>
                     <h3 className="mt-1 text-xl font-semibold text-[#20372C]">What the records tell us</h3>
                     {assessment.evidence.unmatchedIngredients.length ? (
@@ -666,15 +637,9 @@ export default function AhuvaMealIntelligenceStudio() {
                         <div key={item.id} className="border-b border-[#EDF1EB] pb-4 last:border-0 last:pb-0">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="font-semibold text-[#2B4536]">{item.name}</p>
-                            <span className="text-xs text-[#7B887F]">
-                              {item.quantity.status === "known" ? `${formatNumber(item.quantity.edibleMassGrams ?? 0)} g used` : "Quantity not confirmed"}
-                              {item.quantity.source === "food_portion_conversion" && item.quantity.portionLabel
-                                ? ` · ${item.quantity.portionLabel} · ${item.quantity.confidenceClass ?? "source"} confidence`
-                                : ""}
-                              {item.quantity.userConfirmedPortion ? " · confirmed" : ""}
-                            </span>
+                            <span className="text-xs text-[#7B887F]">Reference values per 100 g</span>
                           </div>
-                          <p className="mt-1 text-xs text-[#7B887F]">Source: {item.source.name} · {item.source.version} · values per 100 g edible portion</p>
+                          <p className="mt-1 text-xs text-[#7B887F]">Verified reference composition · values per 100 g edible portion</p>
                           <details className="mt-2 text-[11px] text-[#87968B]">
                             <summary className="cursor-pointer font-semibold text-[#52745A]">Source and attribution</summary>
                             <p className="mt-1">Licence: {item.source.license}</p>
@@ -725,33 +690,11 @@ export default function AhuvaMealIntelligenceStudio() {
                 </div>
               ) : null}
 
-              {assessment.evidence?.limitations.length || assessment.insights?.dataGaps.length || assessment.quantityNotes?.length ? (
+              {assessment.evidence?.limitations.length || assessment.insights?.dataGaps.length ? (
                 <div className="rounded-[28px] border border-[#E8E5DB] bg-[#FBFAF6] p-5 sm:p-7">
                   <h3 className="font-semibold text-[#4F5F50]">What we could not confirm</h3>
                   <ul className="mt-3 space-y-2 text-sm leading-6 text-[#6F7A6F]">
                     {assessment.evidence?.limitations.map((item, index) => <li key={`limit-${index}`}>{item.message}</li>)}
-                    {assessment.quantityNotes?.map((item) => (
-                      <li key={item.ingredientId} className="space-y-2">
-                        <p>{item.note}</p>
-                        {item.candidateLabels?.length ? <p className="text-xs">Possible definitions: {item.candidateLabels.join("; ")}</p> : null}
-                        {item.requiresConfirmation && item.portionId && item.estimatedMassGrams !== undefined ? (
-                          <label className="flex cursor-pointer items-start gap-2 rounded-xl bg-[#F3F6EF] p-3 text-xs leading-5 text-[#52665A]">
-                            <input
-                              type="checkbox"
-                              checked={portionConfirmations[item.ingredientId] === item.portionId}
-                              onChange={(event) => setPortionConfirmations((current) => {
-                                const next = { ...current };
-                                if (event.target.checked) next[item.ingredientId] = item.portionId!;
-                                else delete next[item.ingredientId];
-                                return next;
-                              })}
-                              className="mt-1 accent-[#315B49]"
-                            />
-                            <span>Use the source estimate of {formatNumber(item.estimatedMassGrams)} g from {item.portionLabel} ({item.confidenceClass} confidence). Confirm that this exact portion matches the measure you used.</span>
-                          </label>
-                        ) : null}
-                      </li>
-                    ))}
                     {assessment.insights?.dataGaps.map((item, index) => <li key={`gap-${index}`}>{item.nutrientId ? `${NUTRIENT_LABELS[item.nutrientId] ?? item.nutrientId}: ` : ""}{item.reason.replaceAll("_", " ")}. Missing data is not zero.</li>)}
                   </ul>
                 </div>
