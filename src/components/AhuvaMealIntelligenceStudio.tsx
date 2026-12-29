@@ -31,7 +31,6 @@ type IngredientRow = {
   status: "suggestions" | "not_found";
   candidates: FoodCandidate[];
   selectedFoodId: string;
-  quantity: string;
 };
 type NutrientContribution = {
   ingredientUseId: string;
@@ -215,7 +214,6 @@ export default function AhuvaMealIntelligenceStudio() {
   const [error, setError] = useState("");
   const [ingredientRows, setIngredientRows] = useState<IngredientRow[]>([]);
   const [assessment, setAssessment] = useState<Assessment | null>(null);
-  const [portionConfirmations, setPortionConfirmations] = useState<Record<string, string>>({});
 
   const allClarificationsAnswered = useMemo(
     () => clarifications.every((item, index) => Boolean(answers[index]?.trim())),
@@ -278,6 +276,7 @@ export default function AhuvaMealIntelligenceStudio() {
           ingredientId: string;
           query: string;
           status: "suggestions" | "not_found";
+          autoMatched?: boolean;
           candidates: FoodCandidate[];
         }>;
       }>("/api/kitchen/food-search", token, { queries });
@@ -286,11 +285,9 @@ export default function AhuvaMealIntelligenceStudio() {
         name: item.query,
         status: item.status,
         candidates: item.candidates ?? [],
-        selectedFoodId: "",
-        quantity: quantityById.get(item.ingredientId) ?? "",
+        selectedFoodId: item.autoMatched ? item.candidates?.[0]?.id ?? "" : "",
       })));
       setAssessment(null);
-      setPortionConfirmations({});
       setStage("panel");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Ahuva could not search the verified food records.");
@@ -398,16 +395,6 @@ export default function AhuvaMealIntelligenceStudio() {
     await searchIngredients(resolvedIngredients);
   }
 
-  function updateIngredientRow(id: string, patch: Partial<IngredientRow>) {
-    setIngredientRows((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
-    setPortionConfirmations((current) => {
-      const next = { ...current };
-      delete next[id];
-      return next;
-    });
-    setAssessment(null);
-  }
-
   async function buildMealIntelligence() {
     if (assessmentLoading || ingredientRows.length === 0) return;
     setAssessmentLoading(true);
@@ -421,7 +408,7 @@ export default function AhuvaMealIntelligenceStudio() {
           name: item.name,
           foodId: item.selectedFoodId,
           preparationState: candidate?.preparationState ?? "",
-          quantity: item.quantity.trim() || null,
+          quantity: null,
         };
       });
       const unmatchedIngredients = ingredientRows
@@ -432,7 +419,6 @@ export default function AhuvaMealIntelligenceStudio() {
         preparations: preparations.map((item) => item.name),
         ingredientUses,
         unmatchedIngredients,
-        portionConfirmations: Object.entries(portionConfirmations).map(([ingredientId, portionId]) => ({ ingredientId, portionId })),
       });
       setAssessment(result);
     } catch (cause) {
@@ -459,8 +445,6 @@ export default function AhuvaMealIntelligenceStudio() {
     setPortionConfirmations({});
     setError("");
   }
-
-  const incompleteTotals = assessment?.evidence?.nutrientTotals.filter((item) => item.status !== "complete") ?? [];
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-28 pt-8 text-[#20372C] sm:px-6">
@@ -534,7 +518,7 @@ export default function AhuvaMealIntelligenceStudio() {
           ) : null}
           <form onSubmit={understandIngredients} className="mt-8 space-y-4">
             <label htmlFor="ahuva-ingredients" className="block text-lg font-semibold text-[#20372C]">What ingredients do you have available?</label>
-            <p className="text-sm leading-6 text-[#718176]">List them naturally. Add quantities if you already know them, but you do not need to measure everything before we begin.</p>
+            <p className="text-sm leading-6 text-[#718176]">List the ingredients naturally, including any preparation details that matter. No measurements are needed.</p>
             <textarea
               id="ahuva-ingredients"
               value={ingredientDraft}
@@ -559,7 +543,7 @@ export default function AhuvaMealIntelligenceStudio() {
         <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">One or two details</p>
           <h2 className="mt-2 text-2xl font-semibold text-[#20372C]">Ahuva needs to clarify a few things.</h2>
-          <p className="mt-2 text-sm leading-6 text-[#718176]">Only questions that can materially change the food match or nutrient assessment appear here. We will not ask you to weigh every ingredient.</p>
+          <p className="mt-2 text-sm leading-6 text-[#718176]">Ahuva only asks when a detail could change the food's identity, preparation or heart-health assessment.</p>
           <form onSubmit={resolveClarifications} className="mt-7 space-y-6">
             {clarifications.map((item, index) => (
               <fieldset key={index} className="rounded-2xl border border-[#E5EBE2] p-4">
