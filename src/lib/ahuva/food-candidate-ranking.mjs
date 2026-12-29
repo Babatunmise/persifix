@@ -48,12 +48,23 @@ export function rankFoodCandidates(query, candidates, limit = 6) {
   }).filter((candidate) => candidate.matchScore > 0);
 
   ranked.sort((a, b) => b.matchScore - a.matchScore || a.canonicalName.localeCompare(b.canonicalName));
+  const best = ranked[0];
+  const second = ranked[1];
+  // Auto-resolve only a distinctive multi-token match. Broad or close matches
+  // remain unresolved and are never exposed as database choices to the user.
+  const autoMatched = Boolean(
+    best &&
+    queryTokens.length >= 2 &&
+    best.matchScore >= 75 &&
+    (!second || best.matchScore - second.matchScore >= 20),
+  );
   return {
     status: ranked.length ? "suggestions" : "not_found",
-    candidates: ranked.slice(0, limit).map((candidate) => ({
+    autoMatched,
+    candidates: (autoMatched ? [best] : ranked.slice(0, limit)).map((candidate) => ({
       ...candidate,
-      requiresUserConfirmation: true,
+      requiresUserConfirmation: !autoMatched,
     })),
-    requiresUserConfirmation: true,
+    requiresUserConfirmation: !autoMatched,
   };
 }
