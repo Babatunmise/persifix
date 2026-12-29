@@ -14,8 +14,8 @@ function tokenMatches(queryToken, candidateToken) {
 }
 
 /**
- * Rank database candidates for display only. This function never confirms a
- * food identity; every result requires an explicit user selection.
+ * Resolve only distinctive multi-token matches automatically. Broad or close
+ * matches remain unresolved; the caller must never expose database choices.
  */
 export function rankFoodCandidates(query, candidates, limit = 6) {
   if (typeof query !== "string" || !query.trim()) {
