@@ -4,16 +4,18 @@ on:
   pull_request:
     branches:
       - feature/ahuva-kitchen-studio-v2
+      - feature/ahuva-ai-foundation-v1
   push:
     branches:
       - feature/ahuva-ai-foundation-v1
+      - feature/ahuva-intelligence-experience-v1
 
 permissions:
   contents: read
 
 jobs:
   validate:
-    name: Tests, lint and type-check
+    name: Tests, lint, type-check and production build
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,8 +33,26 @@ jobs:
       - name: Run Ahuva test suite
         run: npm run test:ahuva
 
+      - name: Run CNF portion import adapter tests
+        run: python -m unittest scripts/test_import_cnf_2026_portions.py
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v1
+        with:
+          deno-version: v2.x
+
+      - name: Type-check gated CNF portion import function
+        run: deno check --node-modules-dir=auto supabase/functions/cnf-portion-import/index.ts
+
       - name: Lint changed Ahuva files
-        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/nutrition-input.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/food-reference-matching.mjs src/lib/ahuva/food-portions.mjs src/lib/ahuva/meal-evidence.mjs src/lib/ahuva/meal-interpretation-rules.mjs src/lib/ahuva/food-candidate-ranking.mjs src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/portion-input.mjs src/lib/ahuva/cnf-portion-adapter.mjs src/lib/ahuva/clarification-context.mjs src/lib/ahuva/clarification-context.test.mjs src/app/api/kitchen/food-search/route.ts src/app/api/kitchen/meal-intelligence/route.ts src/app/api/kitchen/understand/route.ts src/components/AhuvaMealIntelligenceStudio.tsx
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
+
+      - name: Next.js production build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+          NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED: "false"
+        run: npm run build

@@ -9,6 +9,7 @@ function foodRecord(foodId, {
   preparationState = "cooked",
   commercialUseApproved = true,
   valueType = "analytical",
+  confidenceClass = "high",
   nutrients = null,
   nutrientId = "sodium",
   dimension = "mass",
@@ -32,6 +33,7 @@ function foodRecord(foodId, {
       dimension,
       basis: "per_100g_edible",
       valueType,
+      confidenceClass,
     }],
   };
 }
@@ -218,4 +220,124 @@ test("does not convert volume units into nutrient mass", () => {
   assert.equal(result.status, "incomplete");
   assert.equal(result.nutrients[0].total, null);
   assert.deepEqual(result.nutrients[0].unsupportedUnitIngredientUseIds, ["rice"]);
+});
+
+test("preserves CNF source metadata and refuses provisional nutrient totals", () => {
+  const provisional = foodRecord("provisional-food", {
+    sodium: 15,
+    valueType: "provisional",
+  });
+  provisional.nutrients[0].sourceCode = 5;
+  provisional.nutrients[0].sourceDescription = "Provisional";
+  provisional.nutrients[0].observations = 4;
+  provisional.nutrients[0].standardError = 1.2;
+  provisional.nutrients[0].lastUpdatedAt = "2026-05-08";
+
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", provisional, 100)],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review");
+  assert.deepEqual(result.nutrients[0].qualityReviewIngredientUseIds, ["food"]);
+  assert.equal(result.nutrients[0].contributions[0].sourceCode, 5);
+  assert.equal(result.nutrients[0].contributions[0].observations, 4);
+  assert.equal(result.nutrients[0].contributions[0].standardError, 1.2);
+  assert.equal(result.nutrients[0].contributions[0].lastUpdatedAt, "2026-05-08");
+});
+
+test("does not treat an assumed-zero nutrient as a verified zero in meal totals", () => {
+  const assumedZero = foodRecord("assumed-zero-food", {
+    sodium: 0,
+    valueType: "assumed_zero",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", assumedZero, 100)],
+    nutrientIds: ["sodium"],
+  });
+
+  assert.equal(result.status, "incomplete");
+  assert.equal(result.nutrients[0].total, null);
+  assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review");
+});
+
+test("rejects an assumed-zero source record if the published value is not zero", () => {
+  const invalid = foodRecord("invalid-assumed-zero", {
+    sodium: 5,
+    valueType: "assumed_zero",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", invalid, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(result.status, "blocked");
+  assert.ok(result.details.some((item) => item.issue === "assumed_zero_source_must_have_zero_value"));
+});
+
+test("blocks industry values with incomplete documentation and survey-only legacy values", () => {
+  for (const valueType of ["industry_unverified", "survey_legacy"]) {
+    const record = foodRecord(`restricted-${valueType}`, {
+      sodium: 20,
+      valueType,
+    });
+    const result = calculateMealNutrients({
+      ingredientUses: [use("food", record, 100)],
+      nutrientIds: ["sodium"],
+    });
+    assert.equal(result.status, "incomplete", valueType);
+    assert.equal(result.nutrients[0].total, null, valueType);
+    assert.equal(result.nutrients[0].issue, "nutrient_source_quality_requires_review", valueType);
+  }
+});
+
+test("retains external-reference provenance while labelling the total", () => {
+  const external = foodRecord("external-reference-food", {
+    sodium: 80,
+    valueType: "external_reference",
+  });
+  const result = calculateMealNutrients({
+    ingredientUses: [use("food", external, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(result.status, "complete");
+  assert.equal(result.nutrients[0].total, 80);
+  assert.equal(result.nutrients[0].quality, "external_reference");
+});
+
+test("labels declared and literature-derived values as estimates", () => {
+  for (const valueType of ["label_declared", "literature_derived", "regulatory_adjusted"]) {
+    const record = foodRecord(`estimated-${valueType}`, {
+      sodium: 45,
+      valueType,
+    });
+    const result = calculateMealNutrients({
+      ingredientUses: [use("food", record, 100)],
+      nutrientIds: ["sodium"],
+    });
+    assert.equal(result.status, "complete", valueType);
+    assert.equal(result.nutrients[0].quality, "derived_or_estimated", valueType);
+  }
+});
+
+
+test("blocks limited-confidence nutrient values and preserves moderate confidence", () => {
+  const limited = foodRecord("limited-food", { sodium: 40, confidenceClass: "limited" });
+  const limitedResult = calculateMealNutrients({
+    ingredientUses: [use("limited", limited, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(limitedResult.status, "incomplete");
+  assert.equal(limitedResult.nutrients[0].total, null);
+  assert.deepEqual(limitedResult.nutrients[0].qualityReviewIngredientUseIds, ["limited"]);
+
+  const moderate = foodRecord("moderate-food", { sodium: 40, confidenceClass: "moderate" });
+  const moderateResult = calculateMealNutrients({
+    ingredientUses: [use("moderate", moderate, 100)],
+    nutrientIds: ["sodium"],
+  });
+  assert.equal(moderateResult.status, "complete");
+  assert.equal(moderateResult.nutrients[0].total, 40);
+  assert.equal(moderateResult.nutrients[0].contributions[0].confidenceClass, "moderate");
 });

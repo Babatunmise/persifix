@@ -3,6 +3,8 @@
  * This module deliberately does not infer ingredients, quantities, lifecycle,
  * nutrition or clinical suitability.
  */
+const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
+
 const text = (value, max) =>
   typeof value === "string" && value.trim().length > 0 && value.length <= max;
 
@@ -61,12 +63,39 @@ export function validateMealDecomposition(value) {
     });
   }
 
+  let ingredients;
+  if (value.ingredients !== undefined) {
+    if (!Array.isArray(value.ingredients) || value.ingredients.length < 1 || value.ingredients.length > 20) {
+      return { ok: false, error: "invalid_ingredients" };
+    }
+    ingredients = [];
+    for (const item of value.ingredients) {
+      if (
+        !item ||
+        typeof item !== "object" ||
+        Array.isArray(item) ||
+        !text(item.name, 120) ||
+        (item.quantity !== undefined && item.quantity !== null && !text(item.quantity, 40)) ||
+        (item.preparationState !== undefined && item.preparationState !== null &&
+          !PREPARATION_STATES.has(item.preparationState))
+      ) {
+        return { ok: false, error: "invalid_ingredient" };
+      }
+      ingredients.push({
+        name: item.name.trim(),
+        quantity: typeof item.quantity === "string" ? item.quantity.trim() : null,
+        ...(typeof item.preparationState === "string" ? { preparationState: item.preparationState } : {}),
+      });
+    }
+  }
+
   return {
     ok: true,
     value: {
       message: value.message.trim(),
       preparations,
       ambiguities,
+      ...(ingredients ? { ingredients } : {}),
     },
   };
 }

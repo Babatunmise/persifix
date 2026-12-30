@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { rankFoodCandidates } from "./food-candidate-ranking.mjs";
+
+const candidates = [
+  { id: "1", canonicalName: "Grains, rice, brown, long-grain, cooked", preparationState: "cooked" },
+  { id: "2", canonicalName: "Babyfood, cereal, rice, dry", preparationState: null },
+  { id: "3", canonicalName: "Meat, chicken, breast, roasted", preparationState: "cooked" },
+  { id: "4", canonicalName: "Peppers, sweet, green, raw", preparationState: "raw" },
+  { id: "5", canonicalName: "Peppers, sweet, green, boiled", preparationState: "cooked" },
+];
+
+test("ranks distinctive multi-token matches", () => {
+  const result = rankFoodCandidates("brown rice cooked", candidates);
+  assert.equal(result.candidates[0].id, "1");
+  assert.equal(result.autoMatched, true);
+});
+test("keeps broad rice unresolved", () => {
+  const result = rankFoodCandidates("rice", candidates);
+  assert.equal(result.autoMatched, false);
+  assert.equal(result.requiresUserConfirmation, true);
+});
+test("auto-resolves a unique single-token direct identity", () => {
+  const result = rankFoodCandidates("thyme", [{ id: "t", canonicalName: "Spices, thyme, dried" }]);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].id, "t");
+});
+test("keeps multiple single-token records unresolved", () => {
+  const result = rankFoodCandidates("garlic", [{ id: "g1", canonicalName: "Garlic, raw" }, { id: "g2", canonicalName: "Garlic, cooked" }]);
+  assert.equal(result.autoMatched, false);
+});
+test("normalises plural egg labels", () => {
+  const result = rankFoodCandidates("eggs", [{ id: "e", canonicalName: "Egg, whole, raw, fresh" }]);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].id, "e");
+});
+test("keeps green pepper unresolved when only preparation is unspecified", () => {
+  const result = rankFoodCandidates("green pepper", candidates);
+  assert.deepEqual(result.candidates.map((item) => item.id).sort(), ["4", "5"]);
+  assert.equal(result.autoMatched, false);
+});
+test("does not propose unrelated candidates", () => {
+  const result = rankFoodCandidates("lentils", candidates);
+  assert.equal(result.status, "not_found");
+  assert.equal(result.candidates.length, 0);
+});
+test("rejects invalid query, candidate list and limit", () => {
+  assert.equal(rankFoodCandidates("", candidates).status, "blocked");
+  assert.equal(rankFoodCandidates("rice", null).status, "blocked");
+  assert.equal(rankFoodCandidates("rice", candidates, 20).status, "blocked");
+});

@@ -1,0 +1,39 @@
+name: Ahuva CNF user-defined portion import
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_import:
+        description: "Type yes only after the founder has explicitly approved the Gate B portion import"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  import-cnf-portions:
+    if: github.ref == 'refs/heads/feature/ahuva-intelligence-experience-v1' && inputs.confirm_import == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out approved implementation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate import adapter tests
+        run: python -m unittest scripts/test_import_cnf_2026_portions.py
+
+      - name: Download, verify and import CNF user-defined portions
+        env:
+          CONFIRM_IMPORT: ${{ inputs.confirm_import }}
+          SUPABASE_URL: ${{ secrets.AHUVA_GATE_B_SUPABASE_URL }}
+        run: python scripts/import_cnf_2026_portions.py --execute

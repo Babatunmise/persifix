@@ -76,3 +76,32 @@ test("rejects empty and oversized manual meal descriptions", () => {
     error: "invalid_description",
   });
 });
+
+
+test("validates natural-language ingredient extraction without inventing quantities", () => {
+  const result = validateMealDecomposition({
+    ...valid,
+    ingredients: [
+      { name: "Long-grain rice", quantity: "2 cups", preparationState: "cooked" },
+      { name: "Chicken", quantity: null, preparationState: null },
+      { name: "Red onions", quantity: "1 large", preparationState: "raw" },
+    ],
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.ingredients, [
+    { name: "Long-grain rice", quantity: "2 cups", preparationState: "cooked" },
+    { name: "Chicken", quantity: null },
+    { name: "Red onions", quantity: "1 large", preparationState: "raw" },
+  ]);
+});
+
+test("rejects invented or invalid ingredient quantities and preparation states", () => {
+  assert.equal(validateMealDecomposition({
+    ...valid,
+    ingredients: [{ name: "Rice", quantity: "", preparationState: null }],
+  }).ok, false);
+  assert.equal(validateMealDecomposition({
+    ...valid,
+    ingredients: [{ name: "Rice", quantity: null, preparationState: "boiled-ish" }],
+  }).ok, false);
+});

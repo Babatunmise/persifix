@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { adaptFoodCompositionRecord, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
+import { adaptCnfNutrientAmount, adaptFoodCompositionRecord, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
 import { calculateMealNutrients } from "./pot-math.mjs";
 
 const source = {
@@ -141,4 +141,21 @@ test("adapted food records flow into Pot Math with source traceability intact", 
   assert.equal(result.nutrients[0].total, 1);
   assert.equal(result.nutrients[0].contributions[0].sourceFoodId, "oats-123");
   assert.equal(result.nutrients[0].contributions[0].sourceFoodName, "Oats, rolled, dry");
+});
+
+
+test("preserves a database confidence class when adapting a CNF nutrient observation", () => {
+  const result = adaptCnfNutrientAmount({
+    Nutrient_Code: 307,
+    Nutrient_Amount: 2,
+    Nutrient_Unit: "mg",
+    Nutrient_Source_Code: 3,
+    Nutrient_Source_Description_EN: "Nutrient analyzed in a Canadian government lab",
+    Observations: 4,
+    STD_Error: 0.2,
+    Nutrient_Last_Updated_Date: "2026-05-08",
+    Confidence_Class: "high",
+  });
+  assert.equal(result.status, "adapted");
+  assert.equal(result.nutrient.confidenceClass, "high");
 });
