@@ -154,7 +154,7 @@ export async function POST(req: NextRequest) {
     try { parsed = JSON.parse(choice.message.content); }
     catch { return jsonError("Ahuva returned an incomplete meal assessment. Please try again.", 502); }
 
-    const validated = validateMealReview(parsed);
+    const validated = validateMealReview(parsed, ingredients);
     if (!validated.ok) return jsonError("Ahuva could not validate the meal assessment. Please try again.", 502);
 
     return Response.json({ status: "ready", ...validated.value }, {
