@@ -44,7 +44,7 @@ function Disclosure() {
     <details className="rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
       <summary className="cursor-pointer font-semibold text-[#315B49]">Review AI data handling</summary>
       <div className="mt-2 space-y-2">
-        <p>A random request-scoped identifier is sent for provider cache and safety isolation; it is not your Sanctos account ID. DeepSeek's privacy and retention terms may involve processing outside your country.</p>
+        <p>A random request-scoped identifier is sent for provider cache and safety isolation; it is not your Sanctos account ID. DeepSeek&apos;s privacy and retention terms may involve processing outside your country.</p>
         <p className="flex flex-wrap gap-x-3 gap-y-1">
           <a href="https://cdn.deepseek.com/policies/en-US/deepseek-open-platform-terms-of-service.html" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline">Open Platform Terms</a>
           <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" target="_blank" rel="noreferrer" className="font-semibold text-[#315B49] underline">Privacy Policy</a>
