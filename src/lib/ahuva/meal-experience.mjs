@@ -56,13 +56,13 @@ export function buildMealExperience({ mealDescription = "", ingredientNames = []
     explanation: "Palm oil contains saturated as well as unsaturated fat. The ingredient list does not tell us how much was used.",
     action: "You do not need to remove it entirely. Consider using a little less, or replacing some of it with an unsaturated oil such as sunflower, canola or olive oil.",
   });
-  if (!hasVegetable) considerations.push({
+  if (roles.length && !hasVegetable) considerations.push({
     id: "vegetables",
     title: "Bring in more vegetables",
     explanation: "No clear vegetable ingredient was identified in the list.",
     action: "Add a vegetable you enjoy, such as pepper, tomatoes, leafy greens or carrots.",
   });
-  if (!hasPulse && !roles.some((role) => role.id === "staple")) considerations.push({
+  if (roles.length && !hasPulse && !roles.some((role) => role.id === "staple")) considerations.push({
     id: "fibre",
     title: "Consider a fibre-rich component",
     explanation: "The listed ingredients do not clearly identify a pulse or whole-grain component.",
