@@ -23,7 +23,11 @@ function textList(value, maxItems, maxLength) {
   return result;
 }
 
-export function validateMealReview(value) {
+function meaningfulTokens(value) {
+  return new Set(String(value).toLocaleLowerCase().normalize("NFKC").match(/[a-z0-9]+/g) ?? []);
+}
+
+export function validateMealReview(value, suppliedIngredients = "") {
   if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, error: "invalid_object" };
   if (!safeText(value.understanding, 900)) return { ok: false, error: "invalid_understanding" };
   if (!Array.isArray(value.ingredients) || value.ingredients.length < 1 || value.ingredients.length > 16) return { ok: false, error: "invalid_ingredients" };
@@ -33,6 +37,12 @@ export function validateMealReview(value) {
     return { name: item.name.trim(), contribution: item.contribution.trim(), heartRelevance: item.heartRelevance.trim() };
   });
   if (ingredients.some((item) => !item)) return { ok: false, error: "invalid_ingredient" };
+  if (suppliedIngredients) {
+    const suppliedTokens = meaningfulTokens(suppliedIngredients);
+    if (ingredients.some((item) =>
+      ![...meaningfulTokens(item.name)].some((token) => token.length > 2 && suppliedTokens.has(token))
+    )) return { ok: false, error: "ingredient_not_in_user_input" };
+  }
 
   const strengths = textList(value.strengths, 4, 500);
   const considerations = textList(value.considerations, 4, 600);
