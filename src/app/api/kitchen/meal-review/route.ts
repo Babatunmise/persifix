@@ -81,10 +81,15 @@ export async function POST(req: NextRequest) {
     return jsonError("Send only the meal and ingredient details. Do not include personal, medical, allergy or medication details.", 400);
   }
   if (clarifications.length > 6 || clarifications.some((item) =>
-    !isRecord(item) || !safeString(item.question, 240) || !safeString(item.answer, 120)
+    !isRecord(item) || !safeString(item.question, 240) || !safeString(item.answer, 120) ||
+    containsSensitiveCookingContext(item.question) || containsSensitiveCookingContext(item.answer)
   )) {
-    return jsonError("The clarification details could not be validated.", 400);
+    return jsonError("The clarification details could not be validated. Do not include personal, medical, allergy or medication details.", 400);
   }
+  const safeClarifications = clarifications.map((item) => ({
+    question: redactDirectIdentifiers(item.question.trim()),
+    answer: redactDirectIdentifiers(item.answer.trim()),
+  }));
 
   if (!isAhuvaMealUnderstandingEnabled(process.env)) {
     return jsonError("Ahuva's meal intelligence is not enabled in this Preview environment yet.", 503);
@@ -95,8 +100,8 @@ export async function POST(req: NextRequest) {
   const context = [
     `Meal: ${meal}`,
     `Ingredients: ${ingredients}`,
-    clarifications.length
-      ? `User clarification answers:\n${clarifications.map((item) => `- ${item.question}: ${item.answer}`).join("\n")}`
+    safeClarifications.length
+      ? `User clarification answers:\n${safeClarifications.map((item) => `- ${item.question}: ${item.answer}`).join("\n")}`
       : "",
   ].filter(Boolean).join("\n\n");
 
@@ -106,7 +111,8 @@ export async function POST(req: NextRequest) {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: "deepseek-flash",
-        thinking: { type: "disabled" },
+        thinking: { type: "enabled" },
+        reasoning_effort: "high",
         user_id: randomUUID(),
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
