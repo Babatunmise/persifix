@@ -11,13 +11,23 @@ const valid = {
 };
 
 test("accepts a coherent whole-meal review", () => {
-  assert.equal(validateMealReview(valid).ok, true);
+  assert.equal(validateMealReview(valid, "rice, beans, pepper, eggs and palm oil").ok, true);
 });
 
 test("rejects unsupported numeric nutrient claims", () => {
   const value = structuredClone(valid);
   value.overall.summary = "This meal contains 900 mg sodium.";
   assert.equal(validateMealReview(value).ok, false);
+});
+
+test("rejects ingredients that were not supplied by the user", () => {
+  const value = structuredClone(valid);
+  value.ingredients[0].name = "Avocado";
+  assert.equal(validateMealReview(value, "rice, beans, palm oil and eggs").ok, false);
+});
+
+test("accepts ingredient groups grounded in the supplied list", () => {
+  assert.equal(validateMealReview(valid, "rice, beans, pepper, eggs and palm oil").ok, true);
 });
 
 test("rejects missing ingredient explanations", () => {
