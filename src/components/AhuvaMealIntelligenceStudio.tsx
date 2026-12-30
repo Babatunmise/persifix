@@ -154,7 +154,7 @@ function DataDisclosure() {
   return (
     <div className="mt-4 space-y-2">
       <p className="text-xs leading-5 text-[#68796E]">
-        Ahuva sends your meal description and the ingredients you enter in this session to DeepSeek for language understanding. DeepSeek&apos;s downstream data location and retention details are not fully specified. Do not include personal, medical, allergy, medication or other sensitive health details. AI output can be inaccurate.
+        Ahuva sends your meal description, the ingredients you enter and your answers to ingredient clarifications in this session to DeepSeek for language understanding. DeepSeek&apos;s downstream data location and retention details are not fully specified. Do not include personal, medical, allergy, medication or other sensitive health details. AI output can be inaccurate.
       </p>
       <details className="rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
         <summary className="cursor-pointer font-semibold text-[#315B49]">Review AI data handling</summary>
@@ -545,7 +545,7 @@ export default function AhuvaMealIntelligenceStudio() {
             <div className="rounded-2xl bg-[#F6F9F4] p-4">
               <label className="flex items-start gap-3 text-sm leading-6 text-[#40584A]">
                 <input type="checkbox" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#315B49]" />
-                <span>I agree to send my meal description and the ingredient list I enter in this session to DeepSeek so Ahuva can understand the meal and identify only material ambiguities.</span>
+                <span>I agree to send my meal description, ingredient list and any answers to ingredient clarifications in this session to DeepSeek so Ahuva can understand the meal and resolve only material ambiguities.</span>
               </label>
               <DataDisclosure />
             </div>
