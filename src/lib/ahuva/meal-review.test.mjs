@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateMealReview } from "./meal-review.mjs";
+
+const valid = {
+  understanding: "Rice and beans form the base, with pepper stew and eggs adding flavour and protein.",
+  ingredients: [{ name: "Beans", contribution: "Adds plant protein and fibre.", heartRelevance: "Fibre supports a heart-supportive eating pattern." }],
+  strengths: [{ title: "Beans add fibre", explanation: "They contribute plant protein and fibre alongside the rice." }],
+  considerations: [{ title: "Seasoning", whyItMatters: "Stock cubes can contribute sodium.", optionalAdjustment: "Use less stock cube if the flavour remains satisfying.", reason: "This can reduce sodium added during cooking." }],
+  overall: { verdict: "Mixed picture", summary: "The meal combines a useful rice-and-beans base with egg protein; seasoning and cooking fat are the main details to consider.", confidenceNote: "Without amounts, Ahuva cannot estimate the meal's nutrient totals." },
+};
+
+test("accepts a coherent whole-meal review", () => {
+  assert.equal(validateMealReview(valid).ok, true);
+});
+
+test("rejects unsupported numeric nutrient claims", () => {
+  const value = structuredClone(valid);
+  value.overall.summary = "This meal contains 900 mg sodium.";
+  assert.equal(validateMealReview(value).ok, false);
+});
+
+test("rejects missing ingredient explanations", () => {
+  const value = structuredClone(valid);
+  value.ingredients[0].heartRelevance = "";
+  assert.equal(validateMealReview(value).ok, false);
+});
+
+test("rejects unsupported verdict labels", () => {
+  const value = structuredClone(valid);
+  value.overall.verdict = "Excellent 98/100";
+  assert.equal(validateMealReview(value).ok, false);
+});
