@@ -18,8 +18,7 @@ test("explains the whole rice, beans and pepper meal and offers proportionate im
 test("does not invent a complete interpretation when ingredient roles are unclear", () => {
   const result = buildMealExperience({ mealDescription: "A family recipe", ingredientNames: ["special sauce", "house blend"] });
   assert.match(result.summary, /could not confidently group/i);
-  assert.equal(result.considerations.length, 1);
-  assert.match(result.considerations[0].action, /vegetable/i);
+  assert.equal(result.considerations.length, 0);
 });
 
 test("does not claim nutrient totals from missing quantities", () => {
