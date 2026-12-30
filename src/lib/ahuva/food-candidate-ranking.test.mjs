@@ -36,7 +36,7 @@ test("normalises plural egg labels", () => {
 });
 test("keeps green pepper unresolved when only preparation is unspecified", () => {
   const result = rankFoodCandidates("green pepper", candidates);
-  assert.equal(result.candidates[0].id, "4");
+  assert.deepEqual(result.candidates.map((item) => item.id).sort(), ["4", "5"]);
   assert.equal(result.autoMatched, false);
 });
 test("does not propose unrelated candidates", () => {
