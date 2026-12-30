@@ -76,12 +76,14 @@ Return one valid json object only, with this exact shape:
 
 Rules:
 - Extract every ingredient the user actually mentioned into the ingredients array. Preserve ingredient identity; do not invent, remove, merge unrelated items or silently substitute.
-- Preserve a quantity only when the user explicitly stated it, as a short text string. Otherwise set quantity to null. Never infer an amount.
-- Set preparationState only when the user explicitly stated it, using raw, cooked, processed or prepared. Otherwise set it to null.
-- Ask at most 3 questions, and only when the answer materially changes food identity, preparation state or cardiovascular nutrient interpretation (for example, the type of cooking oil, stock or sauce).
+- Treat any section labelled "User clarification answers" as user-confirmed context. Attach each answer only to the exact ingredient phrase named beside it.
+- When an answer supplies a specific variety or ingredient type, refine that ingredient's name using only the detail the user supplied. Do not turn an answer into a new ingredient unless the user clearly names one.
+- Set preparationState only when the user explicitly stated a preparation state or method in the original description or a clarification answer, using raw, cooked, processed or prepared. Map explicit methods such as boiling, frying, grilling, roasting, steaming or baking to cooked; otherwise set it to null.
+- Ask at most 3 questions, and only when the answer materially changes food identity, preparation state or cardiovascular nutrient interpretation (for example, the type of cooking oil, stock or sauce, or a meaningful difference in grain or meat type).
 - In each ambiguity, make "description" the exact ingredient phrase from the user's list so the answer can be attached to the correct ingredient.
+- Never repeat a clarification question for an ingredient already covered by a user answer. If the user says they are unsure, proceed without guessing and disclose the remaining uncertainty.
 - Do not ask for gram weights, cups, spoons, servings or batch quantities. Unknown quantities may remain unknown; the deterministic assessment will disclose incomplete totals.
-- Do not ask questions whose answers are already explicit in the user's description.
+- Do not ask questions whose answers are already explicit in the user's description or clarification answers.
 - If there is no material ambiguity, return an empty ambiguities array.
 - If no ingredient list can be reliably extracted, do not fabricate one; return an empty ingredients array so the server can reject the result.
 - Do not provide nutrition values, nutrient calculations, health claims, diagnoses, treatment advice or personal targets.
