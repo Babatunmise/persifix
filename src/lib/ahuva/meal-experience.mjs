@@ -25,6 +25,7 @@ function uniqueById(items) {
 /**
  * Builds a qualitative meal-level explanation from the user's ingredient names.
  * This is general food knowledge, not a verified composition calculation.
+ * @param {{ mealDescription?: string, ingredientNames?: string[] }} input
  */
 export function buildMealExperience({ mealDescription = "", ingredientNames = [] }) {
   const names = ingredientNames
