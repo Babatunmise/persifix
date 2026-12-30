@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildIngredientClarificationContext } from "@/lib/ahuva/clarification-context.mjs";
+import { buildMealExperience } from "@/lib/ahuva/meal-experience.mjs";
 
 type Stage = "meal" | "ingredients" | "clarify" | "panel";
 type Preparation = { name: string; confidence: "high" | "medium" | "low" };
@@ -475,6 +476,8 @@ export default function AhuvaMealIntelligenceStudio() {
     }
   }
 
+  const mealExperience = useMemo(() => buildMealExperience({ mealDescription: meal, ingredientNames: ingredientRows.map((item) => item.name) }), [meal, ingredientRows]);
+
   const visibleLimitations = assessment?.evidence?.limitations.filter((item) =>
     !["ingredient_quantity_unknown", "meal_nutrient_calculation_blocked", "nutrient_total_incomplete"].includes(item.code),
   ) ?? [];
@@ -672,6 +675,44 @@ export default function AhuvaMealIntelligenceStudio() {
 
           {assessment ? (
             <div className="space-y-5">
+              <section className="rounded-[28px] border border-[#DCE8DA] bg-[#F8FBF6] p-5 sm:p-7">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Understand this meal</p>
+                <h3 className="mt-1 text-xl font-semibold text-[#20372C]">How the ingredients work together</h3>
+                <p className="mt-3 text-sm leading-6 text-[#52665A]">{mealExperience.summary}</p>
+                {mealExperience.roles.length ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {mealExperience.roles.map((role) => (
+                      <div key={role.id} className="rounded-xl bg-white p-3">
+                        <p className="text-sm font-semibold text-[#315B49]">{role.title}</p>
+                        <p className="mt-1 text-xs leading-5 text-[#617569]">{role.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {mealExperience.strengths.length ? (
+                  <div className="mt-5">
+                    <h4 className="text-sm font-semibold text-[#315B49]">What is already working</h4>
+                    <ul className="mt-2 space-y-2 text-sm leading-6 text-[#52665A]">
+                      {mealExperience.strengths.map((item) => <li key={item}>• {item}</li>)}
+                    </ul>
+                  </div>
+                ) : null}
+                {mealExperience.considerations.length ? (
+                  <div className="mt-5">
+                    <h4 className="text-sm font-semibold text-[#315B49]">What matters for your heart — and what you could change</h4>
+                    <div className="mt-3 space-y-3">
+                      {mealExperience.considerations.map((item) => (
+                        <article key={item.id} className="rounded-2xl border border-[#E5ECE2] bg-white p-4">
+                          <h5 className="text-sm font-semibold text-[#2B4536]">{item.title}</h5>
+                          <p className="mt-2 text-sm leading-6 text-[#52665A]">{item.explanation}</p>
+                          <p className="mt-2 text-sm leading-6 text-[#315B49]"><span className="font-semibold">A practical option:</span> {item.action}</p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                <p className="mt-5 border-t border-[#E5ECE2] pt-3 text-[11px] leading-5 text-[#7B887F]">{mealExperience.evidenceLabel} {mealExperience.limitations.join(" ")}</p>
+              </section>
               {assessment.evidence ? (
                 <>
                   <div className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
