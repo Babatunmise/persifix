@@ -55,7 +55,11 @@ type ObservationRow = {
 
 function searchTokens(query: { name: string }) {
   const tokens = query.name.normalize("NFKC").toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
-  return [...new Set(tokens.filter((token) => !STOP_WORDS.has(token)))].slice(0, 12);
+  const normalized = tokens.map((token) =>
+    token.length > 3 && token.endsWith("ies") ? token.slice(0, -3) + "y" :
+    token.length > 3 && token.endsWith("s") && !token.endsWith("ss") && !token.endsWith("us") ? token.slice(0, -1) : token
+  );
+  return [...new Set(normalized.filter((token) => !STOP_WORDS.has(token)))].slice(0, 12);
 }
 
 export async function POST(req: NextRequest) {
