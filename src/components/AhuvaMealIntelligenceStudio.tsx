@@ -2,11 +2,13 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
+import { buildIngredientClarificationContext } from "@/lib/ahuva/clarification-context.mjs";
 
 type Stage = "meal" | "ingredients" | "clarify" | "panel";
 type Preparation = { name: string; confidence: "high" | "medium" | "low" };
 type ParsedIngredient = { name: string; preparationState?: string };
 type Ambiguity = { description: string; question: string; options: string[] };
+type ClarificationAnswer = { description: string; question: string; answer: string };
 type FoodCandidate = {
   id: string;
   canonicalName: string;
@@ -186,6 +188,7 @@ export default function AhuvaMealIntelligenceStudio() {
   const [initialAmbiguities, setInitialAmbiguities] = useState<Ambiguity[]>([]);
   const [clarifications, setClarifications] = useState<Ambiguity[]>([]);
   const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [clarificationHistory, setClarificationHistory] = useState<ClarificationAnswer[]>([]);
   const [aiConsent, setAiConsent] = useState(false);
   const [aiConsentGranted, setAiConsentGranted] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
@@ -334,6 +337,7 @@ export default function AhuvaMealIntelligenceStudio() {
       setMealMessage(result.message);
       const nextClarifications = Array.isArray(result.ambiguities) ? result.ambiguities : [];
       setClarifications(nextClarifications);
+      setClarificationHistory([]);
       setAnswers({});
       if (nextClarifications.length) {
         setStage("clarify");
@@ -353,20 +357,89 @@ export default function AhuvaMealIntelligenceStudio() {
       setError("Answer the clarification questions so Ahuva can continue.");
       return;
     }
-    const resolvedIngredients = ingredientNames.map((ingredient) => {
-      const matchingAnswers = clarifications.flatMap((item, index) => {
-        const description = item.description.toLocaleLowerCase();
-        const currentName = ingredient.name.toLocaleLowerCase();
-        return answers[index] !== "I'm not sure" &&
-          (currentName.includes(description) || description.includes(currentName))
-          ? [answers[index]]
-          : [];
-      });
-      return matchingAnswers.length
-        ? { ...ingredient, name: `${ingredient.name} ${matchingAnswers.join(" ")}` }
-        : ingredient;
+
+    const answeredThisRound = clarifications.map((item, index) => ({
+      description: item.description,
+      question: item.question,
+      answer: answers[index],
+    }));
+    const nextHistory = [...clarificationHistory, ...answeredThisRound];
+    const description = buildIngredientClarificationContext({
+      meal,
+      preparations,
+      ingredientDraft,
+      history: nextHistory,
     });
-    await searchIngredients(resolvedIngredients);
+
+    setAiLoading(true);
+    setError("");
+    try {
+      const token = await getAccessToken();
+      const result = await postJson<{
+        status: string;
+        message: string;
+        preparations: Preparation[];
+        ingredients: ParsedIngredient[];
+        ambiguities?: Ambiguity[];
+      }>("/api/kitchen/understand", token, {
+        stage: "ingredients",
+        description,
+        consent: true,
+      });
+
+      if (
+        result.status !== "ready" ||
+        !Array.isArray(result.preparations) ||
+        result.preparations.length < 1 ||
+        result.preparations.length > 8 ||
+        !Array.isArray(result.ingredients) ||
+        result.ingredients.length < 1 ||
+        result.ingredients.length > 20
+      ) {
+        throw new Error("Ahuva could not apply those details to the meal. Please review the ingredient list and try again.");
+      }
+
+      const userText = description.toLocaleLowerCase();
+      const preparationTerms: Record<string, string[]> = {
+        raw: ["raw", "uncooked"],
+        cooked: ["cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked", "simmered"],
+        processed: ["processed", "canned", "dried", "fermented", "smoked"],
+        prepared: ["prepared", "seasoned", "marinated"],
+      };
+      const parsedIngredients = result.ingredients.map((item) => {
+        const preparationState = item.preparationState &&
+          (preparationTerms[item.preparationState] ?? []).some((term) => userText.includes(term))
+          ? item.preparationState
+          : undefined;
+        return {
+          name: item.name,
+          ...(preparationState ? { preparationState } : {}),
+        };
+      });
+
+      setClarificationHistory(nextHistory);
+      setIngredientNames(parsedIngredients);
+      setPreparations(result.preparations);
+      setMealMessage(result.message);
+
+      const answeredDescriptions = new Set(nextHistory.map((item) => item.description.trim().toLocaleLowerCase()));
+      const nextClarifications = (Array.isArray(result.ambiguities) ? result.ambiguities : [])
+        .filter((item) => !answeredDescriptions.has(item.description.trim().toLocaleLowerCase()));
+
+      if (nextClarifications.length) {
+        setClarifications(nextClarifications);
+        setAnswers({});
+        setStage("clarify");
+      } else {
+        setClarifications([]);
+        setAnswers({});
+        await searchIngredients(parsedIngredients);
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Ahuva could not apply the clarification answers.");
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   async function buildMealIntelligence() {
@@ -416,6 +489,7 @@ export default function AhuvaMealIntelligenceStudio() {
     setInitialAmbiguities([]);
     setClarifications([]);
     setAnswers({});
+    setClarificationHistory([]);
     setAiConsent(false);
     setAiConsentGranted(false);
     setIngredientRows([]);
