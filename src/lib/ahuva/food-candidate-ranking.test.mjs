@@ -7,6 +7,7 @@ const candidates = [
   { id: "2", canonicalName: "Babyfood, cereal, rice, dry", preparationState: null },
   { id: "3", canonicalName: "Meat, chicken, breast, roasted", preparationState: "cooked" },
   { id: "4", canonicalName: "Peppers, sweet, green, raw", preparationState: "raw" },
+  { id: "5", canonicalName: "Peppers, sweet, green, boiled", preparationState: "cooked" },
 ];
 
 test("ranks distinctive multi-token matches", () => {
