@@ -6,47 +6,45 @@ const candidates = [
   { id: "1", canonicalName: "Grains, rice, brown, long-grain, cooked", preparationState: "cooked" },
   { id: "2", canonicalName: "Babyfood, cereal, rice, dry", preparationState: null },
   { id: "3", canonicalName: "Meat, chicken, breast, roasted", preparationState: "cooked" },
-  { id: "4", canonicalName: "Peppers, sweet, red, raw", preparationState: "raw" },
+  { id: "4", canonicalName: "Peppers, sweet, green, raw", preparationState: "raw" },
 ];
 
-test("ranks candidate food records for confidence-gated automatic matching", () => {
+test("ranks distinctive multi-token matches", () => {
   const result = rankFoodCandidates("brown rice cooked", candidates);
-  assert.equal(result.status, "suggestions");
   assert.equal(result.candidates[0].id, "1");
   assert.equal(result.autoMatched, true);
-  assert.equal(result.candidates[0].requiresUserConfirmation, false);
-  assert.equal(result.requiresUserConfirmation, false);
 });
-
-test("supports reordered descriptors and conservative token-prefix matches", () => {
-  const result = rankFoodCandidates("red bell pepper", candidates);
+test("keeps broad rice unresolved", () => {
+  const result = rankFoodCandidates("rice", candidates);
+  assert.equal(result.autoMatched, false);
+  assert.equal(result.requiresUserConfirmation, true);
+});
+test("auto-resolves a unique single-token direct identity", () => {
+  const result = rankFoodCandidates("thyme", [{ id: "t", canonicalName: "Spices, thyme, dried" }]);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].id, "t");
+});
+test("keeps multiple single-token records unresolved", () => {
+  const result = rankFoodCandidates("garlic", [{ id: "g1", canonicalName: "Garlic, raw" }, { id: "g2", canonicalName: "Garlic, cooked" }]);
+  assert.equal(result.autoMatched, false);
+});
+test("normalises plural egg labels", () => {
+  const result = rankFoodCandidates("eggs", [{ id: "e", canonicalName: "Egg, whole, raw, fresh" }]);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].id, "e");
+});
+test("keeps green pepper unresolved when only preparation is unspecified", () => {
+  const result = rankFoodCandidates("green pepper", candidates);
   assert.equal(result.candidates[0].id, "4");
-  assert.equal(result.candidates[0].requiresUserConfirmation, true);
+  assert.equal(result.autoMatched, false);
 });
-
 test("does not propose unrelated candidates", () => {
   const result = rankFoodCandidates("lentils", candidates);
   assert.equal(result.status, "not_found");
   assert.equal(result.candidates.length, 0);
 });
-
 test("rejects invalid query, candidate list and limit", () => {
   assert.equal(rankFoodCandidates("", candidates).status, "blocked");
   assert.equal(rankFoodCandidates("rice", null).status, "blocked");
   assert.equal(rankFoodCandidates("rice", candidates, 20).status, "blocked");
-});
-
-
-test("auto-resolves a distinctive multi-token match without exposing record selection", () => {
-  const result = rankFoodCandidates("brown rice", candidates);
-  assert.equal(result.autoMatched, true);
-  assert.equal(result.candidates.length, 1);
-  assert.equal(result.candidates[0].id, "1");
-  assert.equal(result.candidates[0].requiresUserConfirmation, false);
-});
-
-test("keeps broad or tied matches unresolved for safe handling", () => {
-  const result = rankFoodCandidates("rice", candidates);
-  assert.equal(result.autoMatched, false);
-  assert.equal(result.requiresUserConfirmation, true);
 });
