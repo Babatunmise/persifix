@@ -58,3 +58,5 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
           NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED: "false"
         run: npm run build
+
+# Validate the current experience-led V2 Kitchen Studio implementation.
