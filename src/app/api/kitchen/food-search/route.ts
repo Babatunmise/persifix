@@ -53,15 +53,9 @@ type ObservationRow = {
   confidence_class: string | null;
 };
 
-function searchTokens(queries: Array<{ name: string }>) {
-  const values = new Set<string>();
-  for (const query of queries) {
-    const tokens = query.name.normalize("NFKC").toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
-    for (const token of tokens) {
-      if (!STOP_WORDS.has(token)) values.add(token.replace(/[^\p{L}\p{N}]/gu, ""));
-    }
-  }
-  return [...values].filter(Boolean).slice(0, 60);
+function searchTokens(query: { name: string }) {
+  const tokens = query.name.normalize("NFKC").toLocaleLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
+  return [...new Set(tokens.filter((token) => !STOP_WORDS.has(token)))].slice(0, 12);
 }
 
 export async function POST(req: NextRequest) {
@@ -97,20 +91,32 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const tokens = searchTokens(queries);
-  if (!tokens.length) return jsonError("Enter ingredient names using words or food names.", 400);
+  if (!queries.some((query) => searchTokens(query).length)) {
+    return jsonError("Enter ingredient names using words or food names.", 400);
+  }
 
-  const filters = tokens.map((token) => "canonical_name.ilike.%" + token + "%").join(",");
-  const { data: foods, error: foodError } = await auth.supabase
-    .from("ahuva_foods")
-    .select("id,canonical_name,preparation_state,source_id,source_record_id,record_status,region_code")
-    .eq("record_status", "verified")
-    .not("preparation_state", "is", null)
-    .or(filters)
-    .limit(250);
+  // Retrieve records per ingredient, requiring every meaningful query token.
+  // A single OR search across all ingredients lets common words such as "oil"
+  // consume the global row limit and hide otherwise valid matches.
+  const foodSearches = await Promise.all(queries.map(async (query) => {
+    const tokens = searchTokens(query);
+    if (!tokens.length) return { data: [], error: null };
+    let request = auth.supabase
+      .from("ahuva_foods")
+      .select("id,canonical_name,preparation_state,source_id,source_record_id,record_status,region_code")
+      .eq("record_status", "verified")
+      .not("preparation_state", "is", null);
+    for (const token of tokens) request = request.ilike("canonical_name", "%" + token + "%");
+    return request.limit(250);
+  }));
 
-  if (foodError) return jsonError("Verified food search is temporarily unavailable.", 503);
-  if (!foods?.length) {
+  if (foodSearches.some((result) => result.error)) {
+    return jsonError("Verified food search is temporarily unavailable.", 503);
+  }
+  const foodRows = [...new Map(
+    foodSearches.flatMap((result) => (result.data ?? []) as FoodRow[]).map((food) => [food.id, food]),
+  ).values()];
+  if (!foodRows.length) {
     return Response.json({
       results: queries.map((query) => ({
         ingredientId: query.id,
@@ -121,7 +127,6 @@ export async function POST(req: NextRequest) {
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  const foodRows = (foods ?? []) as FoodRow[];
   const sourceIds = [...new Set(foodRows.map((food) => food.source_id).filter((id): id is string => typeof id === "string"))];
   if (!sourceIds.length) return jsonError("Approved food sources are temporarily unavailable.", 503);
 
