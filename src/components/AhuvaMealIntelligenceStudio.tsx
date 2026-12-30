@@ -476,7 +476,7 @@ export default function AhuvaMealIntelligenceStudio() {
     }
   }
 
-  const mealExperience = useMemo(() => buildMealExperience({ mealDescription: meal, ingredientNames: ingredientRows.map((item) => item.name) }), [meal, ingredientRows]);
+  const mealExperience = useMemo(() => buildMealExperience({ mealDescription: meal, ingredientNames: ingredientNames.map((item) => item.name) }), [meal, ingredientNames]);
 
   const visibleLimitations = assessment?.evidence?.limitations.filter((item) =>
     !["ingredient_quantity_unknown", "meal_nutrient_calculation_blocked", "nutrient_total_incomplete"].includes(item.code),
