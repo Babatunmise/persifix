@@ -1,11 +1,11 @@
 import BottomNav from "@/components/BottomNav";
-import AhuvaKitchen from "@/components/AhuvaKitchen";
+import AhuvaMealIntelligenceStudio from "@/components/AhuvaMealIntelligenceStudio";
 import KitchenRouteGuard from "@/components/KitchenRouteGuard";
 
 export default function KitchenCookingPage() {
   return (
     <KitchenRouteGuard>
-      <AhuvaKitchen />
+      <AhuvaMealIntelligenceStudio />
       <BottomNav />
     </KitchenRouteGuard>
   );
