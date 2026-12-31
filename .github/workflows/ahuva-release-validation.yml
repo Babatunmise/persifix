@@ -238,6 +238,11 @@ jobs:
           src/app/api/kitchen/meal-intelligence/route.ts
           src/app/api/kitchen/meal-review/route.ts
           src/app/api/kitchen/understand/route.ts
+          src/app/api/payments/paystack/initialize/route.ts
+          src/app/api/payments/paystack/webhook/route.ts
+          src/app/api/payments/paystack/verify/route.ts
+          src/app/subscribe/page.tsx
+          src/app/subscribe/complete/page.tsx
           src/lib/ahuva
       - name: Type-check
         run: npx tsc --noEmit
@@ -288,7 +293,9 @@ jobs:
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
           CREATE SCHEMA auth;
-          CREATE TABLE auth.users (id uuid PRIMARY KEY);
+          CREATE SCHEMA extensions;
+          CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+          CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, email_confirmed_at timestamptz);
           CREATE OR REPLACE FUNCTION auth.uid()
           RETURNS uuid LANGUAGE sql STABLE
           AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -302,8 +309,8 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231200000_ahuva_assessment_history_and_trials.sql
-          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231210000_ahuva_three_free_assessments.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171858_ahuva_assessment_history_and_trials.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171909_ahuva_three_free_assessments.sql
       - name: Verify three free assessments, subscription gate and row-level security
         env:
           PGPASSWORD: postgres
@@ -311,7 +318,13 @@ jobs:
       - name: Apply Ahuva food-composition catalogue migration
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231220000_ahuva_food_composition_catalogue.sql
+        run: |
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171914_ahuva_food_composition_catalogue.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172542_ahuva_paystack_checkout_security.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172550_ahuva_paystack_event_functions.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172612_ahuva_paystack_secret_hashing.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172704_ahuva_paystack_rate_limit.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172843_ahuva_paystack_rpc_secret_hash.sql
       - name: Verify food-composition catalogue permissions and source manifests
         env:
           PGPASSWORD: postgres
