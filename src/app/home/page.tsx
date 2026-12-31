@@ -91,7 +91,7 @@ export default function HomePage() {
 
       <section className="mt-8">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[#244737]">Meals you've explored</h2>
+          <h2 className="text-lg font-semibold text-[#244737]">Meals you&apos;ve explored</h2>
           <span className="text-xs text-[#87968B]">{assessments.length} total</span>
         </div>
 
