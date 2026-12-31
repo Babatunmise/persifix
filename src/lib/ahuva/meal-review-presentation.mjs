@@ -62,6 +62,7 @@ export function buildMealReviewPresentation(review) {
 const NUTRIENT_LABELS = new Map([
   ["protein", "Protein"],
   ["total_fat", "Total fat"],
+  ["carbohydrate", "Carbohydrate"],
   ["energy", "Energy"],
   ["dietary_fibre", "Dietary fibre"],
   ["potassium", "Potassium"],
@@ -95,7 +96,7 @@ export function attachIngredientReferenceEvidence(presentation, evidence, insigh
       .filter((item) =>
         NUTRIENT_LABELS.has(item.nutrientId) &&
         Number.isFinite(item.valuePer100gEdible) &&
-        ["high", "moderate"].includes(item.confidenceClass) &&
+        ["high", "moderate", "unrated"].includes(item.confidenceClass) &&
         !EXCLUDED_VALUE_TYPES.has(item.valueType)
       )
       .map((item) => ({
@@ -105,7 +106,7 @@ export function attachIngredientReferenceEvidence(presentation, evidence, insigh
         unit: item.unit,
         basis: "per 100 g edible portion",
         source: sourceLabel,
-        confidence: item.confidenceClass,
+        confidence: item.confidenceClass === "unrated" ? "not rated" : item.confidenceClass,
       }));
     return { ...card, referenceValues };
   });
@@ -139,11 +140,13 @@ export function attachIngredientReferenceEvidence(presentation, evidence, insigh
         ],
         compositionGroups: [
           { id: "energy", label: "Energy", references: nutrientReferences.filter((item) => item.nutrientId === "energy").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "energy") },
+          { id: "carbohydrate", label: "Carbohydrate", references: nutrientReferences.filter((item) => item.nutrientId === "carbohydrate").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "carbohydrate") },
           { id: "protein", label: "Protein", references: nutrientReferences.filter((item) => item.nutrientId === "protein").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "protein") },
           { id: "total_fat", label: "Total fat", references: nutrientReferences.filter((item) => item.nutrientId === "total_fat").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "total_fat") },
           { id: "dietary_fibre", label: "Fibre", references: nutrientReferences.filter((item) => item.nutrientId === "dietary_fibre").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "dietary_fibre") },
         ],
         unavailableNutrients: [
+          ...(!nutrientReferences.some((item) => item.nutrientId === "carbohydrate") ? ["Carbohydrate"] : []),
           ...(!nutrientReferences.some((item) => item.nutrientId === "carbohydrate") ? ["Carbohydrate"] : []),
           ...(!nutrientReferences.some((item) => item.nutrientId === "protein") ? ["Protein"] : []),
           ...(!nutrientReferences.some((item) => item.nutrientId === "total_fat") ? ["Total fat"] : []),
