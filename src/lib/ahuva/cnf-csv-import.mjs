@@ -210,7 +210,7 @@ export function prepareCnf2026Import({
       sourceFoodName: key(food.Food_Description_EN),
       sourceLanguage: "en",
       ...(foodSource?.Food_Source_Description_EN
-        ? { sourceRegion: key(foodSource.Food_Source_Description_EN) }
+        ? { sourceFoodSourceDescription: key(foodSource.Food_Source_Description_EN) }
         : {}),
       foodIdentity: identity,
       preparationState,
