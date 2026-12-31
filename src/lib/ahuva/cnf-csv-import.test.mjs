@@ -95,7 +95,7 @@ test("prepares only explicitly verified CNF food mappings and preserves original
   assert.equal(result.records[0].foodName, "White rice");
   assert.equal(result.records[0].sourceFoodId, "1001");
   assert.equal(result.records[0].sourceFoodName, "Rice, white, long-grain, cooked");
-  assert.equal(result.records[0].sourceRegion, "Canadian food source");
+  assert.equal(result.records[0].sourceFoodSourceDescription, "Canadian food source");
   assert.equal(result.records[0].preparationState, "cooked");
   assert.deepEqual(
     result.records[0].nutrients.map(({ nutrientId, value, unit, basis }) => ({
