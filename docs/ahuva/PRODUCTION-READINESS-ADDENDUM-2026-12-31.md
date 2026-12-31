@@ -54,13 +54,13 @@ The canonical-domain redirect has not been corrected. No Vercel domain settings,
 
 ## 5. Current decision state
 
-- **Completed:** release candidate code validation; food-composition catalogue schema; CNF 2026 CSV import-preparation module; isolated SQL/RLS tests; source/licence research.
-- **Active:** obtaining and reviewing source datasets, preparing explicit ingredient mappings, then staging-only import and live food-search verification.
+- **Completed:** branch-only catalogue schema; official CNF archive inspection and checksum; 27 exact food-code/description/preparation mappings; actual CNF staging import of 27 foods and 189 nutrient observations; zero rejected nutrient rows; isolated PostgreSQL RLS verification; application and HEP-002 CI.
+- **Active:** controlled integration of the source-aware catalogue with the Ahuva food-search route, followed by end-to-end tests in a non-Production environment.
 - **Not approved:** merge, Production deployment, Production migrations/configuration, domain correction, Production AI activation, or payment activation.
 
 The Production and domain findings in sections 2–4 are from the preceding read-only audit. This continuation did not change or reconfigure those services. Preserve the draft PR and keep `getsanctos.com` as the only intended public release destination.
 
-## 6. Food-composition foundation added on the release branch
+## 6. Food-composition foundation and actual staging import
 
 ### Catalogue schema
 
@@ -70,41 +70,60 @@ Migration `supabase/migrations/20261231220000_ahuva_food_composition_catalogue.s
 - `ahuva_nutrients`
 - `ahuva_food_nutrition`
 
-The migration records licence, attribution, jurisdiction, version and permissions; enforces explicit preparation states and source-record consistency; and applies read-only authenticated RLS policies. Anonymous reads and direct client writes are denied.
+The migration records licence, attribution, jurisdiction, version and permissions; enforces explicit preparation states and source-record consistency; preserves original food-source descriptions and original nutrient unit labels; and applies read-only authenticated RLS policies. Anonymous reads and direct client writes are denied.
 
-It registers USDA FoodData Central Foundation Foods 2026-10 (CC0 1.0) and Health Canada's CNF 2026 (commercial use permitted with attribution; nutrient values must not be modified). Both source manifests remain `import_status='pending'`. Seven nutrient definitions are seeded for the current launch search contract. No food or nutrient observations are seeded.
+It registers USDA FoodData Central Foundation Foods 2026-10 (CC0 1.0) and Health Canada's CNF 2026 (commercial and non-commercial use permitted with attribution; nutrient values must not be modified). The schema migration registers the source manifests with imports pending and seeds seven nutrient definitions. It does not seed food records. The CNF staging import script marks the CNF source completed only inside the disposable CI PostgreSQL database after the 27 mapped records are inserted.
 
-### CNF importer
+### Actual source archive
 
-Added `src/lib/ahuva/cnf-csv-import.mjs` and focused tests. The importer:
-- parses the official CNF relational CSV structure;
-- joins Food Name, Nutrient Amount, Nutrient Name, Nutrient Source and Food Source by their published codes;
-- preserves nutrient values and source metadata;
-- requires an explicit reviewed canonical identity and preparation state;
-- rejects malformed rows, missing joins, unknown source descriptions and duplicate nutrient codes;
-- prepares records only; it does not write to a database.
+The official CNF 2026 ZIP was downloaded in GitHub Actions and checksum-verified:
+- 5,993 food records.
+- 565,409 nutrient observations.
+- 173 nutrient definitions.
+- 21 nutrient-source descriptions.
+- 29,868 food-specific measure-weight conversions.
+- SHA-256: `f5faad8977ee6bbdd9d69c8649077cacd87d8658ad200509a4047db1e29edcdd`.
 
-The implementation plan is recorded in `docs/ahuva/AHUVA-FOOD-COMPOSITION-IMPLEMENTATION-PLAN-2026-12-31.md`.
+### Mapping and import
 
-### Isolated validation
+Added:
+- `data/ahuva/cnf-2026-launch-mappings.json`: 27 explicit mappings with exact source code, exact English source description, canonical identity and preparation state.
+- `scripts/ahuva/cnf-csv-import.mjs`: relational parser and provenance-preserving record adapter.
+- `scripts/ahuva/import-cnf-staging.mjs`: validates the reviewed mappings against the actual archive, generates an idempotent SQL seed and writes an import report.
+- CI download, checksum verification, isolated PostgreSQL import and RLS integration tests.
 
-On code head `49a0c21318f90021681f6d0a15ba2e45cd24d19a`:
+Actual staging result:
+- **27/27 food records** imported and verified.
+- **189 nutrient observations** imported (seven supported nutrients for each food).
+- **0 rejected nutrient rows**.
+- **0 failed food mappings**.
+- Exact food names, source-food origin descriptions, preparation states and original unit labels retained.
+- All observations remain per 100 g edible portion; nutrient values are copied without conversion or rounding.
+- The staging test verifies authenticated read-only access, source completion state, canonical unit mapping and source provenance.
+
+Coverage includes white/brown rice, kidney/black/yardlong beans and cowpeas, chicken breast/thigh, tomato, onion, garlic, palm/canola/olive oils, table salt, black pepper and cayenne pepper. Distinct raw/dry and cooked source records remain distinct. Generic ingredient labels must not be silently substituted with a specific variety or oil.
+
+### Validation on code head `cb3f8130851729e7e4a35b6f1b4f5295dbb7f04f`
+
 - Ahuva unit tests: **success**.
 - Focused CNF importer tests: **success**.
 - ESLint: **success**.
 - TypeScript: **success**.
 - Next.js production build: **success**.
 - High-severity dependency audit: **success**.
-- Isolated PostgreSQL Ahuva trial/history tests: **success**.
-- Isolated PostgreSQL food-composition migration and RLS tests: **success**.
-- HEP-002 validation: **success**.
+- Isolated PostgreSQL assessment/trial/RLS tests: **success**.
+- Isolated PostgreSQL food-composition migration and permissions tests: **success**.
+- Actual CNF archive download, checksum, staging import and 27-food/189-observation integration tests: **success**.
+- Ahuva Production Release Candidate Validation run #104: **success**.
+- HEP-002 validation run #290: **success**.
+
+These checks use a disposable PostgreSQL service in GitHub Actions. They do not constitute a persistent Supabase staging deployment or live food-search API acceptance.
 
 ### Still outstanding
 
-- Download/checksum the official CNF archive and inspect the actual source files.
-- Prepare and review explicit mappings for the launch ingredients and preparation states.
-- Run a staging-only import, review its accepted/rejected report, and test the food-search route against real imported records.
-- Inspect HealthyDiets4Africa workbook provenance and country coverage before any supplement import.
+- Inspect HealthyDiets4Africa workbook provenance and country coverage before adding an African supplement.
 - Implement and test the USDA Foundation Foods adapter.
+- Integrate the catalogue with the Ahuva food-search route and test it end to end against the staged catalogue.
+- Determine whether a persistent non-Production Supabase environment is needed for that integration. Do not use Production as a substitute.
 
-No data has been imported into Production. The catalogue migration has not been applied to the Production Supabase project.
+No food records have been imported into Production. The catalogue migration has not been applied to the Production Supabase project.
