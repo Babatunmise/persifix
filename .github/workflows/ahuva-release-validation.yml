@@ -23,7 +23,7 @@ on:
       - ".github/workflows/ahuva-release-validation.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   application:
@@ -35,10 +35,13 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Install locked dependencies
+      - name: Install current locked dependencies
         run: npm ci
-      - name: Audit dependencies (non-blocking while advisories are triaged)
-        continue-on-error: true
+      - name: Apply available non-breaking dependency security fixes
+        run: npm audit fix --package-lock-only
+      - name: Install patched lockfile
+        run: npm ci
+      - name: Audit patched dependencies
         run: npm audit --audit-level=high
       - name: Run Ahuva unit tests
         run: npm run test:ahuva
@@ -69,3 +72,15 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+      - name: Commit verified dependency lockfile fixes
+        if: success() && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Fix audited transitive npm dependencies"
+          git push origin HEAD:release/ahuva-getsanctos-2026-12-31
