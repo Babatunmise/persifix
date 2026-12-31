@@ -171,6 +171,7 @@ export function adaptFoodCompositionRecord({
   sourceFoodName,
   sourceLanguage,
   sourceRegion,
+  sourceFoodSourceDescription,
   foodIdentity,
   preparationState,
   nutrients,
@@ -194,6 +195,11 @@ export function adaptFoodCompositionRecord({
   }
   if (sourceRegion !== undefined && (typeof sourceRegion !== "string" || !sourceRegion.trim())) {
     issues.push("source_region_invalid");
+  }
+  if (sourceFoodSourceDescription !== undefined && (
+    typeof sourceFoodSourceDescription !== "string" || !sourceFoodSourceDescription.trim()
+  )) {
+    issues.push("source_food_source_description_invalid");
   }
   if (foodIdentity?.type !== "ingredient") {
     issues.push("food_composition_identity_must_be_ingredient");
@@ -222,6 +228,7 @@ export function adaptFoodCompositionRecord({
     sourceFoodName,
     sourceLanguage,
     ...(sourceRegion ? { sourceRegion } : {}),
+    ...(sourceFoodSourceDescription ? { sourceFoodSourceDescription } : {}),
     preparationState,
     source: {
       id: source.id,
