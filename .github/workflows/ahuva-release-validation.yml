@@ -95,13 +95,14 @@ jobs:
           import { readFile, writeFile } from "node:fs/promises";
           const path = "supabase/config.jsonc";
           let config = await readFile(path, "utf8");
-          config = config.replace(/^\\s*"enable_anonymous_sign_ins"\\s*:\\s*(?:true|false),?\\s*$/gm, "");
-          const authBlock = /("auth"\\s*:\\s*\\{)/;
-          if (authBlock.test(config)) {
-            config = config.replace(authBlock, '$1\\n    "enable_anonymous_sign_ins": true,');
-          } else {
-            config = config.replace(/^(\\s*\\{)/, '$1\\n  "auth": {\\n    "enable_anonymous_sign_ins": true\\n  },');
-          }
+          config = config.split("\n").filter((line) => !line.includes('"enable_anonymous_sign_ins"')).join("\n");
+          const authIndex = config.indexOf('"auth"');
+          const openBrace = authIndex >= 0 ? config.indexOf("{", authIndex) : config.indexOf("{");
+          if (openBrace < 0) throw new Error("supabase_auth_config_block_missing");
+          const insertion = authIndex >= 0
+            ? '\n    "enable_anonymous_sign_ins": true,'
+            : '\n  "auth": {\n    "enable_anonymous_sign_ins": true\n  },';
+          config = config.slice(0, openBrace + 1) + insertion + config.slice(openBrace + 1);
           await writeFile(path, config, "utf8");
           NODE
           supabase config validate
