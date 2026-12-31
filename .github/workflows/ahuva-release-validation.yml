@@ -85,6 +85,7 @@ jobs:
           supabase --help
           supabase init --help
           supabase start --help
+          supabase stop --help
           supabase status --help
           supabase db reset --help
           supabase config validate --help
