@@ -145,11 +145,15 @@ begin
   from public.ahuva_assessments
   where user_id = v_user_id;
 
+  v_access := public.get_ahuva_assessment_access();
+
   return jsonb_build_object(
     'id', v_assessment_id,
     'trial_count', v_count,
     'remaining_trials', case when v_is_anonymous then greatest(0, 5 - v_count) else 0 end,
-    'account_required', v_is_anonymous and v_count >= 5
+    'account_required', v_is_anonymous and v_count >= 5,
+    'allowed', coalesce((v_access ->> 'allowed')::boolean, false),
+    'reason', v_access ->> 'reason'
   );
 end;
 $$;
