@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildMealReviewPresentation } from "./meal-review-presentation.mjs";
+import { buildMealReviewPresentation, attachIngredientReferenceEvidence } from "./meal-review-presentation.mjs";
 
 const review = {
   understanding: "Rice and beans with pepper stew and eggs.",
@@ -48,4 +48,42 @@ test("keeps recommendations optional and preserves their explanation", () => {
 test("rejects an unvalidated or incomplete review", () => {
   assert.throws(() => buildMealReviewPresentation(null), TypeError);
   assert.throws(() => buildMealReviewPresentation({ ...review, ingredients: [] }), TypeError);
+});
+
+test("attaches only high or moderate source-backed per-100 g references by ingredient ID", () => {
+  const base = buildMealReviewPresentation(review);
+  const evidence = {
+    ingredients: [{
+      id: "ingredient-0",
+      name: "Beans, kidney, boiled",
+      source: { name: "Canadian Nutrient File", version: "2026" },
+      nutrientComposition: [
+        { nutrientId: "protein", valuePer100gEdible: 8.7, unit: "g", confidenceClass: "high", valueType: "analytical" },
+        { nutrientId: "sodium", valuePer100gEdible: 2, unit: "mg", confidenceClass: "limited", valueType: "analytical" },
+        { nutrientId: "potassium", valuePer100gEdible: 300, unit: "mg", confidenceClass: "high", valueType: "assumed_zero" },
+      ],
+    }],
+    unmatchedIngredients: [{ id: "ingredient-1", name: "Eggs" }],
+  };
+  const result = attachIngredientReferenceEvidence(base, evidence);
+  assert.equal(result.ingredientCards[0].referenceValues.length, 1);
+  assert.equal(result.ingredientCards[0].referenceValues[0].label, "Protein");
+  assert.equal(result.ingredientCards[0].referenceValues[0].basis, "per 100 g edible portion");
+  assert.equal(result.ingredientCards[1].referenceValues.length, 0);
+  assert.equal(result.biggerPicture.evidence.status, "partial");
+  assert.equal(result.biggerPicture.evidence.mealTotalsStatus, "not_calculated");
+});
+
+test("does not attach evidence to a card with a different ingredient ID", () => {
+  const base = buildMealReviewPresentation(review);
+  const result = attachIngredientReferenceEvidence(base, {
+    ingredients: [{
+      id: "not-the-same-ingredient",
+      source: { name: "CNF", version: "2026" },
+      nutrientComposition: [{ nutrientId: "protein", valuePer100gEdible: 5, unit: "g", confidenceClass: "high", valueType: "analytical" }],
+    }],
+    unmatchedIngredients: [],
+  });
+  assert.equal(result.ingredientCards[0].referenceValues.length, 0);
+  assert.equal(result.biggerPicture.evidence.status, "qualitative_only");
 });
