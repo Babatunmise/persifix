@@ -1,22 +1,22 @@
 # Production Readiness Addendum — 31 December 2026
 
 **Applies to:** PR #22 — [Ahuva Kitchen Studio production release candidate](https://github.com/Babatunmise/persifix/pull/22)  
-**Current PR head at audit:** `d9fdbb9094f086695ac3d4d56861f14ea7d5dd39`  
+**Current PR head at documentation update:** `b0e7b4f344701cf10a42cfc9fd42cee4d8fd1df3`  
 **Branch:** `release/ahuva-getsanctos-2026-12-31`  
-**Status:** Read-only re-verification. No Production changes made.
+**Status:** Branch-only food-composition foundation implemented and validated. No Production changes made.
 
 This addendum supersedes earlier commit references and records fresh checks after the initial readiness document was written.
 
 ## 1. Candidate status and CI
 
 - PR #22 remains **open, draft, unmerged and mergeable**.
-- Current PR head: `d9fdbb9094f086695ac3d4d56861f14ea7d5dd39`.
-- Current PR size: 106 changed files; 11,765 additions; 1,645 deletions.
-- Latest checks on this exact head:
-  - Ahuva Production Release Candidate Validation — run #30: **success**.
-  - HEP-002 validation — run #249: **success**.
-- No unresolved inline review threads were returned.
-- The latest automated checks support candidate code readiness only; they do not constitute Production acceptance.
+- Current PR head after the documentation update: `b0e7b4f344701cf10a42cfc9fd42cee4d8fd1df3`.
+- Latest code head validated: `49a0c21318f90021681f6d0a15ba2e45cd24d19a`. The later commit updated documentation only.
+- Current PR size: 112 changed files; 12,796 additions; 1,645 deletions.
+- Successful validation on the latest code head:
+  - Ahuva Production Release Candidate Validation — run #57: **success**.
+  - HEP-002 validation — run #264: **success**.
+- The automated checks validate the code and isolated database tests; they do not constitute Production acceptance.
 
 ## 2. Vercel re-verification
 
@@ -54,8 +54,57 @@ The canonical-domain redirect has not been corrected. No Vercel domain settings,
 
 ## 5. Current decision state
 
-- **Completed:** fresh read-only re-verification; exact-head CI success confirmed.
-- **Active:** Production readiness.
+- **Completed:** release candidate code validation; food-composition catalogue schema; CNF 2026 CSV import-preparation module; isolated SQL/RLS tests; source/licence research.
+- **Active:** obtaining and reviewing source datasets, preparing explicit ingredient mappings, then staging-only import and live food-search verification.
 - **Not approved:** merge, Production deployment, Production migrations/configuration, domain correction, Production AI activation, or payment activation.
 
-Next engineering focus: prepare the source-backed food catalogue and the Production Supabase/auth configuration as reviewable, non-applied release materials. Preserve the current draft PR and keep `getsanctos.com` as the only intended public release destination.
+The Production and domain findings in sections 2–4 are from the preceding read-only audit. This continuation did not change or reconfigure those services. Preserve the draft PR and keep `getsanctos.com` as the only intended public release destination.
+
+## 6. Food-composition foundation added on the release branch
+
+### Catalogue schema
+
+Migration `supabase/migrations/20261231220000_ahuva_food_composition_catalogue.sql` adds:
+- `ahuva_nutrition_sources`
+- `ahuva_foods`
+- `ahuva_nutrients`
+- `ahuva_food_nutrition`
+
+The migration records licence, attribution, jurisdiction, version and permissions; enforces explicit preparation states and source-record consistency; and applies read-only authenticated RLS policies. Anonymous reads and direct client writes are denied.
+
+It registers USDA FoodData Central Foundation Foods 2026-10 (CC0 1.0) and Health Canada's CNF 2026 (commercial use permitted with attribution; nutrient values must not be modified). Both source manifests remain `import_status='pending'`. Seven nutrient definitions are seeded for the current launch search contract. No food or nutrient observations are seeded.
+
+### CNF importer
+
+Added `src/lib/ahuva/cnf-csv-import.mjs` and focused tests. The importer:
+- parses the official CNF relational CSV structure;
+- joins Food Name, Nutrient Amount, Nutrient Name, Nutrient Source and Food Source by their published codes;
+- preserves nutrient values and source metadata;
+- requires an explicit reviewed canonical identity and preparation state;
+- rejects malformed rows, missing joins, unknown source descriptions and duplicate nutrient codes;
+- prepares records only; it does not write to a database.
+
+The implementation plan is recorded in `docs/ahuva/AHUVA-FOOD-COMPOSITION-IMPLEMENTATION-PLAN-2026-12-31.md`.
+
+### Isolated validation
+
+On code head `49a0c21318f90021681f6d0a15ba2e45cd24d19a`:
+- Ahuva unit tests: **success**.
+- Focused CNF importer tests: **success**.
+- ESLint: **success**.
+- TypeScript: **success**.
+- Next.js production build: **success**.
+- High-severity dependency audit: **success**.
+- Isolated PostgreSQL Ahuva trial/history tests: **success**.
+- Isolated PostgreSQL food-composition migration and RLS tests: **success**.
+- HEP-002 validation: **success**.
+
+### Still outstanding
+
+- Download/checksum the official CNF archive and inspect the actual source files.
+- Prepare and review explicit mappings for the launch ingredients and preparation states.
+- Run a staging-only import, review its accepted/rejected report, and test the food-search route against real imported records.
+- Inspect HealthyDiets4Africa workbook provenance and country coverage before any supplement import.
+- Implement and test the USDA Foundation Foods adapter.
+
+No data has been imported into Production. The catalogue migration has not been applied to the Production Supabase project.
