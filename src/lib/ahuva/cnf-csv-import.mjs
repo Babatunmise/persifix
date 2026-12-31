@@ -1,7 +1,7 @@
 import { adaptCnfNutrientAmount, adaptFoodCompositionRecord, validateFoodCompositionSource } from "./food-composition-adapter.mjs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
-const SUPPORTED_NUTRIENT_CODES = new Set(["203", "204", "208", "291", "306", "307", "606"]);
+const SUPPORTED_NUTRIENT_CODES = new Set(["203", "204", "205", "208", "291", "306", "307", "606"]);
 
 function key(value) {
   return value === undefined || value === null ? "" : String(value).trim();
