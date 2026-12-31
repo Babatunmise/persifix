@@ -13,7 +13,7 @@ type Answer = { description: string; question: string; answer: string };
 type ResultTab = "overview" | "ingredients" | "bigger-picture" | "opportunities";
 type Access = { allowed: boolean; reason: string; trial_count?: number; remaining_trials?: number };
 type Review = {
-  trialUsage?: { count: number; remaining: number; accountRequired: boolean };
+  trialUsage?: { count: number; remaining: number; accountRequired: boolean; allowed?: boolean; reason?: string };
   schemaVersion: 2;
   status: "ready";
   overview: {
