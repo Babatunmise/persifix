@@ -89,11 +89,30 @@ for (const group of searchTerms) {
     ].join(" "));
     return group.terms.some((term) => haystack.includes(normalize(term)));
   });
+  const priority = (row) => {
+    const name = normalize(row.Food_Description_EN);
+    const starts = {
+      rice: ["rice "],
+      beans: ["beans kidney", "beans black", "beans black eyed peas", "beans pinto", "beans navy", "beans great northern"],
+      chicken: ["chicken broiler breast", "chicken broiler thigh", "chicken broiler drumstick", "chicken broiler leg", "chicken broiler meat"],
+      tomato: ["tomatoes", "tomato "],
+      onion: ["onions", "onion "],
+      cooking_oil: ["oil ", "vegetable oil", "palm oil", "canola oil", "sunflower oil"],
+      salt: ["salt table", "salt "],
+      pepper: ["pepper sweet", "pepper hot", "pepper black"],
+      leafy_greens: ["spinach", "amaranth leaves", "kale", "collards", "chard"],
+      potato: ["potato "],
+    }[group.key] ?? [];
+    const index = starts.findIndex((prefix) => name.startsWith(prefix));
+    return index === -1 ? starts.length : index;
+  };
   foodCandidates[group.key] = {
     count: matches.length,
     candidates: matches
-      .sort((a, b) => a.Food_Description_EN.localeCompare(b.Food_Description_EN) || a.Food_Code.localeCompare(b.Food_Code))
-      .slice(0, 60)
+      .sort((a, b) => priority(a) - priority(b)
+        || a.Food_Description_EN.localeCompare(b.Food_Description_EN)
+        || a.Food_Code.localeCompare(b.Food_Code))
+      .slice(0, 100)
       .map((row) => ({
         foodCode: row.Food_Code,
         description: row.Food_Description_EN,
