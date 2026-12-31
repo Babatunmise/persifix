@@ -81,6 +81,23 @@ begin
     raise exception 'CNF source units were not mapped to their equivalent canonical symbols';
   end if;
 
+  if exists (
+    select 1 from public.ahuva_food_nutrition
+    where source_id = 'health-canada-cnf'
+      and confidence_class <> 'unrated'
+  ) then
+    raise exception 'CNF confidence must remain unrated because the source file supplies no confidence class';
+  end if;
+
+  if not exists (
+    select 1 from public.ahuva_food_nutrition
+    where source_id = 'health-canada-cnf'
+      and nutrient_id = 'nutrient:205'
+      and availability = 'known'
+  ) then
+    raise exception 'total carbohydrate observations are missing from the staged catalogue';
+  end if;
+
   if not exists (
     select 1
     from public.ahuva_foods
