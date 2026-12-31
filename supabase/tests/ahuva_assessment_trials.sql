@@ -82,7 +82,7 @@ select set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001
 do $$
 begin
   if (select count(*) from public.ahuva_assessments) <> 3 then
-    raise exception 'Anonymous user's own history should contain three assessments.';
+    raise exception 'Anonymous user''s own history should contain three assessments.';
   end if;
 end;
 $$;
@@ -90,7 +90,7 @@ select set_config('request.jwt.claim.sub', '20000000-0000-4000-8000-000000000002
 do $$
 begin
   if (select count(*) from public.ahuva_assessments) <> 1 then
-    raise exception 'Paid user's history should contain only their own assessment.';
+    raise exception 'Paid user''s history should contain only their own assessment.';
   end if;
 end;
 $$;
