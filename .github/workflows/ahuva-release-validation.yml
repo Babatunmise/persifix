@@ -10,6 +10,7 @@ on:
       - "scripts/ahuva/**"
       - "data/ahuva/**"
       - "supabase/migrations/**"
+      - "supabase/config.jsonc"
       - "supabase/tests/**"
       - "package.json"
       - "package-lock.json"
@@ -23,6 +24,7 @@ on:
       - "scripts/ahuva/**"
       - "data/ahuva/**"
       - "supabase/migrations/**"
+      - "supabase/config.jsonc"
       - "supabase/tests/**"
       - "package.json"
       - "package-lock.json"
@@ -63,6 +65,106 @@ jobs:
             cnf_fcen_all-files-data_2026.zip
           if-no-files-found: error
           retention-days: 7
+  supabase_local_api:
+    name: Local Supabase Auth, PostgREST and Ahuva route integration
+    runs-on: ubuntu-latest
+    needs: cnf_source_discovery
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+      - name: Discover the installed Supabase CLI commands
+        run: |
+          supabase --help
+          supabase init --help
+          supabase start --help
+          supabase status --help
+          supabase db reset --help
+          supabase config validate --help
+      - name: Initialize a local-only Supabase configuration
+        run: |
+          supabase init
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "supabase/config.jsonc";
+          let config = await readFile(path, "utf8");
+          config = config.replace(/^\\s*"enable_anonymous_sign_ins"\\s*:\\s*(?:true|false),?\\s*$/gm, "");
+          const authBlock = /("auth"\\s*:\\s*\\{)/;
+          if (authBlock.test(config)) {
+            config = config.replace(authBlock, '$1\\n    "enable_anonymous_sign_ins": true,');
+          } else {
+            config = config.replace(/^(\\s*\\{)/, '$1\\n  "auth": {\\n    "enable_anonymous_sign_ins": true\\n  },');
+          }
+          await writeFile(path, config, "utf8");
+          NODE
+          supabase config validate
+      - name: Start the local Supabase stack and apply repository migrations
+        run: |
+          supabase start
+          supabase db reset
+      - name: Export local Supabase connection values for this CI job
+        run: |
+          supabase status -o env > /tmp/supabase-local.env
+          set -a
+          . /tmp/supabase-local.env
+          set +a
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_DB_URL=$DB_URL" >> "$GITHUB_ENV"
+          echo "AHUVA_APP_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+      - name: Download the checksum-verified CNF archive
+        uses: actions/download-artifact@v4
+        with:
+          name: cnf-2026-launch-food-discovery
+          path: cnf-artifact
+      - name: Prepare and apply the CNF staging catalogue to local Supabase
+        run: |
+          expected_sha="$(cut -d ' ' -f1 cnf-artifact/cnf-archive.sha256)"
+          actual_sha="$(sha256sum cnf-artifact/cnf_fcen_all-files-data_2026.zip | cut -d ' ' -f1)"
+          test "$expected_sha" = "$actual_sha"
+          mkdir -p cnf-data
+          unzip -q cnf-artifact/cnf_fcen_all-files-data_2026.zip -d cnf-data
+          node scripts/ahuva/import-cnf-staging.mjs \
+            cnf-data \
+            data/ahuva/cnf-2026-launch-mappings.json \
+            cnf-local-supabase-seed.sql \
+            cnf-local-supabase-report.json \
+            "$actual_sha"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f cnf-local-supabase-seed.sql
+      - name: Start the Ahuva app against local Supabase
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3000 > /tmp/ahuva-next.log 2>&1 &
+          echo $! > /tmp/ahuva-next.pid
+          for attempt in $(seq 1 90); do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/ || true)"
+            if [ "$status" = "200" ] || [ "$status" = "307" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/ahuva-next.log
+          exit 1
+      - name: Exercise anonymous Auth, food search and no-quantity meal intelligence over HTTP
+        run: node scripts/ahuva/test-food-composition-routes.mjs
+      - name: Upload generated local Supabase config and route-test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahuva-local-supabase-route-integration
+          path: |
+            supabase/config.jsonc
+            cnf-local-supabase-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
   application:
     name: Ahuva tests, lint, type-check and production build
     runs-on: ubuntu-latest
