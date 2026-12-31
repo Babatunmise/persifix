@@ -112,7 +112,6 @@ for (const group of searchTerms) {
       .sort((a, b) => priority(a) - priority(b)
         || a.Food_Description_EN.localeCompare(b.Food_Description_EN)
         || a.Food_Code.localeCompare(b.Food_Code))
-      .slice(0, 100)
       .map((row) => ({
         foodCode: row.Food_Code,
         description: row.Food_Description_EN,
