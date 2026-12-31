@@ -236,7 +236,7 @@ export async function POST(req: NextRequest) {
     const scoped = query.preparationState
       ? candidatesWithData.filter((candidate) => candidate.preparationState === query.preparationState)
       : candidatesWithData;
-    const ranked = rankFoodCandidates(query.name, scoped, 6);
+    const ranked = rankFoodCandidates(query.name, scoped, 6, { preparationState: query.preparationState });
     return {
       ingredientId: query.id,
       query: query.name,
