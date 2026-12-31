@@ -991,3 +991,15 @@ The phased delivery sequence, shared foundations, batch exit criteria, current c
 
 
 - **Verification:** GitHub Actions run [46728107084](https://github.com/Babatunmise/persifix/actions/runs/46728107084) passed with 72 tests, ESLint, TypeScript, full application build, and 0 npm audit vulnerabilities. This run covers the ingredient-level preparation-state code.
+
+
+## Latest Ahuva foundation and Preview correction — 1 December 2026
+
+- **Global food alias resolution:** implemented as a source-agnostic, deterministic validation module on the stacked draft branch. Only reviewed, verified exact aliases can propose an identity; ambiguous matches are blocked and explicit user confirmation is required. No fuzzy matching, generated translations, ontology ingestion, UI integration, persistence, or nutrient calculation.
+- **Alias specification:** [FOOD_ALIAS_RESOLUTION_SPEC.md](./FOOD_ALIAS_RESOLUTION_SPEC.md).
+- **Validation:** GitHub Actions run [46733344804](https://github.com/Babatunmise/persifix/actions/runs/46733344804) passed 79 Ahuva tests, ESLint, TypeScript, full application build, and npm audit (0 vulnerabilities).
+- **PR structure:** PR #12 remains draft/unmerged against `product-directory`; PR #13 remains draft/unmerged and stacked on PR #12. The alias foundation is therefore not yet part of the Product Directory base branch.
+- **Preview configuration correction:** the Supabase public URL and anon key were initially scoped only to `ahuva/phase-1-short-term-cooking`. The same isolated, disposable Gate B Preview configuration has now also been added specifically for `ahuva/global-food-alias-foundation`. Production remains untouched.
+- **Latest Preview build:** Vercel deployment `dpl_EhJ7mJ9C1rYo5i25FRwczq9Pb4qn` reached READY for commit `1687961fb3aacea21f4861c347747b8cb378d7a2`. This confirms build/deployment readiness only. The founder reported the earlier Preview showed “Supabase is not configured”; the branch-scoped variables have since been corrected and a fresh deployment built, but sign-in and authenticated journey still require browser verification.
+- **Product status:** this remains a foundational build, not a finished Ahuva experience. Short-term Cooking, source-backed nutrition, Clinical Guard, useful Guidance, and end-to-end product acceptance remain incomplete.
+- **Governance unchanged:** no dataset approval or ingestion, database schema changes/migrations, production writes, external AI activation, merge, or Production deployment.
