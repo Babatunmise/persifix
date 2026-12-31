@@ -46,6 +46,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Run Ahuva unit tests
         run: npm run test:ahuva
+      - name: Run focused CNF importer tests
+        run: npm run test:ahuva:cnf
       - name: Lint launch experience and supporting API
         run: >-
           npx eslint
