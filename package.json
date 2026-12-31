@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:ahuva": "node --test src/lib/ahuva/*.test.mjs",
-    "test:ahuva:cnf": "node --test src/lib/ahuva/cnf-csv-import.test.mjs"
+    "test:ahuva:cnf": "node --test src/lib/ahuva/cnf-csv-import.test.mjs",
+    "ahuva:cnf:discover": "node scripts/ahuva/discover-cnf-launch-foods.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
