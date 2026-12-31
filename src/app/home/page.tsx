@@ -28,7 +28,6 @@ function formatDate(value: string) {
 export default function HomePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
-  const [name, setName] = useState("");
   const [assessments, setAssessments] = useState<SavedAssessment[]>([]);
   const [error, setError] = useState("");
 
@@ -42,23 +41,12 @@ export default function HomePage() {
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id, name")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (!profile) {
-        router.replace("/onboarding");
-        return;
-      }
-
       const { data, error: historyError } = await supabase
         .from("ahuva_assessments")
         .select("id, meal_description, assessment, created_at")
         .order("created_at", { ascending: false });
 
       if (!active) return;
-      setName(profile.name || "");
       if (historyError) setError("Your meal history could not be loaded. Please refresh.");
       else setAssessments((data ?? []) as SavedAssessment[]);
       setLoading(false);
@@ -74,7 +62,7 @@ export default function HomePage() {
       <header className="mb-7">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#244737]">Home</h1>
-        <p className="mt-2 text-sm text-[#718176]">{name ? `Your cooking history, ${name.split(" ")[0]}.` : "Your cooking history, all in one place."}</p>
+        <p className="mt-2 text-sm text-[#718176]">Your cooking history, all in one place.</p>
       </header>
 
       <section className="rounded-[26px] bg-[#244737] p-5 text-white">
