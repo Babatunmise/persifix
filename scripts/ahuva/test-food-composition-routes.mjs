@@ -23,6 +23,22 @@ if (authError || !authData.session?.access_token) {
 }
 const accessToken = authData.session.access_token;
 
+// Diagnose the shared rate-limit RPC independently before exercising routes.
+// This reports the PostgREST/PostgreSQL error rather than the route's generic 503.
+const { data: rateLimitData, error: rateLimitError } = await supabase.rpc("consume_api_rate_limit", {
+  p_endpoint: "kitchen",
+  p_limit: 12,
+  p_window_seconds: 60,
+}).maybeSingle();
+if (rateLimitError || !rateLimitData) {
+  throw new Error("local_rate_limit_rpc_failed:" + JSON.stringify({
+    code: rateLimitError?.code ?? null,
+    message: rateLimitError?.message ?? null,
+    details: rateLimitError?.details ?? null,
+    hint: rateLimitError?.hint ?? null,
+  }));
+}
+
 async function post(path, body) {
   const response = await fetch(new URL(path, appUrl), {
     method: "POST",
