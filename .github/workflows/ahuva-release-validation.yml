@@ -54,6 +54,7 @@ jobs:
           src/app/page.tsx
           src/app/account/page.tsx
           src/app/auth/callback/page.tsx
+          src/app/auth/reset-password/page.tsx
           src/app/home/page.tsx
           src/app/kitchen/cooking/page.tsx
           src/app/onboarding/page.tsx
