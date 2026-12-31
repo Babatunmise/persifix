@@ -17,10 +17,11 @@ import { matchFoodPortionLabel, parseHouseholdPortionInput } from "@/lib/ahuva/p
 export const runtime = "nodejs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
-const NUTRIENT_CODES = ["203", "204", "208", "291", "306", "307", "606"];
+const NUTRIENT_CODES = ["203", "204", "205", "208", "291", "306", "307", "606"];
 const NUTRIENT_ID_BY_CODE: Record<string, string> = {
   "203": "protein",
   "204": "total_fat",
+  "205": "carbohydrate",
   "208": "energy",
   "291": "dietary_fibre",
   "306": "potassium",
