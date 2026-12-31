@@ -96,8 +96,8 @@ begin
   end if;
 
   select count(*) into v_count from public.ahuva_nutrients;
-  if v_count <> 7 then
-    raise exception 'authenticated user should see the seven nutrient definitions';
+  if v_count <> 8 then
+    raise exception 'authenticated user should see the eight nutrient definitions';
   end if;
 
   select count(*) into v_count from public.ahuva_foods;
