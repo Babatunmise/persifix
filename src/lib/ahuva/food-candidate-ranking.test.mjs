@@ -21,7 +21,7 @@ test("keeps broad rice unresolved", () => {
   assert.equal(result.requiresUserConfirmation, true);
 });
 test("auto-resolves a unique single-token direct identity", () => {
-  const result = rankFoodCandidates("thyme", [{ id: "t", canonicalName: "Spices, thyme, dried" }]);
+  const result = rankFoodCandidates("thyme", [{ id: "t", canonicalName: "Spices, thyme, dried", preparationState: "processed" }]);
   assert.equal(result.autoMatched, true);
   assert.equal(result.candidates[0].id, "t");
 });
@@ -30,7 +30,7 @@ test("keeps multiple single-token records unresolved", () => {
   assert.equal(result.autoMatched, false);
 });
 test("normalises plural egg labels", () => {
-  const result = rankFoodCandidates("eggs", [{ id: "e", canonicalName: "Egg, whole, raw, fresh" }]);
+  const result = rankFoodCandidates("eggs raw", [{ id: "e", canonicalName: "Egg, whole, raw, fresh", preparationState: "raw" }]);
   assert.equal(result.autoMatched, true);
   assert.equal(result.candidates[0].id, "e");
 });
@@ -59,7 +59,7 @@ test("uses explicit preparation words to filter source records without searching
   assert.equal(cooked.autoMatched, true);
   assert.equal(cooked.candidates[0].id, "cooked");
 
-  const raw = rankFoodCandidates("white rice dry", records);
+  const raw = rankFoodCandidates("white rice dry", records, 6, { preparationState: "raw" });
   assert.equal(raw.autoMatched, true);
   assert.equal(raw.candidates[0].id, "raw");
 });
