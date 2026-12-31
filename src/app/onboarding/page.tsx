@@ -39,6 +39,10 @@ export default function Onboarding() {
         router.push("/kitchen/cooking");
         return;
       }
+      if (!data.user.email_confirmed_at) {
+        router.push("/verify-email");
+        return;
+      }
       const meta = data.user.user_metadata as { full_name?: string; name?: string };
       const autoName = meta.full_name || meta.name || "";
       if (autoName && !name) setName(autoName);
