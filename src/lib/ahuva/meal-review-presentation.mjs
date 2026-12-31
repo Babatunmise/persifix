@@ -50,6 +50,9 @@ export function buildMealReviewPresentation(review) {
         nutrientReferences: [],
         mealTotalsStatus: "not_calculated",
         limitations: ["No numerical nutrient values or meal totals are included in this qualitative review."],
+        compositionGroups: [],
+        unavailableNutrients: ["Carbohydrate"],
+        insights: [],
       },
     },
     opportunities,
@@ -72,7 +75,7 @@ const EXCLUDED_VALUE_TYPES = new Set(["assumed_zero", "provisional", "industry_u
  * endpoint. Unknown quantities remain unknown; this function never calculates
  * meal totals or infers a household measure.
  */
-export function attachIngredientReferenceEvidence(presentation, evidence) {
+export function attachIngredientReferenceEvidence(presentation, evidence, insights = null) {
   if (!presentation || presentation.schemaVersion !== 2 ||
       !Array.isArray(presentation.ingredientCards) ||
       !evidence || !Array.isArray(evidence.ingredients)) return presentation;
@@ -133,6 +136,28 @@ export function attachIngredientReferenceEvidence(presentation, evidence) {
           "Meal totals are not calculated because ingredient quantities were not provided.",
           ...(hasUnmatched ? ["Some ingredients did not have a sufficiently specific verified food match."] : []),
         ],
+        compositionGroups: [
+          { id: "energy", label: "Energy", references: nutrientReferences.filter((item) => item.nutrientId === "energy").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "energy") },
+          { id: "protein", label: "Protein", references: nutrientReferences.filter((item) => item.nutrientId === "protein").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "protein") },
+          { id: "total_fat", label: "Total fat", references: nutrientReferences.filter((item) => item.nutrientId === "total_fat").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "total_fat") },
+          { id: "dietary_fibre", label: "Fibre", references: nutrientReferences.filter((item) => item.nutrientId === "dietary_fibre").map((item) => ({ ingredientName: item.ingredientName, value: item.value, unit: item.unit, confidence: item.confidence })), available: nutrientReferences.some((item) => item.nutrientId === "dietary_fibre") },
+        ],
+        unavailableNutrients: [
+          ...(!nutrientReferences.some((item) => item.nutrientId === "carbohydrate") ? ["Carbohydrate"] : []),
+          ...(!nutrientReferences.some((item) => item.nutrientId === "protein") ? ["Protein"] : []),
+          ...(!nutrientReferences.some((item) => item.nutrientId === "total_fat") ? ["Total fat"] : []),
+          ...(!nutrientReferences.some((item) => item.nutrientId === "dietary_fibre") ? ["Fibre"] : []),
+        ],
+        insights: insights && Array.isArray(insights.insights)
+          ? insights.insights.map((item) => ({
+              id: item.id,
+              title: item.title,
+              body: item.body,
+              nutrientId: item.nutrientId,
+              referenceValues: Array.isArray(item.referenceValues) ? item.referenceValues : [],
+              sources: Array.isArray(item.sources) ? item.sources : [],
+            }))
+          : [],
       },
     },
   };
