@@ -40,6 +40,7 @@ create table if not exists public.ahuva_foods (
   source_record_id text not null,
   source_food_name text not null,
   source_language text not null default 'en',
+  source_food_source_description text not null,
   region_code text,
   preparation_state text not null
     check (preparation_state in ('raw', 'cooked', 'processed', 'prepared')),
