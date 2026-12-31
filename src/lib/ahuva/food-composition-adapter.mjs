@@ -81,10 +81,20 @@ export function adaptCnfNutrientAmount(row) {
     return { status: "blocked", issue: "cnf_nutrient_update_date_invalid" };
   }
 
+  // CNF publishes unit labels ("Gram", "Milligram", "kilocalorie"), while
+  // Ahuva stores standard unit symbols. Preserve the source label separately;
+  // the numeric nutrient value is never converted or rounded.
   const normalizedUnit = unit.toLocaleLowerCase();
-  const dimension = ["g", "mg", "ug", "µg", "mcg"].includes(normalizedUnit)
+  const canonicalUnit = new Map([
+    ["gram", "g"], ["g", "g"],
+    ["milligram", "mg"], ["mg", "mg"],
+    ["microgram", "µg"], ["ug", "µg"], ["mcg", "µg"], ["µg", "µg"],
+    ["kilocalorie", "kcal"], ["kcal", "kcal"],
+    ["kilojoule", "kJ"], ["kj", "kJ"],
+  ]).get(normalizedUnit);
+  const dimension = ["g", "mg", "µg"].includes(canonicalUnit)
     ? "mass"
-    : ["kcal", "kj"].includes(normalizedUnit)
+    : ["kcal", "kJ"].includes(canonicalUnit)
       ? "energy"
       : null;
   if (!dimension) return { status: "blocked", issue: "cnf_nutrient_unit_unsupported" };
@@ -94,7 +104,8 @@ export function adaptCnfNutrientAmount(row) {
     nutrient: {
       nutrientId,
       value,
-      unit,
+      unit: canonicalUnit,
+      sourceUnit: unit,
       dimension,
       basis: "per_100g_edible",
       valueType,
