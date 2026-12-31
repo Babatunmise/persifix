@@ -22,8 +22,8 @@ begin
   end if;
 
   select count(*) into v_count from public.ahuva_nutrients;
-  if v_count <> 7 then
-    raise exception 'expected seven launch nutrient definitions, got %', v_count;
+  if v_count <> 8 then
+    raise exception 'expected eight launch nutrient definitions, got %', v_count;
   end if;
 
   if not exists (
