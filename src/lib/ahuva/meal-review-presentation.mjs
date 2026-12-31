@@ -35,10 +35,12 @@ export function buildMealReviewPresentation(review) {
       })),
       priorityConsiderations: opportunities.slice(0, 2).map((item) => item.title),
     },
-    ingredientCards: review.ingredients.map((item) => ({
+    ingredientCards: review.ingredients.map((item, index) => ({
+      id: `ingredient-${index}`,
       name: item.name,
       contribution: item.contribution,
       heartRelevance: item.heartRelevance,
+      referenceValues: [],
     })),
     biggerPicture: {
       summary: review.overall.summary,
@@ -51,5 +53,87 @@ export function buildMealReviewPresentation(review) {
       },
     },
     opportunities,
+  };
+}
+
+const NUTRIENT_LABELS = new Map([
+  ["protein", "Protein"],
+  ["total_fat", "Total fat"],
+  ["energy", "Energy"],
+  ["dietary_fibre", "Dietary fibre"],
+  ["potassium", "Potassium"],
+  ["sodium", "Sodium"],
+  ["saturated_fat", "Saturated fat"],
+]);
+const EXCLUDED_VALUE_TYPES = new Set(["assumed_zero", "provisional", "industry_unverified", "survey_legacy"]);
+
+/**
+ * Attach validated per-100 g composition from the authenticated meal-evidence
+ * endpoint. Unknown quantities remain unknown; this function never calculates
+ * meal totals or infers a household measure.
+ */
+export function attachIngredientReferenceEvidence(presentation, evidence) {
+  if (!presentation || presentation.schemaVersion !== 2 ||
+      !Array.isArray(presentation.ingredientCards) ||
+      !evidence || !Array.isArray(evidence.ingredients)) return presentation;
+
+  const evidenceById = new Map(evidence.ingredients.map((item) => [item.id, item]));
+  const ingredientCards = presentation.ingredientCards.map((card) => {
+    const sourceIngredient = evidenceById.get(card.id);
+    if (!sourceIngredient || !Array.isArray(sourceIngredient.nutrientComposition)) {
+      return { ...card, referenceValues: [] };
+    }
+    const source = sourceIngredient.source;
+    const sourceLabel = source && typeof source.name === "string"
+      ? [source.name, source.version].filter(Boolean).join(" ")
+      : "Verified food-composition source";
+    const referenceValues = sourceIngredient.nutrientComposition
+      .filter((item) =>
+        NUTRIENT_LABELS.has(item.nutrientId) &&
+        Number.isFinite(item.valuePer100gEdible) &&
+        ["high", "moderate"].includes(item.confidenceClass) &&
+        !EXCLUDED_VALUE_TYPES.has(item.valueType)
+      )
+      .map((item) => ({
+        label: NUTRIENT_LABELS.get(item.nutrientId),
+        nutrientId: item.nutrientId,
+        value: item.valuePer100gEdible,
+        unit: item.unit,
+        basis: "per 100 g edible portion",
+        source: sourceLabel,
+        confidence: item.confidenceClass,
+      }));
+    return { ...card, referenceValues };
+  });
+
+  const nutrientReferences = ingredientCards.flatMap((card) =>
+    card.referenceValues.map((item) => ({
+      ingredientId: card.id,
+      ingredientName: card.name,
+      ...item,
+    }))
+  );
+  const cardsWithoutReferences = ingredientCards.filter((card) => !card.referenceValues.length).length;
+  const hasUnmatched = Array.isArray(evidence.unmatchedIngredients) && evidence.unmatchedIngredients.length > 0;
+  const status = nutrientReferences.length === 0
+    ? "qualitative_only"
+    : (cardsWithoutReferences > 0 || hasUnmatched ? "partial" : "source_backed");
+
+  return {
+    ...presentation,
+    ingredientCards,
+    biggerPicture: {
+      ...presentation.biggerPicture,
+      evidence: {
+        status,
+        nutrientReferences,
+        mealTotalsStatus: "not_calculated",
+        limitations: [
+          "Reference values are per 100 g edible portion, not the amount used or consumed.",
+          "Meal totals are not calculated because ingredient quantities were not provided.",
+          ...(hasUnmatched ? ["Some ingredients did not have a sufficiently specific verified food match."] : []),
+        ],
+      },
+    },
   };
 }
