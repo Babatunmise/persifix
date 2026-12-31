@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseCsvRecords, prepareCnf2026Import } from "./cnf-csv-import.mjs";
+import { parseCsvRecords, prepareCnf2026CsvImport, prepareCnf2026Import } from "./cnf-csv-import.mjs";
 
 const sourceManifest = {
   id: "health-canada-cnf",
@@ -160,4 +160,40 @@ test("blocks the import when commercial-use approval is absent", () => {
   });
   assert.equal(result.records.length, 0);
   assert.equal(result.rejected[0].reason, "source_manifest_not_approved");
+});
+
+test("imports the official five-file CNF relational CSV shape", () => {
+  const result = prepareCnf2026CsvImport({
+    foodNameCsv: "Food_Code,Food_Description_EN,Food_Source_Code\\n1001,\\\"Rice\\\\, white\\\",1\\n",
+    nutrientAmountCsv: [
+      "Food_Code,Nutrient_Code,Nutrient_Amount,STD_Error,Observations,Nutrient_Source_Code,Nutrient_Last_Updated_Date",
+      "1001,203,2.69,0.12,4,1,2026-05-08",
+      "",
+    ].join("\\n"),
+    nutrientNameCsv: "Nutrient_Code,Nutrient_Unit,Nutrient_Name_EN\\n203,g,Protein\\n",
+    nutrientSourceCsv: "Nutrient_Source_Code,Nutrient_Source_Description_EN\\n1,Nutrient analyzed in a Canadian government lab\\n",
+    foodSourceCsv: "Food_Source_Code,Food_Source_Description_EN\\n1,Canadian food source\\n",
+    verifiedMappings: {
+      "1001": {
+        canonicalName: "White rice",
+        preparationState: "cooked",
+        verified: true,
+      },
+    },
+    sourceManifest,
+  });
+  assert.equal(result.records.length, 1);
+  assert.equal(result.records[0].nutrients[0].value, 2.69);
+});
+
+test("requires the official CNF relational join columns", () => {
+  assert.throws(() => prepareCnf2026CsvImport({
+    foodNameCsv: "Food_Code,Food_Description_EN\\n1001,Rice\\n",
+    nutrientAmountCsv: "Food_Code,Nutrient_Code,Nutrient_Amount,STD_Error,Observations,Nutrient_Source_Code,Nutrient_Last_Updated_Date\\n",
+    nutrientNameCsv: "Nutrient_Code,Nutrient_Unit,Nutrient_Name_EN\\n",
+    nutrientSourceCsv: "Nutrient_Source_Code,Nutrient_Source_Description_EN\\n",
+    foodSourceCsv: "Food_Source_Code,Food_Source_Description_EN\\n",
+    verifiedMappings: {},
+    sourceManifest,
+  }), /csv_required_headers_missing/);
 });
