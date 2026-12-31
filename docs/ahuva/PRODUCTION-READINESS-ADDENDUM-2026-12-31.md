@@ -92,7 +92,7 @@ Added:
 
 Actual staging result:
 - **27/27 food records** imported and verified.
-- **189 nutrient observations** imported (seven supported nutrients for each food).
+- **216 nutrient observations** imported (eight supported nutrients for each food).
 - **0 rejected nutrient rows**.
 - **0 failed food mappings**.
 - Exact food names, source-food origin descriptions, preparation states and original unit labels retained.
