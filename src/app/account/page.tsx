@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/supabase";
 
@@ -13,13 +13,10 @@ export default function AccountPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  useState(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("mode") === "signin") setMode("signin");
-    }
-    return null;
-  });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signin") setMode("signin");
+  }, []);
 
   async function continueToProduct(userId: string) {
     const { data: profile } = await supabase
