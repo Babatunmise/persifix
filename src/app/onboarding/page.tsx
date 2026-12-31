@@ -35,8 +35,8 @@ export default function Onboarding() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (!data.user) {
-        router.push("/");
+      if (!data.user || data.user.is_anonymous) {
+        router.push("/kitchen/cooking");
         return;
       }
       const meta = data.user.user_metadata as { full_name?: string; name?: string };
