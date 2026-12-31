@@ -43,13 +43,14 @@ export default function AccountPage() {
     }
   }
 
-  async function continueToProduct(userId: string) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("id", userId)
-      .maybeSingle();
-    router.push(profile ? "/home" : "/onboarding");
+  async function continueToProduct(_userId: string) {
+    const { data: currentUser } = await supabase.auth.getUser();
+    if (!currentUser.user?.email_confirmed_at) {
+      router.push("/verify-email");
+      return;
+    }
+    const { data: access, error: accessError } = await supabase.rpc("get_ahuva_assessment_access");
+    router.push(!accessError && access?.reason === "subscription_active" ? "/home" : "/subscribe");
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
