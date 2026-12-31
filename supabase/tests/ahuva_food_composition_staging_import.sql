@@ -20,8 +20,23 @@ begin
   where source_id = 'health-canada-cnf'
     and availability = 'known';
 
-  if v_observation_count < 27 then
-    raise exception 'expected at least one known nutrient observation per mapped food, got %', v_observation_count;
+  if v_observation_count <> 216 then
+    raise exception 'expected 216 known nutrient observations (eight supported nutrients per mapped food), got %', v_observation_count;
+  end if;
+
+  if exists (
+    select f.id
+    from public.ahuva_foods f
+    left join public.ahuva_food_nutrition n
+      on n.food_id = f.id
+      and n.source_id = f.source_id
+      and n.preparation_state = f.preparation_state
+      and n.availability = 'known'
+    where f.source_id = 'health-canada-cnf'
+    group by f.id
+    having count(n.nutrient_id) <> 8
+  ) then
+    raise exception 'each mapped food must have all eight supported nutrient observations';
   end if;
 
   if exists (
@@ -111,8 +126,8 @@ begin
   where source_id = 'health-canada-cnf'
     and availability = 'known';
 
-  if v_observation_count < 27 then
-    raise exception 'authenticated user should read imported known nutrient observations, got %', v_observation_count;
+  if v_observation_count <> 216 then
+    raise exception 'authenticated user should read all 216 known nutrient observations, got %', v_observation_count;
   end if;
 end;
 $$;
