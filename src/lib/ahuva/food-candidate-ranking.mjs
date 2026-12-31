@@ -36,7 +36,8 @@ export function rankFoodCandidates(query, candidates, limit = 6) {
   if (!Array.isArray(candidates)) return { status: "blocked", issues: ["food_search_candidates_required"], candidates: [] };
   if (!Number.isInteger(limit) || limit < 1 || limit > 10) return { status: "blocked", issues: ["food_search_limit_invalid"], candidates: [] };
   const allQueryTokens = tokens(query);
-  const requestedState = requestedPreparationState(allQueryTokens);
+  const requestedState = options.preparationState ?? requestedPreparationState(allQueryTokens);
+  const preparationWasSpecified = Boolean(requestedState);
   const queryTokens = allQueryTokens.filter((token) => !PREPARATION_WORDS.has(token));
   if (!queryTokens.length) return { status: "not_found", issues: ["food_search_has_no_meaningful_tokens"], candidates: [] };
 
