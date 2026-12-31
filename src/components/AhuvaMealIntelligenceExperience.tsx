@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildIngredientClarificationContext } from "@/lib/ahuva/clarification-context.mjs";
 import { attachIngredientReferenceEvidence } from "@/lib/ahuva/meal-review-presentation.mjs";
@@ -11,7 +11,9 @@ type Ingredient = { name: string; preparationState?: string };
 type Ambiguity = { description: string; question: string; options: string[] };
 type Answer = { description: string; question: string; answer: string };
 type ResultTab = "overview" | "ingredients" | "bigger-picture" | "opportunities";
+type Access = { allowed: boolean; reason: string; trial_count?: number; remaining_trials?: number };
 type Review = {
+  trialUsage?: { count: number; remaining: number; accountRequired: boolean };
   schemaVersion: 2;
   status: "ready";
   overview: {
@@ -98,6 +100,23 @@ export default function AhuvaMealIntelligenceExperience() {
   const [activeTab, setActiveTab] = useState<ResultTab>("overview");
   const [activeIngredientIndex, setActiveIngredientIndex] = useState(0);
   const [activeOpportunityIndex, setActiveOpportunityIndex] = useState(0);
+  const [access, setAccess] = useState<Access | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAccess() {
+      try {
+        const token = await accessToken();
+        const response = await fetch("/api/kitchen/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const result = await response.json();
+        if (active && response.ok) setAccess(result as Access);
+      } catch {
+        // The assessment endpoints remain authoritative if the status check is temporarily unavailable.
+      }
+    }
+    void loadAccess();
+    return () => { active = false; };
+  }, []);
 
   const allAnswered = useMemo(() => clarifications.every((item, index) => Boolean(answers[index]?.trim())), [clarifications, answers]);
 
@@ -274,6 +293,9 @@ export default function AhuvaMealIntelligenceExperience() {
       <button type="button" onClick={reset} className="rounded-full border border-[#DDE6DC] px-4 py-2 text-xs font-semibold text-[#315B49]">New meal</button>
     </div>
 
+    {access?.reason === "free_trial" ? <div className="mb-5 rounded-2xl border border-[#E4EAE3] bg-[#F7F9F5] px-4 py-3 text-xs text-[#52665A]">{Math.max(0, access.remaining_trials ?? 0)} free {Math.max(0, access.remaining_trials ?? 0) === 1 ? "assessment" : "assessments"} remaining.</div> : null}
+    {access?.reason === "registration_required" ? <section className="mb-5 rounded-2xl border border-[#DDE6DC] bg-white p-5"><h2 className="text-lg font-semibold text-[#315B49]">Your five free assessments are complete.</h2><p className="mt-2 text-sm leading-6 text-[#52665A]">Create your account to keep your meal history. Your five assessments will appear on your Home page after onboarding.</p><a href="/account" className="mt-4 inline-flex rounded-full bg-[#315B49] px-5 py-3 text-sm font-semibold text-white">Create account</a><p className="mt-3 text-xs text-[#7B887F]">Already have an account? <a href="/account?mode=signin" className="font-semibold underline">Sign in</a></p></section> : null}
+    {access?.reason === "subscription_required" ? <section className="mb-5 rounded-2xl border border-[#DDE6DC] bg-white p-5"><h2 className="text-lg font-semibold text-[#315B49]">Your next assessment requires a subscription.</h2><p className="mt-2 text-sm leading-6 text-[#52665A]">Your meal history is saved. Subscribe to continue using Kitchen Studio.</p><a href="/account" className="mt-4 inline-flex rounded-full bg-[#315B49] px-5 py-3 text-sm font-semibold text-white">View account</a></section> : null}
     <div className="mb-7 flex items-center gap-2 text-xs text-[#74867A]">
       {steps.map((item, index) => <div key={item} className="flex min-w-0 flex-1 items-center gap-2">
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${stage === item ? "bg-[#315B49] text-white" : steps.indexOf(stage) > index ? "bg-[#DDE9DD] text-[#315B49]" : "bg-[#F0F3EF] text-[#87978B]"}`}>{steps.indexOf(stage) > index ? "✓" : index + 1}</span>
