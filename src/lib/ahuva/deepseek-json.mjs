@@ -26,7 +26,7 @@ export function extractJsonObject(content) {
     const character = unfenced[index];
     if (inString) {
       if (escaped) escaped = false;
-      else if (character === "\\\\") escaped = true;
+      else if (character === "\\") escaped = true;
       else if (character === '"') inString = false;
       continue;
     }
