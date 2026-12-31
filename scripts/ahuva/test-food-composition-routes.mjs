@@ -91,7 +91,7 @@ assert.equal(intelligence.evidence.nutrientTotals.length, 0, "no quantities mean
 const riceEvidence = intelligence.evidence.ingredients.find((item) => item.id === "rice");
 const saltEvidence = intelligence.evidence.ingredients.find((item) => item.id === "salt");
 assert.equal(riceEvidence.quantity.status, "unknown");
-assert.equal(riceEvidence.source.foodSourceDescription, "Food based on data from USDA: No changes");
+assert.equal(riceEvidence.source.foodSourceDescription, "Food based on data from USDA: some nutrients analyzed in the Canadian product");
 assert.ok(riceEvidence.nutrientComposition.some((item) =>
   item.nutrientId === "carbohydrate" && item.confidenceClass === "unrated"
 ));
