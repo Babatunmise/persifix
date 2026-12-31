@@ -10,6 +10,7 @@ import {
   redactDirectIdentifiers,
 } from "@/lib/api-security";
 import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
+import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { isAhuvaMealUnderstandingEnabled } from "@/lib/ahuva/meal-understanding-gate.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
 import {
@@ -125,37 +126,23 @@ export async function POST(req: NextRequest) {
   if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   try {
-    const response = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "deepseek-flash",
-        // Structured extraction is faster and more predictable without hidden reasoning.
-        thinking: { type: "disabled" },
-        // Keep the approved per-request cache-isolation identifier; never send a Sanctos account ID.
-        user_id: randomUUID(),
-        messages: [
-          { role: "system", content: stage === "ingredients" ? INGREDIENT_SYSTEM_PROMPT : MEAL_SYSTEM_PROMPT },
-          { role: "user", content: description },
-        ],
-        // The provider rejected JSON mode. The prompt still requests JSON,
-        // and the response is parsed and schema-validated below; malformed output fails closed.
-        safety_check: { level: "high" },
-        max_tokens: 1_200,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
+    const result = await requestDeepSeekJson({
+      apiKey,
+      userId: randomUUID(),
+      maxTokens: 1_800,
+      timeoutMs: 15_000,
+      messages: [
+        { role: "system", content: stage === "ingredients" ? INGREDIENT_SYSTEM_PROMPT : MEAL_SYSTEM_PROMPT },
+        { role: "user", content: description },
+      ],
+      validate: (value) => validateMealDecomposition(value),
     });
 
-    if (!response.ok) {
-      const providerPayload = await response.clone().json().catch(() => null);
-      const category = classifyDeepSeekFailure(response.status, providerPayload);
-      const providerError = isRecord(providerPayload) && isRecord(providerPayload.error) ? providerPayload.error : null;
+    if (!result.ok && result.kind === "http") {
+      const category = classifyDeepSeekFailure(result.status, result.payload);
+      const providerError = isRecord(result.payload) && isRecord(result.payload.error) ? result.payload.error : null;
       console.error("[ahuva-understanding] DeepSeek request rejected", {
-        status: response.status,
+        status: result.status,
         category,
         providerMessageCategory: classifyDeepSeekProviderMessage(providerError?.message),
         providerType: safeProviderDiagnosticField(providerError?.type),
@@ -165,38 +152,22 @@ export async function POST(req: NextRequest) {
       return jsonError(deepSeekFailureMessage(category), 502);
     }
 
-    const data: unknown = await response.json();
-    if (!isRecord(data) || !Array.isArray(data.choices) || data.choices.length !== 1) {
-      return jsonError("Ahuva could not validate the response. Please try again.", 502);
-    }
-    const choice = data.choices[0];
-    if (
-      !isRecord(choice) ||
-      choice.finish_reason !== "stop" ||
-      !isRecord(choice.message) ||
-      choice.message.refusal ||
-      !safeString(choice.message.content, 6_000)
-    ) {
-      return jsonError("Ahuva could not complete a safe, valid interpretation. Please try again.", 502);
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(choice.message.content);
-    } catch {
-      return jsonError("Ahuva returned an incomplete interpretation. Please try again.", 502);
-    }
-
-    const validated = validateMealDecomposition(parsed);
-    if (!validated.ok) {
-      return jsonError("Ahuva could not validate its interpretation. Please try again.", 502);
+    if (!result.ok) {
+      console.error("[ahuva-understanding] Structured response recovery exhausted", {
+        reason: result.reason,
+        stage,
+      });
+      return jsonError("Ahuva could not complete that step right now. Please try again.", 502);
     }
 
     return Response.json(
-      { status: "ready", ...validated.value },
+      { status: "ready", ...result.value },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
-    return jsonError("Ahuva's understanding service is temporarily unavailable.", 502);
+  } catch (error) {
+    console.error("[ahuva-understanding] Request failed", {
+      category: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "unexpected_failure",
+    });
+    return jsonError("Ahuva's understanding service is temporarily unavailable. Please try again shortly.", 502);
   }
 }
