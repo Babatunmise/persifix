@@ -18,6 +18,7 @@ import {
   safeProviderDiagnosticField,
 } from "@/lib/ahuva/deepseek-failure.mjs";
 import { validateMealReview } from "@/lib/ahuva/meal-review.mjs";
+import { buildMealReviewPresentation } from "@/lib/ahuva/meal-review-presentation.mjs";
 
 export const runtime = "nodejs";
 
@@ -157,7 +158,8 @@ export async function POST(req: NextRequest) {
     const validated = validateMealReview(parsed, ingredients);
     if (!validated.ok) return jsonError("Ahuva could not validate the meal assessment. Please try again.", 502);
 
-    return Response.json({ status: "ready", ...validated.value }, {
+    const presentation = buildMealReviewPresentation(validated.value);
+    return Response.json(presentation, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch {
