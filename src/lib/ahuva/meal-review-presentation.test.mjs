@@ -118,3 +118,34 @@ test("builds nutrient reference groups without turning them into meal totals", (
   assert.equal(result.biggerPicture.evidence.mealTotalsStatus, "not_calculated");
   assert.equal(result.biggerPicture.evidence.insights[0].title, "Sodium and blood pressure");
 });
+
+test("shows CNF references with an explicit not-rated confidence label and carbohydrate coverage", () => {
+  const base = buildMealReviewPresentation(review);
+  const result = attachIngredientReferenceEvidence(base, {
+    ingredients: [{
+      id: "ingredient-0",
+      name: "White rice, long-grain",
+      source: {
+        name: "Canadian Nutrient File",
+        version: "2026",
+        foodSourceDescription: "Food based on data from USDA: No changes",
+      },
+      nutrientComposition: [{
+        nutrientId: "carbohydrate",
+        valuePer100gEdible: 28.17,
+        unit: "g",
+        confidenceClass: "unrated",
+        valueType: "external_reference",
+      }],
+    }],
+    unmatchedIngredients: [{ id: "ingredient-1", name: "Eggs" }],
+  });
+  assert.equal(result.ingredientCards[0].referenceValues.length, 1);
+  assert.equal(result.ingredientCards[0].referenceValues[0].confidence, "not rated");
+  assert.match(result.ingredientCards[0].referenceValues[0].source, /Food based on data from USDA: No changes/);
+  const carbohydrate = result.biggerPicture.evidence.compositionGroups.find((item) => item.id === "carbohydrate");
+  assert.equal(carbohydrate.available, true);
+  assert.equal(carbohydrate.references[0].value, 28.17);
+  assert.equal(result.biggerPicture.evidence.mealTotalsStatus, "not_calculated");
+  assert.ok(!result.biggerPicture.evidence.unavailableNutrients.includes("Carbohydrate"));
+});
