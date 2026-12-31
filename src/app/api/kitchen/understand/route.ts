@@ -108,17 +108,17 @@ export async function POST(req: NextRequest) {
 
   const description = redactDirectIdentifiers(body.description.trim());
   if (!description || containsSensitiveCookingContext(description)) {
-    return jsonError("For this Preview, send only the meal or dish names. Do not include personal, medical, allergy or medication details.", 400);
+    return jsonError("For this cooking experience, send only the meal or dish names. Do not include personal, medical, allergy or medication details.", 400);
   }
 
   // Requires both the general external-AI approval and the separate
-  // meal-understanding Preview approval. This route cannot enable other AI features.
+  // environment-specific meal-understanding approval. This route cannot enable other AI features.
   if (!isAhuvaMealUnderstandingEnabled(process.env)) {
-    return jsonError("Ahuva's meal understanding is not enabled in this Preview environment yet.", 503);
+    return jsonError("Ahuva's meal understanding is not enabled for this environment yet.", 503);
   }
 
   const apiKey = process.env.DEEPSEEK_API_KEY;
-  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this Preview.", 503);
+  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   try {
     const response = await fetch("https://api.deepseek.com/chat/completions", {
@@ -137,7 +137,7 @@ export async function POST(req: NextRequest) {
           { role: "system", content: stage === "ingredients" ? INGREDIENT_SYSTEM_PROMPT : MEAL_SYSTEM_PROMPT },
           { role: "user", content: description },
         ],
-        // The provider rejected JSON mode in Preview. The prompt still requests JSON,
+        // The provider rejected JSON mode. The prompt still requests JSON,
         // and the response is parsed and schema-validated below; malformed output fails closed.
         safety_check: { level: "high" },
         max_tokens: 1_200,
