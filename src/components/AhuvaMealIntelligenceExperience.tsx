@@ -158,8 +158,12 @@ export default function AhuvaMealIntelligenceExperience() {
         const ingredientByName = new Map(ingredientItemsToReview.map((item) => [normalizeName(item.name), item]));
         const queries = result.ingredientCards.flatMap((item) => {
           const extracted = ingredientByName.get(normalizeName(item.name));
-          return extracted?.preparationState
-            ? [{ id: item.id, name: item.name, preparationState: extracted.preparationState }]
+          return extracted
+            ? [{
+                id: item.id,
+                name: item.name,
+                ...(extracted.preparationState ? { preparationState: extracted.preparationState } : {}),
+              }]
             : [];
         });
 
@@ -178,12 +182,12 @@ export default function AhuvaMealIntelligenceExperience() {
             const candidate = match?.autoMatched === true && match.candidates?.length === 1
               ? match.candidates[0]
               : null;
-            if (candidate && candidate.preparationState === query.preparationState) {
+            if (candidate && (!query.preparationState || candidate.preparationState === query.preparationState)) {
               ingredientUses.push({
                 id: query.id,
                 name: query.name,
                 foodId: candidate.id,
-                preparationState: query.preparationState,
+                preparationState: candidate.preparationState,
                 quantity: null,
               });
               matchedIds.add(query.id);
