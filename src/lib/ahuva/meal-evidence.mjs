@@ -137,6 +137,7 @@ export function buildMealEvidence({
         version: food.source.version,
         license: food.source.license,
         attribution: food.source.attribution,
+        foodSourceDescription: food.sourceFoodSourceDescription ?? null,
       },
       nutrientComposition: food.nutrients.map((nutrient) => ({
         nutrientId: nutrient.nutrientId,
