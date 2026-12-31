@@ -54,6 +54,15 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
+  const { data: access, error: accessError } = await auth.supabase.rpc("get_ahuva_assessment_access");
+  if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
+  if (access.allowed !== true) {
+    const message = access.reason === "registration_required"
+      ? "Your five free assessments are complete. Create an account to keep your meal history and continue."
+      : "A subscription is required to save another assessment.";
+    return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
+  }
+
   const body = await readJsonBody(req, 8_192);
   if (body instanceof Response) return body;
   if (!isRecord(body) || body.consent !== true ||
@@ -128,7 +137,39 @@ export async function POST(req: NextRequest) {
     }
 
     const presentation = buildMealReviewPresentation(result.value);
-    return Response.json(presentation, {
+    const { data: saved, error: saveError } = await auth.supabase.rpc("save_ahuva_assessment", {
+      p_meal_description: meal,
+      p_ingredients_text: ingredients,
+      p_clarifications: safeClarifications,
+      p_assessment: presentation,
+    });
+
+    if (saveError || !saved || typeof saved !== "object") {
+      const reason = saveError?.message || "assessment_save_failed";
+      if (reason.includes("registration_required")) {
+        return Response.json({
+          error: "Your five free assessments are complete. Create an account to keep your meal history and continue.",
+          access: { allowed: false, reason: "registration_required" },
+        }, { status: 402, headers: { "Cache-Control": "no-store" } });
+      }
+      if (reason.includes("subscription_required")) {
+        return Response.json({
+          error: "A subscription is required to save another assessment.",
+          access: { allowed: false, reason: "subscription_required" },
+        }, { status: 402, headers: { "Cache-Control": "no-store" } });
+      }
+      console.error("[ahuva-meal-review] Assessment persistence failed", { category: "history_save_failed" });
+      return jsonError("Ahuva completed the assessment but could not save it to your meal history. Please try again.", 503);
+    }
+
+    return Response.json({
+      ...presentation,
+      trialUsage: {
+        count: saved.trial_count,
+        remaining: saved.remaining_trials,
+        accountRequired: saved.account_required,
+      },
+    }, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
