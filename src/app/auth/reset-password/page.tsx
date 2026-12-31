@@ -26,8 +26,8 @@ export default function ResetPasswordPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (password.length < 6) {
-      setError("Use a password with at least six characters.");
+    if (password.length < 8) {
+      setError("Use a password with at least eight characters.");
       return;
     }
     if (password !== confirmation) {
@@ -66,8 +66,8 @@ export default function ResetPasswordPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="text-2xl font-semibold text-[#244737]">Choose a new password</h1>
         <p className="text-sm leading-6 text-[#718176]">Your reset link is verified. Enter a new password for your account.</p>
-        <input type="password" autoComplete="new-password" minLength={6} required placeholder="New password (at least 6 characters)" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
-        <input type="password" autoComplete="new-password" minLength={6} required placeholder="Confirm new password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
+        <input type="password" autoComplete="new-password" minLength={8} required placeholder="New password (at least 8 characters)" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
+        <input type="password" autoComplete="new-password" minLength={8} required placeholder="Confirm new password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
         {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
         <button type="submit" disabled={loading} className="w-full rounded-full bg-[#315B49] py-3 font-semibold text-white disabled:opacity-50">{loading ? "Updating password..." : "Update password"}</button>
       </form>
