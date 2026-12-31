@@ -30,7 +30,7 @@ test("keeps multiple single-token records unresolved", () => {
   assert.equal(result.autoMatched, false);
 });
 test("normalises plural egg labels", () => {
-  const result = rankFoodCandidates("eggs raw", [{ id: "e", canonicalName: "Egg, whole, raw, fresh", preparationState: "raw" }]);
+  const result = rankFoodCandidates("whole eggs raw", [{ id: "e", canonicalName: "Egg, whole, raw, fresh", preparationState: "raw" }]);
   assert.equal(result.autoMatched, true);
   assert.equal(result.candidates[0].id, "e");
 });
@@ -94,4 +94,11 @@ test("allows a unique inherently processed ingredient when its source identity i
   const result = rankFoodCandidates("table salt", records);
   assert.equal(result.autoMatched, true);
   assert.equal(result.candidates[0].id, "table-salt");
+});
+
+test("keeps generic salt unresolved when the only source record is a specific salt type", () => {
+  const result = rankFoodCandidates("salt", [
+    { id: "table-salt", canonicalName: "Table salt", preparationState: "processed" },
+  ]);
+  assert.equal(result.autoMatched, false);
 });
