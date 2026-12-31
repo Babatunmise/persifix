@@ -11,8 +11,6 @@ import { buildMealEvidence } from "@/lib/ahuva/meal-evidence.mjs";
 import { interpretMealEvidence } from "@/lib/ahuva/meal-interpretation-rules.mjs";
 import { parseEdibleMassGrams } from "@/lib/ahuva/nutrition-input.mjs";
 import { calculateMealNutrients } from "@/lib/ahuva/pot-math.mjs";
-import { convertFoodPortionToEdibleMass } from "@/lib/ahuva/food-portions.mjs";
-import { matchFoodPortionLabel, parseHouseholdPortionInput } from "@/lib/ahuva/portion-input.mjs";
 
 export const runtime = "nodejs";
 
@@ -39,6 +37,7 @@ type FoodRow = {
   source_record_id: string | null;
   record_status: string;
   region_code: string | null;
+  source_food_source_description: string;
 };
 type SourceRow = {
   id: string;
@@ -59,34 +58,21 @@ type NutrientObservationRow = {
   nutrient_id: string;
   source_id: string;
   value: number | string | null;
-  value_unit: string;
+  unit: string;
+  source_unit: string;
   basis_quantity: number;
   basis_unit: string;
   preparation_state: string | null;
   availability: string;
-  method: string | null;
+  value_type: string;
   confidence_class: string | null;
   source_code: string | null;
   source_description: string | null;
-  source_quality_class: string;
   observations: number | null;
   standard_error: number | string | null;
   last_updated_at: string | null;
 };
 type NutrientObservationWithCode = NutrientObservationRow & { nutrientCode: string };
-type PortionRow = {
-  id: string;
-  food_id: string;
-  source_id: string;
-  portion_label: string;
-  quantity: number | string;
-  unit_code: string;
-  mass_g: number | string | null;
-  confidence_class: "high" | "moderate" | "limited" | "unrated";
-  method: string | null;
-  source_record_id: string | null;
-  source_updated_at: string | null;
-};
 
 function validPreparation(value: unknown): value is PreparationState {
   return typeof value === "string" && PREPARATION_STATES.has(value);
@@ -107,8 +93,7 @@ export async function POST(req: NextRequest) {
     body.preparations.length > 8 ||
     !Array.isArray(body.ingredientUses) ||
     body.ingredientUses.length > 20 ||
-    (body.unmatchedIngredients !== undefined && !Array.isArray(body.unmatchedIngredients)) ||
-    (body.portionConfirmations !== undefined && !Array.isArray(body.portionConfirmations))
+    (body.unmatchedIngredients !== undefined && !Array.isArray(body.unmatchedIngredients))
   ) {
     return jsonError("Meal intelligence request is invalid.", 400);
   }
@@ -156,17 +141,6 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const rawPortionConfirmations = Array.isArray(body.portionConfirmations) ? body.portionConfirmations : [];
-  if (rawPortionConfirmations.length > 20) return jsonError("Too many portion confirmations were supplied.", 400);
-  const portionConfirmationByIngredient = new Map<string, string>();
-  for (const raw of rawPortionConfirmations) {
-    if (!isRecord(raw) || !safeString(raw.ingredientId, 80) || !safeString(raw.portionId, 80) ||
-      !seenIds.has(raw.ingredientId) || portionConfirmationByIngredient.has(raw.ingredientId)) {
-      return jsonError("One or more portion confirmations are invalid.", 400);
-    }
-    portionConfirmationByIngredient.set(raw.ingredientId.trim(), raw.portionId.trim());
-  }
-
   const unmatchedIngredients: Array<{ id: string; name: string; reason?: string }> = [];
   for (const raw of rawUnmatchedIngredients) {
     if (!isRecord(raw) || !safeString(raw.id, 80) || !safeString(raw.name, 120)) {
@@ -192,7 +166,7 @@ export async function POST(req: NextRequest) {
   const foodIds = [...new Set(requestedUses.map((item) => item.foodId))];
   const { data: foods, error: foodError } = await auth.supabase
     .from("ahuva_foods")
-    .select("id,canonical_name,preparation_state,source_id,source_record_id,record_status,region_code")
+    .select("id,canonical_name,preparation_state,source_id,source_record_id,record_status,region_code,source_food_source_description")
     .in("id", foodIds)
     .eq("record_status", "verified")
     .not("preparation_state", "is", null);
@@ -262,23 +236,6 @@ export async function POST(req: NextRequest) {
   const approvedFoodIds = [...new Set(approvedUses.map((item) => item.foodId))];
   const approvedSourceIds = [...new Set(approvedUses.map((item) => foodById.get(item.foodId)?.source_id).filter((id): id is string => Boolean(id)))];
 
-  const { data: portionData, error: portionError } = await auth.supabase
-    .from("ahuva_food_portions")
-    .select("id,food_id,source_id,portion_label,quantity,unit_code,mass_g,confidence_class,method,source_record_id,source_updated_at")
-    .in("food_id", approvedFoodIds)
-    .in("source_id", approvedSourceIds)
-    .not("mass_g", "is", null);
-  if (portionError) return jsonError("Food-specific portion records are temporarily unavailable.", 503);
-  const portionRows = (portionData ?? []) as PortionRow[];
-  const portionsByFood = new Map<string, PortionRow[]>();
-  for (const portion of portionRows) {
-    const food = foodById.get(portion.food_id);
-    if (!food || portion.source_id !== food.source_id || !sourceById.has(portion.source_id)) continue;
-    const rows = portionsByFood.get(portion.food_id) ?? [];
-    rows.push(portion);
-    portionsByFood.set(portion.food_id, rows);
-  }
-
   const { data: definitions, error: definitionsError } = await auth.supabase
     .from("ahuva_nutrients")
     .select("id,nutrient_code,nutrient_name")
@@ -289,7 +246,7 @@ export async function POST(req: NextRequest) {
 
   const { data: observations, error: observationsError } = await auth.supabase
     .from("ahuva_food_nutrition")
-    .select("food_id,nutrient_id,source_id,value,value_unit,basis_quantity,basis_unit,preparation_state,availability,method,confidence_class,source_code,source_description,source_quality_class,observations,standard_error,last_updated_at")
+    .select("food_id,nutrient_id,source_id,value,unit,source_unit,basis_quantity,basis_unit,preparation_state,availability,value_type,confidence_class,source_code,source_description,observations,standard_error,last_updated_at")
     .in("food_id", approvedFoodIds)
     .in("source_id", approvedSourceIds)
     .eq("availability", "known")
@@ -326,17 +283,6 @@ export async function POST(req: NextRequest) {
     preparationState: "raw" | "cooked" | "processed" | "prepared";
     edibleMassGrams: number;
   }> = [];
-  const quantityNotes: Array<{
-    ingredientId: string;
-    note: string;
-    requiresConfirmation?: boolean;
-    portionId?: string;
-    estimatedMassGrams?: number;
-    confidenceClass?: string;
-    portionLabel?: string;
-    unitName?: string;
-    candidateLabels?: string[];
-  }> = [];
   for (const item of approvedUses) {
     const food = foodById.get(item.foodId);
     const source = food?.source_id ? sourceById.get(food.source_id) : undefined;
@@ -348,10 +294,11 @@ export async function POST(req: NextRequest) {
     const nutrients = nutrientRows.map((row) => ({
       nutrientId: NUTRIENT_ID_BY_CODE[row.nutrientCode],
       value: row.value === null ? Number.NaN : Number(row.value),
-      unit: row.value_unit,
-      dimension: ["kcal", "kj"].includes(String(row.value_unit).toLowerCase()) ? "energy" : "mass",
+      unit: row.unit,
+      sourceUnit: row.source_unit,
+      dimension: ["kcal", "kj"].includes(String(row.unit).toLowerCase()) ? "energy" : "mass",
       basis: "per_100g_edible",
-      valueType: row.source_quality_class,
+      valueType: row.value_type,
       ...(typeof row.confidence_class === "string" ? { confidenceClass: row.confidence_class } : {}),
       ...(row.source_code !== null ? { sourceCode: row.source_code } : {}),
       ...(typeof row.source_description === "string" && row.source_description.trim()
@@ -376,6 +323,7 @@ export async function POST(req: NextRequest) {
       sourceFoodId: food.source_record_id,
       foodName: food.canonical_name,
       preparationState: food.preparation_state,
+      sourceFoodSourceDescription: food.source_food_source_description,
       source: {
         id: source.id,
         name: source.dataset_name,
@@ -390,119 +338,8 @@ export async function POST(req: NextRequest) {
       nutrients,
     };
 
-    let edibleMassGrams = item.quantity ? parseEdibleMassGrams(item.quantity) : null;
-    let quantitySource: "user_entered" | "food_portion_conversion" | "unknown" = edibleMassGrams ? "user_entered" : "unknown";
-    let portionLabel: string | undefined;
-    let quantityConfidenceClass: string | undefined;
-    let userConfirmedPortion = false;
-
-    if (item.quantity && !edibleMassGrams) {
-      const parsedPortion = parseHouseholdPortionInput(item.quantity);
-      if (parsedPortion.status === "parsed") {
-        const availablePortions = portionsByFood.get(food.id) ?? [];
-        const match = matchFoodPortionLabel({
-          quantityText: item.quantity,
-          ingredientName: `${item.name} ${food.canonical_name}`,
-          portions: availablePortions.map((portion) => ({
-            id: portion.id,
-            foodId: portion.food_id,
-            sourceId: portion.source_id,
-            portionLabel: portion.portion_label,
-            quantity: Number(portion.quantity),
-            unitCode: portion.unit_code,
-            massGrams: portion.mass_g === null ? null : Number(portion.mass_g),
-            confidenceClass: portion.confidence_class,
-            method: portion.method,
-            sourceRecordId: portion.source_record_id,
-            sourceUpdatedAt: portion.source_updated_at,
-          })),
-        });
-
-        if (match.status === "matched") {
-          const portion = match.portion;
-          const confirmed = portionConfirmationByIngredient.get(item.id) === portion.id;
-          const conversion = convertFoodPortionToEdibleMass({
-            foodId: food.id,
-            amount: parsedPortion.amount,
-            unitCode: parsedPortion.unitCode,
-            portion,
-            source: {
-              id: source.id,
-              version: source.dataset_version,
-              useStatus: source.review_status,
-              permittedStorage: source.permitted_storage,
-              permittedRedistribution: source.permitted_redistribution,
-              importStatus: source.import_status,
-            },
-            confirmModerateEstimate: confirmed,
-          });
-
-          const convertedMass = conversion.conversion?.massGrams;
-          const estimatedMass = conversion.estimate?.massGrams;
-          if (conversion.status === "converted" && typeof convertedMass === "number" && confirmed) {
-            edibleMassGrams = convertedMass;
-            quantitySource = "food_portion_conversion";
-            portionLabel = portion.portionLabel;
-            quantityConfidenceClass = portion.confidenceClass;
-            userConfirmedPortion = true;
-          } else if (conversion.status === "converted" && typeof convertedMass === "number" && !confirmed) {
-            quantityNotes.push({
-              ingredientId: item.id,
-              note: `A source-defined ${parsedPortion.unitName} estimate is available. Confirm that this exact portion matches the measure you used.`,
-              requiresConfirmation: true,
-              portionId: portion.id,
-              estimatedMassGrams: convertedMass,
-              confidenceClass: portion.confidenceClass,
-              portionLabel: portion.portionLabel,
-              unitName: parsedPortion.unitName,
-            });
-          } else if (conversion.status === "confirmation_required" && typeof estimatedMass === "number") {
-            quantityNotes.push({
-              ingredientId: item.id,
-              note: `This ${parsedPortion.unitName} portion has moderate confidence and needs your confirmation before it can be used.`,
-              requiresConfirmation: true,
-              portionId: portion.id,
-              estimatedMassGrams: estimatedMass,
-              confidenceClass: portion.confidenceClass,
-              portionLabel: portion.portionLabel,
-              unitName: parsedPortion.unitName,
-            });
-          } else {
-            quantityNotes.push({
-              ingredientId: item.id,
-              note: "This food-specific portion record does not meet the current source or confidence requirements. It remains unconverted.",
-              portionLabel: portion.portionLabel,
-              unitName: parsedPortion.unitName,
-            });
-          }
-        } else if (match.status === "ambiguous") {
-          quantityNotes.push({
-            ingredientId: item.id,
-            note: "More than one food-specific portion matches. Add the preparation or size to the amount so Ahuva can distinguish them.",
-            unitName: parsedPortion.unitName,
-            candidateLabels: (match.candidates ?? []).map((portion) => portion.portionLabel),
-          });
-        } else {
-          quantityNotes.push({
-            ingredientId: item.id,
-            note: `No verified food-specific ${parsedPortion.unitName} conversion is available for this ingredient. No generic conversion is applied.`,
-            unitName: parsedPortion.unitName,
-          });
-        }
-      } else if (parsedPortion.status === "ambiguous_unit") {
-        quantityNotes.push({
-          ingredientId: item.id,
-          note: `Which ${parsedPortion.unitName} did you use? Ahuva needs the measure size before it can apply a food-specific conversion.`,
-          unitName: parsedPortion.unitName,
-          candidateLabels: (parsedPortion.candidates ?? []).map((candidate: { unitName: string }) => candidate.unitName),
-        });
-      } else {
-        quantityNotes.push({
-          ingredientId: item.id,
-          note: "This household measure could not be safely matched to a supported food-specific portion. It remains unknown.",
-        });
-      }
-    }
+    const edibleMassGrams = item.quantity ? parseEdibleMassGrams(item.quantity) : null;
+    const quantitySource: "user_entered" | "unknown" = edibleMassGrams ? "user_entered" : "unknown";
 
     ingredientUses.push({
       id: item.id,
@@ -510,9 +347,6 @@ export async function POST(req: NextRequest) {
       preparationState: item.preparationState,
       edibleMassGrams,
       quantitySource,
-      ...(portionLabel ? { portionLabel } : {}),
-      ...(quantityConfidenceClass ? { quantityConfidenceClass } : {}),
-      ...(userConfirmedPortion ? { userConfirmedPortion } : {}),
     });
     if (edibleMassGrams) {
       calculationUses.push({
@@ -530,7 +364,6 @@ export async function POST(req: NextRequest) {
       evidence: null,
       insights: null,
       unmatchedIngredients,
-      quantityNotes,
       message: "No matched ingredient currently has usable source-backed nutrient observations.",
     }, { headers: { "Cache-Control": "no-store" } });
   }
@@ -565,6 +398,5 @@ export async function POST(req: NextRequest) {
     status: evidence.status,
     evidence,
     insights,
-    quantityNotes,
   }, { headers: { "Cache-Control": "no-store" } });
 }
