@@ -67,12 +67,13 @@ const nutrientSources = await readTable(archiveRoot, "nutrientsourcecsv", [
 const nutrientNames = await readTable(archiveRoot, "nutrientnamecsv", [
   "Nutrient_Code", "Nutrient_Unit", "Nutrient_Name_EN",
 ]);
+const nutrientAmounts = await readTable(archiveRoot, "nutrientamountcsv", [
+  "Food_Code", "Nutrient_Code", "Nutrient_Amount", "Nutrient_Source_Code",
+]);
 const measures = await readTable(archiveRoot, "measureweightconversioncsv", [
   "Food_Code", "Measure_Type_Code", "Measure_Code", "Measure_Weight_Conversion",
 ]);
-const measureNames = await readTable(archiveRoot, "measurenamecsv", [
-  "Measure_Code", "Measure_Description_&_Unit_EN",
-]);
+const measureNames = await readTable(archiveRoot, "measurenamecsv", ["Measure_Code"]);
 const measureTypes = await readTable(archiveRoot, "measuretypecsv", [
   "Measure_Type_Code", "Measure_Type_Description_EN",
 ]);
@@ -98,7 +99,7 @@ for (const group of searchTerms) {
         description: row.Food_Description_EN,
         alternateDescription: row.Alternate_Description_EN || null,
         comment: row.Comment_EN || null,
-        scientificName: row.Scientific_Name || null,
+        scientificName: row.Scientific_Name || row.ScientificName || null,
         foodSourceCode: row.Food_Source_Code,
         foodSource: sourceByCode.get(row.Food_Source_Code) ?? null,
         foodGroupCode: row.CNF_Food_Group_Code,
@@ -120,8 +121,14 @@ const report = {
     foodSource: { path: foodSources.file, rows: foodSources.rows.length },
     nutrientSource: { path: nutrientSources.file, rows: nutrientSources.rows.length },
     nutrientName: { path: nutrientNames.file, rows: nutrientNames.rows.length },
+    nutrientAmount: { path: nutrientAmounts.file, rows: nutrientAmounts.rows.length },
     measureWeightConversion: { path: measures.file, rows: measures.rows.length },
-    measureName: { path: measureNames.file, rows: measureNames.rows.length },
+    measureName: {
+      path: measureNames.file,
+      rows: measureNames.rows.length,
+      headers: Object.keys(measureNames.rows[0] ?? {}),
+      sample: measureNames.rows.slice(0, 12),
+    },
     measureType: { path: measureTypes.file, rows: measureTypes.rows.length },
   },
   nutrientSourceDescriptions: nutrientSources.rows.map((row) => ({
