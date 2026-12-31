@@ -1,7 +1,7 @@
 # Production Readiness Addendum — 31 December 2026
 
 **Applies to:** PR #22 — [Ahuva Kitchen Studio production release candidate](https://github.com/Babatunmise/persifix/pull/22)  
-**Current PR head at documentation update:** `b0e7b4f344701cf10a42cfc9fd42cee4d8fd1df3`  
+**Latest code head validated:** `b686b3886ed937274ac09d94f873e6d3f89e8cca`  
 **Branch:** `release/ahuva-getsanctos-2026-12-31`  
 **Status:** Branch-only food-composition foundation implemented and validated. No Production changes made.
 
@@ -10,13 +10,11 @@ This addendum supersedes earlier commit references and records fresh checks afte
 ## 1. Candidate status and CI
 
 - PR #22 remains **open, draft, unmerged and mergeable**.
-- Current PR head after the documentation update: `b0e7b4f344701cf10a42cfc9fd42cee4d8fd1df3`.
-- Latest code head validated: `49a0c21318f90021681f6d0a15ba2e45cd24d19a`. The later commit updated documentation only.
-- Current PR size: 112 changed files; 12,796 additions; 1,645 deletions.
-- Successful validation on the latest code head:
-  - Ahuva Production Release Candidate Validation — run #57: **success**.
-  - HEP-002 validation — run #264: **success**.
-- The automated checks validate the code and isolated database tests; they do not constitute Production acceptance.
+- Latest validated code head: `b686b3886ed937274ac09d94f873e6d3f89e8cca`. Subsequent documentation commits do not change application code.
+- Ahuva Production Release Candidate Validation — run #150: **success**.
+- HEP-002 validation — run #313: **success**.
+- Validation included 303 Ahuva unit tests, 10 focused CNF importer tests, ESLint, TypeScript, Next.js production build, dependency audit and the isolated PostgreSQL source-catalogue import/RLS tests.
+- These checks validate branch code and a disposable isolated database; they do not constitute Production acceptance.
 
 ## 2. Vercel re-verification
 
@@ -54,8 +52,8 @@ The canonical-domain redirect has not been corrected. No Vercel domain settings,
 
 ## 5. Current decision state
 
-- **Completed:** branch-only catalogue schema; official CNF archive inspection and checksum; 27 exact food-code/description/preparation mappings; actual CNF staging import of 27 foods and 189 nutrient observations; zero rejected nutrient rows; isolated PostgreSQL RLS verification; application and HEP-002 CI.
-- **Active:** controlled integration of the source-aware catalogue with the Ahuva food-search route, followed by end-to-end tests in a non-Production environment.
+- **Completed:** branch-only catalogue schema; official CNF archive inspection/checksum; 27 exact food-code/description/preparation mappings; actual staging import of 27 foods and 216 nutrient observations; zero rejected nutrient rows; source provenance and unit preservation; food-search/meal-intelligence schema alignment; preparation-aware matching; carbohydrate and unrated-confidence presentation; isolated PostgreSQL RLS and route-query contract verification; application and HEP-002 CI.
+- **Active:** HTTP-level end-to-end verification against a persistent non-Production Supabase/PostgREST environment.
 - **Not approved:** merge, Production deployment, Production migrations/configuration, domain correction, Production AI activation, or payment activation.
 
 The Production and domain findings in sections 2–4 are from the preceding read-only audit. This continuation did not change or reconfigure those services. Preserve the draft PR and keep `getsanctos.com` as the only intended public release destination.
@@ -72,7 +70,7 @@ Migration `supabase/migrations/20261231220000_ahuva_food_composition_catalogue.s
 
 The migration records licence, attribution, jurisdiction, version and permissions; enforces explicit preparation states and source-record consistency; preserves original food-source descriptions and original nutrient unit labels; and applies read-only authenticated RLS policies. Anonymous reads and direct client writes are denied.
 
-It registers USDA FoodData Central Foundation Foods 2026-10 (CC0 1.0) and Health Canada's CNF 2026 (commercial and non-commercial use permitted with attribution; nutrient values must not be modified). The schema migration registers the source manifests with imports pending and seeds seven nutrient definitions. It does not seed food records. The CNF staging import script marks the CNF source completed only inside the disposable CI PostgreSQL database after the 27 mapped records are inserted.
+It registers USDA FoodData Central Foundation Foods 2026-10 (CC0 1.0) and Health Canada's CNF 2026 (commercial and non-commercial use permitted with attribution; nutrient values must not be modified). The schema migration registers the source manifests with imports pending and seeds eight nutrient definitions. It does not seed food records. The CNF staging import script marks the CNF source completed only inside the disposable CI PostgreSQL database after the 27 mapped records are inserted.
 
 ### Actual source archive
 
@@ -99,23 +97,26 @@ Actual staging result:
 - **0 failed food mappings**.
 - Exact food names, source-food origin descriptions, preparation states and original unit labels retained.
 - All observations remain per 100 g edible portion; nutrient values are copied without conversion or rounding.
-- The staging test verifies authenticated read-only access, source completion state, canonical unit mapping and source provenance.
+- The staging test verifies authenticated read-only access, source completion state, canonical unit mapping, source provenance and the exact field set consumed by the food-search/meal-intelligence API queries.
+- CNF does not publish a confidence-class field. All imported observations are marked `unrated`; the UI displays them with a transparent “not rated” label rather than inventing a high/moderate rating.
+- Total carbohydrate (CNF nutrient code 205) is included alongside protein, total fat, energy, fibre, potassium, sodium and saturated fat.
 
 Coverage includes white/brown rice, kidney/black/yardlong beans and cowpeas, chicken breast/thigh, tomato, onion, garlic, palm/canola/olive oils, table salt, black pepper and cayenne pepper. Distinct raw/dry and cooked source records remain distinct. Generic ingredient labels must not be silently substituted with a specific variety or oil.
 
-### Validation on code head `cb3f8130851729e7e4a35b6f1b4f5295dbb7f04f`
+### Validation on code head `b686b3886ed937274ac09d94f873e6d3f89e8cca`
 
-- Ahuva unit tests: **success**.
-- Focused CNF importer tests: **success**.
+- Ahuva unit tests: **303 passed**.
+- Focused CNF importer tests: **10 passed**.
 - ESLint: **success**.
 - TypeScript: **success**.
 - Next.js production build: **success**.
 - High-severity dependency audit: **success**.
 - Isolated PostgreSQL assessment/trial/RLS tests: **success**.
 - Isolated PostgreSQL food-composition migration and permissions tests: **success**.
-- Actual CNF archive download, checksum, staging import and 27-food/189-observation integration tests: **success**.
-- Ahuva Production Release Candidate Validation run #104: **success**.
-- HEP-002 validation run #290: **success**.
+- Actual CNF archive download, checksum, staging import and 27-food/216-observation integration tests: **success**.
+- Exact food-search/meal-intelligence query-schema integration test: **success**.
+- Ahuva Production Release Candidate Validation run #150: **success**.
+- HEP-002 validation run #313: **success**.
 
 These checks use a disposable PostgreSQL service in GitHub Actions. They do not constitute a persistent Supabase staging deployment or live food-search API acceptance.
 
@@ -123,7 +124,9 @@ These checks use a disposable PostgreSQL service in GitHub Actions. They do not 
 
 - Inspect HealthyDiets4Africa workbook provenance and country coverage before adding an African supplement.
 - Implement and test the USDA Foundation Foods adapter.
-- Integrate the catalogue with the Ahuva food-search route and test it end to end against the staged catalogue.
-- Determine whether a persistent non-Production Supabase environment is needed for that integration. Do not use Production as a substitute.
+- Verify the actual food-search and meal-intelligence HTTP routes end to end against a persistent non-Production Supabase/PostgREST environment.
+- Implement and test the USDA Foundation Foods adapter.
+- Inspect HealthyDiets4Africa 2025 workbook provenance and country coverage before adding any African supplement.
+- Do not use Production as a substitute for non-Production route verification.
 
 No food records have been imported into Production. The catalogue migration has not been applied to the Production Supabase project.
