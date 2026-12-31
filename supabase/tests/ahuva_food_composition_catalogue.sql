@@ -36,6 +36,16 @@ begin
     raise exception 'original source unit label must be preserved separately from canonical unit';
   end if;
 
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'ahuva_foods'
+      and column_name = 'source_food_source_description'
+      and is_nullable = 'NO'
+  ) then
+    raise exception 'original food-source provenance must be preserved separately from geographic region';
+  end if;
+
   if exists (
     select 1
     from pg_class c
