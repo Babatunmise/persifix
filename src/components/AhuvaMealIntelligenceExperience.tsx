@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildIngredientClarificationContext } from "@/lib/ahuva/clarification-context.mjs";
+import { attachIngredientReferenceEvidence } from "@/lib/ahuva/meal-review-presentation.mjs";
 
 type Stage = "meal" | "ingredients" | "clarify" | "panel";
 type Preparation = { name: string; confidence: "high" | "medium" | "low" };
@@ -19,13 +20,19 @@ type Review = {
     strengths: Array<{ title: string; explanation: string }>;
     priorityConsiderations: string[];
   };
-  ingredientCards: Array<{ name: string; contribution: string; heartRelevance: string }>;
+  ingredientCards: Array<{
+    id: string;
+    name: string;
+    contribution: string;
+    heartRelevance: string;
+    referenceValues: Array<{ label: string; value: number; unit: string; basis: string; source: string; confidence: string }>;
+  }>;
   biggerPicture: {
     summary: string;
     confidenceNote: string;
     evidence: {
       status: "qualitative_only" | "partial" | "source_backed";
-      nutrientReferences: Array<{ nutrientId: string; value: number; unit: string; basis: string; source: string; confidence: string }>;
+      nutrientReferences: Array<{ ingredientId: string; ingredientName: string; nutrientId: string; label: string; value: number; unit: string; basis: string; source: string; confidence: string }>;
       mealTotalsStatus: "not_calculated" | "partial" | "complete";
       limitations: string[];
     };
@@ -111,7 +118,7 @@ export default function AhuvaMealIntelligenceExperience() {
     finally { setLoading(false); }
   }
 
-  async function reviewMeal(answersToInclude: Answer[]) {
+  async function reviewMeal(answersToInclude: Answer[], ingredientItemsToReview: Ingredient[]) {
     setLoading(true); setError("");
     try {
       const token = await accessToken();
@@ -121,7 +128,67 @@ export default function AhuvaMealIntelligenceExperience() {
         consent: true,
       });
       if (result.status !== "ready" || result.schemaVersion !== 2 || !result.overview || !Array.isArray(result.ingredientCards)) throw new Error("Ahuva could not complete a coherent assessment. Please try again.");
-      setReview(result);
+
+      let presentation = result;
+      try {
+        const normalizeName = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+        const ingredientByName = new Map(ingredientItemsToReview.map((item) => [normalizeName(item.name), item]));
+        const queries = result.ingredientCards.flatMap((item) => {
+          const extracted = ingredientByName.get(normalizeName(item.name));
+          return extracted?.preparationState
+            ? [{ id: item.id, name: item.name, preparationState: extracted.preparationState }]
+            : [];
+        });
+
+        if (queries.length) {
+          const search = await post<{ results: Array<{
+            ingredientId: string;
+            autoMatched?: boolean;
+            candidates?: Array<{ id: string; preparationState: string }>;
+          }> }>("/api/kitchen/food-search", token, { queries });
+          const searchById = new Map(search.results.map((item) => [item.ingredientId, item]));
+          const ingredientUses: Array<{ id: string; name: string; foodId: string; preparationState: string; quantity: null }> = [];
+          const matchedIds = new Set<string>();
+
+          for (const query of queries) {
+            const match = searchById.get(query.id);
+            const candidate = match?.autoMatched === true && match.candidates?.length === 1
+              ? match.candidates[0]
+              : null;
+            if (candidate && candidate.preparationState === query.preparationState) {
+              ingredientUses.push({
+                id: query.id,
+                name: query.name,
+                foodId: candidate.id,
+                preparationState: query.preparationState,
+                quantity: null,
+              });
+              matchedIds.add(query.id);
+            }
+          }
+
+          const unmatchedIngredients = result.ingredientCards
+            .filter((item) => !matchedIds.has(item.id))
+            .map((item) => ({ id: item.id, name: item.name }));
+
+          if (ingredientUses.length) {
+            const evidenceResult = await post<{
+              status: string;
+              evidence: Record<string, unknown> | null;
+            }>("/api/kitchen/meal-intelligence", token, {
+              mealDescription: meal.trim(),
+              preparations: preparations.map((item) => item.name),
+              ingredientUses,
+              unmatchedIngredients,
+            });
+            presentation = attachIngredientReferenceEvidence(result, evidenceResult.evidence);
+          }
+        }
+      } catch {
+        // Source-backed references are an enhancement; a matching failure never blocks the qualitative assessment.
+      }
+
+      setReview(presentation);
       setActiveTab("overview");
       setActiveIngredientIndex(0);
       setActiveOpportunityIndex(0);
@@ -152,7 +219,7 @@ export default function AhuvaMealIntelligenceExperience() {
       const next = result.ambiguities ?? [];
       setClarifications(next); setHistory([]); setAnswers({});
       if (next.length) setStage("clarify");
-      else await reviewMeal([]);
+      else await reviewMeal([], result.ingredients);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Ahuva could not understand the ingredient list."); }
     finally { setLoading(false); }
   }
@@ -174,7 +241,7 @@ export default function AhuvaMealIntelligenceExperience() {
       const answered = new Set(nextHistory.map((item) => item.description.trim().toLowerCase()));
       const next = (result.ambiguities ?? []).filter((item) => !answered.has(item.description.trim().toLowerCase()));
       if (next.length) { setClarifications(next); setAnswers({}); setStage("clarify"); }
-      else { setClarifications([]); setAnswers({}); await reviewMeal(nextHistory); }
+      else { setClarifications([]); setAnswers({}); await reviewMeal(nextHistory, result.ingredients); }
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Ahuva could not apply the clarification answers."); }
     finally { setLoading(false); }
   }
@@ -297,6 +364,17 @@ export default function AhuvaMealIntelligenceExperience() {
               <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">What it contributes</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.contribution}</p></div>
               <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Why it matters</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.heartRelevance}</p></div>
             </div>
+            {item.referenceValues.length ? <div className="mt-6 rounded-2xl border border-white/70 bg-white/75 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Standard composition reference</p>
+              <p className="mt-1 text-xs leading-5 text-[#718176]">Per 100 g edible portion · reference composition, not the amount used or consumed.</p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+                {item.referenceValues.map((value) => <div key={value.label}>
+                  <dt className="text-xs text-[#718176]">{value.label}</dt>
+                  <dd className="mt-0.5 text-sm font-semibold text-[#315B49]">{Number(value.value.toFixed(1))} {value.unit}</dd>
+                </div>)}
+              </dl>
+              <p className="mt-3 text-[11px] leading-5 text-[#7B887F]">Source: {item.referenceValues[0].source}. Confidence: {item.referenceValues[0].confidence}.</p>
+            </div> : null}
           </article>;
         })()}
         <div className="mt-5 flex items-center justify-between gap-3">
@@ -317,9 +395,11 @@ export default function AhuvaMealIntelligenceExperience() {
         <article className="rounded-[28px] border border-[#E4EAE3] bg-[#F7F9F5] p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Nutritional evidence</p><h3 className="mt-1 text-lg font-semibold">A clear picture, without invented numbers</h3></div>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#52665A]">Qualitative assessment</span>
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#52665A]">{review.biggerPicture.evidence.status === "qualitative_only" ? "Qualitative assessment" : "Ingredient reference data"}</span>
           </div>
-          <p className="mt-3 text-sm leading-6 text-[#52665A]">Exact meal totals are not calculated from an ingredient list alone. Ahuva will show numerical composition only when the food identity, preparation and source evidence support it.</p>
+          <p className="mt-3 text-sm leading-6 text-[#52665A]">{review.biggerPicture.evidence.nutrientReferences.length
+            ? "Some ingredients have source-backed reference composition. These values describe 100 g of the matched food, not the amount used in this meal; no meal totals are calculated."
+            : "Exact meal totals are not calculated from an ingredient list alone. Ahuva will show numerical composition only when food identity, preparation and source evidence support it."}</p>
         </article>
       </section> : null}
 
