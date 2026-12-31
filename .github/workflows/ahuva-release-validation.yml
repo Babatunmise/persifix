@@ -8,6 +8,7 @@ on:
     paths:
       - "src/**"
       - "scripts/ahuva/**"
+      - "data/ahuva/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "package.json"
@@ -20,6 +21,7 @@ on:
     paths:
       - "src/**"
       - "scripts/ahuva/**"
+      - "data/ahuva/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "package.json"
@@ -58,6 +60,7 @@ jobs:
           path: |
             cnf-discovery.json
             cnf-archive.sha256
+            cnf_fcen_all-files-data_2026.zip
           if-no-files-found: error
           retention-days: 7
   application:
@@ -123,6 +126,7 @@ jobs:
           git push origin HEAD:release/ahuva-getsanctos-2026-12-31
   database:
     name: Isolated Ahuva trial, persistence and RLS tests
+    needs: cnf_source_discovery
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -139,6 +143,9 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Create isolated Supabase auth test shims
         env:
           PGPASSWORD: postgres
@@ -175,3 +182,36 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_catalogue.sql
+      - name: Download the verified CNF archive artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cnf-2026-launch-food-discovery
+          path: cnf-artifact
+      - name: Verify CNF archive checksum and prepare staging seed
+        run: |
+          expected_sha="$(cut -d ' ' -f1 cnf-artifact/cnf-archive.sha256)"
+          actual_sha="$(sha256sum cnf-artifact/cnf_fcen_all-files-data_2026.zip | cut -d ' ' -f1)"
+          test "$expected_sha" = "$actual_sha"
+          mkdir -p cnf-data
+          unzip -q cnf-artifact/cnf_fcen_all-files-data_2026.zip -d cnf-data
+          node scripts/ahuva/import-cnf-staging.mjs \
+            cnf-data \
+            data/ahuva/cnf-2026-launch-mappings.json \
+            cnf-staging-seed.sql \
+            cnf-staging-import-report.json \
+            "$actual_sha"
+      - name: Apply real CNF 2026 records to isolated PostgreSQL staging
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f cnf-staging-seed.sql
+      - name: Verify real CNF staging records, values, provenance and RLS
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_staging_import.sql
+      - name: Upload CNF staging import report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnf-2026-staging-import-report
+          path: cnf-staging-import-report.json
+          if-no-files-found: error
+          retention-days: 7
