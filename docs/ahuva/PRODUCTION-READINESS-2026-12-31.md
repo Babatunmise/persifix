@@ -53,7 +53,7 @@ These checks validate code and isolated test infrastructure. They do not validat
 
 Project: `persifix` (`prj_ZGVPOjM0xhLVxiHtfSzsYZYk0kNt`).
 
-- The latest Production deployments inspected still run `main` at `cf9cb766d5f35ef3b6d4120c4c692fab81f5e5e84`? No: the verified Production commit is `cf9cb766d5f35ef3b6d4120c4c692ea4a167ecd` only if rechecked. See the live audit note below and re-verify before release.
+- The latest Production deployments inspected still run `main` at `cf9cb766d5f35ef3b6d4120cf7a297ea4a167ecd`.
 - The Ahuva candidate has not been promoted to Production.
 - Both custom domains are verified.
 - Current direction is wrong for the intended canonical URL: `getsanctos.com` redirects (308) to `www.getsanctos.com`; the desired direction is `www.getsanctos.com` to `getsanctos.com`.
