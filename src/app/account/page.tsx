@@ -12,7 +12,36 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "signin") {
+      // Browser query state is read after hydration to avoid server/client markup mismatch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode("signin");
+    }
+  }, []);
+
+  async function sendPasswordReset() {
+    setError("");
+    setMessage("");
+    if (!email.trim()) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const redirectTo = window.location.origin + "/auth/reset-password";
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
+      if (resetError) throw resetError;
+      setMessage("If an account exists for that address, a password-reset link has been sent.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "We could not send a reset link. Please try again.");
+    } finally {
+      setResetLoading(false);
+    }
+  }
 
   async function continueToProduct(userId: string) {
     const { data: profile } = await supabase
@@ -87,6 +116,7 @@ export default function AccountPage() {
         <p className="text-sm leading-6 text-[#718176]">{mode === "signup" ? "Your meal assessments will stay with your account." : "Sign in to return to your meal history."}</p>
         <input type="email" autoComplete="email" required placeholder="Email address" value={email} onChange={(event) => setEmail(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
         <input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={6} required placeholder="Password (at least 6 characters)" value={password} onChange={(event) => setPassword(event.target.value)} className="w-full rounded-xl border border-[#DCE5DA] px-4 py-3 text-[#20372C] outline-none focus:border-[#6F957B]" />
+        {mode === "signin" ? <button type="button" onClick={sendPasswordReset} disabled={resetLoading} className="w-full text-right text-xs font-semibold text-[#315B49] underline disabled:opacity-50">{resetLoading ? "Sending reset link..." : "Forgot your password?"}</button> : null}
         {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
         {message ? <p role="status" className="text-sm text-[#315B49]">{message}</p> : null}
         <button type="submit" disabled={loading} className="w-full rounded-full bg-[#315B49] py-3 font-semibold text-white disabled:opacity-50">{loading ? "Please wait..." : mode === "signup" ? "Create account" : "Sign in"}</button>
