@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parseCsvRecords, prepareCnf2026CsvImport, prepareCnf2026Import } from "./cnf-csv-import.mjs";
+import { adaptCnfNutrientAmount, mapCnfNutrientSource } from "./food-composition-adapter.mjs";
 
 const sourceManifest = {
   id: "health-canada-cnf",
@@ -197,4 +198,52 @@ test("requires the official CNF relational join columns", () => {
     verifiedMappings: {},
     sourceManifest,
   }), /csv_required_headers_missing/);
+});
+
+test("accepts the official CNF 2026 unit labels and preserves source labels and values", () => {
+  const result = adaptCnfNutrientAmount({
+    Nutrient_Code: "203",
+    Nutrient_Amount: "29.810000000",
+    STD_Error: "0.120000000",
+    Observations: "4",
+    Nutrient_Source_Code: "3",
+    Nutrient_Unit: "Gram",
+    Nutrient_Source_Description_EN: "Nutrient analyzed in a Canadian government lab",
+    Nutrient_Last_Updated_Date: "2026-05-08",
+  });
+  assert.equal(result.status, "adapted");
+  assert.equal(result.nutrient.value, 29.81);
+  assert.equal(result.nutrient.unit, "g");
+  assert.equal(result.nutrient.sourceUnit, "Gram");
+  assert.equal(result.nutrient.standardError, 0.12);
+});
+
+test("recognises every nutrient-source description in the official CNF 2026 file", () => {
+  const descriptions = [
+    "No change from USDA",
+    "Nutrient levels changed to meet the canadian regulations",
+    "Nutrient calculated from data other than USDA",
+    "Nutrient analyzed in a Canadian government lab",
+    "Nutrient calculated from USDA data",
+    "Nutrient imputed from a similar USDA food",
+    "Nutrient from canadian industry. Documentation incomplete.",
+    "Nutrient analyzed in Canadian product (non-government lab). Documentation complete.",
+    "Nutrient value of food created for the Nutrition Canada Survey",
+    "Nutrient from the label declaration",
+    "Nutrient derived from scientific literature",
+    "Nutrient value is an assumed zero",
+    "Provisional data",
+    "Nutrient value imputed from data other than USDA",
+    "Calculated field",
+    "Calculated from analytical Canadian data",
+    "Calculated from literature for surveys only",
+    "Calculated using a recipe",
+    "International database",
+    "Danish Food Composition Databank (revision 5.0)   Danish Institute for Food and Veterinary Research (revision 5)",
+    "Fineli.  Finnish food composition database.  National Public Health Institute.",
+  ];
+  assert.equal(descriptions.length, 21);
+  for (const description of descriptions) {
+    assert.ok(mapCnfNutrientSource(description), "unmapped CNF source: " + description);
+  }
 });
