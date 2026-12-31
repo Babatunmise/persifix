@@ -290,7 +290,10 @@ export default function AhuvaMealIntelligenceExperience() {
   return <main className="mx-auto min-h-screen w-full max-w-4xl px-4 pb-28 pt-8 text-[#20372C] sm:px-6">
     <div className="mb-8 flex items-center justify-between gap-4">
       <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Kitchen Studio</h1></div>
-      <button type="button" onClick={reset} className="rounded-full border border-[#DDE6DC] px-4 py-2 text-xs font-semibold text-[#315B49]">New meal</button>
+      <div className="flex items-center gap-3">
+        <a href="/account?mode=signin" className="text-xs font-semibold text-[#52745D] underline">Sign in</a>
+        <button type="button" onClick={reset} className="rounded-full border border-[#DDE6DC] px-4 py-2 text-xs font-semibold text-[#315B49]">New meal</button>
+      </div>
     </div>
 
     {access?.reason === "free_trial" ? <div className="mb-5 rounded-2xl border border-[#E4EAE3] bg-[#F7F9F5] px-4 py-3 text-xs text-[#52665A]">{Math.max(0, access.remaining_trials ?? 0)} free {Math.max(0, access.remaining_trials ?? 0) === 1 ? "assessment" : "assessments"} remaining.</div> : null}
