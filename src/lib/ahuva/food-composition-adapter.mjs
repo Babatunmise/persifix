@@ -62,7 +62,11 @@ export function adaptCnfNutrientAmount(row) {
     ? row.Nutrient_Source_Description_EN.trim()
     : "";
   const valueType = mapCnfNutrientSource(sourceDescription);
-  const confidenceClass = typeof row.Confidence_Class === "string" ? row.Confidence_Class.trim().toLocaleLowerCase() : null;
+  // CNF 2026 does not publish a confidence-class field. Keep that absence
+  // explicit instead of inventing a high/moderate rating.
+  const confidenceClass = typeof row.Confidence_Class === "string" && row.Confidence_Class.trim()
+    ? row.Confidence_Class.trim().toLocaleLowerCase()
+    : "unrated";
   const lastUpdatedAt = typeof row.Nutrient_Last_Updated_Date === "string"
     ? row.Nutrient_Last_Updated_Date.trim()
     : "";
