@@ -9,6 +9,7 @@ on:
       - "src/**"
       - "scripts/ahuva/**"
       - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -19,6 +20,7 @@ on:
     paths:
       - "src/**"
       - "supabase/migrations/**"
+      - "supabase/tests/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
