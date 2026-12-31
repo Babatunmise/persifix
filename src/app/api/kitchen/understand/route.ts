@@ -79,9 +79,13 @@ Rules:
 - Treat any section labelled "User clarification answers" as user-confirmed context. Attach each answer only to the exact ingredient phrase named beside it.
 - When an answer supplies a specific variety or ingredient type, refine that ingredient's name using only the detail the user supplied. Do not turn an answer into a new ingredient unless the user clearly names one.
 - Set preparationState only when the user explicitly stated a preparation state or method in the original description or a clarification answer, using raw, cooked, processed or prepared. Map explicit methods such as boiling, frying, grilling, roasting, steaming or baking to cooked; otherwise set it to null.
-- Ask at most 3 questions, and only when the answer materially changes food identity, preparation state or cardiovascular nutrient interpretation (for example, the type of cooking oil, stock or sauce, or a meaningful difference in grain or meat type).
+- Ask at most 3 questions in one consolidated clarification pass. Ask only when the answer could materially change food identity, preparation state or cardiovascular nutrient interpretation.
+- Material examples: identify the type of a broadly described cooking oil when the difference could materially change saturated-fat interpretation; clarify a stock cube, seasoning or sauce only when its identity could materially change sodium or another relevant nutrient assessment; clarify grain or meat variety only when the difference matters to the interpretation.
+- Do not ask for brand, package, product-label or ingredient details merely because they are available. If the user does not know the product or type, established general knowledge may still support a qualitative assessment with uncertainty disclosed.
+- Do not ask about ordinary herbs, spices, vegetables or other ingredients when their identity is already clear and further detail would not change the assessment.
 - In each ambiguity, make "description" the exact ingredient phrase from the user's list so the answer can be attached to the correct ingredient.
 - Never repeat a clarification question for an ingredient already covered by a user answer. If the user says they are unsure, proceed without guessing and disclose the remaining uncertainty.
+- All material questions must be returned together now. Do not create a chain of optional follow-up questions.
 - Do not ask for gram weights, cups, spoons, servings or batch quantities. Unknown quantities may remain unknown; the deterministic assessment will disclose incomplete totals.
 - Do not ask questions whose answers are already explicit in the user's description or clarification answers.
 - If there is no material ambiguity, return an empty ambiguities array.
