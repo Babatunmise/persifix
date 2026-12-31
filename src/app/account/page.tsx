@@ -45,6 +45,10 @@ export default function AccountPage() {
           { emailRedirectTo: redirectTo },
         );
         if (updateError) throw updateError;
+        if (data.user?.email_confirmed_at) {
+          await continueToProduct(data.user.id);
+          return;
+        }
         if (data.user) {
           setMessage("Check your email to verify your account. Your five trial assessments are being kept with this account.");
           router.push("/verify-email");
@@ -57,7 +61,7 @@ export default function AccountPage() {
           options: { emailRedirectTo: redirectTo },
         });
         if (signUpError) throw signUpError;
-        if (!data.session) {
+        if (!data.session || !data.user?.email_confirmed_at) {
           router.push("/verify-email");
           return;
         }
