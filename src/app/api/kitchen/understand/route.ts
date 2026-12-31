@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
   if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
   if (access.allowed !== true) {
     const message = access.reason === "registration_required"
-      ? "Your five free assessments are complete. Create an account to keep your meal history and continue."
+      ? "Your three free assessments are complete. Create an account to keep your meal history and continue."
       : "A subscription is required to start another assessment.";
     return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
   }
