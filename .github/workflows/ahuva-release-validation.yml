@@ -1,3 +1,4 @@
+# Includes isolated SQL validation for the source-aware food-composition catalogue.
 name: Ahuva Production Release Candidate Validation
 
 on:
