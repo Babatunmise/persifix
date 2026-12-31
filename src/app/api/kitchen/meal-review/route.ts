@@ -93,10 +93,10 @@ export async function POST(req: NextRequest) {
   }));
 
   if (!isAhuvaMealUnderstandingEnabled(process.env)) {
-    return jsonError("Ahuva's meal intelligence is not enabled in this Preview environment yet.", 503);
+    return jsonError("Ahuva's meal intelligence is not enabled for this environment yet.", 503);
   }
   const apiKey = process.env.DEEPSEEK_API_KEY;
-  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this Preview.", 503);
+  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   const context = [
     `Meal: ${meal}`,
