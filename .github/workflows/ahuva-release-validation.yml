@@ -1,0 +1,70 @@
+name: Ahuva Production Release Candidate Validation
+
+on:
+  push:
+    branches:
+      - release/ahuva-getsanctos-2026-12-31
+    paths:
+      - "src/**"
+      - "supabase/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/ahuva-release-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "src/**"
+      - "supabase/migrations/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/ahuva-release-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    name: Ahuva tests, lint, type-check and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - name: Run Ahuva unit tests
+        run: npm run test:ahuva
+      - name: Lint launch experience and supporting API
+        run: >-
+          npx eslint
+          src/components/AhuvaMealIntelligenceExperience.tsx
+          src/components/AhuvaMealIntelligenceStudio.tsx
+          src/components/BottomNav.tsx
+          src/app/page.tsx
+          src/app/account/page.tsx
+          src/app/auth/callback/page.tsx
+          src/app/home/page.tsx
+          src/app/kitchen/cooking/page.tsx
+          src/app/onboarding/page.tsx
+          src/app/profile/page.tsx
+          src/app/verify-email/page.tsx
+          src/app/api/kitchen/access/route.ts
+          src/app/api/kitchen/food-search/route.ts
+          src/app/api/kitchen/meal-intelligence/route.ts
+          src/app/api/kitchen/meal-review/route.ts
+          src/app/api/kitchen/understand/route.ts
+          src/lib/ahuva
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Build production application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
