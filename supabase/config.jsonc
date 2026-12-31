@@ -16,7 +16,7 @@
     "shadow_port": 54320,
     "major_version": 17,
     "migrations": {
-      "enabled": true,
+      "enabled": false,
       "schema_paths": []
     },
     "seed": {
