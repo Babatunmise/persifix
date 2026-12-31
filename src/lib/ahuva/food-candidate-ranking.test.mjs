@@ -49,3 +49,28 @@ test("rejects invalid query, candidate list and limit", () => {
   assert.equal(rankFoodCandidates("rice", null).status, "blocked");
   assert.equal(rankFoodCandidates("rice", candidates, 20).status, "blocked");
 });
+
+test("uses explicit preparation words to filter source records without searching them in canonical names", () => {
+  const records = [
+    { id: "raw", canonicalName: "White rice, long-grain", preparationState: "raw" },
+    { id: "cooked", canonicalName: "White rice, long-grain", preparationState: "cooked" },
+  ];
+  const cooked = rankFoodCandidates("white rice cooked", records);
+  assert.equal(cooked.autoMatched, true);
+  assert.equal(cooked.candidates[0].id, "cooked");
+
+  const raw = rankFoodCandidates("white rice dry", records);
+  assert.equal(raw.autoMatched, true);
+  assert.equal(raw.candidates[0].id, "raw");
+});
+
+test("maps explicit cooking methods to the cooked preparation state without guessing a unique method", () => {
+  const records = [
+    { id: "roasted", canonicalName: "Chicken breast, meat only", preparationState: "cooked" },
+    { id: "stewed", canonicalName: "Chicken breast, meat only", preparationState: "cooked" },
+    { id: "raw", canonicalName: "Chicken breast, skinless and boneless", preparationState: "raw" },
+  ];
+  const result = rankFoodCandidates("stewed chicken breast", records);
+  assert.equal(result.autoMatched, false);
+  assert.deepEqual(result.candidates.map((item) => item.id).sort(), ["roasted", "stewed"]);
+});
