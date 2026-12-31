@@ -11,6 +11,7 @@ export function buildIngredientClarificationContext({ meal, preparations, ingred
     `Preparations Ahuva identified: ${preparationNames.join("; ")}`,
     `Ingredients available: ${typeof ingredientDraft === "string" ? ingredientDraft.trim() : ""}`,
     "User clarification answers (treat these as user-confirmed context for the named ingredient; do not invent details):",
+    "This is the single consolidated clarification pass. Any detail not answered remains unknown; do not ask follow-up questions. Proceed using reliable general knowledge and disclose material uncertainty.",
     ...answers.map((item) => `Ingredient: ${item.description.trim()}\nQuestion: ${item.question.trim()}\nUser answer: ${item.answer.trim()}`),
   ].join("\n\n");
 }

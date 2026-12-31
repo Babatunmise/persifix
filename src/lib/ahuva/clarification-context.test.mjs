@@ -18,6 +18,8 @@ test("includes each clarification answer with its exact ingredient and question"
   assert.match(result, /Ingredients available: rice, chicken, oil, tomatoes/);
   assert.match(result, /Ingredient: oil\nQuestion: Which oil\?\nUser answer: Sunflower oil/);
   assert.match(result, /User answer: I'm not sure/);
+  assert.match(result, /single consolidated clarification pass/);
+  assert.match(result, /Any detail not answered remains unknown/);
 });
 
 test("handles missing clarification history without inventing answers", () => {

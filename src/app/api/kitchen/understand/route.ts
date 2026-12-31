@@ -10,6 +10,7 @@ import {
   redactDirectIdentifiers,
 } from "@/lib/api-security";
 import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
+import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { isAhuvaMealUnderstandingEnabled } from "@/lib/ahuva/meal-understanding-gate.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
 import {
@@ -79,9 +80,13 @@ Rules:
 - Treat any section labelled "User clarification answers" as user-confirmed context. Attach each answer only to the exact ingredient phrase named beside it.
 - When an answer supplies a specific variety or ingredient type, refine that ingredient's name using only the detail the user supplied. Do not turn an answer into a new ingredient unless the user clearly names one.
 - Set preparationState only when the user explicitly stated a preparation state or method in the original description or a clarification answer, using raw, cooked, processed or prepared. Map explicit methods such as boiling, frying, grilling, roasting, steaming or baking to cooked; otherwise set it to null.
-- Ask at most 3 questions, and only when the answer materially changes food identity, preparation state or cardiovascular nutrient interpretation (for example, the type of cooking oil, stock or sauce, or a meaningful difference in grain or meat type).
+- Ask at most 3 questions in one consolidated clarification pass. Ask only when the answer could materially change food identity, preparation state or cardiovascular nutrient interpretation.
+- Material examples: identify the type of a broadly described cooking oil when the difference could materially change saturated-fat interpretation; clarify a stock cube, seasoning or sauce only when its identity could materially change sodium or another relevant nutrient assessment; clarify grain or meat variety only when the difference matters to the interpretation.
+- Do not ask for brand, package, product-label or ingredient details merely because they are available. If the user does not know the product or type, established general knowledge may still support a qualitative assessment with uncertainty disclosed.
+- Do not ask about ordinary herbs, spices, vegetables or other ingredients when their identity is already clear and further detail would not change the assessment.
 - In each ambiguity, make "description" the exact ingredient phrase from the user's list so the answer can be attached to the correct ingredient.
 - Never repeat a clarification question for an ingredient already covered by a user answer. If the user says they are unsure, proceed without guessing and disclose the remaining uncertainty.
+- All material questions must be returned together now. Do not create a chain of optional follow-up questions.
 - Do not ask for gram weights, cups, spoons, servings or batch quantities. Unknown quantities may remain unknown; the deterministic assessment will disclose incomplete totals.
 - Do not ask questions whose answers are already explicit in the user's description or clarification answers.
 - If there is no material ambiguity, return an empty ambiguities array.
@@ -97,6 +102,15 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
+  const { data: access, error: accessError } = await auth.supabase.rpc("get_ahuva_assessment_access");
+  if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
+  if (access.allowed !== true) {
+    const message = access.reason === "registration_required"
+      ? "Your five free assessments are complete. Create an account to keep your meal history and continue."
+      : "A subscription is required to start another assessment.";
+    return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
+  }
+
   const body = await readJsonBody(req, 8_192);
   if (body instanceof Response) return body;
   if (!isRecord(body) || !safeString(body.description, 5_000) || body.consent !== true) {
@@ -108,50 +122,36 @@ export async function POST(req: NextRequest) {
 
   const description = redactDirectIdentifiers(body.description.trim());
   if (!description || containsSensitiveCookingContext(description)) {
-    return jsonError("For this Preview, send only the meal or dish names. Do not include personal, medical, allergy or medication details.", 400);
+    return jsonError("For this cooking experience, send only the meal or dish names. Do not include personal, medical, allergy or medication details.", 400);
   }
 
   // Requires both the general external-AI approval and the separate
-  // meal-understanding Preview approval. This route cannot enable other AI features.
+  // environment-specific meal-understanding approval. This route cannot enable other AI features.
   if (!isAhuvaMealUnderstandingEnabled(process.env)) {
-    return jsonError("Ahuva's meal understanding is not enabled in this Preview environment yet.", 503);
+    return jsonError("Ahuva's meal understanding is not enabled for this environment yet.", 503);
   }
 
   const apiKey = process.env.DEEPSEEK_API_KEY;
-  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this Preview.", 503);
+  if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   try {
-    const response = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "deepseek-flash",
-        // Structured extraction is faster and more predictable without hidden reasoning.
-        thinking: { type: "disabled" },
-        // Keep the approved per-request cache-isolation identifier; never send a Sanctos account ID.
-        user_id: randomUUID(),
-        messages: [
-          { role: "system", content: stage === "ingredients" ? INGREDIENT_SYSTEM_PROMPT : MEAL_SYSTEM_PROMPT },
-          { role: "user", content: description },
-        ],
-        // The provider rejected JSON mode in Preview. The prompt still requests JSON,
-        // and the response is parsed and schema-validated below; malformed output fails closed.
-        safety_check: { level: "high" },
-        max_tokens: 1_200,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
+    const result = await requestDeepSeekJson({
+      apiKey,
+      userId: randomUUID(),
+      maxTokens: 1_800,
+      timeoutMs: 15_000,
+      messages: [
+        { role: "system", content: stage === "ingredients" ? INGREDIENT_SYSTEM_PROMPT : MEAL_SYSTEM_PROMPT },
+        { role: "user", content: description },
+      ],
+      validate: (value) => validateMealDecomposition(value),
     });
 
-    if (!response.ok) {
-      const providerPayload = await response.clone().json().catch(() => null);
-      const category = classifyDeepSeekFailure(response.status, providerPayload);
-      const providerError = isRecord(providerPayload) && isRecord(providerPayload.error) ? providerPayload.error : null;
+    if (!result.ok && result.kind === "http") {
+      const category = classifyDeepSeekFailure(result.status, result.payload);
+      const providerError = isRecord(result.payload) && isRecord(result.payload.error) ? result.payload.error : null;
       console.error("[ahuva-understanding] DeepSeek request rejected", {
-        status: response.status,
+        status: result.status,
         category,
         providerMessageCategory: classifyDeepSeekProviderMessage(providerError?.message),
         providerType: safeProviderDiagnosticField(providerError?.type),
@@ -161,38 +161,22 @@ export async function POST(req: NextRequest) {
       return jsonError(deepSeekFailureMessage(category), 502);
     }
 
-    const data: unknown = await response.json();
-    if (!isRecord(data) || !Array.isArray(data.choices) || data.choices.length !== 1) {
-      return jsonError("Ahuva could not validate the response. Please try again.", 502);
-    }
-    const choice = data.choices[0];
-    if (
-      !isRecord(choice) ||
-      choice.finish_reason !== "stop" ||
-      !isRecord(choice.message) ||
-      choice.message.refusal ||
-      !safeString(choice.message.content, 6_000)
-    ) {
-      return jsonError("Ahuva could not complete a safe, valid interpretation. Please try again.", 502);
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(choice.message.content);
-    } catch {
-      return jsonError("Ahuva returned an incomplete interpretation. Please try again.", 502);
-    }
-
-    const validated = validateMealDecomposition(parsed);
-    if (!validated.ok) {
-      return jsonError("Ahuva could not validate its interpretation. Please try again.", 502);
+    if (!result.ok) {
+      console.error("[ahuva-understanding] Structured response recovery exhausted", {
+        reason: result.reason,
+        stage,
+      });
+      return jsonError("Ahuva could not complete that step right now. Please try again.", 502);
     }
 
     return Response.json(
-      { status: "ready", ...validated.value },
+      { status: "ready", ...result.value },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
-    return jsonError("Ahuva's understanding service is temporarily unavailable.", 502);
+  } catch (error) {
+    console.error("[ahuva-understanding] Request failed", {
+      category: error instanceof Error && error.name === "TimeoutError" ? "provider_timeout" : "unexpected_failure",
+    });
+    return jsonError("Ahuva's understanding service is temporarily unavailable. Please try again shortly.", 502);
   }
 }

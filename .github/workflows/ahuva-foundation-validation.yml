@@ -5,10 +5,13 @@ on:
     branches:
       - feature/ahuva-kitchen-studio-v2
       - feature/ahuva-ai-foundation-v1
+      - feature/ahuva-intelligence-experience-v1
+      - main
   push:
     branches:
       - feature/ahuva-ai-foundation-v1
       - feature/ahuva-intelligence-experience-v1
+      - feature/ahuva-meal-experience-v2
 
 permissions:
   contents: read
@@ -45,7 +48,7 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/cnf-portion-import/index.ts
 
       - name: Lint changed Ahuva files
-        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/nutrition-input.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/food-reference-matching.mjs src/lib/ahuva/food-portions.mjs src/lib/ahuva/meal-evidence.mjs src/lib/ahuva/meal-interpretation-rules.mjs src/lib/ahuva/food-candidate-ranking.mjs src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/portion-input.mjs src/lib/ahuva/cnf-portion-adapter.mjs src/lib/ahuva/clarification-context.mjs src/lib/ahuva/clarification-context.test.mjs src/app/api/kitchen/food-search/route.ts src/app/api/kitchen/meal-intelligence/route.ts src/app/api/kitchen/understand/route.ts src/components/AhuvaMealIntelligenceStudio.tsx
+        run: npx eslint src/components/AhuvaKitchenStudio.tsx src/app/api/kitchen/assist/route.ts src/lib/ahuva/cooking-assistant-v2-contract.mjs src/lib/ahuva/cooking-assistant-v2-contract.test.mjs src/lib/ahuva/shopping-list.mjs src/lib/ahuva/shopping-list.test.mjs src/lib/ahuva/pot-math.mjs src/lib/ahuva/food-composition.mjs src/lib/ahuva/food-composition-adapter.mjs src/lib/ahuva/nutrition-input.mjs src/lib/ahuva/food-alias-resolution.mjs src/lib/ahuva/food-reference-matching.mjs src/lib/ahuva/food-portions.mjs src/lib/ahuva/meal-evidence.mjs src/lib/ahuva/meal-interpretation-rules.mjs src/lib/ahuva/food-candidate-ranking.mjs src/lib/ahuva/meal-decomposition.mjs src/lib/ahuva/portion-input.mjs src/lib/ahuva/cnf-portion-adapter.mjs src/lib/ahuva/clarification-context.mjs src/lib/ahuva/clarification-context.test.mjs src/app/api/kitchen/food-search/route.ts src/app/api/kitchen/meal-intelligence/route.ts src/app/api/kitchen/understand/route.ts src/app/api/kitchen/meal-review/route.ts src/lib/ahuva/meal-review.mjs src/lib/ahuva/meal-review.test.mjs src/components/AhuvaMealIntelligenceStudio.tsx src/components/AhuvaMealIntelligenceExperience.tsx
 
       - name: Run TypeScript check
         run: npx tsc --noEmit
@@ -56,3 +59,5 @@ jobs:
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
           NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED: "false"
         run: npm run build
+
+# Validate the current experience-led V2 Kitchen Studio implementation.

@@ -5,86 +5,102 @@ import { useRouter } from "next/navigation";
 import { supabase } from "@/supabase";
 import BottomNav from "@/components/BottomNav";
 
+type Profile = {
+  name: string | null;
+  gender: string | null;
+  date_of_birth: string | null;
+  height: number | null;
+  height_unit: string | null;
+  weight: number | null;
+  weight_unit: string | null;
+  goals: string[] | null;
+};
+
+const GOAL_LABELS: Record<string, string> = {
+  lose_weight: "Weight management",
+  lower_bp: "Lower blood pressure",
+  reduce_stress: "Reduce stress",
+  healthy_habits: "Build healthy habits",
+  sleep_better: "Sleep better",
+};
+
+function display(value: string | null | undefined) {
+  return value ? value.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase()) : "Not provided";
+}
+
 export default function ProfilePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [goals, setGoals] = useState<string[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
+    let active = true;
     async function load() {
       const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) return router.push("/");
-
-      setEmail(userData.user.email || "");
-
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("name, goals")
-        .eq("id", userData.user.id)
-        .single();
-
-      if (profile) {
-        setName(profile.name || "");
-        setGoals(profile.goals || []);
+      const user = userData.user;
+      if (!user || user.is_anonymous) {
+        router.replace("/kitchen/cooking");
+        return;
       }
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("name, gender, date_of_birth, height, height_unit, weight, weight_unit, goals")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!active) return;
+      if (error || !data) {
+        router.replace("/onboarding");
+        return;
+      }
+      setEmail(user.email || "");
+      setProfile(data as Profile);
       setLoading(false);
     }
-    load();
+    void load();
+    return () => { active = false; };
   }, [router]);
 
-  async function handleSignOut() {
+  async function signOut() {
     await supabase.auth.signOut();
-    router.push("/");
+    router.replace("/");
   }
 
-  if (loading) return <main className="min-h-screen bg-alive-bg" />;
+  if (loading || !profile) return <main className="min-h-screen bg-[#F7F8F4]" />;
 
+  const goals = profile.goals ?? [];
   return (
-    <main className="min-h-screen bg-alive-bg flex flex-col max-w-md mx-auto relative pb-24">
-      
-      <header className="bg-alive-bg/85 backdrop-blur-xl pt-6 pb-4 px-6 sticky top-0 z-40 flex items-center gap-3">
-        <button onClick={() => router.push("/home")} className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-sanctos-navy">
-          <span className="material-symbols-outlined">arrow_back</span>
-        </button>
-        <div className="flex flex-col justify-center">
-          <span className="font-serif text-2xl tracking-tight text-sanctos-navy">Your Profile</span>
-        </div>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col bg-[#F7F8F4] px-5 pb-28 pt-8 text-[#20372C]">
+      <header className="mb-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#244737]">Profile</h1>
+        <p className="mt-2 text-sm text-[#718176]">Your account and the information you shared during onboarding.</p>
       </header>
 
-      <div className="px-6 flex flex-col gap-6 pt-2">
-        
-        <section className="bg-white rounded-3xl p-6 shadow-sm flex flex-col items-center">
-          <div className="w-20 h-20 rounded-full bg-sanctos-navy flex items-center justify-center text-white mb-3">
-            <span className="material-symbols-outlined text-[40px]">person</span>
-          </div>
-          <h2 className="font-serif text-2xl text-sanctos-navy">{name || "Friend"}</h2>
-          <p className="text-sm text-sanctos-navy/60">{email}</p>
-        </section>
+      <section className="rounded-[26px] bg-white p-5">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF1E8] text-[#315B49]">
+          <span className="material-symbols-outlined text-[28px]">person</span>
+        </div>
+        <h2 className="mt-4 text-xl font-semibold text-[#244737]">{profile.name || "Your account"}</h2>
+        <p className="mt-1 text-sm text-[#718176]">{email}</p>
+      </section>
 
-        <section className="bg-white rounded-3xl p-5 shadow-sm space-y-4">
-          <h3 className="text-sm font-bold text-sanctos-navy mb-2">Your Health Goals</h3>
-          <div className="flex flex-wrap gap-2">
-            {goals.length > 0 ? goals.map((goal) => (
-              <span key={goal} className="bg-sanctos-sand text-sanctos-navy text-xs font-semibold px-3 py-1.5 rounded-full capitalize">
-                {goal.replace("_", " ")}
-              </span>
-            )) : (
-              <p className="text-sm text-sanctos-navy/50">No goals set.</p>
-            )}
-          </div>
-        </section>
+      <section className="mt-4 rounded-[26px] bg-white p-5">
+        <h2 className="text-base font-semibold text-[#315B49]">Personal information</h2>
+        <dl className="mt-4 space-y-4">
+          <div className="flex justify-between gap-4"><dt className="text-sm text-[#87968B]">Gender</dt><dd className="text-right text-sm font-medium text-[#40584A]">{display(profile.gender)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-sm text-[#87968B]">Date of birth</dt><dd className="text-right text-sm font-medium text-[#40584A]">{profile.date_of_birth || "Not provided"}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-sm text-[#87968B]">Height</dt><dd className="text-right text-sm font-medium text-[#40584A]">{profile.height == null ? "Not provided" : `${profile.height} ${profile.height_unit || "cm"}`}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-sm text-[#87968B]">Weight</dt><dd className="text-right text-sm font-medium text-[#40584A]">{profile.weight == null ? "Not provided" : `${profile.weight} ${profile.weight_unit || "kg"}`}</dd></div>
+        </dl>
+      </section>
 
-        <button 
-          onClick={handleSignOut}
-          className="w-full bg-red-50 text-red-600 rounded-full py-4 font-semibold border border-red-100 mt-4 hover:bg-red-100 transition-colors"
-        >
-          Sign Out
-        </button>
+      <section className="mt-4 rounded-[26px] bg-white p-5">
+        <h2 className="text-base font-semibold text-[#315B49]">Your goals</h2>
+        {goals.length ? <div className="mt-4 flex flex-wrap gap-2">{goals.map((goal) => <span key={goal} className="rounded-full bg-[#F1F5EF] px-3 py-2 text-xs font-medium text-[#52665A]">{GOAL_LABELS[goal] || display(goal)}</span>)}</div> : <p className="mt-3 text-sm text-[#87968B]">No goals added.</p>}
+      </section>
 
-      </div>
-
+      <button onClick={signOut} className="mt-6 w-full rounded-full border border-[#E4CFC9] bg-white py-3 text-sm font-semibold text-[#9A5143]">Sign out</button>
       <BottomNav />
     </main>
   );
