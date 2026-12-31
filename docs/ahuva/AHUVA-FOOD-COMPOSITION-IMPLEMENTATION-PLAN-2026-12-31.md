@@ -2,7 +2,7 @@
 
 **Date:** 31 December 2026  
 **Branch:** `release/ahuva-getsanctos-2026-12-31`  
-**Status:** Engineering preparation; not a Production approval.
+**Status:** Branch implementation and isolated CI validation passed; no dataset import or Production change.
 
 ## 1. Decision
 
@@ -120,12 +120,38 @@ FAO/INFOODS Western Africa 2019 remains excluded from commercial ingestion unles
 - The live search route is tested against the actual catalogue migration and seeded test records.
 - Dataset attribution and jurisdiction appear in the relevant product detail/provenance UI.
 
-## 8. Governance
+## 8. Implementation and validation record
 
-**Completed:** official source-format/licence verification for USDA Foundation Foods and CNF 2026; additive catalogue migration authored on the release branch.
+**Completed on the release branch:**
+- Added the four-table source-aware catalogue migration and source registry manifests for USDA Foundation Foods 2026-10 and CNF 2026.
+- Seeded the seven nutrient definitions required by the current food-search contract.
+- Added exact source-record and preparation-state consistency constraints for nutrient observations.
+- Added RLS and read-only authenticated policies; anonymous reads and client-side writes are denied.
+- Added isolated SQL tests for the migration, approved source manifests, pending import state, nutrient definitions and permissions.
+- Added a deterministic CNF 2026 five-file relational CSV parser/import-preparation module. It uses the official field names and joins, preserves original nutrient values and provenance, requires an explicit reviewed food identity/preparation mapping, and rejects unsupported source descriptions, malformed rows, missing joins and duplicate nutrient codes.
+- Added importer fixtures and a focused test command.
 
-**Not yet completed:** migration CI validation, importer implementation, dataset download/checksum, initial food mapping, import, end-to-end search verification.
+**Verified on commit `49a0c21318f90021681f6d0a15ba2e45cd24d19a`:**
+- Ahuva unit tests: passed.
+- Focused CNF importer tests: passed.
+- ESLint: passed.
+- TypeScript check: passed.
+- Next.js production build: passed.
+- High-severity dependency audit: passed.
+- Isolated PostgreSQL migrations and Ahuva assessment/trial RLS tests: passed.
+- Isolated PostgreSQL food-composition catalogue migration and permission tests: passed.
+- Ahuva Production Release Candidate Validation run #57: success.
+
+These results validate code and an isolated PostgreSQL environment only. They do not validate a live Supabase Production schema, an actual CNF archive import, real ingredient matching or the live site.
+
+**Still outstanding:**
+- Download and checksum the official CNF 2026 archive.
+- Build the reviewed mapping set for the launch ingredient list; no food identity or preparation state is inferred by the importer.
+- Run the importer against the actual relational archive and review accepted/rejected row reports.
+- Inspect HealthyDiets4Africa 2025 workbook provenance and regional coverage before adding its adapter.
+- Implement and test the USDA Foundation Foods CSV adapter.
+- Populate a non-Production catalogue and verify the food-search API end to end.
 
 **Not approved:** applying this migration to Production, importing data into Production, changing Production credentials/settings, enabling AI, merging PR #22 or deploying.
 
-The next engineering task is to implement the deterministic CNF 2026 relational importer and its fixtures/tests, then add the USDA Foundation Foods adapter. Both remain branch-only until separately reviewed and validated.
+The next engineering task is to acquire and review the CNF 2026 archive, then build the explicit launch-ingredient mapping and run a staging-only import. No data is to be treated as globally representative merely because its reuse licence is open.
