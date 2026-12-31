@@ -35,6 +35,9 @@ type Review = {
       nutrientReferences: Array<{ ingredientId: string; ingredientName: string; nutrientId: string; label: string; value: number; unit: string; basis: string; source: string; confidence: string }>;
       mealTotalsStatus: "not_calculated" | "partial" | "complete";
       limitations: string[];
+      compositionGroups: Array<{ id: string; label: string; available: boolean; references: Array<{ ingredientName: string; value: number; unit: string; confidence: string }> }>;
+      unavailableNutrients: string[];
+      insights: Array<{ id: string; title: string; body: string; nutrientId: string; referenceValues: Array<{ ingredientName: string; amount: number; unit: string; confidenceClass: string | null }>; sources: Array<{ organisation: string; title: string; url: string }> }>;
     };
   };
   opportunities: Array<{ title: string; whyItMatters: string; optionalAdjustment: string; reason: string }>;
@@ -175,13 +178,22 @@ export default function AhuvaMealIntelligenceExperience() {
             const evidenceResult = await post<{
               status: string;
               evidence: Record<string, unknown> | null;
+              insights: {
+                status: string;
+                insights: Array<{
+                  id: string; title: string; body: string; nutrientId: string;
+                  referenceValues: Array<{ ingredientName: string; amount: number; unit: string; confidenceClass: string | null }>;
+                  sources: Array<{ organisation: string; title: string; url: string }>;
+                }>;
+                dataGaps: Array<{ nutrientId: string; reason: string; missingIsNotZero: boolean }>;
+              } | null;
             }>("/api/kitchen/meal-intelligence", token, {
               mealDescription: meal.trim(),
               preparations: preparations.map((item) => item.name),
               ingredientUses,
               unmatchedIngredients,
             });
-            presentation = attachIngredientReferenceEvidence(result, evidenceResult.evidence);
+            presentation = attachIngredientReferenceEvidence(result, evidenceResult.evidence, evidenceResult.insights);
           }
         }
       } catch {
@@ -395,13 +407,33 @@ export default function AhuvaMealIntelligenceExperience() {
         </article>
         <article className="rounded-[28px] border border-[#E4EAE3] bg-[#F7F9F5] p-5 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Nutritional evidence</p><h3 className="mt-1 text-lg font-semibold">A clear picture, without invented numbers</h3></div>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#52665A]">{review.biggerPicture.evidence.status === "qualitative_only" ? "Qualitative assessment" : "Ingredient reference data"}</span>
+            <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Nutritional evidence</p><h3 className="mt-1 text-lg font-semibold">What the ingredient data can tell us</h3></div>
+            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#52665A]">{review.biggerPicture.evidence.status === "qualitative_only" ? "Qualitative assessment" : "Ingredient references"}</span>
           </div>
-          <p className="mt-3 text-sm leading-6 text-[#52665A]">{review.biggerPicture.evidence.nutrientReferences.length
-            ? "Some ingredients have source-backed reference composition. These values describe 100 g of the matched food, not the amount used in this meal; no meal totals are calculated."
-            : "Exact meal totals are not calculated from an ingredient list alone. Ahuva will show numerical composition only when food identity, preparation and source evidence support it."}</p>
+          <p className="mt-3 text-sm leading-6 text-[#52665A]">These are source-backed composition references for matched ingredients, not amounts used or eaten. Because quantities are unknown, they cannot be combined into meal totals or proportions.</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {review.biggerPicture.evidence.compositionGroups.map((group) => <div key={group.id} className="rounded-2xl border border-[#E3EAE0] bg-white p-4">
+              <div className="flex items-center justify-between gap-2"><h4 className="font-semibold text-[#315B49]">{group.label}</h4><span className="text-[10px] font-semibold uppercase tracking-wide text-[#87968B]">{group.available ? "Reference available" : "Not available"}</span></div>
+              {group.references.length ? <div className="mt-3 space-y-2">{group.references.slice(0, 5).map((reference, index) => <div key={group.id + "-" + reference.ingredientName + "-" + index} className="flex items-center justify-between gap-3 text-xs">
+                <span className="min-w-0 truncate text-[#617569]">{reference.ingredientName}</span><span className="shrink-0 font-semibold tabular-nums text-[#315B49]">{Number(reference.value.toFixed(1))} {reference.unit}</span>
+              </div>)}</div> : <p className="mt-3 text-xs leading-5 text-[#87968B]">No sufficiently reliable matched ingredient reference is available.</p>}
+              {group.available ? <p className="mt-3 text-[10px] text-[#87968B]">Per 100 g edible portion · not meal contribution.</p> : null}
+            </div>)}
+          </div>
+          {review.biggerPicture.evidence.unavailableNutrients.length ? <p className="mt-4 text-xs leading-5 text-[#7B887F]">Not available in the current source data: {review.biggerPicture.evidence.unavailableNutrients.join(", ")}. Unavailable does not mean zero.</p> : null}
         </article>
+        {review.biggerPicture.evidence.insights.length ? <article className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Cardiovascular context</p>
+          <h3 className="mt-1 text-xl font-semibold">How key nutrients relate to this meal</h3>
+          <div className="mt-5 space-y-4">
+            {review.biggerPicture.evidence.insights.map((insight) => <section key={insight.id} className="rounded-2xl bg-[#F8FAF6] p-4">
+              <h4 className="font-semibold text-[#315B49]">{insight.title}</h4>
+              <p className="mt-2 text-sm leading-6 text-[#52665A]">{insight.body}</p>
+              {insight.referenceValues.length ? <div className="mt-3 flex flex-wrap gap-2">{insight.referenceValues.map((item, index) => <span key={insight.id + "-" + item.ingredientName + "-" + index} className="rounded-full border border-[#E0E8DE] bg-white px-3 py-1.5 text-[11px] text-[#52665A]">{item.ingredientName}: {Number(item.amount.toFixed(1))} {item.unit}/100 g</span>)}</div> : null}
+              {insight.sources.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{insight.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#52745D] underline">{source.organisation}: {source.title}</a>)}</div> : null}
+            </section>)}
+          </div>
+        </article> : null}
       </section> : null}
 
       {activeTab === "opportunities" ? <section role="tabpanel" className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
