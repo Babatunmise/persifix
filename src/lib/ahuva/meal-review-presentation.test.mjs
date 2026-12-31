@@ -87,3 +87,34 @@ test("does not attach evidence to a card with a different ingredient ID", () => 
   assert.equal(result.ingredientCards[0].referenceValues.length, 0);
   assert.equal(result.biggerPicture.evidence.status, "qualitative_only");
 });
+
+test("builds nutrient reference groups without turning them into meal totals", () => {
+  const base = buildMealReviewPresentation(review);
+  const result = attachIngredientReferenceEvidence(base, {
+    ingredients: [{
+      id: "ingredient-0",
+      name: "Beans, boiled",
+      source: { name: "CNF", version: "2026" },
+      nutrientComposition: [
+        { nutrientId: "protein", valuePer100gEdible: 8.7, unit: "g", confidenceClass: "high", valueType: "analytical" },
+        { nutrientId: "dietary_fibre", valuePer100gEdible: 6.4, unit: "g", confidenceClass: "high", valueType: "analytical" },
+      ],
+    }],
+    unmatchedIngredients: [{ id: "ingredient-1", name: "Eggs" }],
+  }, {
+    status: "available",
+    insights: [{
+      id: "sodium-reference-context",
+      title: "Sodium and blood pressure",
+      body: "Sodium context.",
+      nutrientId: "sodium",
+      referenceValues: [{ ingredientName: "Beans, boiled", amount: 2, unit: "mg", confidenceClass: "high" }],
+      sources: [{ organisation: "WHO", title: "Sodium reduction", url: "https://www.who.int/" }],
+    }],
+  });
+  assert.equal(result.biggerPicture.evidence.compositionGroups.find((item) => item.id === "protein").references.length, 1);
+  assert.equal(result.biggerPicture.evidence.compositionGroups.find((item) => item.id === "dietary_fibre").available, true);
+  assert.ok(result.biggerPicture.evidence.unavailableNutrients.includes("Carbohydrate"));
+  assert.equal(result.biggerPicture.evidence.mealTotalsStatus, "not_calculated");
+  assert.equal(result.biggerPicture.evidence.insights[0].title, "Sodium and blood pressure");
+});
