@@ -76,8 +76,13 @@ export async function enforceRateLimit(
   supabase: SupabaseClient,
   endpoint: string,
 ): Promise<Response | null> {
+  // Call the retained three-argument compatibility signature explicitly.
+  // The database wrapper ignores caller-supplied limits and enforces its own
+  // endpoint policy; explicit arguments also avoid PostgREST overload ambiguity.
   const { data, error } = await supabase.rpc("consume_api_rate_limit", {
     p_endpoint: endpoint,
+    p_limit: 12,
+    p_window_seconds: 60,
   }).maybeSingle();
   const rateLimitResult = data as { allowed: boolean; retry_after_seconds: number } | null;
 
