@@ -329,6 +329,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_catalogue.sql
+      - name: Verify Paystack checkout and webhook RPC security
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_paystack_checkout.sql
       - name: Download the verified CNF archive artifact
         uses: actions/download-artifact@v4
         with:
