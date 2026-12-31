@@ -75,6 +75,7 @@ const EXCLUDED_VALUE_TYPES = new Set(["assumed_zero", "provisional", "industry_u
  * endpoint. Unknown quantities remain unknown; this function never calculates
  * meal totals or infers a household measure.
  */
+/** @param {any} [insights] Optional validated response from interpretMealEvidence. */
 export function attachIngredientReferenceEvidence(presentation, evidence, insights = null) {
   if (!presentation || presentation.schemaVersion !== 2 ||
       !Array.isArray(presentation.ingredientCards) ||
