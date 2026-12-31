@@ -1,0 +1,171 @@
+{
+  "dataset": "Canadian Nutrient File",
+  "version": "2026",
+  "sourceId": "health-canada-cnf",
+  "reviewStatus": "branch-only reviewed mapping set",
+  "reviewNote": "verified=true means the canonical label and preparation state were explicitly matched to the exact published CNF food description. It does not imply the source value was independently re-analysed or that a Canadian average represents every global food supply.",
+  "foods": {
+    "4471": {
+      "canonicalName": "White rice, long-grain",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Grains, rice, white, long-grain, regular, dry"
+    },
+    "4523": {
+      "canonicalName": "White rice, long-grain",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Grains, rice, white, long-grain, regular, cooked"
+    },
+    "4496": {
+      "canonicalName": "Brown rice, long-grain",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Grains, rice, brown, long-grain, dry"
+    },
+    "4497": {
+      "canonicalName": "Brown rice, long-grain",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Grains, rice, brown, long-grain, cooked"
+    },
+    "6367": {
+      "canonicalName": "Kidney beans",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, kidney, all types, mature seeds, dry"
+    },
+    "6366": {
+      "canonicalName": "Kidney beans",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, kidney, all types, mature seeds, boiled"
+    },
+    "3376": {
+      "canonicalName": "Black beans",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, black, mature seeds, dry"
+    },
+    "3377": {
+      "canonicalName": "Black beans",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, black, mature seeds, boiled"
+    },
+    "3334": {
+      "canonicalName": "Yardlong beans (cowpeas)",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, yardlong, mature seeds, dry"
+    },
+    "3335": {
+      "canonicalName": "Yardlong beans (cowpeas)",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, yardlong, mature seeds, boiled"
+    },
+    "841": {
+      "canonicalName": "Chicken breast, skinless and boneless",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, skinless, boneless, meat, raw"
+    },
+    "842": {
+      "canonicalName": "Chicken breast, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, meat, roasted"
+    },
+    "843": {
+      "canonicalName": "Chicken breast, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, meat, stewed"
+    },
+    "853": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, raw"
+    },
+    "854": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, roasted"
+    },
+    "855": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, stewed"
+    },
+    "2460": {
+      "canonicalName": "Tomato, red and ripe",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Tomato, red, ripe, raw, year round average"
+    },
+    "2461": {
+      "canonicalName": "Tomato, red and ripe",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Tomato, red, ripe, boiled"
+    },
+    "2401": {
+      "canonicalName": "Onion",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Onion, raw"
+    },
+    "2402": {
+      "canonicalName": "Onion",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Onion, boiled, drained"
+    },
+    "2394": {
+      "canonicalName": "Garlic",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Garlic, raw"
+    },
+    "423": {
+      "canonicalName": "Palm oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, palm"
+    },
+    "451": {
+      "canonicalName": "Canola oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, canola"
+    },
+    "422": {
+      "canonicalName": "Olive oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, olive"
+    },
+    "214": {
+      "canonicalName": "Table salt",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Salt, table"
+    },
+    "198": {
+      "canonicalName": "Black pepper",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Spices, pepper, black"
+    },
+    "199": {
+      "canonicalName": "Cayenne pepper",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Spices, pepper, red or cayenne"
+    }
+  }
+}
