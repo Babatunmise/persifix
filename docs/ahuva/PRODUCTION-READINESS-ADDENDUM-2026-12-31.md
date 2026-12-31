@@ -1,7 +1,7 @@
 # Production Readiness Addendum — 31 December 2026
 
 **Applies to:** PR #22 — [Ahuva Kitchen Studio production release candidate](https://github.com/Babatunmise/persifix/pull/22)  
-**Latest code head validated:** `b686b3886ed937274ac09d94f873e6d3f89e8cca`  
+**Latest code head validated:** `b943286f479bf68eecd483f1efcba0990d96f2cf`  
 **Branch:** `release/ahuva-getsanctos-2026-12-31`  
 **Status:** Branch-only food-composition foundation implemented and validated. No Production changes made.
 
@@ -10,11 +10,11 @@ This addendum supersedes earlier commit references and records fresh checks afte
 ## 1. Candidate status and CI
 
 - PR #22 remains **open, draft, unmerged and mergeable**.
-- Latest validated code head: `b686b3886ed937274ac09d94f873e6d3f89e8cca`. Subsequent documentation commits do not change application code.
-- Ahuva Production Release Candidate Validation — run #150: **success**.
-- HEP-002 validation — run #313: **success**.
-- Validation included 303 Ahuva unit tests, 10 focused CNF importer tests, ESLint, TypeScript, Next.js production build, dependency audit and the isolated PostgreSQL source-catalogue import/RLS tests.
-- These checks validate branch code and a disposable isolated database; they do not constitute Production acceptance.
+- Latest validated code head: `b943286f479bf68eecd483f1efcba0990d96f2cf`. Subsequent documentation commits do not change application code.
+- Ahuva Production Release Candidate Validation — run #200: **success**.
+- HEP-002 validation — run #334: **success**.
+- Validation included 306 Ahuva unit tests, 10 focused CNF importer tests, ESLint, TypeScript, Next.js production build, dependency audit, isolated PostgreSQL import/RLS tests and local Supabase Auth/PostgREST HTTP route integration.
+- These checks validate branch code and disposable local/CI environments; they do not constitute Production acceptance.
 
 ## 2. Vercel re-verification
 
@@ -52,8 +52,8 @@ The canonical-domain redirect has not been corrected. No Vercel domain settings,
 
 ## 5. Current decision state
 
-- **Completed:** branch-only catalogue schema; official CNF archive inspection/checksum; 27 exact food-code/description/preparation mappings; actual staging import of 27 foods and 216 nutrient observations; zero rejected nutrient rows; source provenance and unit preservation; food-search/meal-intelligence schema alignment; preparation-aware matching; carbohydrate and unrated-confidence presentation; isolated PostgreSQL RLS and route-query contract verification; application and HEP-002 CI.
-- **Active:** HTTP-level end-to-end verification against a persistent non-Production Supabase/PostgREST environment.
+- **Completed:** branch-only catalogue schema; official CNF archive inspection/checksum; 27 exact food-code/description/preparation mappings; 27 foods and 216 nutrient observations imported in isolated staging; zero rejected nutrient rows; source provenance/unit preservation; all nine HEP-002 migration files restored; food-search/meal-intelligence schema alignment; preparation-aware matching; carbohydrate and unrated-confidence presentation; local Supabase Auth/PostgREST route integration; application and HEP-002 CI.
+- **Active:** founder acceptance of the actual Ahuva experience and closure of Production release gates.
 - **Not approved:** merge, Production deployment, Production migrations/configuration, domain correction, Production AI activation, or payment activation.
 
 The Production and domain findings in sections 2–4 are from the preceding read-only audit. This continuation did not change or reconfigure those services. Preserve the draft PR and keep `getsanctos.com` as the only intended public release destination.
@@ -103,9 +103,9 @@ Actual staging result:
 
 Coverage includes white/brown rice, kidney/black/yardlong beans and cowpeas, chicken breast/thigh, tomato, onion, garlic, palm/canola/olive oils, table salt, black pepper and cayenne pepper. Distinct raw/dry and cooked source records remain distinct. Generic ingredient labels must not be silently substituted with a specific variety or oil.
 
-### Validation on code head `b686b3886ed937274ac09d94f873e6d3f89e8cca`
+### Validation on code head `b943286f479bf68eecd483f1efcba0990d96f2cf`
 
-- Ahuva unit tests: **303 passed**.
+- Ahuva unit tests: **306 passed**.
 - Focused CNF importer tests: **10 passed**.
 - ESLint: **success**.
 - TypeScript: **success**.
@@ -115,18 +115,27 @@ Coverage includes white/brown rice, kidney/black/yardlong beans and cowpeas, chi
 - Isolated PostgreSQL food-composition migration and permissions tests: **success**.
 - Actual CNF archive download, checksum, staging import and 27-food/216-observation integration tests: **success**.
 - Exact food-search/meal-intelligence query-schema integration test: **success**.
-- Ahuva Production Release Candidate Validation run #150: **success**.
-- HEP-002 validation run #313: **success**.
+- Ahuva Production Release Candidate Validation run #200: **success**.
+- HEP-002 validation run #334: **success**.
+- Local Supabase Auth/PostgREST HTTP route integration: **success**.
 
-These checks use a disposable PostgreSQL service in GitHub Actions. They do not constitute a persistent Supabase staging deployment or live food-search API acceptance.
+These checks use a disposable local Supabase stack in GitHub Actions. They exercise real local Auth and PostgREST routes without creating or modifying a hosted staging project. They do not constitute Production acceptance or browser-level founder acceptance.
+
+### Migration-history recovery and local environment
+
+- Production migration history contains nine HEP-002 migrations. The repository previously contained only the final migration.
+- The eight missing migrations were recovered from the existing Production `supabase_migrations.schema_migrations` statement records and restored to the release branch in their original version order. This was a read-only Production inspection; no migration was applied to Production.
+- The branch now contains all nine HEP-002 migrations followed by the three Ahuva migrations.
+- Supabase CLI 3.8.0 starts the local Auth, PostgREST and PostgreSQL stack in CI. A minimal local-only Sanctos schema fixture supplies the pre-existing tables required by HEP-002; it is explicitly not a Production schema dump.
+- The existing hosted `ahuva-gate-b-disposable` project was not reused because it contains existing assessment records and legacy schema. No new hosted project was created.
+- Local HTTP tests verify anonymous sign-in, exact cooked white-rice matching, ambiguity protection for generic rice, exact table-salt matching, eight nutrient references, source provenance, unrated confidence and the no-quantity/no-meal-totals behaviour.
 
 ### Still outstanding
 
-- Inspect HealthyDiets4Africa workbook provenance and country coverage before adding an African supplement.
-- Implement and test the USDA Foundation Foods adapter.
-- Verify the actual food-search and meal-intelligence HTTP routes end to end against a persistent non-Production Supabase/PostgREST environment.
-- Implement and test the USDA Foundation Foods adapter.
-- Inspect HealthyDiets4Africa 2025 workbook provenance and country coverage before adding any African supplement.
-- Do not use Production as a substitute for non-Production route verification.
+- Founder-facing end-to-end acceptance and browser-level review of the complete Ahuva experience.
+- Production Supabase migration/auth/email configuration and security review.
+- Production AI provider approval and credentials.
+- Canonical domain correction, payment readiness and deployment approval.
+- Optional later expansion through the USDA Foundation Foods adapter and an African food-composition supplement. Do not expand data scope before validating the current lean experience.
 
 No food records have been imported into Production. The catalogue migration has not been applied to the Production Supabase project.
