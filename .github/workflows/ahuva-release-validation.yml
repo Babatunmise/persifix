@@ -89,28 +89,53 @@ jobs:
           supabase status --help
           supabase db reset --help
           supabase config validate --help
-      - name: Initialize a local-only Supabase configuration
+          supabase migration new --help
+          supabase migration up --help
+      - name: Initialize local Supabase and restore production HEP migration history
         run: |
           supabase init
+          node scripts/ahuva/restore-hep-migrations.mjs
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
           const path = "supabase/config.jsonc";
           let config = await readFile(path, "utf8");
-          config = config.split("\n").filter((line) => !line.includes('"enable_anonymous_sign_ins"')).join("\n");
+          config = config.split("\n").filter((line) =>
+            !line.includes('"enable_anonymous_sign_ins"')
+          ).join("\n");
+
           const authIndex = config.indexOf('"auth"');
-          const openBrace = authIndex >= 0 ? config.indexOf("{", authIndex) : config.indexOf("{");
-          if (openBrace < 0) throw new Error("supabase_auth_config_block_missing");
-          const insertion = authIndex >= 0
+          const authOpen = authIndex >= 0 ? config.indexOf("{", authIndex) : config.indexOf("{");
+          if (authOpen < 0) throw new Error("supabase_auth_config_block_missing");
+          const authInsertion = authIndex >= 0
             ? '\n    "enable_anonymous_sign_ins": true,'
             : '\n  "auth": {\n    "enable_anonymous_sign_ins": true\n  },';
-          config = config.slice(0, openBrace + 1) + insertion + config.slice(openBrace + 1);
+          config = config.slice(0, authOpen + 1) + authInsertion + config.slice(authOpen + 1);
+
+          const migrationsIndex = config.indexOf('"migrations"');
+          if (migrationsIndex >= 0) {
+            const migrationsOpen = config.indexOf("{", migrationsIndex);
+            const migrationsClose = config.indexOf("}", migrationsOpen);
+            let block = config.slice(migrationsOpen, migrationsClose + 1);
+            if (block.includes('"enabled"')) {
+              block = block.replace(/("enabled"\s*:\s*)true/, '$1false');
+            } else {
+              block = block.replace("{", '{\n      "enabled": false,');
+            }
+            config = config.slice(0, migrationsOpen) + block + config.slice(migrationsClose + 1);
+          } else {
+            const dbIndex = config.indexOf('"db"');
+            const dbOpen = config.indexOf("{", dbIndex);
+            if (dbIndex < 0 || dbOpen < 0) throw new Error("supabase_db_config_block_missing");
+            config = config.slice(0, dbOpen + 1)
+              + '\n    "migrations": { "enabled": false },'
+              + config.slice(dbOpen + 1);
+          }
+
           await writeFile(path, config, "utf8");
           NODE
           supabase config validate
-      - name: Start the local Supabase stack and apply repository migrations
-        run: |
-          supabase start
-          supabase db reset
+      - name: Start local Supabase services without automatic migration replay
+        run: supabase start
       - name: Export local Supabase connection values for this CI job
         run: |
           supabase status -o env > /tmp/supabase-local.env
@@ -121,6 +146,10 @@ jobs:
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
           echo "SUPABASE_DB_URL=$DB_URL" >> "$GITHUB_ENV"
           echo "AHUVA_APP_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+      - name: Create the CI-only Sanctos core schema required by historical migrations
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/sanctos-core-schema.sql
+      - name: Apply recovered HEP and Ahuva migrations to local Supabase
+        run: supabase migration up
       - name: Download the checksum-verified CNF archive
         uses: actions/download-artifact@v4
         with:
@@ -161,6 +190,7 @@ jobs:
           name: ahuva-local-supabase-route-integration
           path: |
             supabase/config.jsonc
+            supabase/migrations/20261119*.sql
             cnf-local-supabase-report.json
           if-no-files-found: error
           retention-days: 7
