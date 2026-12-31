@@ -50,7 +50,7 @@ export default function AccountPage() {
           return;
         }
         if (data.user) {
-          setMessage("Check your email to verify your account. Your five trial assessments are being kept with this account.");
+          setMessage("Check your email to verify your account. Your three free assessments are being kept with this account.");
           router.push("/verify-email");
           return;
         }
