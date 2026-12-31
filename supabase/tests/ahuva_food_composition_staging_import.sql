@@ -84,7 +84,7 @@ begin
   if exists (
     select 1 from public.ahuva_food_nutrition
     where source_id = 'health-canada-cnf'
-      and confidence_class <> 'unrated'
+      and confidence_class is distinct from 'unrated'
   ) then
     raise exception 'CNF confidence must remain unrated because the source file supplies no confidence class';
   end if;
