@@ -6,6 +6,7 @@ on:
       - feature/ahuva-kitchen-studio-v2
       - feature/ahuva-ai-foundation-v1
       - feature/ahuva-intelligence-experience-v1
+      - main
   push:
     branches:
       - feature/ahuva-ai-foundation-v1
