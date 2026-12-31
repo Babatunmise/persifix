@@ -1,19 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { supabase } from "@/supabase";
 
 export default function SubscribeCompletePage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [message, setMessage] = useState("Confirming your payment...");
   const [active, setActive] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     async function verify() {
-      const reference = params.get("reference");
+      const reference = new URLSearchParams(window.location.search).get("reference");
       if (!reference) {
         if (mounted) setMessage("No payment reference was provided. Return to the subscription page to try again.");
         return;
@@ -43,7 +42,7 @@ export default function SubscribeCompletePage() {
     }
     void verify();
     return () => { mounted = false; };
-  }, [params, router]);
+  }, [router]);
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#F7F8F4] px-6 text-[#20372C]">
