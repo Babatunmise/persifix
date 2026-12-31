@@ -1,0 +1,120 @@
+-- Isolated integration test for the real CNF 2026 staging import.
+-- Run only after the migration and scripts/ahuva/import-cnf-staging.mjs seed.
+
+do $$
+declare
+  v_food_count integer;
+  v_observation_count integer;
+begin
+  select count(*) into v_food_count
+  from public.ahuva_foods
+  where source_id = 'health-canada-cnf'
+    and record_status = 'verified';
+
+  if v_food_count <> 27 then
+    raise exception 'expected 27 explicitly mapped CNF foods, got %', v_food_count;
+  end if;
+
+  select count(*) into v_observation_count
+  from public.ahuva_food_nutrition
+  where source_id = 'health-canada-cnf'
+    and availability = 'known';
+
+  if v_observation_count < 27 then
+    raise exception 'expected at least one known nutrient observation per mapped food, got %', v_observation_count;
+  end if;
+
+  if exists (
+    select 1 from public.ahuva_foods
+    where source_id = 'health-canada-cnf'
+      and (
+        source_food_source_description is null
+        or btrim(source_food_source_description) = ''
+        or source_food_name is null
+        or btrim(source_food_name) = ''
+        or record_status <> 'verified'
+      )
+  ) then
+    raise exception 'CNF food identity or original source provenance is incomplete';
+  end if;
+
+  if exists (
+    select 1
+    from public.ahuva_food_nutrition
+    where source_id = 'health-canada-cnf'
+      and (
+        value is null
+        or source_unit is null
+        or btrim(source_unit) = ''
+        or basis_quantity <> 100
+        or lower(basis_unit) <> 'g'
+      )
+  ) then
+    raise exception 'CNF nutrient value, source unit or per-100g basis is incomplete';
+  end if;
+
+  if exists (
+    select 1
+    from public.ahuva_food_nutrition
+    where source_id = 'health-canada-cnf'
+      and (
+        (source_unit = 'Gram' and unit <> 'g')
+        or (source_unit = 'Milligram' and unit <> 'mg')
+        or (source_unit = 'kilocalorie' and unit <> 'kcal')
+      )
+  ) then
+    raise exception 'CNF source units were not mapped to their equivalent canonical symbols';
+  end if;
+
+  if not exists (
+    select 1
+    from public.ahuva_foods
+    where source_id = 'health-canada-cnf'
+      and source_record_id = '4523'
+      and canonical_name = 'White rice, long-grain'
+      and preparation_state = 'cooked'
+      and source_food_name = 'Grains, rice, white, long-grain, regular, cooked'
+  ) then
+    raise exception 'exact reviewed cooked white-rice mapping is missing';
+  end if;
+
+  if not exists (
+    select 1
+    from public.ahuva_nutrition_sources
+    where id = 'health-canada-cnf'
+      and import_status = 'completed'
+      and imported_at is not null
+  ) then
+    raise exception 'CNF source manifest was not marked completed after staging import';
+  end if;
+end;
+$$;
+
+set role authenticated;
+
+do $$
+declare
+  v_food_count integer;
+  v_observation_count integer;
+begin
+  select count(*) into v_food_count
+  from public.ahuva_foods
+  where source_id = 'health-canada-cnf'
+    and record_status = 'verified';
+
+  if v_food_count <> 27 then
+    raise exception 'authenticated user should read all 27 verified CNF food records, got %', v_food_count;
+  end if;
+
+  select count(*) into v_observation_count
+  from public.ahuva_food_nutrition
+  where source_id = 'health-canada-cnf'
+    and availability = 'known';
+
+  if v_observation_count < 27 then
+    raise exception 'authenticated user should read imported known nutrient observations, got %', v_observation_count;
+  end if;
+end;
+$$;
+
+reset role;
