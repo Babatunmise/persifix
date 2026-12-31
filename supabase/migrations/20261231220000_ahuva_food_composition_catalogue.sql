@@ -234,6 +234,7 @@ insert into public.ahuva_nutrients (id, nutrient_code, nutrient_name, dimension,
 values
   ('nutrient:203', '203', 'Protein', 'mass', 'g'),
   ('nutrient:204', '204', 'Total lipid (fat)', 'mass', 'g'),
+  ('nutrient:205', '205', 'Carbohydrate, total (by difference)', 'mass', 'g'),
   ('nutrient:208', '208', 'Energy', 'energy', 'kcal'),
   ('nutrient:291', '291', 'Dietary fibre', 'mass', 'g'),
   ('nutrient:306', '306', 'Potassium', 'mass', 'mg'),
