@@ -1,7 +1,19 @@
 import { normalizeFoodLabel } from "./food-alias-resolution.mjs";
 
 const STOP_WORDS = new Set(["and", "with", "of", "the", "fresh", "chopped", "sliced", "diced"]);
-const PREPARATION_WORDS = new Set(["raw", "cooked", "boiled", "fried", "grilled", "roasted", "steamed", "prepared"]);
+const PREPARATION_WORDS = new Set([
+  "raw", "uncooked", "dry", "dried",
+  "cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked", "stewed", "braised",
+  "processed", "prepared",
+]);
+
+function requestedPreparationState(queryTokens) {
+  if (queryTokens.some((token) => ["raw", "uncooked", "dry", "dried"].includes(token))) return "raw";
+  if (queryTokens.some((token) => ["cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked", "stewed", "braised"].includes(token))) return "cooked";
+  if (queryTokens.includes("processed")) return "processed";
+  if (queryTokens.includes("prepared")) return "prepared";
+  return null;
+}
 
 function singularize(token) {
   if (token.length > 3 && token.endsWith("ies")) return token.slice(0, -3) + "y";
@@ -23,16 +35,21 @@ export function rankFoodCandidates(query, candidates, limit = 6) {
   if (typeof query !== "string" || !query.trim()) return { status: "blocked", issues: ["food_search_query_required"], candidates: [] };
   if (!Array.isArray(candidates)) return { status: "blocked", issues: ["food_search_candidates_required"], candidates: [] };
   if (!Number.isInteger(limit) || limit < 1 || limit > 10) return { status: "blocked", issues: ["food_search_limit_invalid"], candidates: [] };
-  const queryTokens = tokens(query);
+  const allQueryTokens = tokens(query);
+  const requestedState = requestedPreparationState(allQueryTokens);
+  const queryTokens = allQueryTokens.filter((token) => !PREPARATION_WORDS.has(token));
   if (!queryTokens.length) return { status: "not_found", issues: ["food_search_has_no_meaningful_tokens"], candidates: [] };
 
-  const ranked = candidates.map((candidate) => {
+  const eligibleCandidates = requestedState
+    ? candidates.filter((candidate) => candidate?.preparationState === requestedState)
+    : candidates;
+  const normalizedQuery = queryTokens.join(" ");
+  const ranked = eligibleCandidates.map((candidate) => {
     const candidateTokens = tokens(candidate?.canonicalName ?? "");
     const matchedTokens = queryTokens.filter((queryToken) => candidateTokens.some((candidateToken) => tokenMatches(queryToken, candidateToken)));
     const coverage = matchedTokens.length / queryTokens.length;
-    const exactPhrase = normalizeFoodLabel(candidate?.canonicalName ?? "").includes(normalizeFoodLabel(query));
-    const preparationMatch = queryTokens.some((token) => PREPARATION_WORDS.has(token)) && queryTokens.some((token) => candidateTokens.includes(token));
-    return { ...candidate, matchScore: Math.min(100, Math.round((exactPhrase ? 100 : coverage * 75) + (preparationMatch ? 5 : 0))), matchedTerms: matchedTokens };
+    const exactPhrase = normalizeFoodLabel(candidate?.canonicalName ?? "").includes(normalizedQuery);
+    return { ...candidate, matchScore: Math.min(100, Math.round(exactPhrase ? 100 : coverage * 75)), matchedTerms: matchedTokens };
   }).filter((candidate) => candidate.matchScore > 0);
   ranked.sort((a, b) => b.matchScore - a.matchScore || a.canonicalName.localeCompare(b.canonicalName));
 
