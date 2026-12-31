@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
   if (access.allowed !== true) {
     const message = access.reason === "registration_required"
-      ? "Your five free assessments are complete. Create an account to keep your meal history and continue."
+      ? "Your three free assessments are complete. Create an account to keep your meal history and continue."
       : "A subscription is required to save another assessment.";
     return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
   }
@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
       const reason = saveError?.message || "assessment_save_failed";
       if (reason.includes("registration_required")) {
         return Response.json({
-          error: "Your five free assessments are complete. Create an account to keep your meal history and continue.",
+          error: "Your three free assessments are complete. Create an account to keep your meal history and continue.",
           access: { allowed: false, reason: "registration_required" },
         }, { status: 402, headers: { "Cache-Control": "no-store" } });
       }
