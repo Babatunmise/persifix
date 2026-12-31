@@ -74,3 +74,24 @@ test("maps explicit cooking methods to the cooked preparation state without gues
   assert.equal(result.autoMatched, false);
   assert.deepEqual(result.candidates.map((item) => item.id).sort(), ["roasted", "stewed"]);
 });
+
+test("does not assume raw preparation when a unique raw source record has no state hint", () => {
+  const records = [
+    { id: "raw-garlic", canonicalName: "Garlic, raw", preparationState: "raw" },
+  ];
+  const unspecified = rankFoodCandidates("garlic", records);
+  assert.equal(unspecified.autoMatched, false);
+
+  const explicit = rankFoodCandidates("garlic raw", records);
+  assert.equal(explicit.autoMatched, true);
+  assert.equal(explicit.candidates[0].id, "raw-garlic");
+});
+
+test("allows a unique inherently processed ingredient when its source identity is specific", () => {
+  const records = [
+    { id: "table-salt", canonicalName: "Table salt", preparationState: "processed" },
+  ];
+  const result = rankFoodCandidates("table salt", records);
+  assert.equal(result.autoMatched, true);
+  assert.equal(result.candidates[0].id, "table-salt");
+});
