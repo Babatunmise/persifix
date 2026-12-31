@@ -131,3 +131,11 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_assessment_trials.sql
+      - name: Apply Ahuva food-composition catalogue migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231220000_ahuva_food_composition_catalogue.sql
+      - name: Verify food-composition catalogue permissions and source manifests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_catalogue.sql
