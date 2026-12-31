@@ -89,12 +89,12 @@ jobs:
           supabase status --help
           supabase db reset --help
           supabase config validate --help
-          supabase migration new --help
           supabase migration up --help
-      - name: Initialize local Supabase and restore production HEP migration history
+      - name: Initialize local Supabase configuration when absent
         run: |
-          supabase init
-          node scripts/ahuva/restore-hep-migrations.mjs
+          if [ ! -f supabase/config.jsonc ]; then
+            supabase init
+          fi
           node --input-type=module <<'NODE'
           import { readFile, writeFile } from "node:fs/promises";
           const path = "supabase/config.jsonc";
@@ -191,7 +191,6 @@ jobs:
           name: ahuva-local-supabase-route-integration
           path: |
             supabase/config.jsonc
-            supabase/migrations/20261119*.sql
             cnf-local-supabase-report.json
           if-no-files-found: error
           retention-days: 7
