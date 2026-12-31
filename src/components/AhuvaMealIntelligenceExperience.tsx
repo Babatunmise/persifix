@@ -319,7 +319,7 @@ export default function AhuvaMealIntelligenceExperience() {
           <label className="flex items-start gap-3 text-sm leading-6 text-[#40584A]"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#315B49]" /><span>I agree to send my meal description, ingredients and clarification answers in this session to DeepSeek so Ahuva can understand and assess the meal.</span></label>
           <Disclosure />
         </div>
-        <button type="submit" disabled={loading || !meal.trim() || !consent || !AI_ENABLED} className="flex w-full items-center justify-center rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45 sm:w-auto">{loading ? "Ahuva is understanding..." : "Continue"}</button>
+        <button type="submit" disabled={loading || !meal.trim() || !consent || !AI_ENABLED || access?.allowed === false} className="flex w-full items-center justify-center rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45 sm:w-auto">{loading ? "Ahuva is understanding..." : "Continue"}</button>
         {!AI_ENABLED ? <p className="text-xs text-[#9A6B42]">AI understanding is not enabled in this Preview environment yet.</p> : null}
       </form>
     </section> : null}
