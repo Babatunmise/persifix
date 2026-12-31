@@ -43,7 +43,7 @@ const search = await post("/api/kitchen/food-search", {
   queries: [
     { id: "white-rice-cooked", name: "white rice cooked", preparationState: "cooked" },
     { id: "ambiguous-rice", name: "rice" },
-    { id: "table-salt", name: "salt" },
+    { id: "table-salt", name: "table salt" },
   ],
 });
 
