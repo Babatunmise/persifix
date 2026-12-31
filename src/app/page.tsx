@@ -29,12 +29,8 @@ export default function AppEntry() {
         return;
       }
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("id", user.id)
-        .maybeSingle();
-      router.replace(profile ? "/home" : "/onboarding");
+      const { data: access, error: accessError } = await supabase.rpc("get_ahuva_assessment_access");
+      router.replace(!accessError && access?.reason === "subscription_active" ? "/home" : "/subscribe");
     }
 
     void enter();
