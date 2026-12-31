@@ -12,7 +12,7 @@ import { rankFoodCandidates } from "@/lib/ahuva/food-candidate-ranking.mjs";
 export const runtime = "nodejs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
-const NUTRIENT_CODES = ["203", "204", "208", "291", "306", "307", "606"];
+const NUTRIENT_CODES = ["203", "204", "205", "208", "291", "306", "307", "606"];
 const STOP_WORDS = new Set(["and", "with", "of", "the", "fresh", "chopped", "sliced", "diced"]);
 
 type FoodRow = {
