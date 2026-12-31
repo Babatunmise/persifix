@@ -79,6 +79,7 @@ create table if not exists public.ahuva_food_nutrition (
     check (availability in ('known', 'not_reported', 'not_analysed', 'below_detection', 'unknown')),
   value numeric,
   unit text not null,
+  source_unit text not null,
   basis_quantity numeric not null check (basis_quantity > 0),
   basis_unit text not null,
   value_type text not null
