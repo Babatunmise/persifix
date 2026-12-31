@@ -177,6 +177,8 @@ export function prepareCnf2026Import({
         });
         continue;
       }
+      // Keep sourceUnit exactly as published by Health Canada; unit is the
+      // equivalent canonical symbol used by Ahuva. Nutrient values are untouched.
       nutrients.push(adapted.nutrient);
     }
 
