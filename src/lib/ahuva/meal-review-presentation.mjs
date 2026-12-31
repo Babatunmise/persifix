@@ -90,7 +90,7 @@ export function attachIngredientReferenceEvidence(presentation, evidence, insigh
     }
     const source = sourceIngredient.source;
     const sourceLabel = source && typeof source.name === "string"
-      ? [source.name, source.version].filter(Boolean).join(" ")
+      ? [source.name, source.version, source.foodSourceDescription].filter(Boolean).join(" · ")
       : "Verified food-composition source";
     const referenceValues = sourceIngredient.nutrientComposition
       .filter((item) =>
