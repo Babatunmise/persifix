@@ -45,7 +45,8 @@ type Review = {
   opportunities: Array<{ title: string; whyItMatters: string; optionalAdjustment: string; reason: string }>;
 };
 
-const AI_ENABLED = process.env.NEXT_PUBLIC_SANCTOS_AHUVA_COOKING_AI_ENABLED === "true";
+// The server-side approval gate controls provider access; the client must not hide the experience based on a public env flag.
+const AI_ENABLED = true;
 
 async function accessToken() {
   const { data, error } = await supabase.auth.getSession();
@@ -122,7 +123,7 @@ export default function AhuvaMealIntelligenceExperience() {
 
   async function understandMeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!AI_ENABLED) { setError("Ahuva's AI understanding is not enabled in this Preview environment yet."); return; }
+    if (!AI_ENABLED) { setError("Ahuva's AI understanding is not available right now. Please try again later."); return; }
     if (!meal.trim() || !consent) { setError("Enter the meal and agree to the AI data-processing disclosure to continue."); return; }
     setLoading(true); setError("");
     try {
@@ -219,6 +220,16 @@ export default function AhuvaMealIntelligenceExperience() {
         // Source-backed references are an enhancement; a matching failure never blocks the qualitative assessment.
       }
 
+      if (result.trialUsage) {
+        setAccess({
+          allowed: !result.trialUsage.accountRequired,
+          reason: result.trialUsage.accountRequired
+            ? "registration_required"
+            : access?.reason === "subscription_active" ? "subscription_active" : "free_trial",
+          trial_count: result.trialUsage.count,
+          remaining_trials: result.trialUsage.remaining,
+        });
+      }
       setReview(presentation);
       setActiveTab("overview");
       setActiveIngredientIndex(0);
@@ -320,7 +331,7 @@ export default function AhuvaMealIntelligenceExperience() {
           <Disclosure />
         </div>
         <button type="submit" disabled={loading || !meal.trim() || !consent || !AI_ENABLED || access?.allowed === false} className="flex w-full items-center justify-center rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45 sm:w-auto">{loading ? "Ahuva is understanding..." : "Continue"}</button>
-        {!AI_ENABLED ? <p className="text-xs text-[#9A6B42]">AI understanding is not enabled in this Preview environment yet.</p> : null}
+        {!AI_ENABLED ? <p className="text-xs text-[#9A6B42]">AI understanding is temporarily unavailable.</p> : null}
       </form>
     </section> : null}
 
