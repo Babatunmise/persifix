@@ -238,10 +238,10 @@ export default function AhuvaMealIntelligenceExperience() {
       );
       if (result.status !== "ready" || !Array.isArray(result.ingredients) || !result.ingredients.length) throw new Error("Ahuva could not apply those details. Please try again.");
       setHistory(nextHistory); setPreparations(result.preparations); setMealMessage(result.message);
-      const answered = new Set(nextHistory.map((item) => item.description.trim().toLowerCase()));
-      const next = (result.ambiguities ?? []).filter((item) => !answered.has(item.description.trim().toLowerCase()));
-      if (next.length) { setClarifications(next); setAnswers({}); setStage("clarify"); }
-      else { setClarifications([]); setAnswers({}); await reviewMeal(nextHistory, result.ingredients); }
+      // One consolidated clarification pass only. Any newly surfaced uncertainty
+      // remains unknown and is handled transparently by the meal assessment.
+      setClarifications([]); setAnswers({});
+      await reviewMeal(nextHistory, result.ingredients);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Ahuva could not apply the clarification answers."); }
     finally { setLoading(false); }
   }
@@ -298,12 +298,12 @@ export default function AhuvaMealIntelligenceExperience() {
     </section> : null}
 
     {stage === "clarify" ? <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">A necessary detail</p><h2 className="mt-2 text-2xl font-semibold">Ahuva needs to clarify something.</h2><p className="mt-2 text-sm leading-6 text-[#718176]">These questions appear only when the answer could materially change the assessment.</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">A few details</p><h2 className="mt-2 text-2xl font-semibold">Ahuva has a few questions.</h2><p className="mt-2 text-sm leading-6 text-[#718176]">These questions appear together only when an answer could materially change the assessment. Answer what you can; choose “I'm not sure” for anything you don't know. Ahuva will continue either way.</p>
       <form onSubmit={resolveClarifications} className="mt-7 space-y-6">
         {clarifications.map((item, index) => <fieldset key={index} className="rounded-2xl border border-[#E5EBE2] p-4"><legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">{item.description}</legend><p className="mt-2 text-base font-semibold leading-6 text-[#284333]">{item.question}</p><div className="mt-4 grid gap-2">
           {Array.from(new Set([...item.options, "I'm not sure"])).map((option) => <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm ${answers[index] === option ? "border-[#789A7C] bg-[#F2F7EF] text-[#315B49]" : "border-[#E6EBE4] text-[#52665A] hover:bg-[#FAFCF9]"}`}><input type="radio" name={`clarification-${index}`} value={option} checked={answers[index] === option} onChange={() => setAnswers((current) => ({ ...current, [index]: option }))} className="accent-[#315B49]" />{option}</label>)}
         </div></fieldset>)}
-        <div className="flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => setStage("ingredients")} className="rounded-full border border-[#DDE6DC] px-6 py-3 text-sm font-semibold text-[#315B49]">Back</button><button type="submit" disabled={loading || !allAnswered} className="flex flex-1 items-center justify-center rounded-full bg-[#315B49] px-6 py-3 text-sm font-semibold text-white disabled:opacity-45">{loading ? "Completing the assessment..." : "Continue"}</button></div>
+        <div className="flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => setStage("ingredients")} className="rounded-full border border-[#DDE6DC] px-6 py-3 text-sm font-semibold text-[#315B49]">Back</button><button type="submit" disabled={loading || !allAnswered} className="flex flex-1 items-center justify-center rounded-full bg-[#315B49] px-6 py-3 text-sm font-semibold text-white disabled:opacity-45">{loading ? "Completing the assessment..." : "Continue with assessment"}</button></div>
       </form>
     </section> : null}
 
