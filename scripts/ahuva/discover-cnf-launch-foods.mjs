@@ -43,7 +43,7 @@ function normalize(value) {
 
 const searchTerms = [
   { key: "rice", terms: ["rice"] },
-  { key: "beans", terms: ["bean", "beans"] },
+  { key: "beans", terms: ["bean", "beans", "cowpea", "black-eyed pea", "black eye pea", "yardlong"] },
   { key: "chicken", terms: ["chicken"] },
   { key: "tomato", terms: ["tomato", "tomatoes"] },
   { key: "onion", terms: ["onion"] },
@@ -92,8 +92,8 @@ for (const group of searchTerms) {
   const priority = (row) => {
     const name = normalize(row.Food_Description_EN);
     const starts = {
-      rice: ["rice "],
-      beans: ["beans kidney", "beans black", "beans black eyed peas", "beans pinto", "beans navy", "beans great northern"],
+      rice: ["rice ", "grains rice"],
+      beans: ["beans kidney", "beans black", "beans black eyed peas", "peas cowpeas", "beans yardlong", "beans pinto", "beans navy", "beans great northern"],
       chicken: ["chicken broiler breast", "chicken broiler thigh", "chicken broiler drumstick", "chicken broiler leg", "chicken broiler meat"],
       tomato: ["tomatoes", "tomato "],
       onion: ["onions", "onion "],
