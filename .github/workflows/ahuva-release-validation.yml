@@ -185,6 +185,7 @@ jobs:
       - name: Exercise anonymous Auth, food search and no-quantity meal intelligence over HTTP
         run: node scripts/ahuva/test-food-composition-routes.mjs
       - name: Upload generated local Supabase config and route-test report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ahuva-local-supabase-route-integration
