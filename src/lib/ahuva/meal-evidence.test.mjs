@@ -6,6 +6,7 @@ function foodRecord(foodId, { preparationState = "cooked", commercialUseApproved
   return {
     foodId,
     foodName: foodId,
+    sourceFoodSourceDescription: "CNF food source: underlying USDA reference with no changes",
     preparationState,
     source: {
       id: "source-a",
@@ -66,6 +67,7 @@ test("builds source-backed ingredient evidence and deterministic meal totals", (
   assert.equal(result.status, "complete");
   assert.equal(result.ingredients[0].quantity.edibleMassGrams, 150);
   assert.equal(result.ingredients[0].source.license, "CC0");
+  assert.equal(result.ingredients[0].source.foodSourceDescription, "CNF food source: underlying USDA reference with no changes");
   assert.equal(result.nutrientTotals[0].total, 20);
   assert.equal(result.nutrientTotals[0].contributions[0].ingredientName, "rice");
   assert.equal(result.nutrientTotals[0].contributions[0].sourceLicense, "CC0");
