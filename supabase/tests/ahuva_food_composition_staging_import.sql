@@ -119,6 +119,41 @@ begin
   ) then
     raise exception 'CNF source manifest was not marked completed after staging import';
   end if;
+
+  -- Exercise the exact catalogue fields consumed by the food-search and
+  -- meal-intelligence routes so schema drift fails this staging test.
+  select count(*) into v_observation_count
+  from (
+    select
+      f.id, f.canonical_name, f.preparation_state, f.source_id,
+      f.source_record_id, f.record_status, f.region_code,
+      f.source_food_source_description,
+      s.provider, s.dataset_name, s.dataset_version, s.jurisdiction,
+      s.licence_name, s.attribution_text, s.permitted_storage,
+      s.permitted_redistribution, s.review_status, s.import_status,
+      n.id as nutrient_definition_id, n.nutrient_code, n.nutrient_name,
+      o.food_id, o.nutrient_id, o.source_id as observation_source_id,
+      o.value, o.unit, o.source_unit, o.basis_quantity, o.basis_unit,
+      o.preparation_state as observation_preparation_state, o.availability,
+      o.value_type, o.confidence_class, o.source_code, o.source_description,
+      o.observations, o.standard_error, o.last_updated_at
+    from public.ahuva_foods f
+    join public.ahuva_nutrition_sources s on s.id = f.source_id
+    join public.ahuva_food_nutrition o
+      on o.food_id = f.id
+      and o.source_id = f.source_id
+      and o.preparation_state = f.preparation_state
+    join public.ahuva_nutrients n on n.id = o.nutrient_id
+    where f.source_id = 'health-canada-cnf'
+      and f.record_status = 'verified'
+      and o.availability = 'known'
+      and o.basis_quantity = 100
+      and o.basis_unit = 'g'
+  ) route_schema_rows;
+
+  if v_observation_count <> 216 then
+    raise exception 'route-compatible source-backed observation query should return 216 rows, got %', v_observation_count;
+  end if;
 end;
 $$;
 
