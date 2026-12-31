@@ -83,7 +83,7 @@ export default function HomePage() {
           <span className="text-4xl font-semibold tabular-nums">{assessments.length}</span>
           <span className="pb-1 text-sm text-white/70">{assessments.length === 1 ? "assessment saved" : "assessments saved"}</span>
         </div>
-        <p className="mt-3 text-sm leading-6 text-white/75">A record of the meals you've explored with Ahuva.</p>
+        <p className="mt-3 text-sm leading-6 text-white/75">A record of the meals you&apos;ve explored with Ahuva.</p>
         <button onClick={() => router.push("/kitchen/cooking")} className="mt-5 rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#244737]">Assess another meal</button>
       </section>
 
