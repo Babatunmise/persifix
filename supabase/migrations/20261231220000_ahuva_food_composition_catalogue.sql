@@ -47,7 +47,8 @@ create table if not exists public.ahuva_foods (
     check (record_status in ('pending', 'verified', 'rejected', 'suspended')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (source_id, source_record_id, preparation_state)
+  unique (source_id, source_record_id, preparation_state),
+  unique (id, source_id, source_record_id, preparation_state)
 );
 
 create index if not exists ahuva_foods_verified_name_idx
@@ -97,6 +98,10 @@ create table if not exists public.ahuva_food_nutrition (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (food_id, nutrient_id, source_id, preparation_state),
+  constraint ahuva_food_nutrition_food_source_fk
+    foreign key (food_id, source_id, source_record_id, preparation_state)
+    references public.ahuva_foods (id, source_id, source_record_id, preparation_state)
+    on delete cascade,
   constraint ahuva_food_nutrition_value_state check (
     (availability = 'known' and value is not null and value >= 0)
     or (availability <> 'known' and value is null)
