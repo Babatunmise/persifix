@@ -13,7 +13,11 @@ export const runtime = "nodejs";
 
 const PREPARATION_STATES = new Set(["raw", "cooked", "processed", "prepared"]);
 const NUTRIENT_CODES = ["203", "204", "205", "208", "291", "306", "307", "606"];
-const STOP_WORDS = new Set(["and", "with", "of", "the", "fresh", "chopped", "sliced", "diced"]);
+const STOP_WORDS = new Set([
+  "and", "with", "of", "the", "fresh", "chopped", "sliced", "diced",
+  "raw", "uncooked", "dry", "dried", "cooked", "boiled", "fried", "grilled",
+  "roasted", "steamed", "baked", "stewed", "braised", "processed", "prepared",
+]);
 
 type FoodRow = {
   id: string;
