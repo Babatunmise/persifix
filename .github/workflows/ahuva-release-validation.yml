@@ -19,6 +19,7 @@ on:
       - main
     paths:
       - "src/**"
+      - "scripts/ahuva/**"
       - "supabase/migrations/**"
       - "supabase/tests/**"
       - "package.json"
