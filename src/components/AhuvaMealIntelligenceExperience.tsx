@@ -419,7 +419,7 @@ export default function AhuvaMealIntelligenceExperience() {
                 {item.referenceValues.map((value) => <div key={value.label}>
                   <dt className="text-xs text-[#718176]">{value.label}</dt>
                   <dd className="mt-0.5 text-sm font-semibold text-[#315B49]">{Number(value.value.toFixed(1))} {value.unit}</dd>
-                  <dd className="mt-0.5 text-[10px] text-[#7B887F]">{value.confidence} confidence</dd>
+                  <dd className="mt-0.5 text-[10px] text-[#7B887F]">Confidence: {value.confidence}</dd>
                 </div>)}
               </dl>
               <p className="mt-3 text-[11px] leading-5 text-[#7B887F]">Source: {item.referenceValues[0].source}.</p>
