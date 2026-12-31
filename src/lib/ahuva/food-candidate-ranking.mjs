@@ -1,6 +1,7 @@
 import { normalizeFoodLabel } from "./food-alias-resolution.mjs";
 
 const STOP_WORDS = new Set(["and", "with", "of", "the", "fresh", "chopped", "sliced", "diced"]);
+const COMMON_SINGLE_TOKEN_WORDS = new Set(["beans", "chicken", "egg", "oil", "pepper", "rice", "salt", "sugar", "water"]);
 const PREPARATION_WORDS = new Set([
   "raw", "uncooked", "dry", "dried",
   "cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked", "stewed", "braised",
@@ -56,10 +57,13 @@ export function rankFoodCandidates(query, candidates, limit = 6, options = {}) {
 
   const best = ranked[0], second = ranked[1];
   const singleTokenUnique = queryTokens.length === 1 && ranked.length === 1 && Boolean(best);
+  const distinctiveSingleToken = singleTokenUnique
+    && queryTokens[0].length >= 5
+    && !COMMON_SINGLE_TOKEN_WORDS.has(queryTokens[0]);
   const distinctiveMultiToken = queryTokens.length >= 2 && Boolean(best && best.matchScore >= 75 && (!second || best.matchScore - second.matchScore >= 20));
   const preparationIsSafe = preparationWasSpecified
     || ["processed", "prepared"].includes(best?.preparationState);
-  const autoMatched = (singleTokenUnique || distinctiveMultiToken) && preparationIsSafe;
+  const autoMatched = (distinctiveSingleToken || distinctiveMultiToken) && preparationIsSafe;
   return {
     status: ranked.length ? "suggestions" : "not_found",
     autoMatched,
