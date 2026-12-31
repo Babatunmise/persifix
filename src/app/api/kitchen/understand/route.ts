@@ -102,6 +102,15 @@ export async function POST(req: NextRequest) {
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
+  const { data: access, error: accessError } = await auth.supabase.rpc("get_ahuva_assessment_access");
+  if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
+  if (access.allowed !== true) {
+    const message = access.reason === "registration_required"
+      ? "Your five free assessments are complete. Create an account to keep your meal history and continue."
+      : "A subscription is required to start another assessment.";
+    return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
+  }
+
   const body = await readJsonBody(req, 8_192);
   if (body instanceof Response) return body;
   if (!isRecord(body) || !safeString(body.description, 5_000) || body.consent !== true) {
