@@ -215,6 +215,7 @@ test("accepts the official CNF 2026 unit labels and preserves source labels and 
   assert.equal(result.nutrient.value, 29.81);
   assert.equal(result.nutrient.unit, "g");
   assert.equal(result.nutrient.sourceUnit, "Gram");
+  assert.equal(result.nutrient.confidenceClass, "unrated");
   assert.equal(result.nutrient.standardError, 0.12);
 });
 
