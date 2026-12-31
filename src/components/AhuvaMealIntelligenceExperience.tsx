@@ -262,11 +262,6 @@ export default function AhuvaMealIntelligenceExperience() {
       </div>
 
       {activeTab === "overview" ? <section role="tabpanel" className="space-y-4">
-        <article className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Overall assessment</p>
-          <h3 className="mt-2 text-xl font-semibold">The meal at a glance</h3>
-          <p className="mt-3 text-sm leading-7 text-[#52665A]">{review.biggerPicture.summary}</p>
-        </article>
         {review.overview.strengths.length ? <article className="rounded-[28px] border border-[#DCE8DA] bg-[#F8FBF6] p-5 sm:p-7">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">What is working well</p>
           <div className="mt-4 space-y-4">{review.overview.strengths.map((item) => <div key={item.title}>
