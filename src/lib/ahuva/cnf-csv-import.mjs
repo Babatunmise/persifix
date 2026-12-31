@@ -37,6 +37,8 @@ export function parseCsvRecords(input, requiredHeaders = []) {
 
     if (char === '"' && field.length === 0) {
       quoted = true;
+    } else if (char === '"') {
+      throw new Error("csv_unexpected_quote_at_position:" + i);
     } else if (char === ",") {
       row.push(field);
       field = "";
@@ -135,13 +137,21 @@ export function prepareCnf2026Import({
       continue;
     }
 
+    const foodSource = foodSources.get(key(food.Food_Source_Code));
+    if (!foodSource || !key(foodSource.Food_Source_Description_EN)) {
+      rejected.push({ foodCode: key(foodCode), reason: "cnf_food_source_join_missing" });
+      continue;
+    }
+
     const rows = groupedNutrients.get(key(foodCode)) ?? [];
     const seen = new Set();
     const nutrients = [];
+    let duplicateNutrientCode = false;
 
     for (const row of rows) {
       const nutrientCode = key(row.Nutrient_Code);
       if (seen.has(nutrientCode)) {
+        duplicateNutrientCode = true;
         rejected.push({ foodCode: key(foodCode), nutrientCode, reason: "duplicate_food_nutrient_code" });
         continue;
       }
@@ -170,12 +180,14 @@ export function prepareCnf2026Import({
       nutrients.push(adapted.nutrient);
     }
 
+    if (duplicateNutrientCode) {
+      rejected.push({ foodCode: key(foodCode), reason: "food_record_blocked_by_duplicate_nutrient_code" });
+      continue;
+    }
     if (!nutrients.length) {
       rejected.push({ foodCode: key(foodCode), reason: "no_supported_verified_nutrient_observations" });
       continue;
     }
-
-    const foodSource = foodSources.get(key(food.Food_Source_Code));
     const sourceRecordId = key(food.Food_Code);
     const preparationState = mapping.preparationState;
     const identity = {
@@ -215,4 +227,45 @@ export function prepareCnf2026Import({
   }
 
   return { records, rejected };
+}
+
+/**
+ * Parse the five CNF 2026 relational CSV files using the official field names,
+ * then prepare records through the same reviewed mapping and provenance gates.
+ */
+export function prepareCnf2026CsvImport({
+  foodNameCsv,
+  nutrientAmountCsv,
+  nutrientNameCsv,
+  nutrientSourceCsv,
+  foodSourceCsv,
+  verifiedMappings,
+  sourceManifest,
+}) {
+  const foodRows = parseCsvRecords(foodNameCsv, [
+    "Food_Code", "Food_Description_EN", "Food_Source_Code",
+  ]);
+  const nutrientRows = parseCsvRecords(nutrientAmountCsv, [
+    "Food_Code", "Nutrient_Code", "Nutrient_Amount", "STD_Error",
+    "Observations", "Nutrient_Source_Code", "Nutrient_Last_Updated_Date",
+  ]);
+  const nutrientNameRows = parseCsvRecords(nutrientNameCsv, [
+    "Nutrient_Code", "Nutrient_Unit", "Nutrient_Name_EN",
+  ]);
+  const nutrientSourceRows = parseCsvRecords(nutrientSourceCsv, [
+    "Nutrient_Source_Code", "Nutrient_Source_Description_EN",
+  ]);
+  const foodSourceRows = parseCsvRecords(foodSourceCsv, [
+    "Food_Source_Code", "Food_Source_Description_EN",
+  ]);
+
+  return prepareCnf2026Import({
+    foodRows,
+    nutrientRows,
+    nutrientNameRows,
+    nutrientSourceRows,
+    foodSourceRows,
+    verifiedMappings,
+    sourceManifest,
+  });
 }
