@@ -8,7 +8,7 @@ const PREPARATION_WORDS = new Set([
 ]);
 
 function requestedPreparationState(queryTokens) {
-  if (queryTokens.some((token) => ["raw", "uncooked", "dry", "dried"].includes(token))) return "raw";
+  if (queryTokens.some((token) => ["raw", "uncooked"].includes(token))) return "raw";
   if (queryTokens.some((token) => ["cooked", "boiled", "fried", "grilled", "roasted", "steamed", "baked", "stewed", "braised"].includes(token))) return "cooked";
   if (queryTokens.includes("processed")) return "processed";
   if (queryTokens.includes("prepared")) return "prepared";
@@ -31,7 +31,7 @@ function tokenMatches(queryToken, candidateToken) {
 }
 
 /** Unique single-token records may match; broad identities and ties never do. */
-export function rankFoodCandidates(query, candidates, limit = 6) {
+export function rankFoodCandidates(query, candidates, limit = 6, options = {}) {
   if (typeof query !== "string" || !query.trim()) return { status: "blocked", issues: ["food_search_query_required"], candidates: [] };
   if (!Array.isArray(candidates)) return { status: "blocked", issues: ["food_search_candidates_required"], candidates: [] };
   if (!Number.isInteger(limit) || limit < 1 || limit > 10) return { status: "blocked", issues: ["food_search_limit_invalid"], candidates: [] };
@@ -57,7 +57,9 @@ export function rankFoodCandidates(query, candidates, limit = 6) {
   const best = ranked[0], second = ranked[1];
   const singleTokenUnique = queryTokens.length === 1 && ranked.length === 1 && Boolean(best);
   const distinctiveMultiToken = queryTokens.length >= 2 && Boolean(best && best.matchScore >= 75 && (!second || best.matchScore - second.matchScore >= 20));
-  const autoMatched = singleTokenUnique || distinctiveMultiToken;
+  const preparationIsSafe = preparationWasSpecified
+    || ["processed", "prepared"].includes(best?.preparationState);
+  const autoMatched = (singleTokenUnique || distinctiveMultiToken) && preparationIsSafe;
   return {
     status: ranked.length ? "suggestions" : "not_found",
     autoMatched,
