@@ -169,7 +169,7 @@ BEGIN
       AND provider_event_occurred_at > v_occurred_at
   );
 END;
-$;
+$$;
 
 REVOKE ALL ON FUNCTION public.apply_ahuva_paddle_subscription_event(text, jsonb)
   FROM PUBLIC, authenticated, service_role;
