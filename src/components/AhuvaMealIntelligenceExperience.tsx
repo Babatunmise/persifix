@@ -505,8 +505,8 @@ export default function AhuvaMealIntelligenceExperience() {
         </> : <div className="mt-5 rounded-2xl bg-[#F7F9F5] p-5 text-sm leading-6 text-[#52665A]">Ahuva has not identified a specific adjustment worth prioritising from the information provided. That is a valid result.</div>}
       </section> : null}
 
-      <AhuvaPrivacyControls />
       <p className="px-2 text-center text-xs leading-5 text-[#87968B]">A qualitative assessment based on the meal and ingredients provided. It is not a nutrient calculation or medical advice.</p>
     </section> : null}
+    <AhuvaPrivacyControls />
   </main>;
 }
