@@ -23,7 +23,9 @@ const CONDITION_CONTEXT = {
 
 const CONDITION_PREFIX = "cv_condition:";
 
-export function buildMealReviewContext({ profileName, goals, meal, ingredients, clarifications = [] }) {
+/** @param {{ profileName?: unknown, goals?: unknown, meal: string, ingredients: string, clarifications?: Array<{ question: string, answer: string }> }} input */
+export function buildMealReviewContext(input) {
+  const { profileName, goals, meal, ingredients, clarifications } = input;
   const savedGoals = Array.isArray(goals) ? goals.filter((goal) => typeof goal === "string") : [];
   const selectedGoalContext = savedGoals
     .filter((goal) => Object.hasOwn(GOAL_CONTEXT, goal))
