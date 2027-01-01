@@ -311,202 +311,62 @@ export default function AhuvaMealIntelligenceExperience() {
   const steps: Stage[] = clarifications.length ? ["meal", "ingredients", "clarify", "panel"] : ["meal", "ingredients", "panel"];
   const labels: Record<Stage, string> = { meal: "Meal", ingredients: "Ingredients", clarify: "Clarify", panel: "Meal intelligence" };
 
-  return <main className="mx-auto min-h-screen w-full max-w-4xl px-4 pb-28 pt-8 text-[#20372C] sm:px-6">
-    <div className="mb-8 flex items-center justify-between gap-4">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Kitchen Studio</h1></div>
-      <div className="flex items-center gap-3">
-        
-        <button type="button" onClick={reset} className="rounded-full border border-[#DDE6DC] px-4 py-2 text-xs font-semibold text-[#315B49]">New meal</button>
-      </div>
-    </div>
-
-    <div className="mb-7 flex items-center gap-2 text-xs text-[#74867A]">
-      {steps.map((item, index) => <div key={item} className="flex min-w-0 flex-1 items-center gap-2">
-        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${stage === item ? "bg-[#315B49] text-white" : steps.indexOf(stage) > index ? "bg-[#DDE9DD] text-[#315B49]" : "bg-[#F0F3EF] text-[#87978B]"}`}>{steps.indexOf(stage) > index ? "✓" : index + 1}</span>
-        <span className={`hidden truncate sm:block ${stage === item ? "font-semibold text-[#315B49]" : ""}`}>{labels[item]}</span>
-        {index < steps.length - 1 ? <span className="h-px flex-1 bg-[#E4EAE3]" /> : null}
-      </div>)}
-    </div>
-
-    {error ? <div role="alert" className="mb-5 rounded-2xl border border-[#E8CFC7] bg-[#FFF8F5] px-4 py-3 text-sm text-[#8D4A3C]">{error}</div> : null}
-
-    {stage === "meal" ? <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
-      <p className="text-sm font-medium text-[#66816E]">Start with the meal.</p>
-      <h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">What do you want to cook today?</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-6 text-[#718176]">Describe it naturally. Ahuva will understand the meal before reviewing its ingredients.</p>
-      <form onSubmit={understandMeal} className="mt-7 space-y-5">
-        <textarea value={meal} onChange={(event) => { setMeal(event.target.value); setConsent(false); setConsentGranted(false); }} rows={4} maxLength={1200} placeholder="e.g. Rice and beans with black pepper stew and eggs..." className="w-full resize-y rounded-2xl border border-[#DCE5DA] bg-[#FBFCF9] p-4 text-base leading-7 outline-none focus:border-[#6F957B] focus:ring-2 focus:ring-[#DDE9DD]" />
-        <div className="rounded-2xl bg-[#F6F9F4] p-4">
-          <label className="flex items-start gap-3 text-sm leading-6 text-[#40584A]"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#315B49]" /><span>I agree to send my meal, ingredients, clarification answers and the name and meal goals I shared with Ahuva to DeepSeek for this assessment.</span></label>
-          <Disclosure />
+  return <main className="min-h-screen bg-[#FEF9F0] px-4 pb-28 text-[#20372C] sm:px-6">
+    <div className="mx-auto max-w-5xl">
+      <header className="flex items-center justify-between gap-4 border-b border-[#E6E2D9] py-5">
+        <div className="flex items-center gap-3">
+          <a href="/kitchen" aria-label="Back to Kitchen" className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1B4332] font-display text-xl text-white">S</a>
+          <div><p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-[#748E7B]">Sanctos · Kitchen</p><h1 className="font-display text-2xl text-[#1B4332]">Cooking Studio</h1></div>
         </div>
-        <button type="submit" disabled={loading || !meal.trim() || !consent || !AI_ENABLED} className="flex w-full items-center justify-center rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45 sm:w-auto">{loading ? "Ahuva is understanding..." : "Continue"}</button>
-        {!AI_ENABLED ? <p className="text-xs text-[#9A6B42]">AI understanding is temporarily unavailable.</p> : null}
-      </form>
-    </section> : null}
+        <button type="button" onClick={reset} className="rounded-full border border-[#C9D3C9] px-4 py-2.5 font-label text-xs font-bold text-[#315B49] hover:bg-[#EBF3EC]">New meal</button>
+      </header>
 
-    {stage === "ingredients" ? <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Ahuva understood</p><h2 className="mt-2 text-2xl font-semibold">{meal.trim()}</h2><p className="mt-3 text-sm leading-6 text-[#617569]">{mealMessage}</p>
-      <form onSubmit={understandIngredients} className="mt-8 space-y-4">
-        <label htmlFor="ahuva-ingredients" className="block text-lg font-semibold">What ingredients are in this meal?</label>
-        <p className="text-sm leading-6 text-[#718176]">List them naturally. No quantities, measurements or food-record selection are needed.</p>
-        <textarea id="ahuva-ingredients" value={ingredientDraft} onChange={(event) => setIngredientDraft(event.target.value)} rows={6} maxLength={2400} placeholder="Rice, beans, green pepper, palm oil, eggs, Maggi, curry, thyme and garlic..." className="w-full resize-y rounded-2xl border border-[#DCE5DA] bg-[#FBFCF9] p-4 text-base leading-7 outline-none focus:border-[#6F957B] focus:ring-2 focus:ring-[#DDE9DD]" />
-        <div className="flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => setStage("meal")} className="rounded-full border border-[#DDE6DC] px-6 py-3 text-sm font-semibold text-[#315B49]">Back</button><button type="submit" disabled={loading || !ingredientDraft.trim()} className="flex flex-1 items-center justify-center rounded-full bg-[#315B49] px-6 py-3 text-sm font-semibold text-white disabled:opacity-45">{loading ? "Ahuva is reviewing the meal..." : "Understand this meal"}</button></div>
-      </form>
-    </section> : null}
+      <nav aria-label="Cooking Studio progress" className="grid grid-cols-3 gap-3 py-6 sm:gap-5">
+        {steps.map((item,index)=><div key={item}><div className={"mb-2 h-1 rounded-full "+(steps.indexOf(stage)>=index?"bg-[#315B49]":"bg-[#E5E8E0]")}/><div className="flex gap-2"><span className="font-mono text-[10px] text-[#748E7B]">0{index+1}</span><span className={"truncate font-label text-[11px] sm:text-xs "+(stage===item?"font-bold text-[#1B4332]":"text-[#89958A]")}>{labels[item]}</span></div></div>)}
+      </nav>
 
-    {stage === "clarify" ? <section className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 shadow-[0_12px_40px_rgba(29,62,43,0.05)] sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">A few details</p><h2 className="mt-2 text-2xl font-semibold">Ahuva has a few questions.</h2><p className="mt-2 text-sm leading-6 text-[#718176]">These questions appear together only when an answer could materially change the assessment. Answer what you can; choose “I&apos;m not sure” for anything you don&apos;t know. Ahuva will continue either way.</p>
-      <form onSubmit={resolveClarifications} className="mt-7 space-y-6">
-        {clarifications.map((item, index) => <fieldset key={index} className="rounded-2xl border border-[#E5EBE2] p-4"><legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">{item.description}</legend><p className="mt-2 text-base font-semibold leading-6 text-[#284333]">{item.question}</p><div className="mt-4 grid gap-2">
-          {Array.from(new Set([...item.options, "I'm not sure"])).map((option) => <label key={option} className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm ${answers[index] === option ? "border-[#789A7C] bg-[#F2F7EF] text-[#315B49]" : "border-[#E6EBE4] text-[#52665A] hover:bg-[#FAFCF9]"}`}><input type="radio" name={`clarification-${index}`} value={option} checked={answers[index] === option} onChange={() => setAnswers((current) => ({ ...current, [index]: option }))} className="accent-[#315B49]" />{option}</label>)}
-        </div></fieldset>)}
-        <div className="flex flex-col gap-3 sm:flex-row"><button type="button" onClick={() => setStage("ingredients")} className="rounded-full border border-[#DDE6DC] px-6 py-3 text-sm font-semibold text-[#315B49]">Back</button><button type="submit" disabled={loading || !allAnswered} className="flex flex-1 items-center justify-center rounded-full bg-[#315B49] px-6 py-3 text-sm font-semibold text-white disabled:opacity-45">{loading ? "Completing the assessment..." : "Continue with assessment"}</button></div>
-      </form>
-    </section> : null}
+      {error ? <div role="alert" className="mb-5 rounded-xl border border-[#E8CFC7] bg-[#FFF8F5] px-4 py-3 text-sm leading-6 text-[#8D4A3C]">{error}</div> : null}
 
-    {stage === "panel" && review ? <section className="space-y-5">
-      <div className="overflow-hidden rounded-[28px] bg-[#244737] p-6 text-white sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#BBD0BE]">Ahuva · Meal intelligence</p>
-        <h2 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{meal.trim()}</h2>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-[#E1EAE1]">{review.overview.understanding}</p>
-        <div className="mt-6 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">{review.overview.verdict}</div>
-      </div>
-
-      <div role="tablist" aria-label="Meal intelligence sections" className="grid grid-cols-2 gap-2 rounded-2xl border border-[#E4EAE3] bg-[#F7F9F5] p-2 sm:grid-cols-4">
-        {[
-          { id: "overview" as const, label: "Overview" },
-          { id: "ingredients" as const, label: "Ingredient Intelligence" },
-          { id: "bigger-picture" as const, label: "The Bigger Picture" },
-          { id: "opportunities" as const, label: "Opportunities to Improve" },
-        ].map((tab) => <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id}
-          onClick={() => setActiveTab(tab.id)}
-          className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold leading-5 transition-colors sm:text-sm ${activeTab === tab.id ? "bg-white text-[#244737] shadow-sm" : "text-[#718176] hover:bg-white/70 hover:text-[#315B49]"}`}>
-          {tab.label}
-        </button>)}
-      </div>
-
-      {activeTab === "overview" ? <section role="tabpanel" className="space-y-4">
-        {review.overview.strengths.length ? <article className="rounded-[28px] border border-[#DCE8DA] bg-[#F8FBF6] p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">What is working well</p>
-          <div className="mt-4 space-y-4">{review.overview.strengths.map((item) => <div key={item.title}>
-            <h4 className="font-semibold text-[#315B49]">{item.title}</h4>
-            <p className="mt-1 text-sm leading-6 text-[#52665A]">{item.explanation}</p>
-          </div>)}</div>
-        </article> : null}
-        {review.overview.priorityConsiderations.length ? <article className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Worth exploring</p>
-          <ul className="mt-3 space-y-2">{review.overview.priorityConsiderations.map((item) => <li key={item} className="flex gap-2 text-sm leading-6 text-[#52665A]"><span className="text-[#789A7C]">•</span>{item}</li>)}</ul>
-          <p className="mt-3 text-xs text-[#7B887F]">Explore the full context and optional adjustments in Opportunities to Improve.</p>
-        </article> : null}
+      {stage==="meal" ? <section className="grid gap-7 rounded-[24px] border border-[#E5E1D8] bg-white p-5 shadow-[0_16px_48px_rgba(29,62,43,0.055)] sm:p-9 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="flex flex-col justify-center"><p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#748E7B]">A thoughtful place to begin</p><h2 className="mt-4 font-display text-[36px] leading-[1.08] text-[#1B4332] sm:text-[48px]">What are you cooking today?</h2><p className="mt-4 max-w-lg text-[15px] leading-7 text-[#68796E]">Tell Ahuva about the meal you have in mind. We'll help you understand what's going into it and how it relates to cardiovascular health.</p><div className="mt-6 flex flex-wrap gap-2 text-xs text-[#617569]"><span className="rounded-full bg-[#EBF3EC] px-3 py-2">No measurements needed</span><span className="rounded-full bg-[#F5F1E8] px-3 py-2">Your food, your way</span></div></div>
+        <form onSubmit={understandMeal} className="flex flex-col gap-4 rounded-2xl bg-[#F8F7F1] p-4 sm:p-6">
+          <label htmlFor="ahuva-meal-description" className="font-label text-sm font-bold text-[#315B49]">Describe your meal</label>
+          <textarea id="ahuva-meal-description" value={meal} onChange={event=>{setMeal(event.target.value);setConsent(false);setConsentGranted(false);}} rows={5} maxLength={1200} placeholder="For example: rice and beans with tomato stew, grilled fish and vegetables..." className="w-full resize-y rounded-xl border border-[#D9E1D7] bg-white p-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA69A] focus:border-[#6F957B] focus:ring-2 focus:ring-[#DDE9DD]"/>
+          <div className="rounded-xl border border-[#E4E9E1] bg-white p-3"><label className="flex items-start gap-3 text-xs leading-5 text-[#52665A]"><input type="checkbox" checked={consent} onChange={event=>setConsent(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#315B49]"/><span>I agree to send my meal, ingredients, clarification answers and the name and meal goals I shared with Ahuva to DeepSeek for this assessment.</span></label><Disclosure/></div>
+          <button type="submit" disabled={loading||!meal.trim()||!consent||!AI_ENABLED} className="w-full rounded-full bg-[#1B4332] px-6 py-4 font-label text-sm font-bold text-white hover:bg-[#315B49] disabled:cursor-not-allowed disabled:opacity-45">{loading?"Ahuva is understanding your meal…":"Continue"}</button>
+        </form>
       </section> : null}
 
-      {activeTab === "ingredients" ? <section role="tabpanel" className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Ingredient Intelligence</p><h3 className="mt-1 text-xl font-semibold">Understand each ingredient</h3></div>
-          <span className="shrink-0 rounded-full bg-[#F1F5EF] px-3 py-1 text-xs font-semibold text-[#52665A]">{activeIngredientIndex + 1} / {review.ingredientCards.length}</span>
-        </div>
-        {(() => {
-          const item = review.ingredientCards[activeIngredientIndex];
-          const name = item.name.toLocaleLowerCase();
-          const palette = /rice/.test(name) ? "bg-[#FBF7EC] border-[#E9DEC0]"
-            : /tomato|red pepper/.test(name) ? "bg-[#FFF1ED] border-[#F0D3C8]"
-            : /spinach|leaf|green vegetable/.test(name) ? "bg-[#EFF7EE] border-[#D2E5CF]"
-            : /bean|lentil|pea/.test(name) ? "bg-[#F4EEE7] border-[#E5D8C9]"
-            : /carrot|pumpkin|orange/.test(name) ? "bg-[#FFF3E8] border-[#F0D9C2]"
-            : "bg-[#F4F7F2] border-[#E0E9DD]";
-          return <article className={`mt-5 min-h-[270px] rounded-[24px] border p-5 transition-colors duration-700 ease-in-out sm:p-7 ${palette}`}>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#718176]">Ingredient {activeIngredientIndex + 1}</p>
-            <h4 className="mt-2 text-2xl font-semibold tracking-tight text-[#244737]">{item.name}</h4>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">What it contributes</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.contribution}</p></div>
-              <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Why it matters</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.heartRelevance}</p></div>
-            </div>
-            {item.referenceValues.length ? <div className="mt-6 rounded-2xl border border-white/70 bg-white/75 p-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Standard composition reference</p>
-              <p className="mt-1 text-xs leading-5 text-[#718176]">Per 100 g edible portion · Canadian reference data; source notes identify USDA-derived records where applicable.</p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-                {item.referenceValues.map((value) => <div key={value.label}>
-                  <dt className="text-xs text-[#718176]">{value.label}</dt>
-                  <dd className="mt-0.5 text-sm font-semibold text-[#315B49]">{Number(value.value.toFixed(1))} {value.unit}</dd>
-                  <dd className="mt-0.5 text-[10px] text-[#7B887F]">Confidence: {value.confidence}</dd>
-                </div>)}
-              </dl>
-              <p className="mt-3 text-[11px] leading-5 text-[#7B887F]">Source: {item.referenceValues[0].source}.</p>
-            </div> : null}
-          </article>;
-        })()}
-        <div className="mt-5 flex items-center justify-between gap-3">
-          <button type="button" disabled={activeIngredientIndex === 0} onClick={() => setActiveIngredientIndex((index) => Math.max(0, index - 1))}
-            className="rounded-full border border-[#DDE6DC] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-35">Previous</button>
-          <button type="button" disabled={activeIngredientIndex >= review.ingredientCards.length - 1} onClick={() => setActiveIngredientIndex((index) => Math.min(review.ingredientCards.length - 1, index + 1))}
-            className="rounded-full bg-[#315B49] px-5 py-3 text-sm font-semibold text-white disabled:opacity-35">Next ingredient</button>
-        </div>
+      {stage==="ingredients" ? <section className="rounded-[24px] border border-[#E5E1D8] bg-white p-5 shadow-[0_16px_48px_rgba(29,62,43,0.045)] sm:p-9">
+        <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#748E7B]">Your meal, understood</p><h2 className="mt-3 font-display text-3xl leading-tight text-[#1B4332] sm:text-[40px]">{meal.trim()}</h2><p className="mt-4 max-w-3xl text-sm leading-7 text-[#68796E]">{mealMessage}</p>
+        <form onSubmit={understandIngredients} className="mt-8 border-t border-[#E9E7DF] pt-7"><label htmlFor="ahuva-ingredients" className="font-display text-2xl text-[#1B4332] sm:text-[28px]">What goes into this meal?</label><p className="mt-2 text-sm leading-6 text-[#748176]">Add the ingredients you plan to use or already have. No quantities, measurements or food-record selection needed.</p><textarea id="ahuva-ingredients" value={ingredientDraft} onChange={event=>setIngredientDraft(event.target.value)} rows={5} maxLength={2400} placeholder="Rice, beans, tomatoes, onions, palm oil, eggs, seasoning, garlic..." className="mt-5 w-full resize-y rounded-xl border border-[#D9E1D7] bg-[#FBFCF9] p-4 text-[15px] leading-7 outline-none placeholder:text-[#9AA69A] focus:border-[#6F957B] focus:ring-2 focus:ring-[#DDE9DD]"/><div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between"><button type="button" onClick={()=>setStage("meal")} className="rounded-full border border-[#C9D3C9] px-6 py-3.5 font-label text-sm font-bold text-[#315B49]">Back</button><button type="submit" disabled={loading||!ingredientDraft.trim()} className="rounded-full bg-[#1B4332] px-7 py-3.5 font-label text-sm font-bold text-white hover:bg-[#315B49] disabled:opacity-45">{loading?"Ahuva is reviewing the ingredients…":"Continue to review"}</button></div></form>
       </section> : null}
 
-      {activeTab === "bigger-picture" ? <section role="tabpanel" className="space-y-4">
-        <article className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">The Bigger Picture</p>
-          <h3 className="mt-1 text-xl font-semibold">How the ingredients work together</h3>
-          <p className="mt-3 text-sm leading-7 text-[#52665A]">{review.biggerPicture.summary}</p>
-          <p className="mt-4 border-t border-[#EDF1EB] pt-4 text-xs leading-6 text-[#7B887F]">{review.biggerPicture.confidenceNote}</p>
+      {stage==="clarify" ? <section className="rounded-[24px] border border-[#E5E1D8] bg-white p-5 shadow-[0_16px_48px_rgba(29,62,43,0.045)] sm:p-9">
+        <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-[#748E7B]">A little more context</p><h2 className="mt-3 font-display text-3xl text-[#1B4332] sm:text-[38px]">A few details will help us understand.</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-[#68796E]">Ahuva only asks when an answer could materially change the assessment. Answer what you can, or choose “I'm not sure”.</p>
+        <form onSubmit={resolveClarifications} className="mt-7 space-y-5">{clarifications.map((item,index)=><fieldset key={index} className="rounded-2xl border border-[#E5E9E1] bg-[#FBFCF9] p-4 sm:p-5"><legend className="px-1 font-label text-[10px] font-bold uppercase tracking-[0.15em] text-[#748E7B]">{item.description}</legend><p className="mt-1 font-display text-xl leading-snug text-[#1B4332]">{item.question}</p><div className="mt-4 grid gap-2 sm:grid-cols-2">{Array.from(new Set([...item.options,"I'm not sure"])).map(option=><label key={option} className={"flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-3 text-sm "+(answers[index]===option?"border-[#789A7C] bg-[#EBF3EC] text-[#1B4332]":"border-[#E5E9E1] bg-white text-[#52665A] hover:border-[#B9C9B9]")}><input type="radio" name={"clarification-"+index} value={option} checked={answers[index]===option} onChange={()=>setAnswers(current=>({...current,[index]:option}))} className="h-4 w-4 accent-[#315B49]"/>{option}</label>)}</div></fieldset>)}<div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between"><button type="button" onClick={()=>setStage("ingredients")} className="rounded-full border border-[#C9D3C9] px-6 py-3.5 font-label text-sm font-bold text-[#315B49]">Back</button><button type="submit" disabled={loading||!allAnswered} className="rounded-full bg-[#1B4332] px-7 py-3.5 font-label text-sm font-bold text-white hover:bg-[#315B49] disabled:opacity-45">{loading?"Putting your assessment together…":"Continue to assessment"}</button></div></form>
+      </section> : null}
+
+      {stage==="panel"&&review ? <section className="space-y-6">
+        <article className="overflow-hidden rounded-[24px] bg-[#1B4332] text-white shadow-[0_18px_50px_rgba(27,67,50,0.14)]">
+          <div className="p-6 sm:p-9"><div className="flex flex-wrap items-center justify-between gap-3"><p className="font-label text-[10px] font-bold uppercase tracking-[0.2em] text-[#B8D0BE]">Ahuva · Your meal assessment</p><span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.1em] text-[#E1EAE1]">Educational overview</span></div><h2 className="mt-5 max-w-4xl font-display text-[34px] leading-[1.1] tracking-tight text-white sm:text-[46px]">{meal.trim()}</h2><p className="mt-5 max-w-3xl text-[15px] leading-7 text-[#E1EAE1]">{review.overview.understanding}</p><div className="mt-6 inline-flex max-w-full rounded-full bg-[#DCE9DD] px-4 py-2 font-label text-xs font-bold text-[#1B4332]">{review.overview.verdict}</div></div>
+          <div className="grid gap-px bg-white/15 sm:grid-cols-3"><div className="bg-[#244B38] p-5"><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#B8D0BE]">Strongest contribution</p><p className="mt-2 text-sm leading-6 text-white">{review.overview.strengths[0]?.title??"A whole-meal perspective"}</p></div><div className="bg-[#244B38] p-5"><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#B8D0BE]">Worth attention</p><p className="mt-2 text-sm leading-6 text-white">{review.overview.priorityConsiderations[0]??"No specific priority identified"}</p></div><div className="bg-[#244B38] p-5"><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#B8D0BE]">Evidence available</p><p className="mt-2 text-sm leading-6 text-white">{review.biggerPicture.evidence.status==="qualitative_only"?"Qualitative food insights":"Food-composition references"}</p></div></div>
         </article>
-        <article className="rounded-[28px] border border-[#E4EAE3] bg-[#F7F9F5] p-5 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Nutritional evidence</p><h3 className="mt-1 text-lg font-semibold">What the ingredient data can tell us</h3></div>
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#52665A]">{review.biggerPicture.evidence.status === "qualitative_only" ? "Qualitative assessment" : "Ingredient references"}</span>
-          </div>
-          <p className="mt-3 text-sm leading-6 text-[#52665A]">These are source-backed composition references for matched ingredients, not amounts used or eaten. Because quantities are unknown, they cannot be combined into meal totals or proportions.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {review.biggerPicture.evidence.compositionGroups.map((group) => <div key={group.id} className="rounded-2xl border border-[#E3EAE0] bg-white p-4">
-              <div className="flex items-center justify-between gap-2"><h4 className="font-semibold text-[#315B49]">{group.label}</h4><span className="text-[10px] font-semibold uppercase tracking-wide text-[#87968B]">{group.available ? "Reference available" : "Not available"}</span></div>
-              {group.references.length ? <div className="mt-3 space-y-2">{group.references.slice(0, 5).map((reference, index) => <div key={group.id + "-" + reference.ingredientName + "-" + index} className="flex items-center justify-between gap-3 text-xs">
-                <span className="min-w-0 truncate text-[#617569]">{reference.ingredientName}</span><span className="shrink-0 font-semibold tabular-nums text-[#315B49]">{Number(reference.value.toFixed(1))} {reference.unit}</span>
-              </div>)}</div> : <p className="mt-3 text-xs leading-5 text-[#87968B]">No sufficiently reliable matched ingredient reference is available.</p>}
-              {group.available ? <p className="mt-3 text-[10px] text-[#87968B]">Per 100 g edible portion · not meal contribution.</p> : null}
-            </div>)}
-          </div>
-          {review.biggerPicture.evidence.unavailableNutrients.length ? <p className="mt-4 text-xs leading-5 text-[#7B887F]">Not available in the current source data: {review.biggerPicture.evidence.unavailableNutrients.join(", ")}. Unavailable does not mean zero.</p> : null}
-        </article>
-        {review.biggerPicture.evidence.insights.length ? <article className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Cardiovascular context</p>
-          <h3 className="mt-1 text-xl font-semibold">How key nutrients relate to this meal</h3>
-          <div className="mt-5 space-y-4">
-            {review.biggerPicture.evidence.insights.map((insight) => <section key={insight.id} className="rounded-2xl bg-[#F8FAF6] p-4">
-              <h4 className="font-semibold text-[#315B49]">{insight.title}</h4>
-              <p className="mt-2 text-sm leading-6 text-[#52665A]">{insight.body}</p>
-              {insight.referenceValues.length ? <div className="mt-3 flex flex-wrap gap-2">{insight.referenceValues.map((item, index) => <span key={insight.id + "-" + item.ingredientName + "-" + index} className="rounded-full border border-[#E0E8DE] bg-white px-3 py-1.5 text-[11px] text-[#52665A]">{item.ingredientName}: {Number(item.amount.toFixed(1))} {item.unit}/100 g</span>)}</div> : null}
-              {insight.sources.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{insight.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-[#52745D] underline">{source.organisation}: {source.title}</a>)}</div> : null}
-            </section>)}
-          </div>
-        </article> : null}
-      </section> : null}
 
-      {activeTab === "opportunities" ? <section role="tabpanel" className="rounded-[28px] border border-[#E4EAE3] bg-white p-5 sm:p-7">
-        <div className="flex items-start justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#7B9381]">Opportunities to Improve</p><h3 className="mt-1 text-xl font-semibold">Small changes worth considering</h3></div>
-          {review.opportunities.length ? <span className="shrink-0 rounded-full bg-[#F1F5EF] px-3 py-1 text-xs font-semibold text-[#52665A]">{activeOpportunityIndex + 1} / {review.opportunities.length}</span> : null}
-        </div>
-        {review.opportunities.length ? <>
-          <article className="mt-5 min-h-[260px] rounded-[24px] border border-[#E4EAE3] bg-[#FBFCF9] p-5 sm:p-7">
-            <h4 className="text-xl font-semibold text-[#315B49]">{review.opportunities[activeOpportunityIndex].title}</h4>
-            <div className="mt-5 space-y-4">
-              <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Why it matters</p><p className="mt-1 text-sm leading-7 text-[#52665A]">{review.opportunities[activeOpportunityIndex].whyItMatters}</p></div>
-              <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">An optional adjustment</p><p className="mt-1 text-sm leading-7 text-[#315B49]">{review.opportunities[activeOpportunityIndex].optionalAdjustment}</p></div>
-              <div><p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">What it could change</p><p className="mt-1 text-sm leading-7 text-[#52665A]">{review.opportunities[activeOpportunityIndex].reason}</p></div>
-            </div>
-          </article>
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <button type="button" disabled={activeOpportunityIndex === 0} onClick={() => setActiveOpportunityIndex((index) => Math.max(0, index - 1))}
-              className="rounded-full border border-[#DDE6DC] px-5 py-3 text-sm font-semibold text-[#315B49] disabled:opacity-35">Previous</button>
-            <button type="button" disabled={activeOpportunityIndex >= review.opportunities.length - 1} onClick={() => setActiveOpportunityIndex((index) => Math.min(review.opportunities.length - 1, index + 1))}
-              className="rounded-full bg-[#315B49] px-5 py-3 text-sm font-semibold text-white disabled:opacity-35">Next opportunity</button>
-          </div>
-        </> : <div className="mt-5 rounded-2xl bg-[#F7F9F5] p-5 text-sm leading-6 text-[#52665A]">Ahuva has not identified a specific adjustment worth prioritising from the information provided. That is a valid result.</div>}
-      </section> : null}
+        <nav aria-label="Assessment sections" role="tablist" className="grid grid-cols-2 gap-2 rounded-2xl border border-[#E5E1D8] bg-[#F7F5EE] p-2 sm:grid-cols-4">{[{id:"overview" as const,label:"Overview"},{id:"ingredients" as const,label:"Ingredients"},{id:"bigger-picture" as const,label:"Whole meal"},{id:"opportunities" as const,label:"Adjustments"}].map(tab=><button key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} onClick={()=>setActiveTab(tab.id)} className={"min-h-11 rounded-xl px-3 py-2 font-label text-xs font-bold "+(activeTab===tab.id?"bg-white text-[#1B4332] shadow-sm":"text-[#748176] hover:bg-white/70 hover:text-[#315B49]")}>{tab.label}</button>)}</nav>
 
-      <p className="px-2 text-center text-xs leading-5 text-[#87968B]">A qualitative assessment based on the meal and ingredients provided. It is not a nutrient calculation or medical advice.</p>
-    </section> : null}
-    <AhuvaPrivacyControls />
+        {activeTab==="overview" ? <section role="tabpanel" className="space-y-4"><div className="grid gap-4 md:grid-cols-2"><article className="rounded-2xl border border-[#DDE6DA] bg-[#EBF3EC] p-5 sm:p-6"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#66816E]">What is working well</p>{review.overview.strengths.length?<div className="mt-4 space-y-4">{review.overview.strengths.map(item=><div key={item.title}><h3 className="font-display text-xl text-[#1B4332]">{item.title}</h3><p className="mt-1 text-sm leading-6 text-[#52665A]">{item.explanation}</p></div>)}</div>:<p className="mt-3 text-sm leading-6 text-[#52665A]">Ahuva could not identify a specific strength from the information available.</p>}</article><article className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-6"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Worth paying attention to</p>{review.overview.priorityConsiderations.length?<ul className="mt-4 space-y-3">{review.overview.priorityConsiderations.map(item=><li key={item} className="flex gap-3 text-sm leading-6 text-[#52665A]"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#789A7C]"/>{item}</li>)}</ul>:<p className="mt-3 text-sm leading-6 text-[#52665A]">No specific priority stood out from the details provided.</p>}</article></div><article className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-6"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Ahuva's perspective</p><p className="mt-3 font-display text-2xl leading-snug text-[#1B4332]">{review.biggerPicture.summary}</p><p className="mt-4 border-t border-[#ECE9E1] pt-4 text-xs leading-6 text-[#7B887F]">{review.biggerPicture.confidenceNote}</p></article></section>:null}
+
+        {activeTab==="ingredients" ? <section role="tabpanel" className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-7"><div className="flex items-end justify-between gap-3"><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Ingredient insights</p><h3 className="mt-2 font-display text-2xl text-[#1B4332] sm:text-[30px]">What each ingredient brings</h3></div><span className="font-mono text-xs text-[#748E7B]">{activeIngredientIndex+1} / {review.ingredientCards.length}</span></div>{(()=>{const item=review.ingredientCards[activeIngredientIndex];const name=item.name.toLocaleLowerCase();const palette=/rice|grain|oat/.test(name)?"bg-[#FBF7EC] border-[#E9DEC0]":/tomato|red pepper|chilli/.test(name)?"bg-[#FFF3EE] border-[#F0D8CD]":/spinach|leaf|green vegetable|broccoli/.test(name)?"bg-[#EFF7EE] border-[#D2E5CF]":/bean|lentil|pea/.test(name)?"bg-[#F4EEE7] border-[#E5D8C9]":/carrot|pumpkin|orange/.test(name)?"bg-[#FFF3E8] border-[#F0D9C2]":"bg-[#F4F7F2] border-[#E0E9DD]";return <article className={"mt-5 rounded-2xl border p-5 sm:p-7 "+palette}><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Ingredient {activeIngredientIndex+1}</p><h4 className="mt-2 font-display text-3xl text-[#1B4332]">{item.name}</h4><div className="mt-6 grid gap-5 sm:grid-cols-2"><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">What it contributes</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.contribution}</p></div><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">Cardiovascular context</p><p className="mt-2 text-sm leading-7 text-[#40584A]">{item.heartRelevance}</p></div></div>{item.referenceValues.length?<div className="mt-6 rounded-xl border border-white/80 bg-white/80 p-4"><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">Food-composition reference</p><p className="mt-1 text-xs leading-5 text-[#718176]">Values are per 100 g edible portion, not the quantity in your meal.</p><dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">{item.referenceValues.map(value=><div key={value.label}><dt className="text-xs text-[#718176]">{value.label}</dt><dd className="mt-1 font-label text-base font-bold tabular-nums text-[#315B49]">{Number(value.value.toFixed(1))} {value.unit}</dd><dd className="mt-1 text-[10px] text-[#7B887F]">Confidence: {value.confidence}</dd></div>)}</dl><p className="mt-4 border-t border-[#EAEDE7] pt-3 text-[10px] leading-5 text-[#7B887F]">Source: {item.referenceValues[0].source}.</p></div>:<p className="mt-5 rounded-xl border border-white/70 bg-white/60 p-3 text-xs leading-5 text-[#718176]">A sufficiently specific food-composition match is not available. Nutritional quantities are not estimated here.</p>}</article>})()}<div className="mt-5 flex justify-between gap-3"><button type="button" disabled={activeIngredientIndex===0} onClick={()=>setActiveIngredientIndex(index=>Math.max(0,index-1))} className="rounded-full border border-[#C9D3C9] px-5 py-3 font-label text-xs font-bold text-[#315B49] disabled:opacity-35">Previous</button><button type="button" disabled={activeIngredientIndex>=review.ingredientCards.length-1} onClick={()=>setActiveIngredientIndex(index=>Math.min(review.ingredientCards.length-1,index+1))} className="rounded-full bg-[#1B4332] px-5 py-3 font-label text-xs font-bold text-white disabled:opacity-35">Next ingredient</button></div></section>:null}
+
+        {activeTab==="bigger-picture" ? <section role="tabpanel" className="space-y-4"><article className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-7"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">The whole-meal picture</p><h3 className="mt-2 font-display text-2xl text-[#1B4332] sm:text-[30px]">How everything comes together</h3><p className="mt-4 text-sm leading-7 text-[#52665A]">{review.biggerPicture.summary}</p><p className="mt-4 border-t border-[#ECE9E1] pt-4 text-xs leading-6 text-[#7B887F]">{review.biggerPicture.confidenceNote}</p></article><article className="rounded-2xl border border-[#E5E1D8] bg-[#F8F7F1] p-5 sm:p-7"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Nutritional evidence</p><h3 className="mt-2 font-display text-2xl text-[#1B4332]">What the available data tells us</h3><p className="mt-3 text-sm leading-6 text-[#68796E]">These figures describe matched ingredients per 100 g edible portion. They are not amounts used or eaten. Since quantities are unknown, Ahuva does not combine them into meal totals.</p><div className="mt-5 grid gap-3 sm:grid-cols-2">{review.biggerPicture.evidence.compositionGroups.map(group=><div key={group.id} className="rounded-xl border border-[#E5E1D8] bg-white p-4"><div className="flex justify-between gap-2"><h4 className="font-label text-sm font-bold text-[#315B49]">{group.label}</h4><span className="text-[9px] font-bold uppercase text-[#87968B]">{group.available?"Available":"Unavailable"}</span></div>{group.references.length?<div className="mt-3 space-y-2">{group.references.slice(0,5).map((reference,index)=><div key={group.id+"-"+reference.ingredientName+"-"+index} className="flex justify-between gap-3 text-xs"><span className="truncate text-[#617569]">{reference.ingredientName}</span><span className="shrink-0 font-semibold tabular-nums text-[#315B49]">{Number(reference.value.toFixed(1))} {reference.unit}</span></div>)}</div>:<p className="mt-3 text-xs leading-5 text-[#87968B]">No sufficiently reliable matched reference is available.</p>}{group.available?<p className="mt-3 text-[10px] text-[#87968B]">Per 100 g edible portion · not meal contribution.</p>:null}</div>)}</div>{review.biggerPicture.evidence.unavailableNutrients.length?<p className="mt-4 text-xs leading-5 text-[#7B887F]">Not available in current source data: {review.biggerPicture.evidence.unavailableNutrients.join(", ")}. Unavailable does not mean zero.</p>:null}{review.biggerPicture.evidence.limitations.length?<ul className="mt-4 space-y-1 border-t border-[#E5E1D8] pt-4">{review.biggerPicture.evidence.limitations.map(item=><li key={item} className="text-[11px] leading-5 text-[#7B887F]">• {item}</li>)}</ul>:null}</article>{review.biggerPicture.evidence.insights.length?<article className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-7"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Cardiovascular context</p><h3 className="mt-2 font-display text-2xl text-[#1B4332]">Why these nutrients matter</h3><div className="mt-5 space-y-4">{review.biggerPicture.evidence.insights.map(insight=><section key={insight.id} className="rounded-xl bg-[#F8F7F1] p-4"><h4 className="font-label text-sm font-bold text-[#315B49]">{insight.title}</h4><p className="mt-2 text-sm leading-6 text-[#52665A]">{insight.body}</p>{insight.referenceValues.length?<div className="mt-3 flex flex-wrap gap-2">{insight.referenceValues.map((item,index)=><span key={insight.id+"-"+item.ingredientName+"-"+index} className="rounded-full border border-[#E0E8DE] bg-white px-3 py-1.5 text-[10px] text-[#52665A]">{item.ingredientName}: {Number(item.amount.toFixed(1))} {item.unit}/100 g</span>)}</div>:null}{insight.sources.length?<div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{insight.sources.map(source=><a key={source.url} href={source.url} target="_blank" rel="noreferrer" className="text-[10px] font-semibold text-[#52745D] underline">{source.organisation}: {source.title}</a>)}</div>:null}</section>)}</div></article>:null}</section>:null}
+
+        {activeTab==="opportunities" ? <section className="rounded-2xl border border-[#E5E1D8] bg-white p-5 sm:p-7"><p className="font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#748E7B]">Optional adjustments</p><h3 className="mt-2 font-display text-2xl text-[#1B4332] sm:text-[30px]">Small ideas, if they suit you</h3><p className="mt-2 text-sm leading-6 text-[#68796E]">These are possibilities, not instructions. Keep what you enjoy about the meal.</p>{review.opportunities.length?<><div className="mt-5 rounded-2xl border border-[#E5E9E1] bg-[#F8F7F1] p-5 sm:p-7"><div className="flex justify-between gap-3"><span className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">Suggestion {activeOpportunityIndex+1}</span><span className="font-mono text-xs text-[#748E7B]">{activeOpportunityIndex+1} / {review.opportunities.length}</span></div><h4 className="mt-3 font-display text-2xl text-[#1B4332]">{review.opportunities[activeOpportunityIndex].title}</h4><div className="mt-5 space-y-4"><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">Why it matters</p><p className="mt-1 text-sm leading-7 text-[#52665A]">{review.opportunities[activeOpportunityIndex].whyItMatters}</p></div><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">An optional idea</p><p className="mt-1 text-sm leading-7 text-[#315B49]">{review.opportunities[activeOpportunityIndex].optionalAdjustment}</p></div><div><p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#748E7B]">What it could change</p><p className="mt-1 text-sm leading-7 text-[#52665A]">{review.opportunities[activeOpportunityIndex].reason}</p></div></div></div><div className="mt-5 flex justify-between gap-3"><button type="button" disabled={activeOpportunityIndex===0} onClick={()=>setActiveOpportunityIndex(index=>Math.max(0,index-1))} className="rounded-full border border-[#C9D3C9] px-5 py-3 font-label text-xs font-bold text-[#315B49] disabled:opacity-35">Previous</button><button type="button" disabled={activeOpportunityIndex>=review.opportunities.length-1} onClick={()=>setActiveOpportunityIndex(index=>Math.min(review.opportunities.length-1,index+1))} className="rounded-full bg-[#1B4332] px-5 py-3 font-label text-xs font-bold text-white disabled:opacity-35">Next suggestion</button></div></>:<div className="mt-5 rounded-xl bg-[#F8F7F1] p-5 text-sm leading-6 text-[#52665A]">Ahuva has not identified a specific adjustment worth prioritising from the information provided. That is a valid result.</div>}</section>:null}
+
+        <footer className="flex flex-col gap-4 border-t border-[#E5E1D8] pt-5 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-xl text-[11px] leading-5 text-[#87968B]">An educational cardiovascular self-care overview based on the information provided. It is not a medical diagnosis or treatment plan.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={()=>{setStage("ingredients");setError("");}} className="rounded-full border border-[#C9D3C9] px-5 py-3 font-label text-xs font-bold text-[#315B49] hover:bg-white">Adjust ingredients</button><button type="button" onClick={reset} className="rounded-full bg-[#1B4332] px-5 py-3 font-label text-xs font-bold text-white hover:bg-[#315B49]">Assess another meal</button></div></footer>
+      </section>:null}
+
+      <div className="mt-8"><AhuvaPrivacyControls/></div>
+    </div>
   </main>;
 }
