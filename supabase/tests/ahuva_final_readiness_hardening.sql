@@ -76,8 +76,8 @@ begin
     raise exception 'deletion_request_rls_did_not_isolate_user_rows';
   end if;
 
-  if has_table_privilege('authenticated','private.ahuva_assessment_write_config','SELECT') then
-    raise exception 'private_write_secret_table_is_readable';
+  if has_schema_privilege('authenticated','private','USAGE') then
+    raise exception 'private_schema_is_exposed_to_authenticated_role';
   end if;
 end $$;
 rollback;
