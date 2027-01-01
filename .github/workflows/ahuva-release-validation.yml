@@ -245,6 +245,7 @@ jobs:
           src/app/api/kitchen/understand/route.ts
           src/app/api/kitchen/delete-data/route.ts
           src/app/api/internal/ahuva/metrics/route.ts
+          src/app/api/internal/ahuva/delete-request/route.ts
           src/app/privacy/page.tsx
           src/app/internal/ahuva/page.tsx
           src/components/AhuvaOnboarding.tsx
