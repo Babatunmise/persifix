@@ -173,7 +173,7 @@ export default function AhuvaMealIntelligenceExperience() {
 
       let presentation = result;
       try {
-        const normalizeName = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+        const normalizeName = (value: string) => value.normalize("NFKC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
         const ingredientByName = new Map(ingredientItemsToReview.map((item) => [normalizeName(item.name), item]));
         const queries = result.ingredientCards.flatMap((item) => {
           const extracted = ingredientByName.get(normalizeName(item.name));
