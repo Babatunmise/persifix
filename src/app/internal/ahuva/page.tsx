@@ -91,7 +91,7 @@ export default function AhuvaOwnerMetricsPage() {
 
         <div className="mt-8 border-t border-[#E8EDE7] pt-6">
           <h2 className="text-lg font-semibold text-[#315B49]">Pending data-deletion requests</h2>
-          <p className="mt-1 text-xs leading-5 text-[#87968B]">Fulfilment deletes the saved Ahuva profile and meal assessments. It does not delete the anonymous authentication record or external AI-provider records.</p>
+          <p className="mt-1 text-xs leading-5 text-[#87968B]">Fulfilment clears the Ahuva name and meal goals and deletes saved meal assessments. Other shared profile fields, the anonymous authentication record and external AI-provider records remain.</p>
           {pending.length === 0 ? <p className="mt-4 text-sm text-[#718176]">No pending requests.</p> : (
             <ul className="mt-4 space-y-3">
               {pending.map((request) => (
