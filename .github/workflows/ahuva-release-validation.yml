@@ -19,6 +19,7 @@ on:
   pull_request:
     branches:
       - main
+      - release/ahuva-getsanctos-2026-12-31
     paths:
       - "src/**"
       - "scripts/ahuva/**"
@@ -150,6 +151,10 @@ jobs:
         run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/sanctos-core-schema.sql
       - name: Apply recovered HEP and Ahuva migrations to local Supabase
         run: supabase migration up
+      - name: Configure local-only Ahuva assessment write secret
+        run: |
+          echo "AHUVA_ASSESSMENT_WRITE_SECRET=ahuva-ci-only-write-secret" >> "$GITHUB_ENV"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "insert into private.ahuva_assessment_write_config(id,write_secret) values(true,'ahuva-ci-only-write-secret') on conflict(id) do update set write_secret=excluded.write_secret,updated_at=now();"
       - name: Download the checksum-verified CNF archive
         uses: actions/download-artifact@v4
         with:
@@ -238,6 +243,11 @@ jobs:
           src/app/api/kitchen/meal-intelligence/route.ts
           src/app/api/kitchen/meal-review/route.ts
           src/app/api/kitchen/understand/route.ts
+          src/app/api/kitchen/delete-data/route.ts
+          src/app/api/internal/ahuva/metrics/route.ts
+          src/app/privacy/page.tsx
+          src/app/internal/ahuva/page.tsx
+          src/components/AhuvaOnboarding.tsx
           src/app/api/payments/paystack/initialize/route.ts
           src/app/api/payments/paystack/webhook/route.ts
           src/app/api/payments/paystack/verify/route.ts
@@ -325,6 +335,9 @@ jobs:
           psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172612_ahuva_paystack_secret_hashing.sql
           psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172704_ahuva_paystack_rate_limit.sql
           psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172843_ahuva_paystack_rpc_secret_hash.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101120000_ahuva_free_public_launch.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101130000_ahuva_private_generation_count.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101150000_ahuva_final_readiness_hardening.sql
       - name: Verify food-composition catalogue permissions and source manifests
         env:
           PGPASSWORD: postgres
@@ -333,6 +346,10 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_paystack_checkout.sql
+      - name: Verify Ahuva final-readiness security controls
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_final_readiness_hardening.sql
       - name: Download the verified CNF archive artifact
         uses: actions/download-artifact@v4
         with:
