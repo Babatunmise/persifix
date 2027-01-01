@@ -20,7 +20,7 @@ import {
 import { validateMealReview } from "@/lib/ahuva/meal-review.mjs";
 import { buildMealReviewPresentation } from "@/lib/ahuva/meal-review-presentation.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
-import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse";
+import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
 
 export const runtime = "nodejs";
 
