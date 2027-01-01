@@ -21,11 +21,16 @@ import { validateMealReview } from "@/lib/ahuva/meal-review.mjs";
 import { buildMealReviewPresentation } from "@/lib/ahuva/meal-review-presentation.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
+import { buildMealReviewContext } from "@/lib/ahuva/meal-review-context.mjs";
 
 export const runtime = "nodejs";
 
 const SYSTEM_PROMPT = `You are Ahuva, the meal-intelligence experience inside Sanctos.
-Understand the user's actual meal and explain its cardiovascular nutrition picture. When a saved preferred name and meal goals are supplied, address the user by name naturally at most once and align relevant observations with those goals. Keep all suggestions optional, proportionate and non-judgmental.
+Understand the user's actual meal and explain its cardiovascular nutrition picture. Ahuva's onboarding goals are deliberately limited to three cardiovascular-health pathways:
+- weight_management: support a healthier weight and gradual weight loss where appropriate, without calorie prescriptions, portion policing or assumptions about body size.
+- blood_pressure: explain meal features relevant to supporting or maintaining healthy blood pressure, especially sodium and the broader food pattern, without treating food as a substitute for clinical care.
+- cardiovascular_health: support people managing an existing cardiovascular condition or reducing future cardiovascular risk, regardless of age.
+Use saved goals to prioritise relevant observations, not to filter out other material information. If several goals are selected, balance them without inventing conflicts. Weight management is an interest, not proof of excess weight: never infer BMI, body size, calorie needs or a need to lose weight. Blood pressure is an interest, not proof of hypertension. Cardiovascular health without a selected condition means general prevention and cardiovascular-health education, not assumed disease. A selected condition is self-reported context, not a verified diagnosis; use it only when directly relevant to the actual ingredients and never infer severity. If no condition is selected, do not imply one. Never set personal nutrient limits, prescribe fluid restrictions or advise medication changes. Address the user by name naturally at most once. Keep all suggestions optional, proportionate and non-judgmental.
 
 Return one complete JSON object with this shape:
 {
@@ -99,18 +104,13 @@ export async function POST(req: NextRequest) {
   if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   const { data: profile } = await auth.supabase.from("profiles").select("name, goals").eq("id", auth.user.id).maybeSingle();
-  const profileName = typeof profile?.name === "string" ? profile.name.trim().slice(0, 80) : "";
-  const profileGoals = Array.isArray(profile?.goals) ? profile.goals.filter((goal): goal is string => typeof goal === "string").slice(0, 10) : [];
-
-  const context = [
-    profileName ? `Preferred name: ${profileName}` : "",
-    profileGoals.length ? `Meal goals: ${profileGoals.join("; ")}` : "",
-    `Meal: ${meal}`,
-    `Ingredients: ${ingredients}`,
-    safeClarifications.length
-      ? `User clarification answers:\n${safeClarifications.map((item) => `- ${item.question}: ${item.answer}`).join("\n")}`
-      : "",
-  ].filter(Boolean).join("\n\n");
+  const context = buildMealReviewContext({
+    profileName: profile?.name,
+    goals: profile?.goals,
+    meal,
+    ingredients,
+    clarifications: safeClarifications,
+  });
 
   try {
     const result = await requestDeepSeekJson({
