@@ -7,14 +7,14 @@ create table if not exists private.ahuva_assessment_write_config (
   write_secret text not null,
   updated_at timestamptz not null default now()
 );
-revoke all on table private.ahuva_assessment_write_config from public, anon, authenticated, service_role;
+revoke all on table private.ahuva_assessment_write_config from public, anon, authenticated;
 
 create table if not exists private.ahuva_ip_rate_limits (
   ip_hash text primary key check (ip_hash ~ '^[a-f0-9]{64}$'),
   window_started_at timestamptz not null,
   request_count integer not null default 0
 );
-revoke all on table private.ahuva_ip_rate_limits from public, anon, authenticated, service_role;
+revoke all on table private.ahuva_ip_rate_limits from public, anon, authenticated;
 
 drop function if exists public.save_ahuva_assessment(text, text, jsonb, jsonb);
 
