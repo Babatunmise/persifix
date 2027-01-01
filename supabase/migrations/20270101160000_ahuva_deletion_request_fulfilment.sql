@@ -50,7 +50,7 @@ begin
   if v_user_id is null then return false; end if;
 
   delete from public.ahuva_assessments where user_id = v_user_id;
-  delete from public.profiles where id = v_user_id;
+  update public.profiles set name = null, goals = '{}'::text[] where id = v_user_id;
 
   update public.ahuva_data_deletion_requests
   set status = 'completed', fulfilled_at = now()
