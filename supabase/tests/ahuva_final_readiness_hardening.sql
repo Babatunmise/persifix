@@ -1,6 +1,10 @@
 -- Ahuva final-readiness hardening security regression tests.
 \set ON_ERROR_STOP on
 
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade
+);
+
 insert into auth.users(id,email,email_confirmed_at)
 values
  ('30000000-0000-4000-8000-000000000021','ahuva-hardening-test@example.invalid',now()),
