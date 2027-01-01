@@ -22,6 +22,25 @@ const GOALS = [
   },
 ] as const;
 
+const CARDIOVASCULAR_CONDITIONS = [
+  { value: "hypertension", label: "High blood pressure (hypertension)" },
+  { value: "coronary_artery_disease", label: "Coronary artery disease or angina" },
+  { value: "previous_heart_attack", label: "Previous heart attack" },
+  { value: "heart_failure", label: "Heart failure" },
+  { value: "atrial_fibrillation", label: "Atrial fibrillation" },
+  { value: "other_arrhythmia", label: "Another heart rhythm disorder" },
+  { value: "stroke_tia", label: "Previous stroke or transient ischaemic attack (TIA)" },
+  { value: "peripheral_artery_disease", label: "Peripheral artery disease" },
+  { value: "heart_valve_disease", label: "Heart valve disease" },
+  { value: "cardiomyopathy", label: "Cardiomyopathy" },
+  { value: "congenital_heart_disease", label: "Congenital heart disease" },
+  { value: "high_cholesterol", label: "High cholesterol or dyslipidaemia" },
+  { value: "other_condition", label: "Another cardiovascular condition" },
+  { value: "unsure_condition", label: "I'm not sure of the exact condition" },
+] as const;
+
+const CONDITION_PREFIX = "cv_condition:";
+
 type Profile = { name: string; goals: string[] };
 
 export default function AhuvaOnboarding() {
@@ -59,15 +78,19 @@ export default function AhuvaOnboarding() {
         if (!active) return;
         const savedGoals = Array.isArray(data?.goals) ? data.goals : [];
         const hasCurrentGoals = savedGoals.length > 0 && savedGoals.every(
-          (goal: string) => GOALS.some((option) => option.value === goal),
-        );
+          (goal: string) => GOALS.some((option) => option.value === goal)
+            || (typeof goal === "string" && goal.startsWith(CONDITION_PREFIX)
+              && CARDIOVASCULAR_CONDITIONS.some((condition) => condition.value === goal.slice(CONDITION_PREFIX.length))),
+        ) && (!savedGoals.some((goal: string) => goal.startsWith(CONDITION_PREFIX)) || savedGoals.includes("cardiovascular_health"));
         if (data?.name?.trim() && hasCurrentGoals) {
           setProfile({ name: data.name, goals: savedGoals });
         } else {
           // Existing users with the previous broad goal list are invited to
           // choose from the new cardiovascular-specific goals once.
           setName(data?.name ?? "");
-          setGoals(savedGoals.filter((goal: string) => GOALS.some((option) => option.value === goal)));
+          setGoals(savedGoals.filter((goal: string) => GOALS.some((option) => option.value === goal)
+            || (typeof goal === "string" && goal.startsWith(CONDITION_PREFIX)
+              && CARDIOVASCULAR_CONDITIONS.some((condition) => condition.value === goal.slice(CONDITION_PREFIX.length)))));
         }
       } catch {
         if (active) setError("Ahuva is temporarily unavailable. Please refresh and try again.");
@@ -114,13 +137,30 @@ export default function AhuvaOnboarding() {
             <p className="mt-1 text-xs leading-5 text-[#718176]">Choose all that feel relevant. These are goals, not rules.</p>
             <div className="mt-4 space-y-3">
               {GOALS.map((goal) => <label key={goal.value} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${goals.includes(goal.value) ? "border-[#789A7C] bg-[#F2F7EF]" : "border-[#E6EBE4] bg-white"}`}>
-                <input type="checkbox" checked={goals.includes(goal.value)} onChange={(event) => setGoals((current) => event.target.checked ? [...current, goal.value] : current.filter((item) => item !== goal.value))} className="mt-1 h-4 w-4 shrink-0 accent-[#315B49]" />
+                <input type="checkbox" checked={goals.includes(goal.value)} onChange={(event) => setGoals((current) => event.target.checked
+                  ? [...current, goal.value]
+                  : current.filter((item) => item !== goal.value && !(goal.value === "cardiovascular_health" && item.startsWith(CONDITION_PREFIX))))} className="mt-1 h-4 w-4 shrink-0 accent-[#315B49]" />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold leading-5 text-[#315B49]">{goal.label}</span>
                   <span className="mt-1 block text-xs leading-5 text-[#718176]">{goal.description}</span>
                 </span>
               </label>)}
             </div>
+            {goals.includes("cardiovascular_health") ? (
+              <div className="mt-4 rounded-2xl border border-[#DCE5DA] bg-[#FBFCF9] p-4">
+                <p className="text-sm font-semibold text-[#315B49]">Are you managing an existing cardiovascular condition?</p>
+                <p className="mt-1 text-xs leading-5 text-[#718176]">Select any that apply. This helps Ahuva make its food education more relevant. You can skip this if your goal is prevention or you prefer not to say.</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {CARDIOVASCULAR_CONDITIONS.map((condition) => {
+                    const value = CONDITION_PREFIX + condition.value;
+                    return <label key={condition.value} className={`flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-3 text-xs leading-5 ${goals.includes(value) ? "border-[#789A7C] bg-[#F2F7EF]" : "border-[#E6EBE4] bg-white"}`}>
+                      <input type="checkbox" checked={goals.includes(value)} onChange={(event) => setGoals((current) => event.target.checked ? [...current, value] : current.filter((item) => item !== value))} className="mt-0.5 h-4 w-4 shrink-0 accent-[#315B49]" />
+                      <span className="text-[#52665A]">{condition.label}</span>
+                    </label>;
+                  })}
+                </div>
+              </div>
+            ) : null}
           </fieldset>
           {error ? <p role="alert" className="text-sm text-[#8D4A3C]">{error}</p> : null}
           <button type="submit" disabled={saving || !name.trim() || !goals.length} className="w-full rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45">{saving ? "Saving your preferences..." : editing ? "Save changes" : "Continue to Ahuva"}</button>
