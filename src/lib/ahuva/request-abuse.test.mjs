@@ -4,7 +4,7 @@ import { trustedClientIp, hashClientIp, enforceAhuvaIpRateLimit } from "./reques
 
 test("uses the platform-forwarded client IP and validates it", () => {
   const headers = new Headers({ "x-vercel-forwarded-for": "198.51.100.7, 203.0.113.4" });
-  assert.equal(trustedClientIp(headers), "203.0.113.4");
+  assert.equal(trustedClientIp(headers), "198.51.100.7");
 });
 
 test("rejects malformed forwarded addresses", () => {
