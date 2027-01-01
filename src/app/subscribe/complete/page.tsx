@@ -1,48 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/supabase";
 
 export default function SubscribeCompletePage() {
   const router = useRouter();
-  const [message, setMessage] = useState("Confirming your payment...");
+  const [message, setMessage] = useState("Checking whether Paddle has confirmed your subscription...");
   const [active, setActive] = useState(false);
+  const [checking, setChecking] = useState(true);
+
+  const checkSubscription = useCallback(async () => {
+    setChecking(true);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) {
+      router.replace("/account?mode=signin");
+      return;
+    }
+
+    try {
+      const { data: access, error } = await supabase.rpc("get_ahuva_assessment_access");
+      if (error) throw error;
+      if (access?.reason === "subscription_active") {
+        setActive(true);
+        setMessage("Your Ahuva subscription is active.");
+      } else {
+        setMessage("Paddle is still confirming your subscription. Your access will appear here once the secure payment notification has been processed.");
+      }
+    } catch {
+      setMessage("We could not check your subscription yet. Please try again shortly.");
+    } finally {
+      setChecking(false);
+    }
+  }, [router]);
 
   useEffect(() => {
-    let mounted = true;
-    async function verify() {
-      const reference = new URLSearchParams(window.location.search).get("reference");
-      if (!reference) {
-        if (mounted) setMessage("No payment reference was provided. Return to the subscription page to try again.");
-        return;
-      }
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData.session?.access_token;
-      if (!token) {
-        router.replace("/account?mode=signin");
-        return;
-      }
-      try {
-        const response = await fetch("/api/payments/paystack/verify?reference=" + encodeURIComponent(reference), {
-          headers: { Authorization: "Bearer " + token },
-          cache: "no-store",
-        });
-        const result = await response.json().catch(() => null) as { active?: boolean; message?: string; error?: string } | null;
-        if (!mounted) return;
-        if (response.ok && result?.active) {
-          setActive(true);
-          setMessage("Your Ahuva subscription is active.");
-        } else {
-          setMessage(result?.message || result?.error || "Payment confirmation is still processing. You can check again shortly.");
-        }
-      } catch {
-        if (mounted) setMessage("We could not confirm the payment yet. Please check again shortly.");
-      }
-    }
-    void verify();
-    return () => { mounted = false; };
-  }, [router]);
+    void checkSubscription();
+  }, [checkSubscription]);
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-[#F7F8F4] px-6 text-[#20372C]">
@@ -50,7 +45,13 @@ export default function SubscribeCompletePage() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="mt-3 text-2xl font-semibold text-[#244737]">{active ? "You're all set." : "Confirming your subscription"}</h1>
         <p className="mt-3 text-sm leading-6 text-[#718176]">{message}</p>
-        {active ? <button onClick={() => router.replace("/home")} className="mt-6 w-full rounded-full bg-[#315B49] py-3 text-sm font-semibold text-white">Open Ahuva</button> : <button onClick={() => router.refresh()} className="mt-6 w-full rounded-full border border-[#DDE6DC] py-3 text-sm font-semibold text-[#315B49]">Check again</button>}
+        {active ? (
+          <button onClick={() => router.replace("/home")} className="mt-6 w-full rounded-full bg-[#315B49] py-3 text-sm font-semibold text-white">Open Ahuva</button>
+        ) : (
+          <button onClick={() => void checkSubscription()} disabled={checking} className="mt-6 w-full rounded-full border border-[#DDE6DC] py-3 text-sm font-semibold text-[#315B49] disabled:opacity-50">
+            {checking ? "Checking..." : "Check again"}
+          </button>
+        )}
       </section>
     </main>
   );
