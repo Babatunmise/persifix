@@ -39,9 +39,16 @@ export function validateMealReview(value, suppliedIngredients = "") {
   if (ingredients.some((item) => !item)) return { ok: false, error: "invalid_ingredient" };
   if (suppliedIngredients) {
     const suppliedTokens = meaningfulTokens(suppliedIngredients);
-    if (ingredients.some((item) =>
-      ![...meaningfulTokens(item.name)].some((token) => token.length > 2 && suppliedTokens.has(token))
-    )) return { ok: false, error: "ingredient_not_in_user_input" };
+    const groundedIngredients = ingredients.filter((item) =>
+      [...meaningfulTokens(item.name)].some((token) => token.length > 2 && suppliedTokens.has(token))
+    );
+    // A model may occasionally append an inferred ingredient (for example,
+    // water or cooking oil) that the user did not list. Exclude that item
+    // rather than failing an otherwise usable whole-meal assessment.
+    if (groundedIngredients.length === 0) {
+      return { ok: false, error: "ingredient_not_in_user_input" };
+    }
+    ingredients.splice(0, ingredients.length, ...groundedIngredients);
   }
 
   const strengths = textList(value.strengths, 4, 500);
