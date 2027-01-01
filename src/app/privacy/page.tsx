@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-3">
         <h2 className="text-lg font-semibold text-[#315B49]">AI processing</h2>
-        <p className="text-sm leading-7 text-[#52665A]">When you agree to an assessment, the meal description, ingredient list, clarification answers, preferred name and meal goals are sent to DeepSeek to generate the response. Do not include medical records, diagnoses, medication details, allergies or other sensitive personal information in the cooking fields. DeepSeek's own privacy and data-handling terms also apply to information it processes.</p>
+        <p className="text-sm leading-7 text-[#52665A]">When you agree to an assessment, the meal description, ingredient list, clarification answers, preferred name and meal goals are sent to DeepSeek to generate the response. Do not include medical records, diagnoses, medication details, allergies or other sensitive personal information in the cooking fields. DeepSeek&apos;s own privacy and data-handling terms also apply to information it processes.</p>
       </section>
 
       <section className="mt-6 space-y-3">
