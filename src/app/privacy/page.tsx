@@ -26,6 +26,11 @@ export default function PrivacyPage() {
       </section>
 
       <section className="mt-6 space-y-3">
+        <h2 className="text-lg font-semibold text-[#315B49]">Abuse prevention</h2>
+        <p className="text-sm leading-7 text-[#52665A]">Ahuva applies invisible request safeguards to protect the service from automated abuse and sudden traffic spikes. A platform-provided client IP address is converted to a keyed one-way hash for short-window rate limiting; Ahuva does not store the raw address in its rate-limit table. These safeguards are not a subscription or ordinary-use quota.</p>
+      </section>
+
+      <section className="mt-6 space-y-3">
         <h2 className="text-lg font-semibold text-[#315B49]">Deletion requests</h2>
         <p className="text-sm leading-7 text-[#52665A]">You can submit a request from the Ahuva kitchen using “Request data deletion”. The request is recorded for the Sanctos team to review and process. Once fulfilled, the Ahuva name and meal-goal fields are cleared and saved meal assessments are deleted. Other shared profile fields and the anonymous authentication record are retained, along with a minimal deletion-request status record. Information already processed by an external AI provider is not automatically removed. Submitting a request is not instant deletion.</p>
         <p className="text-sm leading-7 text-[#52665A]">Ahuva does not use your profile or meal history as a public profile. The overall successful-assessment total is kept private and is not shown to users.</p>
