@@ -16,9 +16,9 @@ values
  ('30000000-0000-4000-8000-000000000021'),
  ('30000000-0000-4000-8000-000000000022')
 on conflict do nothing;
-insert into public.profiles(id,name,goals)
-values ('30000000-0000-4000-8000-000000000021','Ahuva Test',array['healthy_habits'])
-on conflict(id) do update set name=excluded.name,goals=excluded.goals;
+insert into public.profiles(id)
+values ('30000000-0000-4000-8000-000000000021')
+on conflict(id) do nothing;
 insert into public.ahuva_assessments(user_id,meal_description,ingredients_text,clarifications,assessment)
 values ('30000000-0000-4000-8000-000000000021','Test meal','Rice, beans','[]'::jsonb,'{"overview":{"verdict":"Test"}}'::jsonb);
 
