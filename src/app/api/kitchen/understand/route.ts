@@ -13,7 +13,7 @@ import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { isAhuvaMealUnderstandingEnabled } from "@/lib/ahuva/meal-understanding-gate.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
-import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse";
+import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
 import {
   classifyDeepSeekFailure,
   classifyDeepSeekProviderMessage,
