@@ -16,15 +16,25 @@ export async function GET(req: NextRequest) {
   const rpcSecret = process.env.AHUVA_ASSESSMENT_WRITE_SECRET;
   if (!rpcSecret) return jsonError("Private metrics are not configured.", 503);
 
-  const { data, error } = await auth.supabase.rpc("get_ahuva_private_generation_count", {
-    p_rpc_secret: rpcSecret,
-  });
-  if (error || data === null || data === undefined) {
-    console.error("[ahuva-owner-metrics] Private metric unavailable", { code: error?.code || "unknown" });
-    return jsonError("The private metric is temporarily unavailable.", 503);
+  const [countResult, requestsResult] = await Promise.all([
+    auth.supabase.rpc("get_ahuva_private_generation_count", { p_rpc_secret: rpcSecret }),
+    auth.supabase.rpc("list_ahuva_pending_deletion_requests", { p_rpc_secret: rpcSecret }),
+  ]);
+  if (countResult.error || countResult.data === null || countResult.data === undefined || requestsResult.error) {
+    console.error("[ahuva-owner-metrics] Private metrics unavailable", {
+      countCode: countResult.error?.code || null,
+      requestsCode: requestsResult.error?.code || null,
+    });
+    return jsonError("Private metrics are temporarily unavailable.", 503);
   }
 
-  return Response.json({ successfulMealGenerations: Number(data) }, {
-    headers: { "Cache-Control": "no-store" },
-  });
+  return Response.json({
+    successfulMealGenerations: Number(countResult.data),
+    pendingDeletionRequests: Array.isArray(requestsResult.data)
+      ? requestsResult.data.map((item) => ({
+          id: item.request_id,
+          requestedAt: item.requested_at,
+        }))
+      : [],
+  }, { headers: { "Cache-Control": "no-store" } });
 }
