@@ -386,7 +386,7 @@ export default function AhuvaMealIntelligenceExperience() {
             </div>
             {item.referenceValues.length ? <div className="mt-6 rounded-2xl border border-white/70 bg-white/75 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#789080]">Standard composition reference</p>
-              <p className="mt-1 text-xs leading-5 text-[#718176]">Per 100 g edible portion · reference composition, not the amount used or consumed.</p>
+              <p className="mt-1 text-xs leading-5 text-[#718176]">Per 100 g edible portion · Canadian reference data, not the amount used or consumed.</p>
               <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
                 {item.referenceValues.map((value) => <div key={value.label}>
                   <dt className="text-xs text-[#718176]">{value.label}</dt>
