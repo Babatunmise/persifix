@@ -14,7 +14,7 @@ This change set preserves the approved public launch policy: free, unlimited ord
 
 - Existing users can edit their saved name and meal goals.
 - The Privacy and data page describes saved profile and assessment fields, DeepSeek processing, anonymous browser-session limitations and the deletion-request process.
-- Users can submit one pending data-deletion request per anonymous profile. The private founder dashboard lists pending requests and supports confirmed fulfilment, deleting the user's saved profile and Ahuva meal assessments. The anonymous Supabase Auth record and any information already processed by DeepSeek are not deleted. Submission is not immediate deletion.
+- Users can submit one pending data-deletion request per anonymous profile. The private founder dashboard lists pending requests and supports confirmed fulfilment, deleting the user's saved profile and Ahuva meal assessments. The anonymous Supabase Auth record and a minimal deletion-request status record remain; information already processed by DeepSeek is not deleted. Submission is not immediate deletion.
 - Deletion requests are protected by row-level security and users can only create or read their own requests.
 
 ## Private founder metric
