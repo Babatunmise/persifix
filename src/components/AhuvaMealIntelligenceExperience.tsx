@@ -81,6 +81,44 @@ function Disclosure() {
   </div>;
 }
 
+function AhuvaPrivacyControls() {
+  const [status, setStatus] = useState<"idle" | "submitting" | "submitted" | "error">("idle");
+
+  async function requestDataDeletion() {
+    if (!window.confirm("Submit a request to clear your Ahuva name and meal goals and delete your saved Ahuva meal assessments? This request is reviewed and fulfilled by the Sanctos team; it is not immediate deletion.")) return;
+    setStatus("submitting");
+    try {
+      const response = await fetch("/api/kitchen/delete-data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+      });
+      if (!response.ok) throw new Error("request_failed");
+      setStatus("submitted");
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  return (
+    <section className="rounded-2xl border border-[#E4EAE3] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-[#315B49]">Your data and privacy</h3>
+          <p className="mt-1 text-xs leading-5 text-[#68796E]">You can review how Ahuva handles your information or request deletion of your saved Ahuva data.</p>
+          <a href="/privacy" className="mt-2 inline-block text-xs font-semibold text-[#315B49] underline">Privacy and data details</a>
+        </div>
+        <button type="button" onClick={requestDataDeletion} disabled={status === "submitting" || status === "submitted"}
+          className="rounded-full border border-[#DDE6DC] px-4 py-2.5 text-xs font-semibold text-[#315B49] disabled:opacity-50">
+          {status === "submitting" ? "Submitting…" : status === "submitted" ? "Request submitted" : "Request data deletion"}
+        </button>
+      </div>
+      {status === "submitted" ? <p role="status" className="mt-3 text-xs leading-5 text-[#315B49]">Your request has been recorded for review. The Ahuva data described in the privacy page is cleared after the request is fulfilled.</p> : null}
+      {status === "error" ? <p role="alert" className="mt-3 text-xs leading-5 text-[#A04436]">The request could not be recorded. Please try again.</p> : null}
+    </section>
+  );
+}
+
 export default function AhuvaMealIntelligenceExperience() {
   const [stage, setStage] = useState<Stage>("meal");
   const [meal, setMeal] = useState("");
@@ -467,6 +505,7 @@ export default function AhuvaMealIntelligenceExperience() {
         </> : <div className="mt-5 rounded-2xl bg-[#F7F9F5] p-5 text-sm leading-6 text-[#52665A]">Ahuva has not identified a specific adjustment worth prioritising from the information provided. That is a valid result.</div>}
       </section> : null}
 
+      <AhuvaPrivacyControls />
       <p className="px-2 text-center text-xs leading-5 text-[#87968B]">A qualitative assessment based on the meal and ingredients provided. It is not a nutrient calculation or medical advice.</p>
     </section> : null}
   </main>;
