@@ -30,6 +30,17 @@ test("accepts ingredient groups grounded in the supplied list", () => {
   assert.equal(validateMealReview(valid, "rice, beans, pepper, eggs and palm oil").ok, true);
 });
 
+test("drops an inferred ingredient without rejecting an otherwise grounded assessment", () => {
+  const value = structuredClone(valid);
+  value.ingredients = [
+    ...value.ingredients,
+    { name: "Water", contribution: "Adds moisture.", heartRelevance: "No material cardiovascular contribution." },
+  ];
+  const result = validateMealReview(value, "rice, beans, palm oil and eggs");
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.ingredients.map((item) => item.name), ["Beans"]);
+});
+
 test("rejects missing ingredient explanations", () => {
   const value = structuredClone(valid);
   value.ingredients[0].heartRelevance = "";
