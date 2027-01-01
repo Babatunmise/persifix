@@ -21,6 +21,7 @@ import { validateMealReview } from "@/lib/ahuva/meal-review.mjs";
 import { buildMealReviewPresentation } from "@/lib/ahuva/meal-review-presentation.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
+import { buildMealReviewContext } from "@/lib/ahuva/meal-review-context.mjs";
 
 export const runtime = "nodejs";
 
@@ -29,7 +30,7 @@ Understand the user's actual meal and explain its cardiovascular nutrition pictu
 - weight_management: support a healthier weight and gradual weight loss where appropriate, without calorie prescriptions, portion policing or assumptions about body size.
 - blood_pressure: explain meal features relevant to supporting or maintaining healthy blood pressure, especially sodium and the broader food pattern, without treating food as a substitute for clinical care.
 - cardiovascular_health: support people managing an existing cardiovascular condition or reducing future cardiovascular risk, regardless of age.
-When saved goals are supplied, align only relevant observations with those goals. A selected goal is an interest, not evidence of a diagnosis or medical history. Never infer that the user has hypertension, cardiovascular disease or excess weight from their selection. Address the user by name naturally at most once. Keep all suggestions optional, proportionate and non-judgmental.
+Use saved goals to prioritise relevant observations, not to filter out other material information. If several goals are selected, balance them without inventing conflicts. Weight management is an interest, not proof of excess weight: never infer BMI, body size, calorie needs or a need to lose weight. Blood pressure is an interest, not proof of hypertension. Cardiovascular health without a selected condition means general prevention and cardiovascular-health education, not assumed disease. A selected condition is self-reported context, not a verified diagnosis; use it only when directly relevant to the actual ingredients and never infer severity. If no condition is selected, do not imply one. Never set personal nutrient limits, prescribe fluid restrictions or advise medication changes. Address the user by name naturally at most once. Keep all suggestions optional, proportionate and non-judgmental.
 
 Return one complete JSON object with this shape:
 {
@@ -103,52 +104,13 @@ export async function POST(req: NextRequest) {
   if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
   const { data: profile } = await auth.supabase.from("profiles").select("name, goals").eq("id", auth.user.id).maybeSingle();
-  const profileName = typeof profile?.name === "string" ? profile.name.trim().slice(0, 80) : "";
-  const goalDescriptions: Record<string, string> = {
-    weight_management: "Weight management: support a healthier weight and gradual weight loss where appropriate, without calorie prescriptions or portion policing.",
-    blood_pressure: "Blood pressure: support lowering or maintaining healthy blood pressure through everyday food choices, without treating food as a substitute for clinical care.",
-    cardiovascular_health: "Cardiovascular health: support people managing an existing cardiovascular condition or reducing future cardiovascular risk.",
-  };
-  const conditionDescriptions: Record<string, string> = {
-    hypertension: "The user reports managing high blood pressure (hypertension). Explain relevant food factors such as sodium when supported by the meal evidence; do not advise medication changes or set individual clinical targets.",
-    coronary_artery_disease: "The user reports managing coronary artery disease or angina. Keep food guidance general, cardiovascular-aware and evidence-grounded; do not imply a meal treats the condition.",
-    previous_heart_attack: "The user reports a previous heart attack. Explain relevant cardiovascular food-pattern considerations without implying a meal prevents another event or replaces their care plan.",
-    heart_failure: "The user reports managing heart failure. Avoid prescribing fluid, sodium or potassium limits; these are individualised clinical decisions. Explain only supported general food context.",
-    atrial_fibrillation: "The user reports managing atrial fibrillation. Do not advise medication changes or make unsupported claims about food and rhythm control.",
-    other_arrhythmia: "The user reports managing another heart rhythm disorder. Do not make condition-specific treatment claims; keep guidance general and evidence-grounded.",
-    stroke_tia: "The user reports a previous stroke or transient ischaemic attack. Explain relevant general cardiovascular food-pattern considerations without implying food replaces secondary prevention or clinical care.",
-    peripheral_artery_disease: "The user reports managing peripheral artery disease. Keep food guidance general and cardiovascular-aware; do not imply food treats arterial disease.",
-    heart_valve_disease: "The user reports managing heart valve disease. Avoid unsupported condition-specific dietary claims; keep guidance general and evidence-grounded.",
-    cardiomyopathy: "The user reports managing cardiomyopathy. Do not prescribe fluid, sodium or nutrient limits; these require individual clinical guidance.",
-    congenital_heart_disease: "The user reports living with congenital heart disease. Avoid assuming the type or severity; keep guidance general and do not replace their specialist care plan.",
-    high_cholesterol: "The user reports managing high cholesterol or dyslipidaemia. Explain relevant meal features such as saturated fat and fibre when supported by the available ingredient evidence; do not set treatment targets.",
-    other_condition: "The user reports another cardiovascular condition. Do not infer its nature; keep guidance general and ask for clarification only if essential to answer safely.",
-    unsure_condition: "The user is unsure of the exact cardiovascular condition. Do not guess or infer a diagnosis; keep guidance general.",
-  };
-  const profileGoals = Array.isArray(profile?.goals)
-    ? profile.goals.flatMap((goal): string[] => {
-        if (typeof goal !== "string") return [];
-        if (Object.prototype.hasOwnProperty.call(goalDescriptions, goal)) return [goalDescriptions[goal]];
-        const prefix = "cv_condition:";
-        if (goal.startsWith(prefix)) {
-          const condition = goal.slice(prefix.length);
-          return Object.prototype.hasOwnProperty.call(conditionDescriptions, condition)
-            ? [conditionDescriptions[condition]]
-            : [];
-        }
-        return [];
-      })
-    : [];
-
-  const context = [
-    profileName ? `Preferred name: ${profileName}` : "",
-    profileGoals.length ? `Meal goals: ${profileGoals.join("; ")}` : "",
-    `Meal: ${meal}`,
-    `Ingredients: ${ingredients}`,
-    safeClarifications.length
-      ? `User clarification answers:\n${safeClarifications.map((item) => `- ${item.question}: ${item.answer}`).join("\n")}`
-      : "",
-  ].filter(Boolean).join("\n\n");
+  const context = buildMealReviewContext({
+    profileName: profile?.name,
+    goals: profile?.goals,
+    meal,
+    ingredients,
+    clarifications: safeClarifications,
+  });
 
   try {
     const result = await requestDeepSeekJson({
