@@ -99,7 +99,7 @@ BEGIN
      OR COALESCE((v_data->'billing_cycle'->>'frequency')::integer, 0) <> 1
      OR NOT EXISTS (
        SELECT 1
-       FROM jsonb_array_elements(COALESCE(v_data->'items', '[]'::jsonb)) AS item
+       FROM jsonb_array_elements(COALESCE(v_data->'items', '[]'::jsonb)) AS items(item)
        WHERE item->'price'->>'id' IS NOT NULL
          AND item->'price'->>'id' LIKE 'pri_%'
      ) THEN
