@@ -23,6 +23,7 @@ The onboarding disclosure must explain that the preferred name and selected meal
 ## Release gates
 
 - The migration `20270101120000_ahuva_free_public_launch.sql` removes the three-assessment and subscription checks from the database RPCs.
+- The migration `20270101130000_ahuva_private_generation_count.sql` ensures the all-user generation total is never returned by public assessment APIs.
 - Apply and test the migration in the isolated test project before Production.
 - The existing Production DeepSeek approval gates remain unchanged. Production AI must not be enabled until the founder explicitly approves that release gate.
 - Paddle work remains paused and must not be merged or deployed as part of this launch.
