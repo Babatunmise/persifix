@@ -380,6 +380,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cnf-2026-staging-import-report
-          path: cnf-staging-import-report.json
+          path: |
+            cnf-staging-import-report.json
+            cnf-staging-seed.sql
           if-no-files-found: error
           retention-days: 7
