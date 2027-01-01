@@ -17,20 +17,14 @@ export default function AppEntry() {
       if (!user) {
         const { data, error } = await supabase.auth.signInAnonymously();
         if (error || !data.user) {
-          if (active) setMessage("Kitchen Studio is temporarily unavailable. Please try again or sign in.");
+          if (active) setMessage("Kitchen Studio is temporarily unavailable. Please refresh and try again.");
           return;
         }
         user = data.user;
       }
 
       if (!active) return;
-      if (user.is_anonymous) {
-        router.replace("/kitchen/cooking");
-        return;
-      }
-
-      const { data: access, error: accessError } = await supabase.rpc("get_ahuva_assessment_access");
-      router.replace(!accessError && access?.reason === "subscription_active" ? "/home" : "/subscribe");
+      router.replace("/kitchen/cooking");
     }
 
     void enter();
