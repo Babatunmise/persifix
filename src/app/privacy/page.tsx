@@ -27,7 +27,7 @@ export default function PrivacyPage() {
 
       <section className="mt-6 space-y-3">
         <h2 className="text-lg font-semibold text-[#315B49]">Deletion requests</h2>
-        <p className="text-sm leading-7 text-[#52665A]">You can submit a request from the Ahuva kitchen using “Request data deletion”. The request is recorded for the Sanctos team to review and process. Once fulfilled, the saved Ahuva profile and meal assessments are deleted. The anonymous authentication record is retained, and information already processed by an external AI provider is not automatically removed. Submitting a request is not instant deletion.</p>
+        <p className="text-sm leading-7 text-[#52665A]">You can submit a request from the Ahuva kitchen using “Request data deletion”. The request is recorded for the Sanctos team to review and process. Once fulfilled, the saved Ahuva profile and meal assessments are deleted. The anonymous authentication record and a minimal deletion-request status record are retained. Information already processed by an external AI provider is not automatically removed. Submitting a request is not instant deletion.</p>
         <p className="text-sm leading-7 text-[#52665A]">Ahuva does not use your profile or meal history as a public profile. The overall successful-assessment total is kept private and is not shown to users.</p>
       </section>
 
