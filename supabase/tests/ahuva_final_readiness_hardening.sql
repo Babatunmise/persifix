@@ -39,6 +39,8 @@ declare
   v_ok boolean;
   v_request_id uuid;
   v_pending_count integer;
+  v_global_allowed integer := 0;
+  v_global_blocked integer := 0;
   i integer;
 begin
   if to_regprocedure('public.save_ahuva_assessment(text,text,jsonb,jsonb)') is not null then
@@ -83,6 +85,15 @@ begin
     raise exception 'ip_rate_limit_incorrect: allowed %, blocked %',v_allowed,v_blocked;
   end if;
 
+  for i in 1..601 loop
+    select r.allowed into v_ok
+    from public.consume_ahuva_global_rate_limit('ahuva-ci-only-write-secret') r;
+    if v_ok then v_global_allowed := v_global_allowed + 1; else v_global_blocked := v_global_blocked + 1; end if;
+  end loop;
+  if v_global_allowed <> 600 or v_global_blocked <> 1 then
+    raise exception 'global_rate_limit_incorrect: allowed %, blocked %',v_global_allowed,v_global_blocked;
+  end if;
+
   if (select count(*) from public.ahuva_data_deletion_requests) <> 1 then
     raise exception 'deletion_request_rls_did_not_isolate_user_rows';
   end if;
@@ -119,5 +130,8 @@ begin
   end if;
   if has_function_privilege('anon','public.get_ahuva_private_generation_count(text)','EXECUTE') then
     raise exception 'anonymous_role_can_execute_private_metrics';
+  end if;
+  if has_function_privilege('anon','public.consume_ahuva_global_rate_limit(text)','EXECUTE') then
+    raise exception 'anonymous_role_can_execute_global_rate_limiter';
   end if;
 end $$;
