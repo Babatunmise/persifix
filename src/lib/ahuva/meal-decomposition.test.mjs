@@ -33,15 +33,37 @@ test("rejects duplicate preparation identities", () => {
   }).ok, false);
 });
 
-test("rejects invalid confidence and malformed ambiguity questions", () => {
+test("rejects invalid confidence but safely drops malformed optional ambiguity questions", () => {
   assert.equal(validateMealDecomposition({
     ...valid,
     preparations: [{ name: "Rice", confidence: "certain" }],
   }).ok, false);
-  assert.equal(validateMealDecomposition({
+  const result = validateMealDecomposition({
     ...valid,
     ambiguities: [{ description: "Chicken", question: "Separate dish?", options: ["Yes"] }],
-  }).ok, false);
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.ambiguities, []);
+});
+
+test("preserves valid clarification questions while dropping malformed ones", () => {
+  const result = validateMealDecomposition({
+    ...valid,
+    ambiguities: [
+      { description: "Chicken", question: "Is it separate?", options: ["Part of the soup", "Separate dish"] },
+      { description: "Oil", question: "Which oil?", options: [""] },
+    ],
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.ambiguities, [
+    { description: "Chicken", question: "Is it separate?", options: ["Part of the soup", "Separate dish"] },
+  ]);
+});
+
+test("ignores a malformed ambiguity container without losing valid meal data", () => {
+  const result = validateMealDecomposition({ ...valid, ambiguities: "not-an-array" });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.value.ambiguities, []);
 });
 
 test("accepts bounded ambiguity options", () => {

@@ -37,12 +37,12 @@ export function validateMealDecomposition(value) {
     preparations.push({ name, confidence: item.confidence });
   }
 
-  if (value.ambiguities !== undefined && (!Array.isArray(value.ambiguities) || value.ambiguities.length > 3)) {
-    return { ok: false, error: "invalid_ambiguities" };
-  }
-
+  // Clarification questions are optional UI guidance, not core meal data.
+  // Keep only well-formed questions and never fail an otherwise valid meal
+  // proposal because the model emitted one malformed ambiguity.
   const ambiguities = [];
-  for (const item of value.ambiguities ?? []) {
+  const ambiguityCandidates = Array.isArray(value.ambiguities) ? value.ambiguities.slice(0, 3) : [];
+  for (const item of ambiguityCandidates) {
     if (
       !item ||
       typeof item !== "object" ||
@@ -54,7 +54,7 @@ export function validateMealDecomposition(value) {
       item.options.length > 3 ||
       item.options.some((option) => !text(option, 100))
     ) {
-      return { ok: false, error: "invalid_ambiguity" };
+      continue;
     }
     ambiguities.push({
       description: item.description.trim(),
