@@ -6,7 +6,11 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:ahuva": "node --test src/lib/ahuva/*.test.mjs",
+    "test:ahuva:cnf": "node --test src/lib/ahuva/cnf-csv-import.test.mjs",
+    "ahuva:cnf:discover": "node scripts/ahuva/discover-cnf-launch-foods.mjs",
+    "ahuva:cnf:stage": "node scripts/ahuva/import-cnf-staging.mjs"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",

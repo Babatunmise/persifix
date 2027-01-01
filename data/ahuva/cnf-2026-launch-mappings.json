@@ -1,0 +1,489 @@
+{
+  "dataset": "Canadian Nutrient File",
+  "version": "2026",
+  "sourceId": "health-canada-cnf",
+  "reviewStatus": "branch-only reviewed mapping set",
+  "reviewNote": "verified=true means the canonical label and preparation state were explicitly matched to the exact published CNF food description. It does not imply the source value was independently re-analysed or that a Canadian average represents every global food supply.",
+  "foods": {
+    "61": {
+      "canonicalName": "Milk, 2% milk fat",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Milk, fluid, partly skimmed, 2% M.F."
+    },
+    "125": {
+      "canonicalName": "Egg, whole",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Egg, chicken, whole, fresh or frozen, raw"
+    },
+    "129": {
+      "canonicalName": "Egg, whole",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Egg, chicken, whole, cooked, fried"
+    },
+    "130": {
+      "canonicalName": "Egg, whole",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Egg, chicken, whole, cooked, boiled in shell, hard-cooked"
+    },
+    "198": {
+      "canonicalName": "Black pepper",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Spices, pepper, black"
+    },
+    "199": {
+      "canonicalName": "Cayenne pepper",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Spices, pepper, red or cayenne"
+    },
+    "214": {
+      "canonicalName": "Table salt",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Salt, table"
+    },
+    "422": {
+      "canonicalName": "Olive oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, olive"
+    },
+    "423": {
+      "canonicalName": "Palm oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, palm"
+    },
+    "451": {
+      "canonicalName": "Canola oil",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Vegetable oil, canola"
+    },
+    "841": {
+      "canonicalName": "Chicken breast, skinless and boneless",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, skinless, boneless, meat, raw"
+    },
+    "842": {
+      "canonicalName": "Chicken breast, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, meat, roasted"
+    },
+    "843": {
+      "canonicalName": "Chicken breast, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, breast, meat, stewed"
+    },
+    "853": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, raw"
+    },
+    "854": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, roasted"
+    },
+    "855": {
+      "canonicalName": "Chicken thigh, meat only",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chicken, broiler, thigh, meat, stewed"
+    },
+    "1511": {
+      "canonicalName": "Avocado",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Avocado, raw, all commercial varieties"
+    },
+    "1661": {
+      "canonicalName": "Plantain, yellow",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Plantain, yellow raw"
+    },
+    "1662": {
+      "canonicalName": "Plantain, yellow",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Plantain, yellow cooked"
+    },
+    "1704": {
+      "canonicalName": "Banana",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Banana, raw"
+    },
+    "1722": {
+      "canonicalName": "Orange",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Orange, all commercial varieties, raw"
+    },
+    "2068": {
+      "canonicalName": "Sweet corn, yellow",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Corn, sweet, yellow, on or off the cob, boiled, drained"
+    },
+    "2088": {
+      "canonicalName": "Eggplant",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Eggplant (aubergine, brinjal), raw"
+    },
+    "2089": {
+      "canonicalName": "Eggplant",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Eggplant (aubergine, brinjal), boiled, drained"
+    },
+    "2105": {
+      "canonicalName": "Kale",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Kale, boiled, drained"
+    },
+    "2134": {
+      "canonicalName": "Okra",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Okra (gumbo), raw"
+    },
+    "2135": {
+      "canonicalName": "Okra",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Okra (gumbo), boiled, drained"
+    },
+    "2213": {
+      "canonicalName": "Spinach",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Spinach, raw"
+    },
+    "2214": {
+      "canonicalName": "Spinach",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Spinach, boiled, drained"
+    },
+    "2240": {
+      "canonicalName": "Sweet potato",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Sweet potato, raw"
+    },
+    "2242": {
+      "canonicalName": "Sweet potato",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Sweet potato, boiled without skin"
+    },
+    "2283": {
+      "canonicalName": "Yam",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Yam, raw"
+    },
+    "2284": {
+      "canonicalName": "Yam",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Yam, boiled, drained or baked"
+    },
+    "2361": {
+      "canonicalName": "Cabbage",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Cabbage, raw"
+    },
+    "2362": {
+      "canonicalName": "Cabbage",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Cabbage, boiled, drained"
+    },
+    "2374": {
+      "canonicalName": "Broccoli",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Broccoli, raw"
+    },
+    "2375": {
+      "canonicalName": "Broccoli",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Broccoli, boiled, drained"
+    },
+    "2380": {
+      "canonicalName": "Carrot",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Carrot, raw"
+    },
+    "2381": {
+      "canonicalName": "Carrot",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Carrot, boiled, drained"
+    },
+    "2388": {
+      "canonicalName": "Sweet corn, yellow",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Corn, sweet, yellow, raw"
+    },
+    "2394": {
+      "canonicalName": "Garlic",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Garlic, raw"
+    },
+    "2395": {
+      "canonicalName": "Kale",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Kale, raw"
+    },
+    "2401": {
+      "canonicalName": "Onion",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Onion, raw"
+    },
+    "2402": {
+      "canonicalName": "Onion",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Onion, boiled, drained"
+    },
+    "2419": {
+      "canonicalName": "Potato",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Potato, flesh, baked"
+    },
+    "2422": {
+      "canonicalName": "Potato",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Potato, boiled without skin, flesh"
+    },
+    "2441": {
+      "canonicalName": "Pumpkin",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Pumpkin, raw"
+    },
+    "2442": {
+      "canonicalName": "Pumpkin",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Pumpkin, boiled, drained"
+    },
+    "2460": {
+      "canonicalName": "Tomato, red and ripe",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Tomato, red, ripe, raw, year round average"
+    },
+    "2461": {
+      "canonicalName": "Tomato, red and ripe",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Tomato, red, ripe, boiled"
+    },
+    "2683": {
+      "canonicalName": "Beef, ground, lean",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beef, ground, lean, raw"
+    },
+    "2687": {
+      "canonicalName": "Beef, ground, lean",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beef, ground, lean, broiled"
+    },
+    "3182": {
+      "canonicalName": "Salmon, Atlantic, farmed",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Fish, salmon, atlantic, farmed, raw"
+    },
+    "3183": {
+      "canonicalName": "Salmon, Atlantic, farmed",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Fish, salmon, atlantic, farmed, baked or broiled"
+    },
+    "3282": {
+      "canonicalName": "Black-eyed peas",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Black-eyed peas (cowpeas, crowder, southern), common, mature seeds, dry"
+    },
+    "3283": {
+      "canonicalName": "Black-eyed peas",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Black-eyed peas (cowpeas, crowder, southern)), common, mature seeds, boiled"
+    },
+    "3334": {
+      "canonicalName": "Yardlong beans (cowpeas)",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, yardlong, mature seeds, dry"
+    },
+    "3335": {
+      "canonicalName": "Yardlong beans (cowpeas)",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, yardlong, mature seeds, boiled"
+    },
+    "3362": {
+      "canonicalName": "Peanuts",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Peanuts, all types, dry roasted"
+    },
+    "3376": {
+      "canonicalName": "Black beans",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, black, mature seeds, dry"
+    },
+    "3377": {
+      "canonicalName": "Black beans",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, black, mature seeds, boiled"
+    },
+    "3389": {
+      "canonicalName": "Chickpeas",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Chickpeas (garbanzo beans, bengal gram), mature seeds, dry"
+    },
+    "3390": {
+      "canonicalName": "Chickpeas",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Chickpeas (garbanzo beans, bengal gram), mature seeds, boiled"
+    },
+    "3392": {
+      "canonicalName": "Lentils",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Lentils, mature seeds, dry"
+    },
+    "3393": {
+      "canonicalName": "Lentils",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Lentils, mature seeds, boiled"
+    },
+    "3396": {
+      "canonicalName": "Peanuts",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Peanuts, all types, raw"
+    },
+    "3404": {
+      "canonicalName": "Tofu, firm",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Tofu, regular, firm or extra firm (prepared with magnesium chloride and calcium sulphate or calcium chloride)"
+    },
+    "4421": {
+      "canonicalName": "Oats",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Grains, oats, dry"
+    },
+    "4471": {
+      "canonicalName": "White rice, long-grain",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Grains, rice, white, long-grain, regular, dry"
+    },
+    "4496": {
+      "canonicalName": "Brown rice, long-grain",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Grains, rice, brown, long-grain, dry"
+    },
+    "4497": {
+      "canonicalName": "Brown rice, long-grain",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Grains, rice, brown, long-grain, cooked"
+    },
+    "4523": {
+      "canonicalName": "White rice, long-grain",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Grains, rice, white, long-grain, regular, cooked"
+    },
+    "5966": {
+      "canonicalName": "Tilapia",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Fish, tilapia, raw"
+    },
+    "5967": {
+      "canonicalName": "Tilapia",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Fish, tilapia, baked or broiled"
+    },
+    "6184": {
+      "canonicalName": "Cassava flour",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Cassava (manioc), flour"
+    },
+    "6366": {
+      "canonicalName": "Kidney beans",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Beans, kidney, all types, mature seeds, boiled"
+    },
+    "6367": {
+      "canonicalName": "Kidney beans",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Beans, kidney, all types, mature seeds, dry"
+    },
+    "6961": {
+      "canonicalName": "Yogurt, plain, 2–3.9% milk fat",
+      "preparationState": "processed",
+      "verified": true,
+      "mappingNote": "Yogourt (yogurt), 2-3.9% M.F., plain"
+    },
+    "7824": {
+      "canonicalName": "Plantain, green",
+      "preparationState": "raw",
+      "verified": true,
+      "mappingNote": "Plantain, green, raw"
+    },
+    "7825": {
+      "canonicalName": "Plantain, green",
+      "preparationState": "cooked",
+      "verified": true,
+      "mappingNote": "Plantain, green, boiled"
+    }
+  }
+}

@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   // Do not transmit dietary conversation or blood-pressure information to an
   // external AI processor until contractual, regional, retention, and consent
   // safeguards have been approved by the product owner.
-  if (process.env.SANCTOS_EXTERNAL_AI_APPROVED !== "true") {
+  if (process.env.SANCTOS_LEGACY_KITCHEN_AI_APPROVED !== "true") {
     return jsonError("This AI feature is temporarily unavailable while its data safeguards are reviewed.", 503);
   }
 

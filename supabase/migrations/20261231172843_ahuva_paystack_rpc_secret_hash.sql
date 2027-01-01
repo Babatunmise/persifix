@@ -1,0 +1,1 @@
+INSERT INTO private.ahuva_paystack_config(id,webhook_rpc_secret_hash) VALUES (true,'00cdbb5b146fdd705c21da7b7782aad8d0e3fd4a1881abdb216f274b4bcc7db6') ON CONFLICT (id) DO UPDATE SET webhook_rpc_secret_hash=EXCLUDED.webhook_rpc_secret_hash;

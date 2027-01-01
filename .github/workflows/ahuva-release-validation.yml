@@ -1,0 +1,406 @@
+# Includes isolated SQL validation for the source-aware food-composition catalogue.
+name: Ahuva Production Release Candidate Validation
+
+on:
+  push:
+    branches:
+      - release/ahuva-getsanctos-2026-12-31
+    paths:
+      - "src/**"
+      - "scripts/ahuva/**"
+      - "data/ahuva/**"
+      - "supabase/migrations/**"
+      - "supabase/config.jsonc"
+      - "supabase/tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/ahuva-release-validation.yml"
+  pull_request:
+    branches:
+      - main
+      - release/ahuva-getsanctos-2026-12-31
+    paths:
+      - "src/**"
+      - "scripts/ahuva/**"
+      - "data/ahuva/**"
+      - "supabase/migrations/**"
+      - "supabase/config.jsonc"
+      - "supabase/tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/ahuva-release-validation.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  cnf_source_discovery:
+    name: Download and inspect official CNF 2026 archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download official Health Canada CNF 2026 archive
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://open.canada.ca/data/dataset/1b6139bd-ed7e-4043-bc28-ff00e10f3109/resource/019f2a90-e3a9-489d-b6e1-f74f4ba1d006/download/cnf_fcen_all-files-data_2026.zip" \
+            --output cnf_fcen_all-files-data_2026.zip
+          sha256sum cnf_fcen_all-files-data_2026.zip | tee cnf-archive.sha256
+          mkdir -p cnf-data
+          unzip -q cnf_fcen_all-files-data_2026.zip -d cnf-data
+      - name: Inspect official relational files and discover launch-ingredient candidates
+        run: |
+          archive_sha="$(cut -d ' ' -f1 cnf-archive.sha256)"
+          node scripts/ahuva/discover-cnf-launch-foods.mjs cnf-data cnf-discovery.json "$archive_sha"
+      - name: Upload source discovery report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnf-2026-launch-food-discovery
+          path: |
+            cnf-discovery.json
+            cnf-archive.sha256
+            cnf_fcen_all-files-data_2026.zip
+          if-no-files-found: error
+          retention-days: 7
+  supabase_local_api:
+    name: Local Supabase Auth, PostgREST and Ahuva route integration
+    runs-on: ubuntu-latest
+    needs: cnf_source_discovery
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.8.0
+      - name: Discover the installed Supabase CLI commands
+        run: |
+          supabase --help
+          supabase init --help
+          supabase start --help
+          supabase stop --help
+          supabase status --help
+          supabase db reset --help
+          supabase config validate --help
+          supabase migration up --help
+      - name: Initialize local Supabase configuration when absent
+        run: |
+          if [ ! -f supabase/config.jsonc ]; then
+            supabase init
+          fi
+          node --input-type=module <<'NODE'
+          import { readFile, writeFile } from "node:fs/promises";
+          const path = "supabase/config.jsonc";
+          let config = await readFile(path, "utf8");
+          config = config.split("\n").filter((line) =>
+            !line.includes('"enable_anonymous_sign_ins"')
+          ).join("\n");
+
+          const authIndex = config.indexOf('"auth"');
+          const authOpen = authIndex >= 0 ? config.indexOf("{", authIndex) : config.indexOf("{");
+          if (authOpen < 0) throw new Error("supabase_auth_config_block_missing");
+          const authInsertion = authIndex >= 0
+            ? '\n    "enable_anonymous_sign_ins": true,'
+            : '\n  "auth": {\n    "enable_anonymous_sign_ins": true\n  },';
+          config = config.slice(0, authOpen + 1) + authInsertion + config.slice(authOpen + 1);
+
+          const migrationsIndex = config.indexOf('"migrations"');
+          if (migrationsIndex >= 0) {
+            const migrationsOpen = config.indexOf("{", migrationsIndex);
+            const migrationsClose = config.indexOf("}", migrationsOpen);
+            let block = config.slice(migrationsOpen, migrationsClose + 1);
+            if (block.includes('"enabled"')) {
+              block = block.replace(/("enabled"\s*:\s*)true/, '$1false');
+            } else {
+              block = block.replace("{", '{\n      "enabled": false,');
+            }
+            config = config.slice(0, migrationsOpen) + block + config.slice(migrationsClose + 1);
+          } else {
+            const dbIndex = config.indexOf('"db"');
+            const dbOpen = config.indexOf("{", dbIndex);
+            if (dbIndex < 0 || dbOpen < 0) throw new Error("supabase_db_config_block_missing");
+            config = config.slice(0, dbOpen + 1)
+              + '\n    "migrations": { "enabled": false },'
+              + config.slice(dbOpen + 1);
+          }
+
+          await writeFile(path, config, "utf8");
+          NODE
+          supabase config validate
+      - name: Start local Supabase services without automatic migration replay
+        run: supabase start
+      - name: Export local Supabase connection values for this CI job
+        run: |
+          supabase status -o env > /tmp/supabase-local.env
+          set -a
+          . /tmp/supabase-local.env
+          set +a
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_DB_URL=$DB_URL" >> "$GITHUB_ENV"
+          echo "AHUVA_APP_URL=http://127.0.0.1:3000" >> "$GITHUB_ENV"
+      - name: Create the CI-only Sanctos core schema required by historical migrations
+        run: psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/sanctos-core-schema.sql
+      - name: Apply recovered HEP and Ahuva migrations to local Supabase
+        run: supabase migration up
+      - name: Configure local-only Ahuva assessment write secret
+        run: |
+          echo "AHUVA_ASSESSMENT_WRITE_SECRET=ahuva-ci-only-write-secret" >> "$GITHUB_ENV"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "insert into private.ahuva_assessment_write_config(id,write_secret) values(true,'ahuva-ci-only-write-secret') on conflict(id) do update set write_secret=excluded.write_secret,updated_at=now();"
+      - name: Download the checksum-verified CNF archive
+        uses: actions/download-artifact@v4
+        with:
+          name: cnf-2026-launch-food-discovery
+          path: cnf-artifact
+      - name: Prepare and apply the CNF staging catalogue to local Supabase
+        run: |
+          expected_sha="$(cut -d ' ' -f1 cnf-artifact/cnf-archive.sha256)"
+          actual_sha="$(sha256sum cnf-artifact/cnf_fcen_all-files-data_2026.zip | cut -d ' ' -f1)"
+          test "$expected_sha" = "$actual_sha"
+          mkdir -p cnf-data
+          unzip -q cnf-artifact/cnf_fcen_all-files-data_2026.zip -d cnf-data
+          node scripts/ahuva/import-cnf-staging.mjs \
+            cnf-data \
+            data/ahuva/cnf-2026-launch-mappings.json \
+            cnf-local-supabase-seed.sql \
+            cnf-local-supabase-report.json \
+            "$actual_sha"
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f cnf-local-supabase-seed.sql
+      - name: Start the Ahuva app against local Supabase
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3000 > /tmp/ahuva-next.log 2>&1 &
+          echo $! > /tmp/ahuva-next.pid
+          for attempt in $(seq 1 90); do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:3000/ || true)"
+            if [ "$status" = "200" ] || [ "$status" = "307" ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/ahuva-next.log
+          exit 1
+      - name: Exercise anonymous Auth, food search and no-quantity meal intelligence over HTTP
+        run: node scripts/ahuva/test-food-composition-routes.mjs
+      - name: Upload generated local Supabase config and route-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ahuva-local-supabase-route-integration
+          path: |
+            supabase/config.jsonc
+            cnf-local-supabase-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
+  application:
+    name: Ahuva tests, lint, type-check and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install current locked dependencies
+        run: npm ci
+      - name: Apply available non-breaking dependency security fixes
+        run: npm audit fix --package-lock-only
+      - name: Install patched lockfile
+        run: npm ci
+      - name: Audit patched dependencies
+        run: npm audit --audit-level=high
+      - name: Run Ahuva unit tests
+        run: npm run test:ahuva
+      - name: Run focused CNF importer tests
+        run: npm run test:ahuva:cnf
+      - name: Lint launch experience and supporting API
+        run: >-
+          npx eslint
+          src/components/AhuvaMealIntelligenceExperience.tsx
+          src/components/AhuvaMealIntelligenceStudio.tsx
+          src/components/BottomNav.tsx
+          src/app/page.tsx
+          src/app/account/page.tsx
+          src/app/auth/callback/page.tsx
+          src/app/auth/reset-password/page.tsx
+          src/app/home/page.tsx
+          src/app/kitchen/cooking/page.tsx
+          src/app/onboarding/page.tsx
+          src/app/profile/page.tsx
+          src/app/verify-email/page.tsx
+          src/app/api/kitchen/access/route.ts
+          src/app/api/kitchen/food-search/route.ts
+          src/app/api/kitchen/meal-intelligence/route.ts
+          src/app/api/kitchen/meal-review/route.ts
+          src/app/api/kitchen/understand/route.ts
+          src/app/api/kitchen/delete-data/route.ts
+          src/app/api/internal/ahuva/metrics/route.ts
+          src/app/api/internal/ahuva/delete-request/route.ts
+          src/app/privacy/page.tsx
+          src/app/internal/ahuva/page.tsx
+          src/components/AhuvaOnboarding.tsx
+          src/app/api/payments/paystack/initialize/route.ts
+          src/app/api/payments/paystack/webhook/route.ts
+          src/app/api/payments/paystack/verify/route.ts
+          src/app/subscribe/page.tsx
+          src/app/subscribe/complete/page.tsx
+          src/lib/ahuva
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Build production application
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://build-placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder-anon-key
+      - name: Commit verified dependency lockfile fixes
+        if: success() && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No lockfile changes were needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "Fix audited transitive npm dependencies"
+          git push origin HEAD:release/ahuva-getsanctos-2026-12-31
+  database:
+    name: Isolated Ahuva trial, persistence and RLS tests
+    needs: cnf_source_discovery
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ahuva_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ahuva_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Create isolated Supabase auth test shims
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE SCHEMA auth;
+          CREATE SCHEMA extensions;
+          CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+          CREATE TABLE auth.users (id uuid PRIMARY KEY, email text, email_confirmed_at timestamptz);
+          CREATE OR REPLACE FUNCTION auth.uid()
+          RETURNS uuid LANGUAGE sql STABLE
+          AS $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+          CREATE OR REPLACE FUNCTION auth.jwt()
+          RETURNS jsonb LANGUAGE sql STABLE
+          AS $$ SELECT coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb) $$;
+          GRANT USAGE ON SCHEMA auth TO authenticated;
+          GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
+          SQL
+      - name: Apply Ahuva assessment migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171858_ahuva_assessment_history_and_trials.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171909_ahuva_three_free_assessments.sql
+      - name: Verify three free assessments, subscription gate and row-level security
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_assessment_trials.sql
+      - name: Apply Ahuva food-composition catalogue migration
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231171914_ahuva_food_composition_catalogue.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172542_ahuva_paystack_checkout_security.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172550_ahuva_paystack_event_functions.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172612_ahuva_paystack_secret_hashing.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172704_ahuva_paystack_rate_limit.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261231172843_ahuva_paystack_rpc_secret_hash.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101120000_ahuva_free_public_launch.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101130000_ahuva_private_generation_count.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101150000_ahuva_final_readiness_hardening.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101160000_ahuva_deletion_request_fulfilment.sql
+          psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101170000_ahuva_global_request_guard.sql
+      - name: Verify food-composition catalogue permissions and source manifests
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_catalogue.sql
+      - name: Verify Paystack checkout and webhook RPC security
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_paystack_checkout.sql
+      - name: Verify Ahuva final-readiness security controls
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_final_readiness_hardening.sql
+      - name: Download the verified CNF archive artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: cnf-2026-launch-food-discovery
+          path: cnf-artifact
+      - name: Verify CNF archive checksum and prepare staging seed
+        run: |
+          expected_sha="$(cut -d ' ' -f1 cnf-artifact/cnf-archive.sha256)"
+          actual_sha="$(sha256sum cnf-artifact/cnf_fcen_all-files-data_2026.zip | cut -d ' ' -f1)"
+          test "$expected_sha" = "$actual_sha"
+          mkdir -p cnf-data
+          unzip -q cnf-artifact/cnf_fcen_all-files-data_2026.zip -d cnf-data
+          node scripts/ahuva/import-cnf-staging.mjs \
+            cnf-data \
+            data/ahuva/cnf-2026-launch-mappings.json \
+            cnf-staging-seed.sql \
+            cnf-staging-import-report.json \
+            "$actual_sha"
+      - name: Apply real CNF 2026 records to isolated PostgreSQL staging
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f cnf-staging-seed.sql
+      - name: Verify real CNF staging records, values, provenance and RLS
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_staging_import.sql
+      - name: Publish validated CNF seed for controlled production import
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ahuva-cnf-seed-publish
+          cd /tmp/ahuva-cnf-seed-publish
+          git checkout --orphan data/ahuva-cnf-2026-seed
+          git rm -rf . || true
+          git clean -fdx
+          mkdir -p seed
+          cp "${GITHUB_WORKSPACE}/cnf-staging-seed.sql" seed/cnf-staging-seed.sql
+          git add seed/cnf-staging-seed.sql
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish validated Ahuva CNF seed for production import"
+          git push --force origin HEAD:refs/heads/data/ahuva-cnf-2026-seed
+      - name: Upload CNF staging import report
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnf-2026-staging-import-report
+          path: |
+            cnf-staging-import-report.json
+            cnf-staging-seed.sql
+          if-no-files-found: error
+          retention-days: 7
