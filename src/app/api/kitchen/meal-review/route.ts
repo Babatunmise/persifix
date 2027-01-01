@@ -157,7 +157,6 @@ export async function POST(req: NextRequest) {
     });
 
     if (saveError || !saved || typeof saved !== "object") {
-      const reason = saveError?.message || "assessment_save_failed";
 
       console.error("[ahuva-meal-review] Assessment persistence failed", { category: "history_save_failed" });
       return jsonError("Ahuva completed the assessment but could not save it to your meal history. Please try again.", 503);
