@@ -16,6 +16,11 @@ values
  ('30000000-0000-4000-8000-000000000021'),
  ('30000000-0000-4000-8000-000000000022')
 on conflict do nothing;
+insert into public.profiles(id,name,goals)
+values ('30000000-0000-4000-8000-000000000021','Ahuva Test',array['healthy_habits'])
+on conflict(id) do update set name=excluded.name,goals=excluded.goals;
+insert into public.ahuva_assessments(user_id,meal_description,ingredients_text,clarifications,assessment)
+values ('30000000-0000-4000-8000-000000000021','Test meal','Rice, beans','[]'::jsonb,'{"overview":{"verdict":"Test"}}'::jsonb);
 
 begin;
 set local role authenticated;
@@ -28,6 +33,8 @@ declare
   v_allowed integer := 0;
   v_blocked integer := 0;
   v_ok boolean;
+  v_request_id uuid;
+  v_pending_count integer;
   i integer;
 begin
   if to_regprocedure('public.save_ahuva_assessment(text,text,jsonb,jsonb)') is not null then
@@ -78,6 +85,25 @@ begin
 
   if has_schema_privilege('authenticated','private','USAGE') then
     raise exception 'private_schema_is_exposed_to_authenticated_role';
+  end if;
+
+  select count(*) into v_pending_count
+  from public.list_ahuva_pending_deletion_requests('ahuva-ci-only-write-secret');
+  if v_pending_count <> 2 then raise exception 'private_pending_deletion_list_incorrect'; end if;
+
+  select id into v_request_id from public.ahuva_data_deletion_requests
+  where user_id = auth.uid() and status = 'pending' limit 1;
+  if not public.fulfill_ahuva_data_deletion_request('ahuva-ci-only-write-secret',v_request_id) then
+    raise exception 'deletion_request_fulfilment_failed';
+  end if;
+  if exists(select 1 from public.ahuva_assessments where user_id = auth.uid()) then
+    raise exception 'saved_assessments_not_deleted';
+  end if;
+  if exists(select 1 from public.profiles where id = auth.uid()) then
+    raise exception 'profile_not_deleted';
+  end if;
+  if not exists(select 1 from public.ahuva_data_deletion_requests where id = v_request_id and status = 'completed' and fulfilled_at is not null) then
+    raise exception 'deletion_request_not_marked_completed';
   end if;
 end $$;
 rollback;
