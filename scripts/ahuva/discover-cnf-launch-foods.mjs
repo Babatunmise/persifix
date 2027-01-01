@@ -53,6 +53,19 @@ const searchTerms = [
   { key: "pepper", terms: ["pepper"] },
   { key: "leafy_greens", terms: ["spinach", "kale", "collard", "amaranth", "chard"] },
   { key: "potato", terms: ["potato", "yam", "sweet potato"] },
+  { key: "eggs", terms: ["egg"] },
+  { key: "fish", terms: ["fish", "salmon", "tilapia", "trout", "cod", "mackerel", "sardine"] },
+  { key: "beef", terms: ["beef"] },
+  { key: "tofu", terms: ["tofu"] },
+  { key: "oats", terms: ["oats", "oatmeal"] },
+  { key: "corn", terms: ["corn", "maize"] },
+  { key: "plantain", terms: ["plantain"] },
+  { key: "fruit", terms: ["banana", "orange", "apple", "avocado", "mango", "pineapple"] },
+  { key: "vegetables", terms: ["spinach", "kale", "carrot", "cabbage", "broccoli", "okra", "eggplant", "pumpkin"] },
+  { key: "dairy", terms: ["milk", "yogurt", "yogourt"] },
+  { key: "nuts_seeds", terms: ["peanut", "almond", "walnut", "seed"] },
+  { key: "legumes", terms: ["lentil", "chickpea", "black-eyed pea", "cowpea"] },
+  { key: "roots_tubers", terms: ["cassava", "yam", "sweet potato", "potato"] },
 ];
 
 const food = await readTable(archiveRoot, "foodnamecsv", [
