@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
   };
   const profileGoals = Array.isArray(profile?.goals)
     ? profile.goals
-        .filter((goal): goal is string => typeof goal === "string" && goal in goalDescriptions)
+        .filter((goal): goal is string => typeof goal === "string" && Object.prototype.hasOwnProperty.call(goalDescriptions, goal))
         .map((goal) => goalDescriptions[goal])
     : [];
 
