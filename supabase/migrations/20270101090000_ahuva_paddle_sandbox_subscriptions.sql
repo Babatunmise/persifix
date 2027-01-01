@@ -2,6 +2,13 @@
 -- This migration is intentionally separate from the existing Paystack integration.
 
 ALTER TABLE public.ahuva_subscriptions
+  ADD COLUMN IF NOT EXISTS provider_reference text,
+  ADD COLUMN IF NOT EXISTS plan_code text;
+
+CREATE UNIQUE INDEX IF NOT EXISTS ahuva_subscriptions_provider_reference_uidx
+  ON public.ahuva_subscriptions(provider_reference) WHERE provider_reference IS NOT NULL;
+
+ALTER TABLE public.ahuva_subscriptions
   DROP CONSTRAINT IF EXISTS ahuva_subscriptions_provider_check;
 ALTER TABLE public.ahuva_subscriptions
   ADD CONSTRAINT ahuva_subscriptions_provider_check
