@@ -50,7 +50,7 @@ const AI_ENABLED = true;
 
 async function accessToken() {
   const { data, error } = await supabase.auth.getSession();
-  if (error || !data.session?.access_token) throw new Error("Please sign in again before continuing with Ahuva.");
+  if (error || !data.session?.access_token) throw new Error("Ahuva could not restore your session. Please refresh and try again.");
   return data.session.access_token;
 }
 
@@ -68,7 +68,7 @@ async function post<T>(path: string, token: string, body: unknown): Promise<T> {
 
 function Disclosure() {
   return <div className="mt-4 space-y-2">
-    <p className="text-xs leading-5 text-[#68796E]">With your consent, Ahuva sends the meal, ingredients and clarification answers in this session to DeepSeek for meal understanding. Do not include personal, medical, allergy or medication details. AI output can be inaccurate.</p>
+    <p className="text-xs leading-5 text-[#68796E]">With your consent, Ahuva sends your meal, ingredients, clarification answers, name and selected meal goals to DeepSeek to personalise the assessment. Do not include personal medical details, allergies or medication information. AI output can be inaccurate.</p>
     <details className="rounded-xl border border-[#E5EAE2] bg-[#FBFCF9] p-3 text-xs leading-5 text-[#68796E]">
       <summary className="cursor-pointer font-semibold text-[#315B49]">Review AI data handling</summary>
       <div className="mt-2 space-y-2">
@@ -224,16 +224,6 @@ export default function AhuvaMealIntelligenceExperience() {
         // Source-backed references are an enhancement; a matching failure never blocks the qualitative assessment.
       }
 
-      if (result.trialUsage) {
-        setAccess({
-          allowed: !result.trialUsage.accountRequired,
-          reason: result.trialUsage.accountRequired
-            ? "registration_required"
-            : access?.reason === "subscription_active" ? "subscription_active" : "free_trial",
-          trial_count: result.trialUsage.count,
-          remaining_trials: result.trialUsage.remaining,
-        });
-      }
       setReview(presentation);
       setActiveTab("overview");
       setActiveIngredientIndex(0);
@@ -306,7 +296,7 @@ export default function AhuvaMealIntelligenceExperience() {
     <div className="mb-8 flex items-center justify-between gap-4">
       <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Kitchen Studio</h1></div>
       <div className="flex items-center gap-3">
-        <a href="/account?mode=signin" className="text-xs font-semibold text-[#52745D] underline">Sign in</a>
+        
         <button type="button" onClick={reset} className="rounded-full border border-[#DDE6DC] px-4 py-2 text-xs font-semibold text-[#315B49]">New meal</button>
       </div>
     </div>
@@ -331,7 +321,7 @@ export default function AhuvaMealIntelligenceExperience() {
       <form onSubmit={understandMeal} className="mt-7 space-y-5">
         <textarea value={meal} onChange={(event) => { setMeal(event.target.value); setConsent(false); setConsentGranted(false); }} rows={4} maxLength={1200} placeholder="e.g. Rice and beans with black pepper stew and eggs..." className="w-full resize-y rounded-2xl border border-[#DCE5DA] bg-[#FBFCF9] p-4 text-base leading-7 outline-none focus:border-[#6F957B] focus:ring-2 focus:ring-[#DDE9DD]" />
         <div className="rounded-2xl bg-[#F6F9F4] p-4">
-          <label className="flex items-start gap-3 text-sm leading-6 text-[#40584A]"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#315B49]" /><span>I agree to send my meal description, ingredients and clarification answers in this session to DeepSeek so Ahuva can understand and assess the meal.</span></label>
+          <label className="flex items-start gap-3 text-sm leading-6 text-[#40584A]"><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-[#315B49]" /><span>I agree to send my meal, ingredients, clarification answers and the name and meal goals I shared with Ahuva to DeepSeek for this assessment.</span></label>
           <Disclosure />
         </div>
         <button type="submit" disabled={loading || !meal.trim() || !consent || !AI_ENABLED || access?.allowed === false} className="flex w-full items-center justify-center rounded-full bg-[#315B49] px-6 py-4 text-sm font-semibold text-white disabled:opacity-45 sm:w-auto">{loading ? "Ahuva is understanding..." : "Continue"}</button>
