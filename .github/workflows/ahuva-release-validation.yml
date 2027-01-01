@@ -379,6 +379,22 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -U postgres -d ahuva_test -v ON_ERROR_STOP=1 -f supabase/tests/ahuva_food_composition_staging_import.sql
+      - name: Publish validated CNF seed for controlled production import
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/ahuva-cnf-seed-publish
+          cd /tmp/ahuva-cnf-seed-publish
+          git checkout --orphan data/ahuva-cnf-2026-seed
+          git rm -rf . || true
+          git clean -fdx
+          mkdir -p seed
+          cp "${GITHUB_WORKSPACE}/cnf-staging-seed.sql" seed/cnf-staging-seed.sql
+          git add seed/cnf-staging-seed.sql
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish validated Ahuva CNF seed for production import"
+          git push --force origin HEAD:refs/heads/data/ahuva-cnf-2026-seed
       - name: Upload CNF staging import report
         uses: actions/upload-artifact@v4
         with:
