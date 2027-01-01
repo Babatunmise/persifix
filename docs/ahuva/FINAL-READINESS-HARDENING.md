@@ -7,7 +7,7 @@ This change set preserves the approved public launch policy: free, unlimited ord
 - Meal assessments are saved only through the authenticated Ahuva API after successful AI validation.
 - The database write RPC now requires the caller's authenticated user ID and a server-held secret. The previous client-callable RPC signature is removed.
 - The secret is stored in the private database schema and as the Vercel Production-only environment variable `AHUVA_ASSESSMENT_WRITE_SECRET`. Never expose it to browser code, logs or client responses.
-- The two AI routes apply both the existing per-user limiter and a platform-IP limiter. The latter stores only a SHA-256 hash of the forwarded address and allows 90 requests per 60-second window. It is an invisible abuse safeguard, not a user plan or assessment quota.
+- The two AI routes apply three invisible controls: the existing per-user limiter, a platform-IP limiter using a keyed HMAC (90 requests per IP per 60 seconds), and a global burst guard (600 AI requests per 60 seconds). These are infrastructure abuse safeguards, not a user plan or assessment quota.
 - The private generation-count RPC is protected by the same server-held secret. The metrics API additionally checks a fixed founder-user-ID allowlist from `AHUVA_FOUNDER_USER_IDS`.
 
 ## Profile and privacy
