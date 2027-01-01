@@ -24,7 +24,7 @@ Open `/internal/ahuva` in the browser session associated with one of the allowli
 ## Production rollout order
 
 1. Validate this branch and run the Ahuva test suite, lint, TypeScript and production build.
-2. Apply migration `20270101150000_ahuva_final_readiness_hardening` to Production.
+2. Apply migrations `20270101150000_ahuva_final_readiness_hardening`, `20270101160000_ahuva_deletion_request_fulfilment` and `20270101170000_ahuva_global_request_guard` to Production, in order.
 3. Insert the production secret into `private.ahuva_assessment_write_config` using the value held in Vercel Production's `AHUVA_ASSESSMENT_WRITE_SECRET`. Do not put the secret in source control.
 4. Deploy the merged release branch to Vercel Production and verify both canonical domain aliases.
 5. Verify anonymous profile editing, deletion-request insertion, IP throttling and private founder metrics.
@@ -35,5 +35,5 @@ Open `/internal/ahuva` in the browser session associated with one of the allowli
 - Browser-based anonymous profiles cannot be recovered across devices or after browser data is cleared.
 - Deletion requests require an operator fulfilment step; the request endpoint does not directly delete Supabase Auth users or third-party provider records.
 - The verified Canadian Nutrient File 2026 catalogue is expanded from 27 to 80 foods and from 216 to 640 supported nutrient observations. Each record is explicitly mapped to its published food code and preparation state, and tagged with region_code=CA. It remains a Canadian reference dataset, not a globally representative food database; expand other regions only with documented licensing, provenance and validation.
-- The IP limiter is a request-abuse safeguard, not a guaranteed monetary spend cap. Monitor provider usage and Vercel/Supabase consumption separately.
+- The per-user, per-IP and global burst guards reduce abuse and sudden request spikes, but are not a guaranteed monetary spend cap. A provider-side DeepSeek billing alert or budget must still be configured in the DeepSeek account; Ahuva cannot currently read or enforce the provider's billed USD balance.
 - No payment integration is included in this release.
