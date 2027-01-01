@@ -34,6 +34,6 @@ Open `/internal/ahuva` in the browser session associated with one of the allowli
 
 - Browser-based anonymous profiles cannot be recovered across devices or after browser data is cleared.
 - Deletion requests require an operator fulfilment step; the request endpoint does not directly delete Supabase Auth users or third-party provider records.
-- The nutrition reference catalogue is not globally comprehensive. Expand coverage only with documented source licensing, provenance and validation.
+- The verified Canadian Nutrient File 2026 catalogue is expanded from 27 to 80 foods and from 216 to 640 supported nutrient observations. Each record is explicitly mapped to its published food code and preparation state, and tagged with region_code=CA. It remains a Canadian reference dataset, not a globally representative food database; expand other regions only with documented licensing, provenance and validation.
 - The IP limiter is a request-abuse safeguard, not a guaranteed monetary spend cap. Monitor provider usage and Vercel/Supabase consumption separately.
 - No payment integration is included in this release.
