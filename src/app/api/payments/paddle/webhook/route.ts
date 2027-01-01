@@ -17,7 +17,7 @@ function verifyPaddleSignature(rawBody: string, header: string, secret: string):
 
   if (!/^[0-9]+$/.test(timestamp) || signatures.length === 0) return false;
   const timestampNumber = Number(timestamp);
-  if (!Number.isSafeInteger(timestampNumber) || Math.abs(Math.floor(Date.now() / 1000) - timestampNumber) > 300) {
+  if (!Number.isSafeInteger(timestampNumber) || Math.abs(Math.floor(Date.now() / 1000) - timestampNumber) > 5) {
     return false;
   }
 
@@ -86,7 +86,6 @@ export async function POST(req: NextRequest) {
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) ||
     !Number.isSafeInteger(issuedAt) ||
     issuedAt > now + 300 ||
-    now - issuedAt > 86_400 ||
     typeof checkoutToken !== "string" ||
     !/^[a-f0-9]{64}$/i.test(checkoutToken)
   ) {
