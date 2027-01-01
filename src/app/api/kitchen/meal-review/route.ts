@@ -105,14 +105,39 @@ export async function POST(req: NextRequest) {
   const { data: profile } = await auth.supabase.from("profiles").select("name, goals").eq("id", auth.user.id).maybeSingle();
   const profileName = typeof profile?.name === "string" ? profile.name.trim().slice(0, 80) : "";
   const goalDescriptions: Record<string, string> = {
-    weight_management: "Weight management: support a healthier weight and gradual weight loss where appropriate.",
-    blood_pressure: "Blood pressure: support lowering or maintaining healthy blood pressure through everyday food choices.",
-    cardiovascular_health: "Cardiovascular health: support management of an existing cardiovascular condition or reduction of future cardiovascular risk.",
+    weight_management: "Weight management: support a healthier weight and gradual weight loss where appropriate, without calorie prescriptions or portion policing.",
+    blood_pressure: "Blood pressure: support lowering or maintaining healthy blood pressure through everyday food choices, without treating food as a substitute for clinical care.",
+    cardiovascular_health: "Cardiovascular health: support people managing an existing cardiovascular condition or reducing future cardiovascular risk.",
+  };
+  const conditionDescriptions: Record<string, string> = {
+    hypertension: "The user reports managing high blood pressure (hypertension). Explain relevant food factors such as sodium when supported by the meal evidence; do not advise medication changes or set individual clinical targets.",
+    coronary_artery_disease: "The user reports managing coronary artery disease or angina. Keep food guidance general, cardiovascular-aware and evidence-grounded; do not imply a meal treats the condition.",
+    previous_heart_attack: "The user reports a previous heart attack. Explain relevant cardiovascular food-pattern considerations without implying a meal prevents another event or replaces their care plan.",
+    heart_failure: "The user reports managing heart failure. Avoid prescribing fluid, sodium or potassium limits; these are individualised clinical decisions. Explain only supported general food context.",
+    atrial_fibrillation: "The user reports managing atrial fibrillation. Do not advise medication changes or make unsupported claims about food and rhythm control.",
+    other_arrhythmia: "The user reports managing another heart rhythm disorder. Do not make condition-specific treatment claims; keep guidance general and evidence-grounded.",
+    stroke_tia: "The user reports a previous stroke or transient ischaemic attack. Explain relevant general cardiovascular food-pattern considerations without implying food replaces secondary prevention or clinical care.",
+    peripheral_artery_disease: "The user reports managing peripheral artery disease. Keep food guidance general and cardiovascular-aware; do not imply food treats arterial disease.",
+    heart_valve_disease: "The user reports managing heart valve disease. Avoid unsupported condition-specific dietary claims; keep guidance general and evidence-grounded.",
+    cardiomyopathy: "The user reports managing cardiomyopathy. Do not prescribe fluid, sodium or nutrient limits; these require individual clinical guidance.",
+    congenital_heart_disease: "The user reports living with congenital heart disease. Avoid assuming the type or severity; keep guidance general and do not replace their specialist care plan.",
+    high_cholesterol: "The user reports managing high cholesterol or dyslipidaemia. Explain relevant meal features such as saturated fat and fibre when supported by the available ingredient evidence; do not set treatment targets.",
+    other_condition: "The user reports another cardiovascular condition. Do not infer its nature; keep guidance general and ask for clarification only if essential to answer safely.",
+    unsure_condition: "The user is unsure of the exact cardiovascular condition. Do not guess or infer a diagnosis; keep guidance general.",
   };
   const profileGoals = Array.isArray(profile?.goals)
-    ? profile.goals
-        .filter((goal): goal is string => typeof goal === "string" && Object.prototype.hasOwnProperty.call(goalDescriptions, goal))
-        .map((goal) => goalDescriptions[goal])
+    ? profile.goals.flatMap((goal): string[] => {
+        if (typeof goal !== "string") return [];
+        if (Object.prototype.hasOwnProperty.call(goalDescriptions, goal)) return [goalDescriptions[goal]];
+        const prefix = "cv_condition:";
+        if (goal.startsWith(prefix)) {
+          const condition = goal.slice(prefix.length);
+          return Object.prototype.hasOwnProperty.call(conditionDescriptions, condition)
+            ? [conditionDescriptions[condition]]
+            : [];
+        }
+        return [];
+      })
     : [];
 
   const context = [
