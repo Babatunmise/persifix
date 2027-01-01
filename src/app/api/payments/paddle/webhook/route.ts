@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
   if (
     typeof userId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(userId) ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId) ||
     !Number.isSafeInteger(issuedAt) ||
     issuedAt > now + 300 ||
     now - issuedAt > 86_400 ||
