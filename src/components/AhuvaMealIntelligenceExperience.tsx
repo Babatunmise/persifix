@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { supabase } from "@/supabase";
 import { buildIngredientClarificationContext } from "@/lib/ahuva/clarification-context.mjs";
 import { attachIngredientReferenceEvidence } from "@/lib/ahuva/meal-review-presentation.mjs";
@@ -12,7 +12,6 @@ type Ambiguity = { description: string; question: string; options: string[] };
 type Answer = { description: string; question: string; answer: string };
 type ResultTab = "overview" | "ingredients" | "bigger-picture" | "opportunities";
 type Review = {
-  trialUsage?: { count: number; remaining: number; accountRequired: boolean; allowed?: boolean; reason?: string };
   schemaVersion: 2;
   status: "ready";
   overview: {
@@ -283,7 +282,6 @@ export default function AhuvaMealIntelligenceExperience() {
       </div>
     </div>
 
-    {access?.reason === "free_trial" ? <div className="mb-5 rounded-2xl border border-[#E4EAE3] bg-[#F7F9F5] px-4 py-3 text-xs text-[#52665A]">{Math.max(0, access.remaining_trials ?? 0)} free {Math.max(0, access.remaining_trials ?? 0) === 1 ? "assessment" : "assessments"} remaining.</div> : null}
     <div className="mb-7 flex items-center gap-2 text-xs text-[#74867A]">
       {steps.map((item, index) => <div key={item} className="flex min-w-0 flex-1 items-center gap-2">
         <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${stage === item ? "bg-[#315B49] text-white" : steps.indexOf(stage) > index ? "bg-[#DDE9DD] text-[#315B49]" : "bg-[#F0F3EF] text-[#87978B]"}`}>{steps.indexOf(stage) > index ? "✓" : index + 1}</span>
