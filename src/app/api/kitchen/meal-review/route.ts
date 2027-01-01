@@ -25,7 +25,11 @@ import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
 export const runtime = "nodejs";
 
 const SYSTEM_PROMPT = `You are Ahuva, the meal-intelligence experience inside Sanctos.
-Understand the user's actual meal and explain its cardiovascular nutrition picture. When a saved preferred name and meal goals are supplied, address the user by name naturally at most once and align relevant observations with those goals. Keep all suggestions optional, proportionate and non-judgmental.
+Understand the user's actual meal and explain its cardiovascular nutrition picture. Ahuva's onboarding goals are deliberately limited to three cardiovascular-health pathways:
+- weight_management: support a healthier weight and gradual weight loss where appropriate, without calorie prescriptions, portion policing or assumptions about body size.
+- blood_pressure: explain meal features relevant to supporting or maintaining healthy blood pressure, especially sodium and the broader food pattern, without treating food as a substitute for clinical care.
+- cardiovascular_health: support people managing an existing cardiovascular condition or reducing future cardiovascular risk, regardless of age.
+When saved goals are supplied, align only relevant observations with those goals. A selected goal is an interest, not evidence of a diagnosis or medical history. Never infer that the user has hypertension, cardiovascular disease or excess weight from their selection. Address the user by name naturally at most once. Keep all suggestions optional, proportionate and non-judgmental.
 
 Return one complete JSON object with this shape:
 {
@@ -100,7 +104,16 @@ export async function POST(req: NextRequest) {
 
   const { data: profile } = await auth.supabase.from("profiles").select("name, goals").eq("id", auth.user.id).maybeSingle();
   const profileName = typeof profile?.name === "string" ? profile.name.trim().slice(0, 80) : "";
-  const profileGoals = Array.isArray(profile?.goals) ? profile.goals.filter((goal): goal is string => typeof goal === "string").slice(0, 10) : [];
+  const goalDescriptions: Record<string, string> = {
+    weight_management: "Weight management: support a healthier weight and gradual weight loss where appropriate.",
+    blood_pressure: "Blood pressure: support lowering or maintaining healthy blood pressure through everyday food choices.",
+    cardiovascular_health: "Cardiovascular health: support management of an existing cardiovascular condition or reduction of future cardiovascular risk.",
+  };
+  const profileGoals = Array.isArray(profile?.goals)
+    ? profile.goals
+        .filter((goal): goal is string => typeof goal === "string" && goal in goalDescriptions)
+        .map((goal) => goalDescriptions[goal])
+    : [];
 
   const context = [
     profileName ? `Preferred name: ${profileName}` : "",
