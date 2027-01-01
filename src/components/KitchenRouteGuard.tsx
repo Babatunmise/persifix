@@ -18,13 +18,6 @@ export default function KitchenRouteGuard({ children }: { children: ReactNode })
           router.replace("/");
           return;
         }
-        if (!data.user.is_anonymous) {
-          const { data: access, error: accessError } = await supabase.rpc("get_ahuva_assessment_access");
-          if (accessError || access?.reason !== "subscription_active") {
-            router.replace("/subscribe");
-            return;
-          }
-        }
         setCheckingAccess(false);
       } catch {
         if (active) router.replace("/");

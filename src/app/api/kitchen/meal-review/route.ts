@@ -24,7 +24,7 @@ import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 export const runtime = "nodejs";
 
 const SYSTEM_PROMPT = `You are Ahuva, the meal-intelligence experience inside Sanctos.
-Understand the user's actual meal and explain its cardiovascular nutrition picture.
+Understand the user's actual meal and explain its cardiovascular nutrition picture. When a saved preferred name and meal goals are supplied, address the user by name naturally at most once and align relevant observations with those goals. Keep all suggestions optional, proportionate and non-judgmental.
 
 Return one complete JSON object with this shape:
 {
@@ -94,7 +94,13 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) return jsonError("Ahuva's AI service is not configured for this environment.", 503);
 
+  const { data: profile } = await auth.supabase.from("profiles").select("name, goals").eq("id", auth.user.id).maybeSingle();
+  const profileName = typeof profile?.name === "string" ? profile.name.trim().slice(0, 80) : "";
+  const profileGoals = Array.isArray(profile?.goals) ? profile.goals.filter((goal): goal is string => typeof goal === "string").slice(0, 10) : [];
+
   const context = [
+    profileName ? `Preferred name: ${profileName}` : "",
+    profileGoals.length ? `Meal goals: ${profileGoals.join("; ")}` : "",
     `Meal: ${meal}`,
     `Ingredients: ${ingredients}`,
     safeClarifications.length
@@ -162,14 +168,7 @@ export async function POST(req: NextRequest) {
       return jsonError("Ahuva completed the assessment but could not save it to your meal history. Please try again.", 503);
     }
 
-    return Response.json({
-      ...presentation,
-      trialUsage: {
-        count: saved.trial_count,
-        remaining: saved.remaining_trials,
-        accountRequired: saved.account_required,
-      },
-    }, {
+    return Response.json(presentation, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
