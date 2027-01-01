@@ -32,7 +32,7 @@ export default function AhuvaOnboarding() {
     let active = true;
     async function initialise() {
       try {
-        let { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
         if (sessionError) throw sessionError;
         let user = sessionData.session?.user ?? null;
         if (!user) {
