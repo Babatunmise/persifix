@@ -168,10 +168,7 @@ export async function POST(req: NextRequest) {
       return jsonError("Ahuva completed the assessment but could not save it to your meal history. Please try again.", 503);
     }
 
-    return Response.json({
-      ...presentation,
-      generationCount: saved.trial_count,
-    }, {
+    return Response.json(presentation, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
