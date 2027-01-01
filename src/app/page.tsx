@@ -37,7 +37,6 @@ export default function AppEntry() {
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="mt-3 text-3xl font-semibold text-[#244737]">Kitchen Studio</h1>
         <p className="mt-3 text-sm text-[#718176]">{message}</p>
-        <a href="/account?mode=signin" className="mt-6 inline-block text-sm font-semibold text-[#315B49] underline">Already have an account? Sign in</a>
       </div>
     </main>
   );
