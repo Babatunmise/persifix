@@ -22,7 +22,7 @@ test("HMACs IP addresses with the server secret", () => {
 
 test("returns 429 when the IP request window is exhausted", async () => {
   const req = { headers: new Headers({ "x-vercel-forwarded-for": "203.0.113.4" }) };
-  const supabase = { rpc: async (name) => ({
+  const supabase = { rpc: async () => ({
     data: [{ allowed: false, retry_after_seconds: 23 }],
     error: null,
   }) };
