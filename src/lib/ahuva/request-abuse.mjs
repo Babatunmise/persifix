@@ -4,7 +4,7 @@ import { isIP } from "node:net";
 export function trustedClientIp(headers) {
   const forwarded = headers.get("x-vercel-forwarded-for") || headers.get("x-forwarded-for");
   const candidates = forwarded?.split(",").map((value) => value.trim()).filter((value) => isIP(value)) ?? [];
-  return candidates.length ? candidates[candidates.length - 1] : null;
+  return candidates[0] ?? null;
 }
 
 export function hashClientIp(ip) {
