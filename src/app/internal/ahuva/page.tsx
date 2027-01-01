@@ -60,7 +60,7 @@ export default function AhuvaOwnerMetricsPage() {
   }, []);
 
   async function fulfilRequest(requestId: string) {
-    if (!token || !window.confirm("Fulfil this request? Ahuva will delete the user's saved profile and meal assessments. The anonymous authentication record and external AI-provider records are not deleted.")) return;
+    if (!token || !window.confirm("Fulfil this request? Ahuva will clear the user's Ahuva name and goals and delete saved meal assessments. Other shared profile fields, the anonymous authentication record and external AI-provider records are not deleted.")) return;
     setLoadingRequestId(requestId);
     setMessage("");
     try {
@@ -72,7 +72,7 @@ export default function AhuvaOwnerMetricsPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "The deletion request could not be fulfilled.");
       await loadMetrics(token);
-      setMessage("The saved Ahuva profile and meal assessments were deleted. The request is marked completed.");
+      setMessage("The Ahuva name and goals were cleared and saved meal assessments were deleted. The request is marked completed.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The deletion request could not be fulfilled.");
     } finally {
