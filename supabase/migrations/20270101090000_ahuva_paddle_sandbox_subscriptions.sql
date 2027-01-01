@@ -150,9 +150,19 @@ BEGIN
     OR (public.ahuva_subscriptions.provider IN ('paystack', 'manual')
       AND public.ahuva_subscriptions.status <> 'active');
 
-  RETURN FOUND;
+  IF FOUND THEN
+    RETURN true;
+  END IF;
+
+  -- Older duplicate deliveries are acknowledged without overwriting newer state.
+  RETURN EXISTS (
+    SELECT 1 FROM public.ahuva_subscriptions
+    WHERE user_id = v_user_id
+      AND provider = 'paddle'
+      AND provider_event_occurred_at > v_occurred_at
+  );
 END;
-$$;
+$;
 
 REVOKE ALL ON FUNCTION public.apply_ahuva_paddle_subscription_event(text, jsonb)
   FROM PUBLIC, authenticated, service_role;
