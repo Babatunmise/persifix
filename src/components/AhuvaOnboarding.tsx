@@ -5,14 +5,22 @@ import AhuvaMealIntelligenceStudio from "@/components/AhuvaMealIntelligenceStudi
 import { supabase } from "@/supabase";
 
 const GOALS = [
-  "Understand what goes into my meals",
-  "Make meals more balanced",
-  "Include more fibre and plant foods",
-  "Be more mindful of salt and sodium",
-  "Make heart-conscious choices without giving up favourite meals",
-  "Build consistency with everyday meals",
-  "Keep meals satisfying and enjoyable",
-];
+  {
+    value: "weight_management",
+    label: "Manage my weight",
+    description: "Work towards a healthier weight, including gradual weight loss where appropriate.",
+  },
+  {
+    value: "blood_pressure",
+    label: "Lower or maintain healthy blood pressure",
+    description: "Make everyday food choices that support healthier blood pressure.",
+  },
+  {
+    value: "cardiovascular_health",
+    label: "Manage or reduce my risk of cardiovascular disease",
+    description: "Support your heart and blood vessels, whether you are managing an existing condition or thinking about future risk.",
+  },
+] as const;
 
 type Profile = { name: string; goals: string[] };
 
@@ -49,11 +57,17 @@ export default function AhuvaOnboarding() {
           .maybeSingle();
         if (profileError) throw profileError;
         if (!active) return;
-        if (data?.name?.trim() && Array.isArray(data.goals) && data.goals.length) {
-          setProfile({ name: data.name, goals: data.goals });
+        const savedGoals = Array.isArray(data?.goals) ? data.goals : [];
+        const hasCurrentGoals = savedGoals.length > 0 && savedGoals.every(
+          (goal: string) => GOALS.some((option) => option.value === goal),
+        );
+        if (data?.name?.trim() && hasCurrentGoals) {
+          setProfile({ name: data.name, goals: savedGoals });
         } else {
+          // Existing users with the previous broad goal list are invited to
+          // choose from the new cardiovascular-specific goals once.
           setName(data?.name ?? "");
-          setGoals(Array.isArray(data?.goals) ? data.goals : []);
+          setGoals(savedGoals.filter((goal: string) => GOALS.some((option) => option.value === goal)));
         }
       } catch {
         if (active) setError("Ahuva is temporarily unavailable. Please refresh and try again.");
@@ -89,7 +103,7 @@ export default function AhuvaOnboarding() {
       <section className="mx-auto max-w-xl rounded-[28px] border border-[#E4EAE3] bg-white p-6 shadow-sm sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="mt-4 font-serif text-4xl leading-tight text-[#244737]">{editing ? "Your meal preferences." : "Let’s make this yours."}</h1>
-        <p className="mt-3 text-sm leading-6 text-[#718176]">{editing ? "Update your name or goals whenever they change." : "A few details help Ahuva understand what matters to you and make its meal guidance more relevant. You can change these choices later."}</p>
+        <p className="mt-3 text-sm leading-6 text-[#718176]">{editing ? "Update your name or cardiovascular health goals whenever they change." : "Ahuva helps you understand how everyday meals relate to cardiovascular health. These choices help shape the guidance around what matters to you. You can change them later."}</p>
         <form onSubmit={saveProfile} className="mt-8 space-y-7">
           <div>
             <label htmlFor="ahuva-name" className="block text-sm font-semibold text-[#315B49]">What should Ahuva call you?</label>
@@ -98,10 +112,13 @@ export default function AhuvaOnboarding() {
           <fieldset>
             <legend className="text-sm font-semibold text-[#315B49]">What would you like your meals to help you with?</legend>
             <p className="mt-1 text-xs leading-5 text-[#718176]">Choose all that feel relevant. These are goals, not rules.</p>
-            <div className="mt-4 space-y-2">
-              {GOALS.map((goal) => <label key={goal} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-3 text-sm leading-5 transition-colors ${goals.includes(goal) ? "border-[#789A7C] bg-[#F2F7EF] text-[#315B49]" : "border-[#E6EBE4] text-[#52665A]"}`}>
-                <input type="checkbox" checked={goals.includes(goal)} onChange={(event) => setGoals((current) => event.target.checked ? [...current, goal] : current.filter((item) => item !== goal))} className="mt-0.5 h-4 w-4 accent-[#315B49]" />
-                <span>{goal}</span>
+            <div className="mt-4 space-y-3">
+              {GOALS.map((goal) => <label key={goal.value} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-4 transition-colors ${goals.includes(goal.value) ? "border-[#789A7C] bg-[#F2F7EF]" : "border-[#E6EBE4] bg-white"}`}>
+                <input type="checkbox" checked={goals.includes(goal.value)} onChange={(event) => setGoals((current) => event.target.checked ? [...current, goal.value] : current.filter((item) => item !== goal.value))} className="mt-1 h-4 w-4 shrink-0 accent-[#315B49]" />
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-5 text-[#315B49]">{goal.label}</span>
+                  <span className="mt-1 block text-xs leading-5 text-[#718176]">{goal.description}</span>
+                </span>
               </label>)}
             </div>
           </fieldset>
