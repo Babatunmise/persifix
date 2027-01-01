@@ -2,8 +2,11 @@
 \set ON_ERROR_STOP on
 
 create table if not exists public.profiles (
-  id uuid primary key references auth.users(id) on delete cascade
+  id uuid primary key references auth.users(id) on delete cascade,
+  name text,
+  goals text[] default '{}'::text[]
 );
+grant select on public.profiles to authenticated;
 
 insert into auth.users(id,email,email_confirmed_at)
 values
@@ -113,6 +116,9 @@ begin
   end if;
   if exists(select 1 from public.ahuva_assessments where user_id = auth.uid()) then
     raise exception 'saved_assessments_not_deleted';
+  end if;
+  if not exists(select 1 from public.profiles where id = auth.uid() and name is null and coalesce(array_length(goals,1),0) = 0) then
+    raise exception 'ahuva_profile_fields_not_cleared';
   end if;
   if not exists(select 1 from public.ahuva_data_deletion_requests where id = v_request_id and status = 'completed' and fulfilled_at is not null) then
     raise exception 'deletion_request_not_marked_completed';
