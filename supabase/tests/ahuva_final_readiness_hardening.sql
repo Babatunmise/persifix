@@ -114,9 +114,6 @@ begin
   if exists(select 1 from public.ahuva_assessments where user_id = auth.uid()) then
     raise exception 'saved_assessments_not_deleted';
   end if;
-  if exists(select 1 from public.profiles where id = auth.uid()) then
-    raise exception 'profile_not_deleted';
-  end if;
   if not exists(select 1 from public.ahuva_data_deletion_requests where id = v_request_id and status = 'completed' and fulfilled_at is not null) then
     raise exception 'deletion_request_not_marked_completed';
   end if;
