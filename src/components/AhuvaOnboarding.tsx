@@ -17,7 +17,7 @@ const GOALS = [
   },
   {
     value: "cardiovascular_health",
-    label: "Manage or reduce my risk of cardiovascular disease",
+    label: "Manage a cardiovascular condition or reduce my risk",
     description: "Support your heart and blood vessels, whether you are managing an existing condition or thinking about future risk.",
   },
 ] as const;
@@ -103,7 +103,7 @@ export default function AhuvaOnboarding() {
       <section className="mx-auto max-w-xl rounded-[28px] border border-[#E4EAE3] bg-white p-6 shadow-sm sm:p-9">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#789080]">Sanctos · Ahuva</p>
         <h1 className="mt-4 font-serif text-4xl leading-tight text-[#244737]">{editing ? "Your meal preferences." : "Let’s make this yours."}</h1>
-        <p className="mt-3 text-sm leading-6 text-[#718176]">{editing ? "Update your name or cardiovascular health goals whenever they change." : "Ahuva helps you understand how everyday meals relate to cardiovascular health. These choices help shape the guidance around what matters to you. You can change them later."}</p>
+        <p className="mt-3 text-sm leading-6 text-[#718176]">{editing ? "Update your name or cardiovascular health goals whenever they change." : "Ahuva is built around preserving cardiovascular health through everyday food choices. These goals help it make meal guidance more relevant. These choices help shape the guidance around what matters to you. You can change them later."}</p>
         <form onSubmit={saveProfile} className="mt-8 space-y-7">
           <div>
             <label htmlFor="ahuva-name" className="block text-sm font-semibold text-[#315B49]">What should Ahuva call you?</label>
