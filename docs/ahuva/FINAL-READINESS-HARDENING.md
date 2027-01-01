@@ -1,0 +1,39 @@
+# Ahuva final-readiness hardening
+
+This change set preserves the approved public launch policy: free, unlimited ordinary use, no signup and no subscription.
+
+## Security and operating controls
+
+- Meal assessments are saved only through the authenticated Ahuva API after successful AI validation.
+- The database write RPC now requires the caller's authenticated user ID and a server-held secret. The previous client-callable RPC signature is removed.
+- The secret is stored in the private database schema and as the Vercel Production-only environment variable `AHUVA_ASSESSMENT_WRITE_SECRET`. Never expose it to browser code, logs or client responses.
+- The two AI routes apply both the existing per-user limiter and a platform-IP limiter. The latter stores only a SHA-256 hash of the forwarded address and allows 90 requests per 60-second window. It is an invisible abuse safeguard, not a user plan or assessment quota.
+- The private generation-count RPC is protected by the same server-held secret. The metrics API additionally checks a fixed founder-user-ID allowlist from `AHUVA_FOUNDER_USER_IDS`.
+
+## Profile and privacy
+
+- Existing users can edit their saved name and meal goals.
+- The Privacy and data page describes saved profile and assessment fields, DeepSeek processing, anonymous browser-session limitations and the deletion-request process.
+- Users can submit one pending data-deletion request per anonymous profile. Requests are recorded for the Sanctos team to review and fulfil; submission is not immediate deletion and does not erase data already processed by DeepSeek.
+- Deletion requests are protected by row-level security and users can only create or read their own requests.
+
+## Private founder metric
+
+Open `/internal/ahuva` in the browser session associated with one of the allowlisted founder profiles. The API verifies the authenticated user ID before returning the total. The count includes assessments that passed AI validation and were successfully saved.
+
+## Production rollout order
+
+1. Validate this branch and run the Ahuva test suite, lint, TypeScript and production build.
+2. Apply migration `20270101150000_ahuva_final_readiness_hardening` to Production.
+3. Insert the production secret into `private.ahuva_assessment_write_config` using the value held in Vercel Production's `AHUVA_ASSESSMENT_WRITE_SECRET`. Do not put the secret in source control.
+4. Deploy the merged release branch to Vercel Production and verify both canonical domain aliases.
+5. Verify anonymous profile editing, deletion-request insertion, IP throttling and private founder metrics.
+6. Complete a real meal assessment before declaring launch readiness.
+
+## Known limitations
+
+- Browser-based anonymous profiles cannot be recovered across devices or after browser data is cleared.
+- Deletion requests require an operator fulfilment step; the request endpoint does not directly delete Supabase Auth users or third-party provider records.
+- The nutrition reference catalogue is not globally comprehensive. Expand coverage only with documented source licensing, provenance and validation.
+- The IP limiter is a request-abuse safeguard, not a guaranteed monetary spend cap. Monitor provider usage and Vercel/Supabase consumption separately.
+- No payment integration is included in this release.
