@@ -109,7 +109,7 @@ for (const record of result.records) {
       sqlText(record.sourceFoodName),
       sqlText(record.sourceLanguage),
       sqlText(record.sourceFoodSourceDescription),
-      "NULL",
+      sqlText("CA"),
       sqlText(record.preparationState),
       sqlText("verified"),
     ].join(", ")

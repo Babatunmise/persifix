@@ -13,6 +13,7 @@ import { validateMealDecomposition } from "@/lib/ahuva/meal-decomposition.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
 import { isAhuvaMealUnderstandingEnabled } from "@/lib/ahuva/meal-understanding-gate.mjs";
 import { containsSensitiveCookingContext } from "@/lib/ahuva/sensitive-cooking-context.mjs";
+import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
 import {
   classifyDeepSeekFailure,
   classifyDeepSeekProviderMessage,
@@ -99,15 +100,18 @@ export async function POST(req: NextRequest) {
   const auth = await authenticateRequest(req);
   if (auth instanceof Response) return auth;
 
+  const abuseSecret = process.env.AHUVA_ASSESSMENT_WRITE_SECRET;
+  if (!abuseSecret) return jsonError("Ahuva request protection is not configured.", 503);
+  const ipLimited = await enforceAhuvaIpRateLimit(req, auth.supabase, abuseSecret);
+  if (ipLimited) return ipLimited;
+
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
   const { data: access, error: accessError } = await auth.supabase.rpc("get_ahuva_assessment_access");
   if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
   if (access.allowed !== true) {
-    const message = access.reason === "registration_required"
-      ? "Your three free assessments are complete. Create an account to keep your meal history and continue."
-      : "A subscription is required to start another assessment.";
+    const message = "Ahuva could not confirm public access. Please try again shortly.";
     return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
   }
 

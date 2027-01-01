@@ -11,8 +11,8 @@ begin
   where source_id = 'health-canada-cnf'
     and record_status = 'verified';
 
-  if v_food_count <> 27 then
-    raise exception 'expected 27 explicitly mapped CNF foods, got %', v_food_count;
+  if v_food_count <> 80 then
+    raise exception 'expected 80 explicitly mapped CNF foods, got %', v_food_count;
   end if;
 
   select count(*) into v_observation_count
@@ -20,8 +20,8 @@ begin
   where source_id = 'health-canada-cnf'
     and availability = 'known';
 
-  if v_observation_count <> 216 then
-    raise exception 'expected 216 known nutrient observations (eight supported nutrients per mapped food), got %', v_observation_count;
+  if v_observation_count <> 640 then
+    raise exception 'expected 640 known nutrient observations (eight supported nutrients per mapped food), got %', v_observation_count;
   end if;
 
   if exists (
@@ -48,9 +48,10 @@ begin
         or source_food_name is null
         or btrim(source_food_name) = ''
         or record_status <> 'verified'
+        or region_code is distinct from 'CA'
       )
   ) then
-    raise exception 'CNF food identity or original source provenance is incomplete';
+    raise exception 'CNF food identity, Canada region or original source provenance is incomplete';
   end if;
 
   if exists (
@@ -151,8 +152,8 @@ begin
       and o.basis_unit = 'g'
   ) route_schema_rows;
 
-  if v_observation_count <> 216 then
-    raise exception 'route-compatible source-backed observation query should return 216 rows, got %', v_observation_count;
+  if v_observation_count <> 640 then
+    raise exception 'route-compatible source-backed observation query should return 640 rows, got %', v_observation_count;
   end if;
 end;
 $$;
@@ -169,8 +170,8 @@ begin
   where source_id = 'health-canada-cnf'
     and record_status = 'verified';
 
-  if v_food_count <> 27 then
-    raise exception 'authenticated user should read all 27 verified CNF food records, got %', v_food_count;
+  if v_food_count <> 80 then
+    raise exception 'authenticated user should read all 80 verified CNF food records, got %', v_food_count;
   end if;
 
   select count(*) into v_observation_count
@@ -178,8 +179,8 @@ begin
   where source_id = 'health-canada-cnf'
     and availability = 'known';
 
-  if v_observation_count <> 216 then
-    raise exception 'authenticated user should read all 216 known nutrient observations, got %', v_observation_count;
+  if v_observation_count <> 640 then
+    raise exception 'authenticated user should read all 640 known nutrient observations, got %', v_observation_count;
   end if;
 end;
 $$;

@@ -20,6 +20,7 @@ import {
 import { validateMealReview } from "@/lib/ahuva/meal-review.mjs";
 import { buildMealReviewPresentation } from "@/lib/ahuva/meal-review-presentation.mjs";
 import { requestDeepSeekJson } from "@/lib/ahuva/deepseek-json.mjs";
+import { enforceAhuvaIpRateLimit } from "@/lib/ahuva/request-abuse.mjs";
 
 export const runtime = "nodejs";
 
@@ -51,15 +52,18 @@ export async function POST(req: NextRequest) {
   const auth = await authenticateRequest(req);
   if (auth instanceof Response) return auth;
 
+  const abuseSecret = process.env.AHUVA_ASSESSMENT_WRITE_SECRET;
+  if (!abuseSecret) return jsonError("Ahuva request protection is not configured.", 503);
+  const ipLimited = await enforceAhuvaIpRateLimit(req, auth.supabase, abuseSecret);
+  if (ipLimited) return ipLimited;
+
   const limited = await enforceRateLimit(auth.supabase, "kitchen");
   if (limited) return limited;
 
   const { data: access, error: accessError } = await auth.supabase.rpc("get_ahuva_assessment_access");
   if (accessError || !access) return jsonError("Ahuva access could not be checked right now. Please try again.", 503);
   if (access.allowed !== true) {
-    const message = access.reason === "registration_required"
-      ? "Your three free assessments are complete. Create an account to keep your meal history and continue."
-      : "A subscription is required to save another assessment.";
+    const message = "Ahuva could not confirm public access. Please try again shortly.";
     return Response.json({ error: message, access }, { status: 402, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -144,6 +148,8 @@ export async function POST(req: NextRequest) {
 
     const presentation = buildMealReviewPresentation(result.value);
     const { data: saved, error: saveError } = await auth.supabase.rpc("save_ahuva_assessment", {
+      p_rpc_secret: abuseSecret,
+      p_user_id: auth.user.id,
       p_meal_description: meal,
       p_ingredients_text: ingredients,
       p_clarifications: safeClarifications,
@@ -151,19 +157,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (saveError || !saved || typeof saved !== "object") {
-      const reason = saveError?.message || "assessment_save_failed";
-      if (reason.includes("registration_required")) {
-        return Response.json({
-          error: "Your three free assessments are complete. Create an account to keep your meal history and continue.",
-          access: { allowed: false, reason: "registration_required" },
-        }, { status: 402, headers: { "Cache-Control": "no-store" } });
-      }
-      if (reason.includes("subscription_required")) {
-        return Response.json({
-          error: "A subscription is required to save another assessment.",
-          access: { allowed: false, reason: "subscription_required" },
-        }, { status: 402, headers: { "Cache-Control": "no-store" } });
-      }
+
       console.error("[ahuva-meal-review] Assessment persistence failed", { category: "history_save_failed" });
       return jsonError("Ahuva completed the assessment but could not save it to your meal history. Please try again.", 503);
     }
